@@ -43,7 +43,7 @@ export type DashboardExpenseCategoryDetail = DashboardExpenseCategoryBreakdown &
 export type DashboardStatsSummary = {
   totalBalance: number
   totalAssets: number
-  totalCreditCardDebt: number
+  totalLiabilities: number
   /** Currencies left out of the balance figures (no exchange rate). */
   excludedCurrencies: string[]
   income: number

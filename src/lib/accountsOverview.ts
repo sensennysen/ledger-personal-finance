@@ -25,7 +25,7 @@ export interface AssetRow {
   balance: number
   /** The balance in the base currency when the account is in another one and was converted. */
   converted: number | null
-  /** Share of the asset total, 0–100; null when the account is excluded. */
+  /** Share of the positive asset account balances, 0–100; null when excluded. */
   sharePct: number | null
   excluded: boolean
 }
@@ -59,6 +59,7 @@ export interface AccountsOverview {
 }
 
 export interface BalancesSummary extends BalanceSummary {
+  totalLiabilities: number
   /** Currencies left out of every figure because no exchange rate converts them. */
   excludedCurrencies: string[]
   /** Currencies counted at a converted rate. */
@@ -92,7 +93,7 @@ export function summarizeBalances(accounts: Account[], baseCurrency: string, con
     totalAssets: roundMoney(summary.totalAssets),
     totalCreditCardDebt: roundMoney(summary.totalCreditCardDebt),
     totalLoanDebt: roundMoney(summary.totalLoanDebt),
-    // Net worth sums signed balances, so a card in credit adds to it (see creditCards.ts).
+    totalLiabilities: roundMoney(summary.totalCreditCardDebt + summary.totalLoanDebt),
     netWorth: roundMoney(summary.netWorth),
     excludedCurrencies: [...excluded].sort(),
     convertedCurrencies: [...converted].sort(),
@@ -154,10 +155,7 @@ export function buildAccountsOverview(
   const liabilityAccounts = accounts.filter(isLiability)
 
   const baseBalance = (account: Account) => (inBase.get(account.id) as Account).balance
-  // The Assets tile is the real sum, so an overdrawn asset lowers it and Assets - Liabilities
-  // still equals Net Worth (LED-172). Shares stay percentages of the positive total, so an
-  // overdrawn row (share 0%) does not shrink every other row's share.
-  const totalAssets = roundMoney(assetAccounts.filter(counted).reduce((sum, account) => sum + baseBalance(account), 0))
+  // Shares use positive balances so an overdrawn row has a 0% share (LED-172).
   const positiveAssets = roundMoney(
     assetAccounts.filter(counted).reduce((sum, account) => sum + Math.max(0, baseBalance(account)), 0),
   )
@@ -197,10 +195,7 @@ export function buildAccountsOverview(
     }
   })
 
-  const totalLiabilities = roundMoney(
-    liabilities.filter((row) => !row.excluded).reduce((sum, row) => sum + (row.convertedOwed ?? row.owed), 0),
-  )
-  const { netWorth, excludedCurrencies, convertedCurrencies } = summarizeBalances(accounts, baseCurrency, convert)
+  const { totalAssets, totalLiabilities, netWorth, excludedCurrencies, convertedCurrencies } = summarizeBalances(accounts, baseCurrency, convert)
 
   return {
     assets,

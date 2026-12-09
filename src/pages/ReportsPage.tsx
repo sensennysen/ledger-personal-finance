@@ -680,7 +680,7 @@ export default function ReportsPage() {
     currency,
     formatCurrency,
   )
-  const netWorthSub = balanceSummary.totalCreditCardDebt > 0
+  const netWorthSub = balanceSummary.totalLiabilities > 0
     ? `Assets minus Liabilities`
     : `${activeAccounts.length} account${activeAccounts.length !== 1 ? 's' : ''}`
 

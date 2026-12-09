@@ -156,12 +156,12 @@ export function DashboardDetailDialogs({
                 label="Assets"
                 value={<span className="money text-sm font-semibold">{formatCurrency(stats.totalAssets, currency)}</span>}
               />
-              {stats.totalCreditCardDebt > 0 && (
+              {stats.totalLiabilities > 0 && (
                 <DashboardSummaryValueRow
-                  label="Credit card debt"
+                  label="Liabilities"
                   value={
                     <span className="money text-sm font-semibold" style={{ color: EXPENSE }}>
-                      -{formatCurrency(stats.totalCreditCardDebt, currency)}
+                      {MINUS}{formatCurrency(stats.totalLiabilities, currency)}
                     </span>
                   }
                 />

@@ -25,11 +25,10 @@ export function getCreditCardNetWorthContribution(account: Account): number {
 
 export function getAccountAssetBalance(account: Account): number {
   if (account.type === 'credit_card' || account.type === 'loan') {
-    // A positive credit-card balance means an overpayment/statement credit.
-    // Debt is tracked separately so it never inflates the asset total.
+    // A positive balance on a card or loan is a credit. Amounts owed count as debt.
     return Math.max(0, account.balance)
   }
-  return Math.max(0, account.balance)
+  return account.balance
 }
 
 export function getAccountNetWorthContribution(account: Account): number {

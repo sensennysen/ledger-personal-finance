@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { buildAccountsOverview, formatShare, loanProgress, summarizeBalances } from '../src/lib/accountsOverview.ts'
+import { balanceEffects } from '../src/lib/runningBalance.ts'
 
 const acct = (over) => ({
   id: over.name, name: over.name, type: 'checking', currency: 'USD', balance: 0, color: '#000',
@@ -38,6 +39,36 @@ test('liabilities and net worth skip excluded accounts', () => {
   assert.equal(o.totals.netWorth, 3760)
   assert.equal(o.liabilities[0].utilizationPct, 31)
   assert.equal(o.liabilities[1].excluded, true)
+})
+
+test('a loan expense immediately increases liabilities and a repayment reduces them', () => {
+  let accounts = [
+    acct({ name: 'Checking', balance: 1000 }),
+    acct({ name: 'Loan', type: 'loan' }),
+  ]
+  const types = new Map(accounts.map(({ id, type }) => [id, type]))
+  const apply = (accountId, amount, destination = null) => {
+    const changes = new Map(balanceEffects({
+      type: 'expense', account_id: accountId, to_account_id: destination, amount, exchange_rate: 1, transfer_fee: null,
+    }, types))
+    accounts = accounts.map((account) => ({ ...account, balance: account.balance + (changes.get(account.id) ?? 0) }))
+  }
+  const checkTotals = (assets, liabilities, netWorth) => {
+    const summary = summarizeBalances(accounts, 'USD')
+    assert.equal(summary.totalAssets, assets)
+    assert.equal(summary.totalCreditCardDebt, 0)
+    assert.equal(summary.totalLiabilities, liabilities)
+    assert.equal(summary.netWorth, netWorth)
+    assert.deepEqual(buildAccountsOverview(accounts, 'USD').totals, { assets, liabilities, netWorth })
+  }
+
+  checkTotals(1000, 0, 1000)
+  apply('Loan', 300)
+  checkTotals(1000, 300, 700)
+  apply('Checking', 100, 'Loan')
+  checkTotals(900, 200, 700)
+  apply('Checking', 200, 'Loan')
+  checkTotals(700, 0, 700)
 })
 
 test('coming up collects card dues and the next loan installment, soonest first', () => {
@@ -89,6 +120,8 @@ test('an overdrawn asset lowers net worth, and Accounts agrees with Home and Rep
   ]
   const summary = summarizeBalances(accounts, 'USD')
   const overview = buildAccountsOverview(accounts, 'USD', undefined, today)
+  assert.equal(summary.totalAssets, 150)
+  assert.equal(summary.totalAssets, overview.totals.assets)
   assert.equal(summary.netWorth, 30)
   assert.equal(overview.totals.netWorth, summary.netWorth)
   assert.deepEqual(overview.excludedCurrencies, summary.excludedCurrencies)
@@ -178,12 +211,32 @@ test('without a converter nothing changes: other currencies stay out', () => {
   assert.equal(o.totals.assets, 0)
 })
 
-test('a converted loan counts its owed amount in the base currency', () => {
-  const o = buildAccountsOverview([
+test('a converted loan and a card both count toward total liabilities in the base currency', () => {
+  const accounts = [
     acct({ name: 'Checking', balance: 1000 }),
     acct({ name: 'Euro loan', type: 'loan', balance: -400, currency: 'EUR' }),
-  ], 'USD', undefined, today, eurToUsd)
+    acct({ name: 'Card', type: 'credit_card', balance: -60 }),
+    acct({ name: 'Yen loan', type: 'loan', balance: -10000, currency: 'JPY' }),
+  ]
+  const o = buildAccountsOverview(accounts, 'USD', undefined, today, eurToUsd)
   assert.equal(o.liabilities[0].owed, 400)
   assert.equal(o.liabilities[0].convertedOwed, 440)
-  assert.equal(o.totals.liabilities, 440)
+  assert.equal(o.liabilities[2].excluded, true)
+  assert.equal(o.totals.liabilities, 500)
+  const summary = summarizeBalances(accounts, 'USD', eurToUsd)
+  assert.equal(summary.totalLoanDebt, 440)
+  assert.equal(summary.totalLiabilities, o.totals.liabilities)
+})
+
+test('credit balances contribute to assets while other loan debt remains a liability', () => {
+  const accounts = [
+    acct({ name: 'Checking', balance: 1000 }),
+    acct({ name: 'Overpaid loan', type: 'loan', balance: 25 }),
+    acct({ name: 'Card in credit', type: 'credit_card', balance: 15 }),
+    acct({ name: 'Outstanding loan', type: 'loan', balance: -100 }),
+  ]
+  const summary = summarizeBalances(accounts, 'USD')
+  assert.equal(summary.totalLoanDebt, 100)
+  assert.equal(summary.totalLiabilities, 100)
+  assert.deepEqual(buildAccountsOverview(accounts, 'USD').totals, { assets: 1040, liabilities: 100, netWorth: 940 })
 })

@@ -621,7 +621,7 @@ function LayoutShell() {
             // Add matches the Activity page's entry dialog; only the account sheet is a bottom sheet.
             className={cn(
               sheet === 'add'
-                ? `max-h-[calc(var(--vv-height,100dvh)-0.75rem)] ${entryDialogWidthClass(transactionKind)} overflow-y-auto p-3 sm:max-h-[90vh] sm:p-4`
+                ? `max-h-[calc(var(--vv-height,100dvh)-0.75rem)] ${entryDialogWidthClass(transactionKind)} grid-cols-[minmax(0,1fr)] overflow-y-auto p-3 sm:max-h-[90vh] sm:p-4`
                 : 'max-h-[calc(var(--vv-height,100dvh)*0.9)] max-w-md overflow-y-auto',
               // translate-*-0 drops the dialog's centering translate here: the production
               // minifier folds the CSS's `translate: none` into `transform`, so it can't.

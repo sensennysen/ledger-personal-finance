@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { FormError } from '@/components/ui/form-error'
 import { formatCurrency } from '@/lib/utils'
 import type { FormErrorValue, MutationResult } from '@/lib/dataErrors'
+import { CategoryIcon } from '@/components/ui/category-icon'
 
 export interface SuggestionRow {
   category_id: string
@@ -65,7 +66,7 @@ export function AddFromLastCycleDialog({
         <ul className="max-h-72 divide-y divide-border overflow-y-auto rounded-lg border border-border text-sm">
           {rows.map((row) => (
             <li key={row.category_id} className="flex items-center gap-2 px-3 py-2">
-              <span aria-hidden>{row.icon}</span>
+              <CategoryIcon icon={row.icon} />
               <span className="min-w-0 flex-1 truncate">{row.name}</span>
               <span className="tabular-nums">{formatCurrency(row.amount, currency)}</span>
             </li>

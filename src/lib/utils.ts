@@ -228,7 +228,7 @@ export function groupExpensesByCategory(
       map[tx.category_id] = {
         name: cat?.name ?? 'Unknown',
         color: cat?.color ?? '#94a3b8',
-        icon: cat?.icon ?? '📦',
+        icon: cat?.icon ?? '',
         amount: 0,
       }
     }

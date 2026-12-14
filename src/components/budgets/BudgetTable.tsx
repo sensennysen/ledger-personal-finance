@@ -10,6 +10,7 @@ import { BUDGET_TONE_BAR_CLASS, budgetTone, budgetUsage } from '@/lib/budgetUsag
 import { cn, formatCurrency } from '@/lib/utils'
 import type { MutationResult } from '@/lib/dataErrors'
 import type { Budget } from '@/types'
+import { CategoryIcon } from '@/components/ui/category-icon'
 
 // The md-and-up surface of the budget list (design 4b): one row per budget in the order
 // it is given (the page sorts by % used). Below md the page draws the same budgets as cards.
@@ -59,7 +60,7 @@ export function BudgetTable({
               >
                 <td className="min-w-0 px-4 py-3 align-top">
                   <div className="flex items-start gap-2">
-                    {budget.category && <span className="text-lg leading-6" aria-hidden>{budget.category.icon}</span>}
+                    {budget.category && <CategoryIcon icon={budget.category.icon} className="mt-0.5" />}
                     <div className="min-w-0">
                       <button
                         type="button"

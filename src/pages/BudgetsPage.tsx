@@ -68,6 +68,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { ScrollArea } from '@/components/ui/scroll-area'
 import type { Budget, SavingsGoal } from '@/types'
 import { useCategoryInk } from '@/hooks/useCategoryInk'
+import { CategoryIcon } from '@/components/ui/category-icon'
 
 // --- Budget form ---
 
@@ -942,8 +943,8 @@ function BudgetTransactionsDialog({
       <div className="rounded-lg border bg-muted/30 p-3">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-sm font-medium">
-              {budget.category?.icon} {budget.category?.name ?? 'Budget category'}
+            <p className="flex items-center gap-1.5 text-sm font-medium">
+              <CategoryIcon icon={budget.category?.icon} /> {budget.category?.name ?? 'Budget category'}
               {budget.subcategory && <span className="text-muted-foreground"> · {budget.subcategory.name}</span>}
             </p>
             <p className="text-xs text-muted-foreground">
@@ -1502,7 +1503,7 @@ export default function BudgetsPage() {
                   <CardHeader className="pb-2">
                     <div className="flex items-start justify-between">
                       <div className="flex items-center gap-2">
-                        {budget.category && <span className="text-xl">{budget.category.icon}</span>}
+                        {budget.category && <CategoryIcon icon={budget.category.icon} />}
                         <div>
                           <CardTitle className="text-base">{budget.name}</CardTitle>
                           <div className="flex gap-1 mt-0.5 flex-wrap">
@@ -1624,7 +1625,7 @@ export default function BudgetsPage() {
               <Card key={budget.id}>
                 <CardHeader className="pb-3">
                   <div className="flex items-center gap-2">
-                    {budget.category && <span className="text-xl">{budget.category.icon}</span>}
+                    {budget.category && <CategoryIcon icon={budget.category.icon} />}
                     <div>
                       <CardTitle className="text-base">{budget.name}</CardTitle>
                       <p className="text-xs text-muted-foreground mt-0.5">

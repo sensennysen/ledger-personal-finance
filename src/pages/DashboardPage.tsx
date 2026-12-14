@@ -2,6 +2,8 @@ import { WidgetDragContext } from '@/contexts/widgetDragState'
 import { useEffect, useMemo, useState } from 'react'
 import {
   AlertTriangle,
+  ArrowDownLeft,
+  ArrowUpRight,
   ChevronRight,
   Plus,
   X,
@@ -401,7 +403,7 @@ export default function DashboardPage() {
             <button className="w-full text-left" onClick={()=>setDetailView('balance')}><span className="text-[11px] tracking-[.14em] uppercase text-muted-foreground">Net worth</span><p className="money text-[32px] leading-none mt-1.5">{loading ? '…' : formatCurrency(stats.totalBalance,currency)}</p>{!loading && stats.scheduledNetWorth !== 0 && <p className="text-xs mt-1.5 text-muted-foreground">{afterScheduledLabel(stats.scheduledNetWorth,currency,formatCurrency)}</p>}</button>
             {/* Only when there is a notice: an empty wrapper still takes its margin (LED-202). */}
             {!loading && stats.excludedCurrencies.length > 0 && <div className="mt-2"><UnratedCurrencyNotice currencies={stats.excludedCurrencies} subject="balances" /></div>}
-            <div className="grid grid-cols-2 gap-2 mt-4">{([{view:'income',label:'↙ In',value:stats.income,upcoming:stats.upcomingIncome,tone:'income'},{view:'expenses',label:'↗ Out',value:stats.expenses,upcoming:stats.upcomingExpenses,tone:'expense'}] as const).map(item=><button key={item.view} className="text-left rounded-lg px-3 py-2.5 min-w-0" style={{background:'var(--'+item.tone+'-container)',color:'var(--'+item.tone+')'}} onClick={()=>setDetailView(item.view)}><span className="text-xs font-medium">{item.label}</span><p className="money text-[15px] mt-1 truncate">{loading?'…':formatCurrency(item.value,currency)}</p>{!loading && item.upcoming > 0 && <p className="text-[11px] mt-0.5 truncate">+ {formatCurrency(item.upcoming,currency)} scheduled</p>}</button>)}</div>
+            <div className="grid grid-cols-2 gap-2 mt-4">{([{view:'income',label:'In',Icon:ArrowDownLeft,value:stats.income,upcoming:stats.upcomingIncome,tone:'income'},{view:'expenses',label:'Out',Icon:ArrowUpRight,value:stats.expenses,upcoming:stats.upcomingExpenses,tone:'expense'}] as const).map(item=><button key={item.view} className="text-left rounded-lg px-3 py-2.5 min-w-0" style={{background:'var(--'+item.tone+'-container)',color:'var(--'+item.tone+')'}} onClick={()=>setDetailView(item.view)}><span className="flex items-center gap-1 text-xs font-medium"><item.Icon className="size-3.5" aria-hidden="true" />{item.label}</span><p className="money text-[15px] mt-1 truncate">{loading?'…':formatCurrency(item.value,currency)}</p>{!loading && item.upcoming > 0 && <p className="text-[11px] mt-0.5 truncate">+ {formatCurrency(item.upcoming,currency)} scheduled</p>}</button>)}</div>
             {!loading && stats.excludedFlowCurrencies.length > 0 && <div className="mt-2"><UnratedCurrencyNotice currencies={stats.excludedFlowCurrencies} subject="income and expenses" /></div>}
           </section>
           <div className="hidden md:grid gap-4 grid-cols-3 col-span-full" style={widgetGridStyle('stats')}>

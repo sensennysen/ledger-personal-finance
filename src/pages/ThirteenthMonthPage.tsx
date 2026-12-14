@@ -20,6 +20,7 @@ import { excludedByCategory, groupByMonth, monthCoverage, monthKey, pd851Checkli
 import { CoverageStrip } from '@/components/thirteenth-month/CoverageStrip'
 import { Pd851Checklist } from '@/components/thirteenth-month/Pd851Checklist'
 import type { Transaction } from '@/types'
+import { CategoryIcon } from '@/components/ui/category-icon'
 
 // --- constants ---
 
@@ -420,7 +421,7 @@ export default function ThirteenthMonthPage() {
                                   {tx.category && (
                                     <>
                                       <span className="text-muted-foreground">–</span>
-                                      <span>{tx.category.icon} {tx.category.name}</span>
+                                      <span className="inline-flex items-center gap-1"><CategoryIcon icon={tx.category.icon} /> {tx.category.name}</span>
                                     </>
                                   )}
                                 </p>

@@ -1,7 +1,7 @@
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Loader2, Tag, X } from 'lucide-react'
+import { CreditCard, Loader2, Tag, X } from 'lucide-react'
 import { useAccounts } from '@/hooks/useAccounts'
 import { useCategories } from '@/hooks/useCategories'
 import { useDescriptionSuggestions } from '@/hooks/useDescriptionSuggestions'
@@ -890,7 +890,7 @@ export function TransactionForm({
             <div className="space-y-2">
               <p className="text-sm leading-none font-medium">Category</p>
               <div className="flex w-full items-center gap-2 rounded-xl border border-input bg-muted/40 py-2 pr-2 pl-2.5 text-sm">
-                <span aria-hidden="true">💳</span>
+                <CreditCard className="size-4 text-muted-foreground" aria-hidden="true" />
                 <span className="font-medium">Card payments</span>
               </div>
             </div>

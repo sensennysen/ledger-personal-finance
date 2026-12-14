@@ -6,6 +6,7 @@ import type { DashboardCashFlowForecast } from '@/hooks/useDashboardData'
 import { DashboardCardHeader } from '@/components/dashboard/DashboardCardHeader'
 import { SkeletonText } from '@/components/ui/skeleton'
 import { UnratedCurrencyNotice } from '@/components/UnratedCurrencyNotice'
+import { CategoryIcon } from '@/components/ui/category-icon'
 
 interface DashboardCashFlowForecastCardProps {
   forecast: DashboardCashFlowForecast
@@ -117,9 +118,7 @@ export function DashboardCashFlowForecastCard({
               <p className="text-[0.625rem] text-muted-foreground uppercase tracking-wider mb-2">Recurring items</p>
               {forecast.forecastItems.slice(0, 4).map((item, index) => (
                 <div key={index} className="flex items-center gap-2 py-1 text-xs">
-                  <span className="w-4 flex justify-center shrink-0 text-[0.8125rem]">
-                    {item.tx.category?.icon ?? <Repeat className="w-3.5 h-3.5 text-muted-foreground" aria-hidden="true" />}
-                  </span>
+                  <CategoryIcon icon={item.tx.category?.icon} fallback={<Repeat className="size-4 text-muted-foreground" />} />
                   <span className="flex-1 truncate text-muted-foreground">{item.tx.description}</span>
                   {item.occurrences > 1 && (
                     <span className="text-[0.625rem] text-muted-foreground/50 shrink-0">x{item.occurrences}</span>

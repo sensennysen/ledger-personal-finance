@@ -5,6 +5,7 @@ import { formatCurrency } from '@/lib/utils'
 import type { Budget } from '@/types'
 import { DashboardCardHeader } from '@/components/dashboard/DashboardCardHeader'
 import { Progress } from '@/components/ui/progress'
+import { CategoryIcon } from '@/components/ui/category-icon'
 
 interface DashboardBudgetProgressCardProps {
   budgets: Budget[]
@@ -54,7 +55,7 @@ export function DashboardBudgetProgressCard({
             <div key={budget.id} className={`space-y-1.5 ${index >= PHONE_LIMIT ? 'max-md:hidden' : ''}`}>
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-1.5 text-[0.8125rem]">
-                  <span>{budget.category?.icon}</span>
+                  <CategoryIcon icon={budget.category?.icon} />
                   <span className="text-foreground/80">{budget.name}</span>
                 </span>
                 <span className="money text-xs" style={{ color: getBudgetAmountColor(over, percentage) }}>

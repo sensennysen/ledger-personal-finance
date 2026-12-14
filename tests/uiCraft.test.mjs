@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-// The unslop pass (LED-334 to LED-343) settled radii, labels, type and motion.
+// The unslop passes (LED-334 to LED-348) settled radii, labels, type and motion.
 // These scans keep the one-off values from coming back.
 const root = fileURLToPath(new URL('../src/', import.meta.url))
 
@@ -42,4 +42,17 @@ test('radii are tokens, not pixel values (LED-334)', () => {
 
 test('transitions name what they move (LED-342)', () => {
   assert.deepEqual(scan(/\btransition-all\b|\bhover:scale-/), [])
+})
+
+test('one ellipsis character, never three dots in UI text (LED-347)', () => {
+  assert.deepEqual(scan(/[A-Za-z]\.\.\.['"<`]/), [])
+})
+
+test('no italic for emphasis, no tight tracking below display sizes (LED-347)', () => {
+  assert.deepEqual(scan(/\bitalic\b/), [])
+  assert.deepEqual(scan(/\btext-(?:xs|sm|base|lg|xl|2xs|meta)\b[^"]*\btracking-(?:tight|tighter|\[-)/), [])
+})
+
+test('row delete buttons are muted until hover (LED-346)', () => {
+  assert.deepEqual(scan(/text-destructive hover:text-destructive/), [])
 })

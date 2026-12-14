@@ -351,15 +351,15 @@ function IncomeExpenseCard({
           <div className="absolute inset-0">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 4, right: 8, left: 0, bottom: 0 }} barGap={2} barCategoryGap="30%">
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+              <CartesianGrid stroke="var(--border)" vertical={false} />
               <XAxis
                 dataKey="month"
-                tick={{ fontSize: 10, fill: 'currentColor', opacity: 0.55 }}
+                tick={{ fontSize: 11, fill: 'var(--muted-foreground)', fontFamily: "'DM Mono', monospace" }}
                 tickLine={false}
                 axisLine={false}
               />
               <YAxis
-                tick={{ fontSize: 10, fill: 'currentColor', opacity: 0.55 }}
+                tick={{ fontSize: 11, fill: 'var(--muted-foreground)', fontFamily: "'DM Mono', monospace" }}
                 tickLine={false}
                 axisLine={false}
                 tickFormatter={abbreviateTick}
@@ -1038,10 +1038,10 @@ export default function ReportsPage() {
               <div className="h-52 md:h-72 xl:h-80">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={netWorthData} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                    <CartesianGrid stroke="var(--border)" vertical={false} />
                     <XAxis
                       dataKey="month"
-                      tick={{ fontSize: 10, fill: 'currentColor', opacity: 0.55 }}
+                      tick={{ fontSize: 11, fill: 'var(--muted-foreground)', fontFamily: "'DM Mono', monospace" }}
                       tickLine={false}
                       axisLine={false}
                       // Below sm every other month, newest last, all of them shown (LED-204); from sm up the chart picks.
@@ -1049,7 +1049,7 @@ export default function ReportsPage() {
                       interval={narrow ? 0 : undefined}
                     />
                     <YAxis
-                      tick={{ fontSize: 10, fill: 'currentColor', opacity: 0.55 }}
+                      tick={{ fontSize: 11, fill: 'var(--muted-foreground)', fontFamily: "'DM Mono', monospace" }}
                       tickLine={false}
                       axisLine={false}
                       tickFormatter={abbreviateTick}

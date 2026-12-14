@@ -68,16 +68,16 @@ export function DashboardCashFlowChart({
           <div className="h-40 sm:h-60 2xl:h-48">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={cashFlowData} margin={{ top: 4, right: 8, left: -8, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+              <CartesianGrid stroke="var(--border)" vertical={false} />
               <XAxis
                 dataKey="label"
-                tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
+                tick={{ fontSize: 11, fill: 'var(--muted-foreground)', fontFamily: "'DM Mono', monospace" }}
                 axisLine={false}
                 tickLine={false}
                 interval={chartPeriod === 'month' ? 4 : 'preserveStartEnd'}
               />
               <YAxis
-                tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
+                tick={{ fontSize: 11, fill: 'var(--muted-foreground)', fontFamily: "'DM Mono', monospace" }}
                 axisLine={false}
                 tickLine={false}
                 tickFormatter={(value) => `${currencySymbol}${abbreviateTick(value)}`}

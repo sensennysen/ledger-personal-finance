@@ -71,3 +71,9 @@ test('dialog titles are sentence case (LED-352)', () => {
 test('a figure that is 20px on phones takes display tracking only from sm: up (LED-353)', () => {
   assert.deepEqual(scan(/text-xl sm:text-figure[^"']*(?<!sm:)\bmoney-display\b/), [])
 })
+
+test('keyframe overlays set no catch-all transition with their duration (LED-354)', () => {
+  // A duration with no transition property applies to every property ("all").
+  const hits = scan(/\bduration-\(/).filter((hit) => /animate-in/.test(hit) && !/\btransition(?:-|\b)/.test(hit))
+  assert.deepEqual(hits, [])
+})

@@ -1,14 +1,6 @@
 <svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(980 110) rotate(90) scale(420 560)">
-      <stop stop-color="#A8B4DE" stop-opacity="0.16" />
-      <stop offset="1" stop-color="#A8B4DE" stop-opacity="0" />
-    </radialGradient>
-  </defs>
-
-  <!-- Page and a soft accent glow: the dark theme's tokens (src/index.css .dark) -->
+  <!-- Page: the dark theme's background token (src/index.css .dark) -->
   <rect width="1200" height="630" fill="#131218" />
-  <rect width="1200" height="630" fill="url(#glow)" />
 
   <!-- The Ledger mark (src/components/brand/LedgerMark.tsx), 377 -> 168 -->
   <g transform="translate(84 92) scale(0.4456)">
@@ -16,13 +8,13 @@
     <circle cx="300" cy="260.5" r="24.3" fill="#A8B4DE" />
   </g>
 
-  <text x="112" y="360" fill="#E6E4EA" font-family="Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="88" font-weight="700" letter-spacing="-1.5">Ledger</text>
+  <text x="112" y="360" fill="#E6E4EA" font-family="Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="88" font-weight="600" letter-spacing="-1.5">Ledger</text>
   <text x="114" y="416" fill="#A9A7B1" font-family="Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="30">Personal finance you can host yourself.</text>
-  <text x="114" y="530" fill="#A8B4DE" font-family="'DM Mono', 'Fira Mono', Menlo, monospace" font-size="22" letter-spacing="3">ACCOUNTS · BUDGETS · ACTIVITY</text>
+  <text x="114" y="530" fill="#A8B4DE" font-family="'DM Mono', 'Fira Mono', Menlo, monospace" font-size="22">Accounts · Budgets · Activity</text>
 
   <!-- A Home card, drawn schematically: no real data -->
   <rect x="700" y="120" width="404" height="390" rx="24" fill="#26252E" stroke="#3A3944" stroke-width="2" />
-  <text x="736" y="172" fill="#A9A7B1" font-family="'DM Mono', 'Fira Mono', Menlo, monospace" font-size="16" letter-spacing="2">NET WORTH</text>
+  <text x="736" y="172" fill="#A9A7B1" font-family="'DM Mono', 'Fira Mono', Menlo, monospace" font-size="16">Net worth</text>
   <text x="734" y="228" fill="#E6E4EA" font-family="'DM Mono', 'Fira Mono', Menlo, monospace" font-size="44" letter-spacing="-1">$24,860.00</text>
   <path d="M736 318 L786 298 L836 306 L886 276 L936 286 L986 254 L1036 262 L1068 240" stroke="#A8B4DE" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
   <path d="M736 318 L786 298 L836 306 L886 276 L936 286 L986 254 L1036 262 L1068 240 L1068 340 L736 340 Z" fill="#A8B4DE" fill-opacity="0.10" />

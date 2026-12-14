@@ -73,7 +73,7 @@ export function BudgetTable({
                         {budget.name}
                       </button>
                       <div className="mt-0.5 flex flex-wrap gap-1">
-                        <Badge variant="outline" className="text-xs">{periodLabel(budget.period)}</Badge>
+                        {budget.period !== 'monthly' && <span className="text-xs text-muted-foreground">{periodLabel(budget.period)}</span>}
                         {budget.subcategory && <Badge variant="secondary" className="text-xs">{budget.subcategory.name}</Badge>}
                         {rolloverActive && (
                           <Badge variant="outline" className="gap-0.5 border-transfer/40 text-xs text-transfer">

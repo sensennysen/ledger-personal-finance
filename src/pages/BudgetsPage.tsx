@@ -1132,7 +1132,7 @@ function SavingsGoalCard({
               <Pencil className="w-3 h-3" />
             </Button>
             <AlertDialog>
-              <AlertDialogTrigger render={<Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive" />}>
+              <AlertDialogTrigger render={<Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive" />}>
                 <Trash2 className="w-3 h-3" />
               </AlertDialogTrigger>
               <AlertDialogContent>
@@ -1507,7 +1507,7 @@ export default function BudgetsPage() {
                         <div>
                           <CardTitle className="text-base">{budget.name}</CardTitle>
                           <div className="flex gap-1 mt-0.5 flex-wrap">
-                            <Badge variant="outline" className="text-xs">{BUDGET_PERIOD_LABELS[budget.period]}</Badge>
+                            {budget.period !== 'monthly' && <span className="text-xs text-muted-foreground">{BUDGET_PERIOD_LABELS[budget.period]}</span>}
                             {budget.category && (
                               <Badge variant="secondary" className="text-xs">
                                 {budget.category.name}{budget.subcategory ? ` · ${budget.subcategory.name}` : ''}

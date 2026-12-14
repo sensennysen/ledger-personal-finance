@@ -483,7 +483,7 @@ function SubcategoryPanel({
                     <Pencil className="w-3 h-3" />
                   </Button>
                   <AlertDialog>
-                    <AlertDialogTrigger render={<Button variant="ghost" size="icon" className="h-6 w-6 shrink-0 text-destructive hover:text-destructive" />}>
+                    <AlertDialogTrigger render={<Button variant="ghost" size="icon" className="h-6 w-6 shrink-0 text-muted-foreground hover:text-destructive" />}>
                       <Trash2 className="w-3 h-3" />
                     </AlertDialogTrigger>
                     <AlertDialogContent>
@@ -946,12 +946,10 @@ export default function CategoriesPage() {
             </div>
             <div className="min-w-0 flex-1 flex flex-col items-start">
               <p className="font-medium text-sm truncate max-w-full">{cat.name}</p>
-              <div className="flex flex-wrap items-center gap-1">
-                <Badge variant="outline" className="text-xs">
-                  {cat.type === 'both' ? 'Income & expense' : cat.type === 'expense' ? 'Expense' : 'Income'}
-                </Badge>
-                {cat.is_default && <Badge variant="secondary" className="text-xs">Default</Badge>}
-              </div>
+              <p className="text-xs text-muted-foreground">
+                {cat.type === 'both' ? 'Income & expense' : cat.type === 'expense' ? 'Expense' : 'Income'}
+                {cat.is_default && ' · Default'}
+              </p>
               <p className="mt-0.5 text-xs text-muted-foreground md:hidden">
                 {row
                   ? `${subCount} ${subCount === 1 ? 'sub' : 'subs'} · ${txCountLabel}${share === null ? '' : ` · ${share}% of ${side === 'income' ? 'income' : 'spend'}`}`
@@ -975,7 +973,7 @@ export default function CategoriesPage() {
               <Pencil className="w-3 h-3" />
             </Button>
             <AlertDialog>
-              <AlertDialogTrigger render={<Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive" aria-label={`Delete ${cat.name}`} />}>
+              <AlertDialogTrigger render={<Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive" aria-label={`Delete ${cat.name}`} />}>
                 <Trash2 className="w-3 h-3" />
               </AlertDialogTrigger>
               <AlertDialogContent>
@@ -1258,7 +1256,7 @@ export default function CategoriesPage() {
                       <Badge variant="secondary" className="text-xs ml-auto">p{rule.priority}</Badge>
                     </div>
                     <AlertDialog>
-                      <AlertDialogTrigger render={<Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive shrink-0" />}>
+                      <AlertDialogTrigger render={<Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive shrink-0" />}>
                         <Trash2 className="w-3 h-3" />
                       </AlertDialogTrigger>
                       <AlertDialogContent>

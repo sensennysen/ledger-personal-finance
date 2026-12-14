@@ -43,7 +43,7 @@ export function BudgetSummaryTiles({
         <Tile
           label="Over budget"
           value={String(summary.overCount)}
-          className="border-gold"
+          className={over ? 'border-gold' : undefined}
           valueClassName={over ? 'text-expense' : ''}
         >
           {over ? overNames : 'nothing over'}

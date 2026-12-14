@@ -571,7 +571,7 @@ function CategoryPane({
         <p className="text-xs font-medium text-muted-foreground">
           {side === 'income' ? 'Income' : 'Spend'} this cycle · {cycleLabel}
         </p>
-        <p className="mt-1 text-2xl font-medium tabular-nums">
+        <p className="mt-1 text-figure money money-display font-medium">
           {row ? formatCurrency(row.spend[side], currency) : '—'}
         </p>
         <p className="text-xs text-muted-foreground">

@@ -686,7 +686,7 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
                   ].map((stat) => (
                     <div key={stat.label} className="bg-popover px-3 py-2.5">
                       <p className="text-xs font-medium text-muted-foreground">{stat.label}</p>
-                      <p className={cn('text-xl font-semibold tabular-nums mt-0.5', stat.tone)}>{stat.value}</p>
+                      <p className={cn('money text-xl font-medium mt-0.5', stat.tone)}>{stat.value}</p>
                     </div>
                   ))}
                 </div>

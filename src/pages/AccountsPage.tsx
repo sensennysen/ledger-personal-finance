@@ -878,7 +878,7 @@ export default function AccountsPage() {
                 )}
               >
                 <p className="text-xs text-muted-foreground">{label}</p>
-                <p className="mt-1 text-lg sm:text-xl"><SkeletonText className="w-28" /></p>
+                <p className="mt-1 text-xl sm:text-figure"><SkeletonText className="w-28" /></p>
               </div>
             ))}
           </div>
@@ -982,17 +982,17 @@ export default function AccountsPage() {
           <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-border bg-card lg:grid-cols-[1fr_1fr_1fr_1.6fr]">
             <div className="border-b border-r border-border/60 p-4 lg:border-b-0">
               <p className="text-xs text-muted-foreground">Assets</p>
-              <p className="money mt-1 whitespace-nowrap text-lg font-medium tracking-[-0.03em] sm:text-xl">{formatCurrency(overview.totals.assets, defaultCurrency)}</p>
+              <p className="mt-1 whitespace-nowrap text-xl sm:text-figure money money-display font-medium">{formatCurrency(overview.totals.assets, defaultCurrency)}</p>
             </div>
             <div className="border-b border-border/60 p-4 lg:border-b-0 lg:border-r">
               <p className="text-xs text-muted-foreground">Liabilities</p>
-              <p className="money mt-1 whitespace-nowrap text-lg font-medium tracking-[-0.03em] sm:text-xl">
+              <p className="mt-1 whitespace-nowrap text-xl sm:text-figure money money-display font-medium">
                 {overview.totals.liabilities > 0 ? '−' : ''}{formatCurrency(overview.totals.liabilities, defaultCurrency)}
               </p>
             </div>
             <div className="col-span-2 border-b border-border/60 p-4 lg:col-span-1 lg:border-b-0 lg:border-r">
               <p className="text-xs text-muted-foreground">Net worth</p>
-              <p className="money mt-1 whitespace-nowrap text-lg font-medium tracking-[-0.03em] sm:text-xl">{formatCurrency(overview.totals.netWorth, defaultCurrency)}</p>
+              <p className="mt-1 whitespace-nowrap text-xl sm:text-figure money money-display font-medium">{formatCurrency(overview.totals.netWorth, defaultCurrency)}</p>
             </div>
             <div className="col-span-2 p-4 lg:col-span-1">
               <p className="text-xs text-muted-foreground">Coming up</p>

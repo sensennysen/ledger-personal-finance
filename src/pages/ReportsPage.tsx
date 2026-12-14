@@ -282,7 +282,7 @@ function StatCard({
           {loading ? (
             <Skeleton className="h-7 w-28" />
           ) : (
-            <p className="text-lg sm:text-2xl font-medium tracking-tight wrap-break-word" style={{ color }}>
+            <p className="text-xl sm:text-figure money money-display font-medium wrap-break-word" style={{ color }}>
               {value}
             </p>
           )}

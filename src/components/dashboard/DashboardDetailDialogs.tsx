@@ -92,7 +92,7 @@ function TransactionListDialog({
             <DashboardSummaryValueRow
               label={totalLabel}
               value={
-                <span className="money text-base font-bold" style={{ color: totalColor }}>
+                <span className="money text-base font-medium" style={{ color: totalColor }}>
                   {formatCurrency(totalValue, transactions[0]?.currency ?? 'USD')}
                 </span>
               }
@@ -138,8 +138,8 @@ export function DashboardDetailDialogs({
                       <AccountIcon className="w-4 h-4" style={{ color: ink(account.color) }} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-[0.8125rem] font-medium truncate">{account.name}</p>
-                      <p className="text-[0.6875rem] text-muted-foreground capitalize">{account.type.replace('_', ' ')}</p>
+                      <p className="text-meta font-medium truncate">{account.name}</p>
+                      <p className="text-2xs text-muted-foreground capitalize">{account.type.replace('_', ' ')}</p>
                     </div>
                     <p className="money text-sm font-semibold shrink-0" style={{ color: contribution >= 0 ? INCOME : EXPENSE }}>
                       {formatCurrency(contribution, account.currency)}
@@ -168,7 +168,7 @@ export function DashboardDetailDialogs({
               )}
               <DashboardSummaryValueRow
                 label="Net"
-                value={<span className="money text-base font-bold balance-gradient">{formatCurrency(stats.totalBalance, currency)}</span>}
+                value={<span className="money text-base font-medium">{formatCurrency(stats.totalBalance, currency)}</span>}
               />
               {stats.scheduledNetWorth !== 0 && (
                 <p className="text-right text-xs text-muted-foreground">{afterScheduledLabel(stats.scheduledNetWorth, currency, formatCurrency)}</p>
@@ -218,8 +218,8 @@ export function DashboardDetailDialogs({
                   <div key={index} className="rounded-lg border border-border/50 px-3 py-3 bg-muted/20 space-y-2">
                     <div className="flex items-center gap-2">
                       <span className="text-lg">{categoryBreakdown.icon}</span>
-                      <span className="flex-1 text-[0.8125rem] font-medium">{categoryBreakdown.name}</span>
-                      <span className="money text-[0.8125rem] font-semibold shrink-0" style={{ color: ink(categoryBreakdown.color) }}>
+                      <span className="flex-1 text-meta font-medium">{categoryBreakdown.name}</span>
+                      <span className="money text-meta font-semibold shrink-0" style={{ color: ink(categoryBreakdown.color) }}>
                         {formatCurrency(categoryBreakdown.amount, currency)}
                       </span>
                     </div>
@@ -229,7 +229,7 @@ export function DashboardDetailDialogs({
                         style={{ width: `${categoryBreakdown.percentage}%`, backgroundColor: ink(categoryBreakdown.color) }}
                       />
                     </div>
-                    <p className="text-[0.6875rem] text-muted-foreground">
+                    <p className="text-2xs text-muted-foreground">
                       {categoryBreakdown.percentage.toFixed(1)}% of total - {categoryBreakdown.transactions.length} transaction{categoryBreakdown.transactions.length !== 1 ? 's' : ''}
                     </p>
                     {categoryBreakdown.transactions.length > 0 && (

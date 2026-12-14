@@ -42,7 +42,7 @@ export default function CookiesStoragePage() {
                       {row.keys.map((key, i) => (
                         <span key={key}>
                           {i > 0 && ', '}
-                          <code className="break-all rounded bg-muted px-1 py-0.5 text-[0.75rem] text-foreground">{key}</code>
+                          <code className="break-all rounded bg-muted px-1 py-0.5 text-xs text-foreground">{key}</code>
                         </span>
                       ))}{' '}
                       in{' '}

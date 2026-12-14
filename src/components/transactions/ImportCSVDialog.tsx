@@ -909,7 +909,7 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
                                     <span className={cn('truncate', reason && 'line-through text-muted-foreground')}>{row.description}</span>
                                   )}
                                   {match && (
-                                    <Badge variant="secondary" className="text-[10px] shrink-0">already in Ledger</Badge>
+                                    <Badge variant="secondary" className="text-2xs shrink-0">already in Ledger</Badge>
                                   )}
                                 </span>
                                 {match && (
@@ -950,7 +950,7 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
                                           ) : category ? (
                                             <span className="inline-flex items-center gap-1.5 min-w-0">
                                               <span className="truncate">{category.name}</span>
-                                              {auto && <span className="text-[10px] text-muted-foreground">auto</span>}
+                                              {auto && <span className="text-2xs text-muted-foreground">auto</span>}
                                             </span>
                                           ) : suggestTransfer && candidates.length > 0 ? (
                                             'Make a transfer?'

@@ -58,10 +58,10 @@ function SubcategoryRows({ slice, currency }: { slice: CategorySlice; currency: 
     <div className="flex flex-col gap-1.5 pl-5 border-l border-border/60 ml-1">
       {slice.subcategories.map((sub) => (
         <div key={sub.key} className="grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)_auto_2.5rem] items-center gap-3">
-          <span className="text-[0.6875rem] text-muted-foreground truncate">{sub.name}</span>
+          <span className="text-2xs text-muted-foreground truncate">{sub.name}</span>
           <Meter value={sub.amount} max={max} color={slice.color} thin />
-          <span className="text-[0.6875rem] tabular-nums text-muted-foreground">{formatCurrency(sub.amount, currency)}</span>
-          <span className="text-[0.6875rem] tabular-nums text-muted-foreground text-right">{formatShare(sub.share)}</span>
+          <span className="text-2xs tabular-nums text-muted-foreground">{formatCurrency(sub.amount, currency)}</span>
+          <span className="text-2xs tabular-nums text-muted-foreground text-right">{formatShare(sub.share)}</span>
         </div>
       ))}
     </div>
@@ -101,9 +101,9 @@ function OtherRow({ other, max, currency }: { other: OtherSlice; max: number; cu
             <div key={slice.key} className="flex items-center justify-between gap-2 min-w-0">
               <span className="flex items-center gap-1.5 min-w-0">
                 <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: slice.color }} />
-                <span className="text-[0.6875rem] text-muted-foreground truncate">{slice.name}</span>
+                <span className="text-2xs text-muted-foreground truncate">{slice.name}</span>
               </span>
-              <span className="text-[0.6875rem] tabular-nums shrink-0">{formatCurrency(slice.amount, currency)}</span>
+              <span className="text-2xs tabular-nums shrink-0">{formatCurrency(slice.amount, currency)}</span>
             </div>
           ))}
           {more && !showAll && (
@@ -112,8 +112,8 @@ function OtherRow({ other, max, currency }: { other: OtherSlice; max: number; cu
               onClick={() => setShowAll(true)}
               className={cn('flex items-center justify-between gap-2 rounded text-left hover:text-foreground', FOCUS_RING)}
             >
-              <span className="text-[0.6875rem] text-muted-foreground underline underline-offset-2">{more.count} more</span>
-              <span className="text-[0.6875rem] tabular-nums">{formatCurrency(more.amount, currency)}</span>
+              <span className="text-2xs text-muted-foreground underline underline-offset-2">{more.count} more</span>
+              <span className="text-2xs tabular-nums">{formatCurrency(more.amount, currency)}</span>
             </button>
           )}
         </div>
@@ -302,7 +302,7 @@ export function CategoryBreakdownCard({
           )}
           <div className="flex items-center justify-between border-t border-border/60 pt-3">
             <span className="text-xs font-medium text-muted-foreground">Total expenses</span>
-            <span className="text-[0.8125rem] font-bold tabular-nums">{formatCurrency(total, currency)}</span>
+            <span className="text-meta font-medium tabular-nums">{formatCurrency(total, currency)}</span>
           </div>
         </>
       )}

@@ -669,7 +669,7 @@ export default function TransactionsPage() {
               <SlidersHorizontal className="h-4 w-4" />
               Filter
               {activeFilterCount > 0 && (
-                <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[0.625rem] text-primary-foreground">
+                <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-2xs text-primary-foreground">
                   {activeFilterCount}
                 </span>
               )}
@@ -714,7 +714,7 @@ export default function TransactionsPage() {
                 >
                   <div className="flex flex-col min-w-0">
                     <span className="text-xs font-medium truncate max-w-30">{tmpl.name}</span>
-                    <span className={`text-[0.6875rem] ${TRANSACTION_TYPE_COLOR[tmpl.values.type]}`}>
+                    <span className={`text-2xs ${TRANSACTION_TYPE_COLOR[tmpl.values.type]}`}>
                       {tmpl.values.type === 'income' ? '+' : tmpl.values.type === 'expense' ? MINUS : ''}
                       {formatCurrency(tmpl.values.amount, tmpl.values.currency)}
                     </span>
@@ -748,7 +748,7 @@ export default function TransactionsPage() {
               <span>{prefs.txView === 'grouped' ? 'Grouped' : 'Flat'}</span>
             </Button>
             <span
-              className="inline-flex items-center gap-1 text-[0.625rem] text-muted-foreground border border-border rounded px-1.5 py-0.5 select-none"
+              className="inline-flex items-center gap-1 text-2xs text-muted-foreground border border-border rounded px-1.5 py-0.5 select-none"
               title="Keyboard shortcuts: N = new transaction"
             >
               <Keyboard className="w-2.5 h-2.5" />N

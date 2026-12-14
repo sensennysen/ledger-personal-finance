@@ -102,7 +102,7 @@ export function DashboardAttentionCard({
         {payment && onPay && (
           <Button
             variant="secondary"
-            className="h-9 shrink-0 px-4 text-[0.8125rem]"
+            className="h-9 shrink-0 px-4 text-meta"
             aria-label={`Pay now: ${title}`}
             onClick={() => onPay(payment)}
           >
@@ -133,7 +133,7 @@ export function DashboardAttentionCard({
     >
       <div className="flex items-center justify-between gap-3 px-4 pt-3.5 pb-1.5">
         <div className="min-w-0">
-          <h2 className="text-[0.9375rem] font-semibold">
+          <h2 className="text-base font-semibold">
             Needs attention
             {!showSkeleton && <span className="font-medium text-muted-foreground"> · {count}</span>}
           </h2>
@@ -144,7 +144,7 @@ export function DashboardAttentionCard({
             type="button"
             aria-expanded={expanded}
             onClick={() => setExpanded((open) => !open)}
-            className="-mr-2 h-10 shrink-0 rounded-full px-2 text-[0.8125rem] font-medium text-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+            className="-mr-2 h-10 shrink-0 rounded-full px-2 text-meta font-medium text-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
           >
             {expanded ? 'Show less' : `${billRows.length} bills`}
           </button>

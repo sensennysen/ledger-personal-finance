@@ -44,7 +44,7 @@ export function DashboardCashFlowForecastCard({
                 {index === 1 && <ArrowRight className="w-4 h-4 text-muted-foreground/40 shrink-0" />}
                 <div className="flex-1 rounded-lg bg-muted/40 border border-border/40 px-3 py-2.5 text-center">
                   <p className="text-xs text-muted-foreground mb-1">{label}</p>
-                  <p className="text-[0.9375rem]"><SkeletonText className="w-20" /></p>
+                  <p className="text-base"><SkeletonText className="w-20" /></p>
                 </div>
               </div>
             ))}
@@ -68,13 +68,13 @@ export function DashboardCashFlowForecastCard({
           <div className="flex items-center justify-between gap-2">
             <div className="flex-1 rounded-lg bg-muted/40 border border-border/40 px-3 py-2.5 text-center">
               <p className="text-xs text-muted-foreground mb-1">Current</p>
-              <p className="money text-[0.9375rem] font-bold balance-gradient">{formatCurrency(currentBalance, currency)}</p>
+              <p className="money text-base font-medium">{formatCurrency(currentBalance, currency)}</p>
             </div>
             <ArrowRight className="w-4 h-4 text-muted-foreground/40 shrink-0" />
             <div className="flex-1 rounded-lg bg-muted/40 border border-border/40 px-3 py-2.5 text-center">
               <p className="text-xs text-muted-foreground mb-1">Projected</p>
               <p
-                className="money text-[0.9375rem] font-bold"
+                className="money text-base font-medium"
                 style={{ color: forecast.projectedBalance >= currentBalance ? INCOME : EXPENSE }}
               >
                 {formatCurrency(forecast.projectedBalance, currency)}
@@ -121,7 +121,7 @@ export function DashboardCashFlowForecastCard({
                   <CategoryIcon icon={item.tx.category?.icon} fallback={<Repeat className="size-4 text-muted-foreground" />} />
                   <span className="flex-1 truncate text-muted-foreground">{item.tx.description}</span>
                   {item.occurrences > 1 && (
-                    <span className="text-[0.625rem] text-muted-foreground/50 shrink-0">x{item.occurrences}</span>
+                    <span className="text-2xs text-muted-foreground/50 shrink-0">x{item.occurrences}</span>
                   )}
                   <span
                     className="money font-medium shrink-0"

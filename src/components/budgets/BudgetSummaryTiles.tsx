@@ -51,7 +51,7 @@ export function BudgetSummaryTiles({
       </div>
       <div className="rounded-xl border border-border bg-card p-4 sm:hidden">
         <p className="text-xs font-medium text-muted-foreground">Remaining this cycle</p>
-        <p className={cn('mt-1 text-3xl font-bold tabular-nums', remainingTone)}>
+        <p className={cn('mt-1 text-3xl font-medium tabular-nums', remainingTone)}>
           {formatCurrency(summary.remaining, currency)}
         </p>
         <p className="mt-1 text-xs text-muted-foreground">
@@ -90,7 +90,7 @@ function Tile({
   return (
     <div className={cn('min-w-0 rounded-xl border border-border bg-card p-4', className)}>
       <p className="text-xs font-medium text-muted-foreground">{label}</p>
-      <p className={cn('mt-1 truncate text-2xl font-bold tabular-nums', valueClassName)}>{value}</p>
+      <p className={cn('mt-1 truncate text-2xl font-medium tabular-nums', valueClassName)}>{value}</p>
       <p className="mt-1 truncate text-xs text-muted-foreground">{children}</p>
     </div>
   )

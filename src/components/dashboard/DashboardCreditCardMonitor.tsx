@@ -34,7 +34,7 @@ export function DashboardCreditCardMonitor({
       />
       {/* Phones (M-08): a short title and the count. */}
       <div className="mb-1 flex items-baseline justify-between gap-3 md:hidden">
-        <h3 className="text-[0.9375rem] font-semibold">Credit cards</h3>
+        <h3 className="text-base font-semibold">Credit cards</h3>
         <span className="text-xs text-muted-foreground">
           {creditCards.length} {creditCards.length === 1 ? 'card' : 'cards'}
         </span>
@@ -80,7 +80,7 @@ export function DashboardCreditCardMonitor({
               </p>
             )}
             {card.acc.last_payment_date && card.acc.last_payment_amount != null && (
-              <p className="text-[0.6875rem] text-muted-foreground max-md:hidden">
+              <p className="text-2xs text-muted-foreground max-md:hidden">
                 Last payment: {formatCurrency(card.acc.last_payment_amount, card.acc.currency)} on {card.acc.last_payment_date}
               </p>
             )}

@@ -282,7 +282,7 @@ function StatCard({
           {loading ? (
             <Skeleton className="h-7 w-28" />
           ) : (
-            <p className="text-lg sm:text-2xl font-bold tracking-tight wrap-break-word" style={{ color }}>
+            <p className="text-lg sm:text-2xl font-medium tracking-tight wrap-break-word" style={{ color }}>
               {value}
             </p>
           )}
@@ -290,10 +290,10 @@ function StatCard({
             <div key={i} className="flex h-4 items-center mt-1"><Skeleton className="h-3 w-24" /></div>
           ))}
           {sub && !loading && (
-            <p className="text-[0.6875rem] text-muted-foreground mt-1 wrap-break-word">{sub}</p>
+            <p className="text-2xs text-muted-foreground mt-1 wrap-break-word">{sub}</p>
           )}
           {comparison && !loading && (
-            <p className="text-[0.6875rem] font-medium tabular-nums mt-1 wrap-break-word" style={{ color: comparison.color }}>
+            <p className="text-2xs font-medium tabular-nums mt-1 wrap-break-word" style={{ color: comparison.color }}>
               {comparison.text}
             </p>
           )}
@@ -647,7 +647,7 @@ export default function ReportsPage() {
           <th
             key={c.key}
             className={cn(
-              'px-2 py-2.5 first:pl-4 last:pr-4 text-[0.6875rem] font-medium text-muted-foreground tracking-wide',
+              'px-2 py-2.5 first:pl-4 last:pr-4 text-2xs font-medium text-muted-foreground tracking-wide',
               RIGHT_ALIGNED.has(c.key) ? 'text-right' : 'text-left',
             )}
           >
@@ -814,7 +814,7 @@ export default function ReportsPage() {
               ))}
             </div>
           ) : activeAccounts.length === 0 ? (
-            <p className="text-[0.8125rem] text-muted-foreground text-center py-4">No accounts</p>
+            <p className="text-meta text-muted-foreground text-center py-4">No accounts</p>
           ) : (
             <div className="flex flex-col gap-1">
               {activeAccounts.map((acc) => (
@@ -827,13 +827,13 @@ export default function ReportsPage() {
                       className="w-2 h-2 rounded-full shrink-0"
                       style={{ background: ink(acc.color) }}
                     />
-                    <span className="text-[0.8125rem] font-medium truncate">{acc.name}</span>
-                    <Badge variant="outline" className="text-[0.625rem] capitalize shrink-0 px-1.5 py-0">
+                    <span className="text-meta font-medium truncate">{acc.name}</span>
+                    <Badge variant="outline" className="text-2xs capitalize shrink-0 px-1.5 py-0">
                       {acc.type.replace('_', ' ')}
                     </Badge>
                   </div>
                   <span
-                    className="text-[0.8125rem] font-semibold tabular-nums shrink-0"
+                    className="text-meta font-semibold tabular-nums shrink-0"
                     style={{ color: acc.balance < 0 ? EXPENSE : 'inherit' }}
                   >
                     {formatCurrency(acc.balance, acc.currency)}
@@ -843,7 +843,7 @@ export default function ReportsPage() {
               <Separator className="my-1" />
               <div className="flex items-center justify-between px-3 py-1.5">
                 <span className="text-xs font-medium text-muted-foreground">Net</span>
-                <span className="text-[0.8125rem] font-bold tabular-nums" style={{ color: 'var(--foreground)' }}>
+                <span className="text-meta font-medium tabular-nums" style={{ color: 'var(--foreground)' }}>
                   {formatCurrency(totalBalance, currency)}
                 </span>
               </div>
@@ -870,7 +870,7 @@ export default function ReportsPage() {
             Transactions
           </p>
           <div className="flex items-center gap-3">
-            <span className="text-[0.6875rem] text-muted-foreground tabular-nums">
+            <span className="text-2xs text-muted-foreground tabular-nums">
               {filtered.length} record{filtered.length !== 1 ? 's' : ''}
             </span>
             <DropdownMenu>
@@ -898,7 +898,7 @@ export default function ReportsPage() {
         </div>
 
         {loading ? (
-          <table className="w-full text-[0.8125rem]" aria-hidden>
+          <table className="w-full text-meta" aria-hidden>
             {tableHead}
             <tbody>
               {[1, 2, 3, 4, 5].map((i) => (
@@ -929,7 +929,7 @@ export default function ReportsPage() {
           />
         ) : (
           <ScrollArea className="max-h-120" horizontal>
-            <table className="w-full min-w-max text-[0.8125rem]">
+            <table className="w-full min-w-max text-meta">
               {tableHead}
               <tbody>
                 {sortedTransactions.map((t, i) => {
@@ -943,7 +943,7 @@ export default function ReportsPage() {
                         return (
                           <td key={key} className="px-2 py-3 first:pl-4 last:pr-4 text-muted-foreground whitespace-nowrap">
                             {formatDate(t.date)}
-                            {!countsYet(t.date, today) && <span className="block text-[0.6875rem]">Scheduled</span>}
+                            {!countsYet(t.date, today) && <span className="block text-2xs">Scheduled</span>}
                           </td>
                         )
                       case 'description':
@@ -952,7 +952,7 @@ export default function ReportsPage() {
                             <div className="flex flex-col gap-0.5">
                               <span className="font-medium truncate">{t.description}</span>
                               {!visibleColumns.has('category') && (
-                                <span className="text-[0.6875rem] text-muted-foreground">
+                                <span className="text-2xs text-muted-foreground">
                                   {t.category?.name ?? '—'}
                                 </span>
                               )}
@@ -978,7 +978,7 @@ export default function ReportsPage() {
                           <td key={key} className="px-2 py-3 first:pl-4 last:pr-4 text-muted-foreground">
                             {t.account?.name ?? '—'}
                             {t.type === 'transfer' && t.to_account && (
-                              <span className="text-[0.6875rem]"> → {t.to_account.name}</span>
+                              <span className="text-2xs"> → {t.to_account.name}</span>
                             )}
                           </td>
                         )
@@ -1096,7 +1096,7 @@ export default function ReportsPage() {
                 <Store className="w-3.5 h-3.5" style={{ color: EXPENSE }} />
                 <p className="text-xs font-medium text-muted-foreground">Spending by merchant</p>
               </div>
-              <span className="text-[0.6875rem] text-muted-foreground">{rangeLabel}</span>
+              <span className="text-2xs text-muted-foreground">{rangeLabel}</span>
             </div>
             {loading ? (
               <div className="flex flex-col gap-2.5" aria-hidden>
@@ -1104,7 +1104,7 @@ export default function ReportsPage() {
                   <div key={i} className="flex flex-col gap-1">
                     <div className="flex h-4 items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <span className="text-[0.6875rem] tabular-nums text-muted-foreground w-4 text-right shrink-0">{i}</span>
+                        <span className="text-2xs tabular-nums text-muted-foreground w-4 text-right shrink-0">{i}</span>
                         <Skeleton className="h-3 w-28" />
                       </div>
                       <Skeleton className="h-3 w-14" />
@@ -1121,9 +1121,9 @@ export default function ReportsPage() {
                   <div key={merchant.displayName + i} className="flex flex-col gap-1">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <span className="text-[0.6875rem] tabular-nums text-muted-foreground w-4 text-right shrink-0">{i + 1}</span>
+                        <span className="text-2xs tabular-nums text-muted-foreground w-4 text-right shrink-0">{i + 1}</span>
                         <span className="text-xs font-medium truncate">{merchant.displayName}</span>
-                        <span className="text-[0.625rem] text-muted-foreground shrink-0 ml-0.5">{merchant.count}×</span>
+                        <span className="text-2xs text-muted-foreground shrink-0 ml-0.5">{merchant.count}×</span>
                       </div>
                       <span className="text-xs tabular-nums shrink-0" style={{ color: EXPENSE }}>
                         {formatCurrency(merchant.amount, currency)}

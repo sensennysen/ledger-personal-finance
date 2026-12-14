@@ -102,12 +102,12 @@ export function OverspendingCard({ categories, month, report }: OverspendingCard
                     </span>
                   </span>
                 </span>
-                <span className="text-sm font-bold tabular-nums text-warning text-right">
+                <span className="text-sm font-medium tabular-nums text-warning text-right">
                   {formatCurrency(row.over, row.currency)}
                 </span>
                 <span
                   className={cn(
-                    'hidden sm:block w-24 justify-self-end text-center rounded-full px-2.5 py-0.5 text-[0.6875rem] font-bold',
+                    'hidden sm:block w-24 justify-self-end text-center rounded-full px-2.5 py-0.5 text-2xs font-semibold',
                     row.streak > 1 && !spendWindow ? 'bg-destructive/10 text-destructive' : 'bg-muted text-muted-foreground',
                   )}
                 >
@@ -118,7 +118,7 @@ export function OverspendingCard({ categories, month, report }: OverspendingCard
           })}
           <div className="flex items-baseline justify-between border-t pt-3 mt-1">
             <span className="text-sm font-medium">Total over</span>
-            <span className="text-base font-bold tabular-nums text-warning">
+            <span className="text-base font-medium tabular-nums text-warning">
               {formatCurrency(converted.over, currency)}
             </span>
           </div>

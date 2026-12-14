@@ -111,7 +111,7 @@ export function TopBar({
               tabIndex={index === tabStop ? 0 : -1}
               title={locked ? `${tab.label} (finish setup to unlock)` : tab.label}
               className={cn(
-                'flex h-10 items-center gap-2 rounded-full px-3 xl:px-4 text-[0.8125rem] font-medium transition-colors press-scale focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring',
+                'flex h-10 items-center gap-2 rounded-full px-3 xl:px-4 text-meta font-medium transition-colors press-scale focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring',
                 locked
                   ? 'text-muted-foreground hover:text-foreground hover:bg-foreground/4'
                   : active
@@ -142,11 +142,11 @@ export function TopBar({
         type="button"
         onClick={onSearch}
         aria-label="Search"
-        className="flex h-10 w-10 xl:w-60 items-center justify-center xl:justify-start gap-2.5 rounded-full border border-border bg-background xl:px-3.5 text-[0.8125rem] text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+        className="flex h-10 w-10 xl:w-60 items-center justify-center xl:justify-start gap-2.5 rounded-full border border-border bg-background xl:px-3.5 text-meta text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
       >
         <Search className="size-4" />
         <span className="hidden xl:block flex-1 text-left">Search…</span>
-        <kbd className="hidden xl:block rounded-md bg-muted px-1.5 py-0.5 text-[0.6875rem] font-semibold">
+        <kbd className="hidden xl:block rounded-md bg-muted px-1.5 py-0.5 text-2xs font-semibold">
           ⌘K
         </kbd>
       </button>
@@ -187,9 +187,9 @@ export function TopBar({
       <div className="flex items-center justify-between gap-3 h-14 pl-4 pr-2">
         <div className="min-w-0">
           {titleIsHeading ? (
-            <h1 className="text-[22px] font-medium tracking-[-0.01em] truncate">{mobileTitle}</h1>
+            <h1 className="text-xl font-medium tracking-[-0.01em] truncate">{mobileTitle}</h1>
           ) : (
-            <p className="text-[22px] font-medium tracking-[-0.01em] truncate">{mobileTitle}</p>
+            <p className="text-xl font-medium tracking-[-0.01em] truncate">{mobileTitle}</p>
           )}
         </div>
         <div className="flex items-center">

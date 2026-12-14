@@ -31,7 +31,7 @@ const DESTINATIONS: (NavDestination & { Icon: LucideIcon })[] = [
 
 const card = 'rounded-2xl border border-border bg-card'
 const row =
-  'flex h-14 w-full items-center gap-4 px-4 text-[15px] press-scale hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring'
+  'flex h-14 w-full items-center gap-4 px-4 text-base press-scale hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring'
 const divider = <div aria-hidden className="ml-[52px] h-px bg-border" />
 
 // Phones only: everything the bottom nav has no room for (M-02). Desktop
@@ -66,7 +66,7 @@ export default function MorePage() {
           </AvatarFallback>
         </Avatar>
         <div className="min-w-0">
-          <p className="text-[15px] font-medium truncate">{name}</p>
+          <p className="text-base font-medium truncate">{name}</p>
           <p className="text-xs text-muted-foreground truncate">
             {user?.email ? `${user.email} · ${status}` : status}
           </p>
@@ -93,7 +93,7 @@ export default function MorePage() {
         })}
       </nav>
       <div className={`${card} overflow-hidden`}>
-        <div className="flex h-14 items-center gap-4 px-4 text-[15px]">
+        <div className="flex h-14 items-center gap-4 px-4 text-base">
           <Moon className="size-5 shrink-0 text-transfer" />
           <span id="more-dark-theme" className="flex-1 min-w-0 truncate">Dark theme</span>
           <Switch

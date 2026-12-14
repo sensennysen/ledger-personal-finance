@@ -440,12 +440,12 @@ export default function AccountTransactionsPage() {
                 <Icon className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <h1 className="text-xl font-bold truncate">{account.name}</h1>
+                <h1 className="text-xl font-semibold truncate">{account.name}</h1>
                 <p className="text-sm text-muted-foreground">{ACCOUNT_TYPE_LABELS[account.type]}</p>
               </div>
             </div>
           ) : (
-            <h1 className="text-xl font-bold flex-1">Account transactions</h1>
+            <h1 className="text-xl font-semibold flex-1">Account transactions</h1>
           )}
           {account && (
             <Button variant="outline" size="sm" className="gap-2 shrink-0 max-sm:size-9 max-sm:px-0" aria-label="Edit account" onClick={() => setEditAccountOpen(true)}>
@@ -642,7 +642,7 @@ export default function AccountTransactionsPage() {
                 <h2 className="text-sm font-semibold">Pay this card</h2>
                 <div className="flex items-baseline justify-between">
                   <span className="text-xs text-muted-foreground">Amount to pay</span>
-                  <span className="money text-lg font-bold">{formatCurrency(cardAmountDue(account), currency)}</span>
+                  <span className="money text-lg font-medium">{formatCurrency(cardAmountDue(account), currency)}</span>
                 </div>
                 {account.statement_balance != null && (
                   <p className="text-xs text-muted-foreground">
@@ -692,7 +692,7 @@ export default function AccountTransactionsPage() {
                     {nextLoanDeadline ? formatDate(nextLoanDeadline.dueDate) : 'Nothing scheduled'}
                     {nextPaymentOverdue && <span className="ml-1.5 font-medium text-expense">{nextPaymentOverdue}</span>}
                   </span>
-                  <span className="money text-lg font-bold">{formatCurrency(nextLoanDeadline?.total ?? 0, currency)}</span>
+                  <span className="money text-lg font-medium">{formatCurrency(nextLoanDeadline?.total ?? 0, currency)}</span>
                 </div>
                 <Button className="w-full" onClick={openLoanPayment}>
                   Make payment

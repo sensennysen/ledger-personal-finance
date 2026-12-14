@@ -1026,7 +1026,7 @@ function BudgetTransactionsDialog({
                         <Badge variant="outline" className="text-xs py-0 px-1.5">{tx.subcategory.name}</Badge>
                       )}
                       {tx.tags?.map((tag) => (
-                        <Badge key={tag} variant="outline" className="text-[0.625rem] py-0 px-1.5 h-4 text-muted-foreground">
+                        <Badge key={tag} variant="outline" className="text-2xs py-0 px-1.5 h-4 text-muted-foreground">
                           # {tag}
                         </Badge>
                       ))}

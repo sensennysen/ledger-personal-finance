@@ -85,7 +85,7 @@ export function LegalPage({ current, title, intro, lastUpdated, toc, aside, read
         )}
       >
         <div ref={headRef} className="max-w-[58ch] [grid-area:head]">
-          <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{title}</h1>
+          <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">{title}</h1>
           <p data-legal-meta className="mt-3 text-sm text-muted-foreground">
             Last updated <span className="font-medium text-foreground">{lastUpdated}</span>
             {minutes !== null && <> · {minutes} minute read</>}

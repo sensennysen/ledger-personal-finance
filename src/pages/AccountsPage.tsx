@@ -407,7 +407,7 @@ export default function AccountsPage() {
           </div>
           <div className="flex shrink-0 items-center gap-1">
             <div className="text-right">
-              <p className="money text-base font-bold">{row.owed > 0 ? '−' : ''}{formatCurrency(row.owed, account.currency)}</p>
+              <p className="money text-base font-medium">{row.owed > 0 ? '−' : ''}{formatCurrency(row.owed, account.currency)}</p>
               {row.convertedOwed !== null && (
                 <p className="money text-xs text-muted-foreground">≈ {row.convertedOwed > 0 ? '−' : ''}{formatCurrency(row.convertedOwed, defaultCurrency)}</p>
               )}
@@ -638,10 +638,10 @@ export default function AccountsPage() {
           {accountIcon(account)}
           <p className="truncate text-sm font-medium">{account.name}</p>
         </div>
-        <span className="truncate text-[13px] text-muted-foreground">{ACCOUNT_TYPE_LABELS[account.type]}</span>
-        <span className="text-[13px] text-muted-foreground">{account.currency}</span>
+        <span className="truncate text-meta text-muted-foreground">{ACCOUNT_TYPE_LABELS[account.type]}</span>
+        <span className="text-meta text-muted-foreground">{account.currency}</span>
         <div className="flex min-w-0 items-center gap-3">{shareCell(account)}</div>
-        <span className="money truncate text-right text-[13px] text-muted-foreground">
+        <span className="money truncate text-right text-meta text-muted-foreground">
           {delta ? `${delta < 0 ? '−' : '+'}${formatCurrency(Math.abs(delta), account.currency)}` : '—'}
         </span>
         <div className="min-w-0 text-right">
@@ -878,7 +878,7 @@ export default function AccountsPage() {
                 )}
               >
                 <p className="text-xs text-muted-foreground">{label}</p>
-                <p className="mt-1 text-lg sm:text-[22px]"><SkeletonText className="w-28" /></p>
+                <p className="mt-1 text-lg sm:text-xl"><SkeletonText className="w-28" /></p>
               </div>
             ))}
           </div>
@@ -900,8 +900,8 @@ export default function AccountsPage() {
                       <span className="size-8 shrink-0 rounded-lg bg-muted" />
                       <p className="text-sm"><SkeletonText className="w-32" /></p>
                     </div>
-                    <p className="text-[13px]"><SkeletonText className="w-16" /></p>
-                    <p className="text-[13px]"><SkeletonText className="w-8" /></p>
+                    <p className="text-meta"><SkeletonText className="w-16" /></p>
+                    <p className="text-meta"><SkeletonText className="w-8" /></p>
                     <div className="h-1 rounded-full bg-muted" />
                     <span />
                     <p className="text-right text-sm"><SkeletonText className="w-24" /></p>
@@ -982,17 +982,17 @@ export default function AccountsPage() {
           <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-border bg-card lg:grid-cols-[1fr_1fr_1fr_1.6fr]">
             <div className="border-b border-r border-border/60 p-4 lg:border-b-0">
               <p className="text-xs text-muted-foreground">Assets</p>
-              <p className="money mt-1 whitespace-nowrap text-lg font-medium tracking-[-0.03em] sm:text-[22px]">{formatCurrency(overview.totals.assets, defaultCurrency)}</p>
+              <p className="money mt-1 whitespace-nowrap text-lg font-medium tracking-[-0.03em] sm:text-xl">{formatCurrency(overview.totals.assets, defaultCurrency)}</p>
             </div>
             <div className="border-b border-border/60 p-4 lg:border-b-0 lg:border-r">
               <p className="text-xs text-muted-foreground">Liabilities</p>
-              <p className="money mt-1 whitespace-nowrap text-lg font-medium tracking-[-0.03em] sm:text-[22px]">
+              <p className="money mt-1 whitespace-nowrap text-lg font-medium tracking-[-0.03em] sm:text-xl">
                 {overview.totals.liabilities > 0 ? '−' : ''}{formatCurrency(overview.totals.liabilities, defaultCurrency)}
               </p>
             </div>
             <div className="col-span-2 border-b border-border/60 p-4 lg:col-span-1 lg:border-b-0 lg:border-r">
               <p className="text-xs text-muted-foreground">Net worth</p>
-              <p className="money mt-1 whitespace-nowrap text-lg font-medium tracking-[-0.03em] sm:text-[22px]">{formatCurrency(overview.totals.netWorth, defaultCurrency)}</p>
+              <p className="money mt-1 whitespace-nowrap text-lg font-medium tracking-[-0.03em] sm:text-xl">{formatCurrency(overview.totals.netWorth, defaultCurrency)}</p>
             </div>
             <div className="col-span-2 p-4 lg:col-span-1">
               <p className="text-xs text-muted-foreground">Coming up</p>

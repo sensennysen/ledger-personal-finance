@@ -32,7 +32,7 @@ function MonthList({
               aria-current={active ? 'true' : undefined}
               className={cn(
                 'flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-xs transition-colors',
-                active ? 'bg-accent font-bold text-accent-foreground' : 'text-muted-foreground hover:bg-muted',
+                active ? 'bg-accent font-medium text-accent-foreground' : 'text-muted-foreground hover:bg-muted',
               )}
             >
               <span className={cn('shrink-0 whitespace-nowrap', !active && 'text-foreground/80')}>{monthLabel(month.key)}</span>

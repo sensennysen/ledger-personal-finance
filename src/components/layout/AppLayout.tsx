@@ -759,7 +759,7 @@ function LayoutShell() {
                         setSheet(null)
                         navigate(to)
                       }}
-                      className="bg-card rounded-xl py-4 flex flex-col items-center gap-2 text-[11px]"
+                      className="bg-card rounded-xl py-4 flex flex-col items-center gap-2 text-2xs"
                     >
                       <Icon className="size-5 text-transfer" />
                       {label}

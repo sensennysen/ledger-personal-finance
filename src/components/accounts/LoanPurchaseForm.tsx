@@ -278,7 +278,7 @@ export function LoanPurchaseForm({ accountId, currency, categories, initialValue
                 <>
                   <div>
                     <p className="text-xs text-muted-foreground">Total payable</p>
-                    <p className="money text-lg font-bold">{formatCurrency(preview.totalPayable, currency)}</p>
+                    <p className="money text-lg font-medium">{formatCurrency(preview.totalPayable, currency)}</p>
                     <dl className="mt-1 space-y-0.5 text-xs">
                       <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Purchase</dt><dd className="money">{formatCurrency(Number(principal), currency)}</dd></div>
                       <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Interest</dt><dd className="money font-semibold">{formatCurrency(preview.interest, currency)}</dd></div>

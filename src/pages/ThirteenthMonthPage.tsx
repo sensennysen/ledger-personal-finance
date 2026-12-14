@@ -218,10 +218,10 @@ export default function ThirteenthMonthPage() {
       <section className="rounded-3xl bg-accent text-accent-foreground p-6">
         <p className="text-xs">Estimated 13th month pay</p>
         {showSkeleton
-          ? <p className="text-[40px] leading-tight mt-3"><SkeletonText className="w-40" /></p>
+          ? <p className="text-display leading-tight mt-3"><SkeletonText className="w-40" /></p>
           : picksUnavailable
-            ? <p className="text-[40px] leading-tight mt-3" aria-label="No estimate">—</p>
-            : <p className="money text-[40px] leading-tight mt-3">{formatCurrency(thirteenthMonthPay, currency)}</p>
+            ? <p className="text-display leading-tight mt-3" aria-label="No estimate">—</p>
+            : <p className="money text-display leading-tight mt-3">{formatCurrency(thirteenthMonthPay, currency)}</p>
         }
         {!picksUnavailable && <p className="text-sm mt-3">{formatCurrency(totalIncluded, currency)} basic salary ÷ 12</p>}
         {showSkeleton ? (
@@ -373,7 +373,7 @@ export default function ThirteenthMonthPage() {
                       </button>
                       <span className="font-semibold text-sm flex-1">{monthName}</span>
                       <div className="flex items-center gap-2 shrink-0">
-                        <Badge variant="outline" className="text-[0.625rem] h-4 px-1.5 py-0">
+                        <Badge variant="outline" className="text-2xs h-4 px-1.5 py-0">
                           {txs.length} record{txs.length !== 1 ? 's' : ''}
                         </Badge>
                         <span
@@ -386,7 +386,7 @@ export default function ThirteenthMonthPage() {
                           }
                         </span>
                         {inclTotal !== total && inclTotal > 0 && (
-                          <span className="text-[0.6875rem] text-muted-foreground tabular-nums hidden sm:block">
+                          <span className="text-2xs text-muted-foreground tabular-nums hidden sm:block">
                             of {formatCurrency(total, currency)}
                           </span>
                         )}
@@ -415,7 +415,7 @@ export default function ThirteenthMonthPage() {
                                 <p className={cn('text-sm font-medium truncate', !isOn && 'line-through text-muted-foreground')}>
                                   {tx.description || '(no description)'}
                                 </p>
-                                <p className="text-[0.6875rem] text-muted-foreground flex items-center gap-1.5">
+                                <p className="text-2xs text-muted-foreground flex items-center gap-1.5">
                                   <span>{formatDate(tx.date)}</span>
                                   {!isOn && <span className="font-medium">Not counted</span>}
                                   {tx.category && (

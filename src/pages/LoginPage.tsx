@@ -72,7 +72,7 @@ function DevPasswordLogin() {
         aria-label="Password"
       />
       {error && (
-        <p role="alert" className="text-[0.8125rem]" style={{ color: 'var(--expense)' }}>
+        <p role="alert" className="text-meta" style={{ color: 'var(--expense)' }}>
           {error}
         </p>
       )}
@@ -125,13 +125,13 @@ export default function LoginPage() {
           <div className="mb-10">
             <LedgerMark className="mb-7 size-13 text-foreground" />
             <h1
-              className="text-[40px] font-semibold leading-none mb-3 tracking-tight"
+              className="text-display font-semibold leading-none mb-3 tracking-tight"
               style={{ fontFamily: 'Roboto, system-ui, sans-serif' }}
             >
               Ledger
               <span style={{ color: 'var(--primary)' }}>.</span>
             </h1>
-            <p className="text-muted-foreground text-[0.9375rem] leading-relaxed">
+            <p className="text-muted-foreground text-base leading-relaxed">
               Your finances, clearly organized.
             </p>
           </div>
@@ -159,12 +159,12 @@ export default function LoginPage() {
 
           {/* ── Sign-in card ── */}
           <p
-            className="text-[1.0625rem] font-semibold mb-1 text-foreground"
+            className="text-lg font-semibold mb-1 text-foreground"
             style={{ fontFamily: 'Roboto, system-ui, sans-serif' }}
           >
             Sign in to continue
           </p>
-          <p className="text-[0.8125rem] text-muted-foreground mb-6 leading-relaxed">
+          <p className="text-meta text-muted-foreground mb-6 leading-relaxed">
             Connect your Google account to access your personal ledger.
           </p>
 
@@ -187,7 +187,7 @@ export default function LoginPage() {
           {import.meta.env.DEV && <DevPasswordLogin />}
 
           {/* ── Trust lines ── */}
-          <ul className="mt-5 space-y-2 text-[0.8125rem] text-muted-foreground">
+          <ul className="mt-5 space-y-2 text-meta text-muted-foreground">
             <li className="flex items-center gap-2">
               <KeyRound className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               Google sign-in only — no password to store
@@ -205,7 +205,7 @@ export default function LoginPage() {
             <>
               <div className="mt-7 flex items-center gap-3" aria-hidden="true">
                 <span className="h-px flex-1 bg-border" />
-                <span className="text-[0.6875rem] text-muted-foreground">Returning here often?</span>
+                <span className="text-2xs text-muted-foreground">Returning here often?</span>
                 <span className="h-px flex-1 bg-border" />
               </div>
               <div className="mt-4 flex items-start gap-3 rounded-2xl bg-muted px-4 py-3.5">
@@ -213,8 +213,8 @@ export default function LoginPage() {
                   <Download className="size-3.5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[0.8125rem] font-semibold text-foreground">Install Ledger</p>
-                  <p className="mt-0.5 text-[0.6875rem] leading-snug text-muted-foreground">
+                  <p className="text-meta font-semibold text-foreground">Install Ledger</p>
+                  <p className="mt-0.5 text-2xs leading-snug text-muted-foreground">
                     Works offline. Entries you make without a connection sync when you're back.
                   </p>
                 </div>
@@ -225,7 +225,7 @@ export default function LoginPage() {
             </>
           )}
 
-          <p className="text-[0.6875rem] text-muted-foreground mt-6 leading-relaxed">
+          <p className="text-2xs text-muted-foreground mt-6 leading-relaxed">
             By signing in, you agree to our{' '}
             <Link to="/terms" className="underline underline-offset-2 hover:text-foreground transition-colors">
               Terms of Service
@@ -236,7 +236,7 @@ export default function LoginPage() {
             </Link>.
           </p>
           {/* Every legal page from the login footer (LED-189). */}
-          <nav aria-label="Legal" className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[0.6875rem] text-muted-foreground">
+          <nav aria-label="Legal" className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-2xs text-muted-foreground">
             {[
               { to: '/data-deletion', label: 'Data deletion' },
               { to: '/cookies', label: 'Cookies and storage' },

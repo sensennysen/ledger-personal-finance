@@ -186,7 +186,7 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
                 </div>
                 <div className="mr-1 text-right">
                   <p className="text-sm font-semibold"><SkeletonText className="w-20" /></p>
-                  <p className="text-[0.6875rem]"><SkeletonText className="w-16" /></p>
+                  <p className="text-2xs"><SkeletonText className="w-16" /></p>
                 </div>
               </div>
               <div className="mt-3 h-1.5 rounded-full bg-muted" />
@@ -220,17 +220,17 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
                         <span aria-hidden>·</span>
                         <span>{purchase.monthly_interest_rate}% monthly</span>
                         {purchase.opening_installments_paid > 0 && (
-                          <Badge variant="outline" className="h-4 px-1.5 py-0 text-[0.625rem]">
+                          <Badge variant="outline" className="h-4 px-1.5 py-0 text-2xs">
                             {purchase.opening_installments_paid} imported paid
                           </Badge>
                         )}
-                        {purchase.category && <Badge variant="secondary" className="h-4 px-1.5 py-0 text-[0.625rem]">{purchase.category.name}</Badge>}
+                        {purchase.category && <Badge variant="secondary" className="h-4 px-1.5 py-0 text-2xs">{purchase.category.name}</Badge>}
                       </div>
                     </div>
                     <div className="flex shrink-0 items-start gap-1">
                       <div className="mr-1 text-right">
                         <p className="money text-sm font-semibold">{formatCurrency(purchase.monthly_installment, account.currency)}/mo</p>
-                        <p className="text-[0.6875rem] text-muted-foreground">from {formatDate(purchase.first_due_date)}</p>
+                        <p className="text-2xs text-muted-foreground">from {formatDate(purchase.first_due_date)}</p>
                       </div>
                       <DropdownMenu>
                         <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="-mr-2 -mt-1 h-8 w-8 text-muted-foreground sm:hidden" />}>
@@ -272,7 +272,7 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
               )
             })}
             {hasImportedProgress && (
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-[0.6875rem] text-muted-foreground" aria-hidden>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-2xs text-muted-foreground" aria-hidden>
                 <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-primary" />Paid through Ledger</span>
                 <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-primary/40" />Imported as already paid</span>
               </div>
@@ -301,11 +301,11 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
                           <span className="font-normal text-muted-foreground"> · {formatDueIn(daysUntilDate(nextDeadline.dueDate, new Date()))}</span>
                         </p>
                       </div>
-                      <span className="money shrink-0 text-base font-bold">{formatCurrency(nextDeadline.total, account.currency)}</span>
+                      <span className="money shrink-0 text-base font-medium">{formatCurrency(nextDeadline.total, account.currency)}</span>
                     </div>
                     <div className="mt-2 space-y-0.5">
                       {nextDeadline.items.map((item) => (
-                        <div key={`${item.purchaseId}-${item.installmentNumber}`} className="flex justify-between gap-3 text-[0.6875rem] text-muted-foreground">
+                        <div key={`${item.purchaseId}-${item.installmentNumber}`} className="flex justify-between gap-3 text-2xs text-muted-foreground">
                           <span className="truncate">{item.purchaseName} · installment {item.installmentNumber}</span>
                           <span className="money">{formatCurrency(item.remainingAmount, account.currency)}</span>
                         </div>
@@ -344,7 +344,7 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
                             {isExpanded && (
                               <div id={breakdownId} className="mt-1 space-y-0.5 pl-2">
                                 {deadline.items.map((item) => (
-                                  <div key={`${item.purchaseId}-${item.installmentNumber}`} className="flex justify-between gap-3 text-[0.6875rem] text-muted-foreground">
+                                  <div key={`${item.purchaseId}-${item.installmentNumber}`} className="flex justify-between gap-3 text-2xs text-muted-foreground">
                                     <span className="truncate">{item.purchaseName} · installment {item.installmentNumber}</span>
                                     <span>{formatCurrency(item.remainingAmount, account.currency)}</span>
                                   </div>
@@ -373,7 +373,7 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
                     <div key={allocation.id} className="flex items-start justify-between gap-3 text-xs">
                       <div className="min-w-0">
                         <p className="truncate font-medium">{purchaseById.get(allocation.loan_purchase_id)?.name ?? 'Purchase'}</p>
-                        <p className="text-[0.6875rem] text-muted-foreground">
+                        <p className="text-2xs text-muted-foreground">
                           {installmentLabels.get(allocation.id) ?? 'Payment'}
                           {allocation.transaction?.date && <> · {formatDate(allocation.transaction.date)}</>}
                         </p>

@@ -15,9 +15,9 @@ export function PageHeader({ onOpenMonths }: { onOpenMonths: () => void }) {
     <div className="hidden md:flex shrink-0 h-14 items-center justify-between gap-4 border-b border-border bg-background px-6 lg:px-8">
       <div className="flex min-w-0 items-center gap-4">
         {titleIsHeading ? (
-          <h1 className="text-xl font-bold tracking-tight truncate">{title}</h1>
+          <h1 className="text-xl font-semibold tracking-tight truncate">{title}</h1>
         ) : (
-          <p className="text-xl font-bold tracking-tight truncate">{title}</p>
+          <p className="text-xl font-semibold tracking-tight truncate">{title}</p>
         )}
         {showStepper && <CycleStepper variant="bar" />}
       </div>

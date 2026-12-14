@@ -119,7 +119,7 @@ function StatCard({
       {loading ? (
         <>
           <div className="mb-2 flex h-[1.75rem] items-center"><Skeleton className="h-6 w-32" /></div>
-          {sub !== undefined && <div className="text-[0.6875rem]"><SkeletonText className="w-24" /></div>}
+          {sub !== undefined && <div className="text-2xs"><SkeletonText className="w-24" /></div>}
           {/* The loaded tile always has this wrapper, empty or not, so the 8px is not data-dependent (LED-200). */}
           {note && <div className="mt-2" />}
         </>
@@ -127,8 +127,8 @@ function StatCard({
         <>
           <p
             className={cn(
-              'text-[1.75rem] font-bold leading-none mb-2',
-              variant === 'balance' ? 'balance-gradient' : 'money'
+              'text-figure font-medium leading-none mb-2',
+              'money money-display'
             )}
             style={variant !== 'balance' ? { color: accentColor } : undefined}
           >
@@ -136,7 +136,7 @@ function StatCard({
           </p>
           {sub && (
             <p
-              className="text-[0.6875rem] font-medium"
+              className="text-2xs font-medium"
               style={{
                 color: trend === 'up' ? INCOME : trend === 'down' ? EXPENSE : 'var(--muted-foreground)',
               }}
@@ -289,7 +289,7 @@ export default function DashboardPage() {
           {/* The shell's row 2 already shows "Home" and the cycle, so the heading is for screen readers only:
               no greeting, and no second visible name for the page (LED-337; LED-181 item, OD-8). */}
           <h1 className="sr-only">Home</h1>
-          <p className="text-muted-foreground text-[0.8125rem]">
+          <p className="text-muted-foreground text-meta">
             {new Date().toLocaleDateString('en-US', {
               weekday: 'long',
               month: 'long',
@@ -399,10 +399,10 @@ export default function DashboardPage() {
       {widgets.stats && (
         <DashboardWidgetBoundary widget="stats" style={widgetGridStyle('stats')}>
           <section className="md:hidden rounded-3xl bg-card px-4 pt-4 pb-4" style={widgetGridStyle('stats')}>
-            <button className="w-full text-left" onClick={()=>setDetailView('balance')}><span className="text-xs text-muted-foreground">Net worth</span><p className="money text-[32px] leading-none mt-1.5">{loading ? '…' : formatCurrency(stats.totalBalance,currency)}</p>{!loading && stats.scheduledNetWorth !== 0 && <p className="text-xs mt-1.5 text-muted-foreground">{afterScheduledLabel(stats.scheduledNetWorth,currency,formatCurrency)}</p>}</button>
+            <button className="w-full text-left" onClick={()=>setDetailView('balance')}><span className="text-xs text-muted-foreground">Net worth</span><p className="money text-figure-lg leading-none mt-1.5">{loading ? '…' : formatCurrency(stats.totalBalance,currency)}</p>{!loading && stats.scheduledNetWorth !== 0 && <p className="text-xs mt-1.5 text-muted-foreground">{afterScheduledLabel(stats.scheduledNetWorth,currency,formatCurrency)}</p>}</button>
             {/* Only when there is a notice: an empty wrapper still takes its margin (LED-202). */}
             {!loading && stats.excludedCurrencies.length > 0 && <div className="mt-2"><UnratedCurrencyNotice currencies={stats.excludedCurrencies} subject="balances" /></div>}
-            <div className="grid grid-cols-2 gap-2 mt-4">{([{view:'income',label:'In',Icon:ArrowDownLeft,value:stats.income,upcoming:stats.upcomingIncome,tone:'income'},{view:'expenses',label:'Out',Icon:ArrowUpRight,value:stats.expenses,upcoming:stats.upcomingExpenses,tone:'expense'}] as const).map(item=><button key={item.view} className="text-left rounded-lg px-3 py-2.5 min-w-0" style={{background:'var(--'+item.tone+'-container)',color:'var(--'+item.tone+')'}} onClick={()=>setDetailView(item.view)}><span className="flex items-center gap-1 text-xs font-medium"><item.Icon className="size-3.5" aria-hidden="true" />{item.label}</span><p className="money text-[15px] mt-1 truncate">{loading?'…':formatCurrency(item.value,currency)}</p>{!loading && item.upcoming > 0 && <p className="text-[11px] mt-0.5 truncate">+ {formatCurrency(item.upcoming,currency)} scheduled</p>}</button>)}</div>
+            <div className="grid grid-cols-2 gap-2 mt-4">{([{view:'income',label:'In',Icon:ArrowDownLeft,value:stats.income,upcoming:stats.upcomingIncome,tone:'income'},{view:'expenses',label:'Out',Icon:ArrowUpRight,value:stats.expenses,upcoming:stats.upcomingExpenses,tone:'expense'}] as const).map(item=><button key={item.view} className="text-left rounded-lg px-3 py-2.5 min-w-0" style={{background:'var(--'+item.tone+'-container)',color:'var(--'+item.tone+')'}} onClick={()=>setDetailView(item.view)}><span className="flex items-center gap-1 text-xs font-medium"><item.Icon className="size-3.5" aria-hidden="true" />{item.label}</span><p className="money text-base mt-1 truncate">{loading?'…':formatCurrency(item.value,currency)}</p>{!loading && item.upcoming > 0 && <p className="text-2xs mt-0.5 truncate">+ {formatCurrency(item.upcoming,currency)} scheduled</p>}</button>)}</div>
             {!loading && stats.excludedFlowCurrencies.length > 0 && <div className="mt-2"><UnratedCurrencyNotice currencies={stats.excludedFlowCurrencies} subject="income and expenses" /></div>}
           </section>
           <div className="hidden md:grid gap-4 grid-cols-3 col-span-full" style={widgetGridStyle('stats')}>

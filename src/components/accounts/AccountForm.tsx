@@ -136,7 +136,7 @@ export function AccountForm({
                           ;(siblings?.[nextIndex] as HTMLElement | undefined)?.focus()
                         }}
                         className={cn(
-                          'flex min-w-0 flex-col items-center gap-1 rounded-lg border px-1 py-2 text-[0.6875rem] leading-tight transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring',
+                          'flex min-w-0 flex-col items-center gap-1 rounded-lg border px-1 py-2 text-2xs leading-tight transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring',
                           selected ? 'border-primary bg-primary/10 font-medium text-foreground' : 'border-border text-muted-foreground hover:bg-muted'
                         )}
                       >

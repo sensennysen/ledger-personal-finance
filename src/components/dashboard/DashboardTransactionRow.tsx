@@ -32,11 +32,11 @@ export function DashboardTransactionRow({
         {icon}
       </div>
       <div className="min-w-0 overflow-hidden">
-        <p className="text-[0.8125rem] font-medium truncate text-foreground/90">{title}</p>
-        <div className="truncate text-[0.6875rem] text-muted-foreground">{subtitle}</div>
+        <p className="text-meta font-medium truncate text-foreground/90">{title}</p>
+        <div className="truncate text-2xs text-muted-foreground">{subtitle}</div>
       </div>
       <div className="min-w-0 text-right">
-        <div className="money whitespace-nowrap text-[0.8125rem] font-semibold">{amount}</div>
+        <div className="money whitespace-nowrap text-meta font-semibold">{amount}</div>
         {rightDetail}
       </div>
     </>
@@ -62,10 +62,10 @@ export function DashboardTransactionRowSkeleton() {
     >
       <div className="w-10 h-10 2xl:w-8 2xl:h-8 rounded-xl bg-muted shrink-0" />
       <div className="min-w-0 overflow-hidden">
-        <div className="text-[0.8125rem]"><SkeletonText className="w-32 max-w-full" /></div>
-        <div className="text-[0.6875rem]"><SkeletonText className="w-20" /></div>
+        <div className="text-meta"><SkeletonText className="w-32 max-w-full" /></div>
+        <div className="text-2xs"><SkeletonText className="w-20" /></div>
       </div>
-      <div className="text-right text-[0.8125rem]"><SkeletonText className="w-16" /></div>
+      <div className="text-right text-meta"><SkeletonText className="w-16" /></div>
     </div>
   )
 }

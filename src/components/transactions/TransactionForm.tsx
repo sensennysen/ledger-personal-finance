@@ -907,7 +907,7 @@ export function TransactionForm({
                     <FormLabel className="flex items-center gap-1.5">
                       Category
                       {isAutoCategory && (
-                        <span className="inline-flex items-center gap-0.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-[0.625rem] font-medium text-primary/80">
+                        <span className="inline-flex items-center gap-0.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-2xs font-medium text-primary/80">
                           <Tag className="h-2.5 w-2.5" />
                           Auto
                           <button

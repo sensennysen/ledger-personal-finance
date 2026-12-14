@@ -54,7 +54,7 @@ export function DashboardBudgetProgressCard({
           return (
             <div key={budget.id} className={`space-y-1.5 ${index >= PHONE_LIMIT ? 'max-md:hidden' : ''}`}>
               <div className="flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-[0.8125rem]">
+                <span className="flex items-center gap-1.5 text-meta">
                   <CategoryIcon icon={budget.category?.icon} />
                   <span className="text-foreground/80">{budget.name}</span>
                 </span>

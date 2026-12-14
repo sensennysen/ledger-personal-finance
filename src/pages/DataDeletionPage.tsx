@@ -96,7 +96,7 @@ export default function DataDeletionPage() {
                 <li key={step.number} className="flex gap-5">
                   <div
                     className={cn(
-                      'shrink-0 w-9 h-9 rounded-lg flex items-center justify-center text-xs font-bold tabular-nums',
+                      'shrink-0 w-9 h-9 rounded-lg flex items-center justify-center text-xs font-medium tabular-nums',
                       !destructive && 'bg-muted text-foreground',
                     )}
                     style={{

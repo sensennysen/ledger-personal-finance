@@ -124,7 +124,7 @@ export function TransactionKindMenu({
           className="max-h-[85dvh] gap-0 overflow-y-auto rounded-t-2xl pb-[env(safe-area-inset-bottom)]"
         >
           <div className="mx-auto mt-2 h-1 w-9 rounded-full bg-border" aria-hidden />
-          <SheetTitle className="px-4 pt-3 pb-2 text-[17px]">What would you like to record?</SheetTitle>
+          <SheetTitle className="px-4 pt-3 pb-2 text-lg">What would you like to record?</SheetTitle>
           {quickActions.map(({ label, run, Icon }) => run && (
             <button
               key={label}

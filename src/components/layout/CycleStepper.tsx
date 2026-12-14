@@ -49,7 +49,7 @@ export function CycleStepper({
           type="button"
           onClick={onOpenMonths}
           aria-haspopup="dialog"
-          className="flex h-10 items-center gap-1.5 rounded-full px-1 text-[0.8125rem] font-semibold text-accent-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          className="flex h-10 items-center gap-1.5 rounded-full px-1 text-meta font-semibold text-accent-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
         >
           {label(range.start)} – {label(range.end)}
           <span className="font-medium text-muted-foreground">
@@ -85,7 +85,7 @@ export function CycleStepper({
         >
           <ChevronLeft />
         </Button>
-        <span className="min-w-36 text-center text-[0.8125rem] font-semibold">
+        <span className="min-w-36 text-center text-meta font-semibold">
           {label(range.start)} – {label(range.end)} ·{' '}
           {current ? 'Open' : 'Closed'}
         </span>

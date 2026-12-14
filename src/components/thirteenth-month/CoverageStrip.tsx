@@ -59,7 +59,7 @@ export function CoverageStrip({ coverage, loading }: { coverage: MonthCoverage[]
             {MONTH_NAMES.map((name) => (
               <li key={name} className="flex flex-1 flex-col items-center justify-end gap-1">
                 <Skeleton className="h-8 w-full rounded-sm" />
-                <span aria-hidden className="text-[0.6875rem] text-muted-foreground">{name[0]}</span>
+                <span aria-hidden className="text-2xs text-muted-foreground">{name[0]}</span>
               </li>
             ))}
           </ol>
@@ -71,7 +71,7 @@ export function CoverageStrip({ coverage, loading }: { coverage: MonthCoverage[]
             {coverage.map((month) => (
               <li key={month.month} className="flex flex-1 flex-col items-center justify-end gap-1">
                 <span aria-hidden className={cn('w-full rounded-sm', BAR[month.status])} />
-                <span aria-hidden className="text-[0.6875rem] text-muted-foreground">
+                <span aria-hidden className="text-2xs text-muted-foreground">
                   {MONTH_NAMES[month.month - 1][0]}
                 </span>
                 <span className="sr-only">

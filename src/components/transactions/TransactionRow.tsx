@@ -167,7 +167,7 @@ function TransactionRowImpl({
       <InteractiveRow
         as="div"
         onActivate={open}
-        className="grid h-9 cursor-pointer items-center gap-4 border-b border-border/60 px-4 text-[13px] last:border-b-0 hover:bg-muted focus-visible:ring-inset"
+        className="grid h-9 cursor-pointer items-center gap-4 border-b border-border/60 px-4 text-meta last:border-b-0 hover:bg-muted focus-visible:ring-inset"
         style={{ gridTemplateColumns: columns }}
       >
         {selectable && (
@@ -185,7 +185,7 @@ function TransactionRowImpl({
           <time dateTime={tx.date} className="text-muted-foreground">{formatDateShort(tx.date)}</time>
         )}
         <span className="flex min-w-0 items-center gap-2">
-          <span className="flex w-[18px] shrink-0 justify-center text-[15px] leading-none" aria-hidden>
+          <span className="flex w-[18px] shrink-0 justify-center text-base leading-none" aria-hidden>
             {tx.category ? tx.category.icon : <Icon className={`size-[13px] ${TRANSACTION_TYPE_COLOR[tx.type]}`} />}
           </span>
           <span className="truncate font-medium">{tx.description}</span>
@@ -295,7 +295,7 @@ function TransactionRowImpl({
               {amountPrefix}{formatCurrency(displayAmount, displayCurrency)}
             </p>
             {baseCurrency && displayCurrency !== baseCurrency && (
-              <p className="text-[0.6875rem] text-muted-foreground">{displayCurrency}</p>
+              <p className="text-2xs text-muted-foreground">{displayCurrency}</p>
             )}
           </div>
         </div>
@@ -370,7 +370,7 @@ function TransactionRowImpl({
               <Badge variant="outline" className="text-xs py-0 px-1.5">{tx.subcategory.name}</Badge>
             )}
             {tx.tags && tx.tags.length > 0 && tx.tags.map((tag) => (
-              <Badge key={tag} variant="outline" className="text-[0.625rem] py-0 px-1.5 h-4 text-muted-foreground gap-0.5">
+              <Badge key={tag} variant="outline" className="text-2xs py-0 px-1.5 h-4 text-muted-foreground gap-0.5">
                 # {tag}
               </Badge>
             ))}

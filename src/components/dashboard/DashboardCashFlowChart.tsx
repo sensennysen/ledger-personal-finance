@@ -25,6 +25,8 @@ interface DashboardCashFlowChartProps {
   currency: string
   currencySymbol: string
   loading: boolean
+  /** The read behind this card failed with nothing to show; never pass that off as empty. */
+  unavailable?: boolean
   monthLabel: string
   excludedCurrencies?: string[]
   style?: React.CSSProperties
@@ -37,6 +39,7 @@ export function DashboardCashFlowChart({
   currency,
   currencySymbol,
   loading,
+  unavailable = false,
   monthLabel,
   excludedCurrencies = [],
   style,
@@ -64,6 +67,8 @@ export function DashboardCashFlowChart({
       <div className="px-2 pb-4">
         {loading ? (
           <Skeleton className="h-40 w-full rounded-xl sm:h-60 2xl:h-48" aria-busy="true" />
+        ) : unavailable ? (
+          <p className="flex h-40 items-center justify-center text-sm text-muted-foreground sm:h-60 2xl:h-48">Couldn't load your transactions</p>
         ) : (
           <div className="h-40 sm:h-60 2xl:h-48">
           <ResponsiveContainer width="100%" height="100%">

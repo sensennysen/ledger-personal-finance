@@ -20,6 +20,8 @@ interface DashboardCategoryPieCardProps {
   monthLabel: string
   currency: string
   loading: boolean
+  /** The read behind this card failed with nothing to show; never pass that off as empty. */
+  unavailable?: boolean
   onClick: () => void
   style?: React.CSSProperties
 }
@@ -30,6 +32,7 @@ export function DashboardCategoryPieCard({
   monthLabel,
   currency,
   loading,
+  unavailable = false,
   onClick,
   style,
 }: DashboardCategoryPieCardProps) {
@@ -107,6 +110,8 @@ export function DashboardCategoryPieCard({
             ))}
           </div>
         </div>
+      ) : unavailable ? (
+        <p className="text-sm text-muted-foreground text-center py-12">Couldn't load your expenses</p>
       ) : expensesByCategory.length === 0 ? (
         <p className="text-sm text-muted-foreground text-center py-12">No expenses for {monthLabel}</p>
       ) : (

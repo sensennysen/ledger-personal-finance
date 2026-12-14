@@ -15,6 +15,8 @@ interface DashboardCashFlowForecastCardProps {
   isCurrentMonth: boolean
   monthLabel: string
   loading: boolean
+  /** The read behind this card failed with nothing to show; never pass that off as empty. */
+  unavailable?: boolean
   style?: React.CSSProperties
 }
 
@@ -25,6 +27,7 @@ export function DashboardCashFlowForecastCard({
   isCurrentMonth,
   monthLabel,
   loading,
+  unavailable = false,
   style,
 }: DashboardCashFlowForecastCardProps) {
   const netChange = forecast.projectedIncome - forecast.projectedExpenses
@@ -63,6 +66,8 @@ export function DashboardCashFlowForecastCard({
             </div>
           </div>
         </div>
+      ) : unavailable ? (
+        <p className="text-sm text-muted-foreground text-center py-12">Couldn't load your forecast</p>
       ) : (
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-2">

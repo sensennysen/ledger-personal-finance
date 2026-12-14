@@ -16,6 +16,8 @@ interface DashboardRecentTransactionsCardProps {
   isCurrentMonth: boolean
   monthLabel: string
   loading: boolean
+  /** The read behind this card failed with nothing to show; never pass that off as empty. */
+  unavailable?: boolean
   style?: React.CSSProperties
 }
 
@@ -36,6 +38,7 @@ export function DashboardRecentTransactionsCard({
   isCurrentMonth,
   monthLabel,
   loading,
+  unavailable = false,
   style,
 }: DashboardRecentTransactionsCardProps) {
   const navigate = useNavigate()
@@ -61,6 +64,8 @@ export function DashboardRecentTransactionsCard({
       />
       {loading ? (
         <div className="space-y-0.5" aria-busy="true">{[...Array(5)].map((_, index) => <DashboardTransactionRowSkeleton key={index} />)}</div>
+      ) : unavailable ? (
+        <p className="text-sm text-muted-foreground text-center py-12">Couldn't load your transactions</p>
       ) : recentTransactions.length === 0 ? (
         <EmptyState
           icon={ArrowLeftRight}

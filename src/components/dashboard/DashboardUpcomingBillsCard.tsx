@@ -11,6 +11,8 @@ interface DashboardUpcomingBillsCardProps {
   isCurrentMonth: boolean
   monthLabel: string
   loading: boolean
+  /** The read behind this card failed with nothing to show; never pass that off as empty. */
+  unavailable?: boolean
   /** Opens the loan repayment form for a bill; bills that pay nothing (recurring expenses) get no button. */
   onPay?: (payment: NonNullable<UpcomingBill['payment']>) => void
   style?: React.CSSProperties
@@ -24,6 +26,7 @@ export function DashboardUpcomingBillsCard({
   isCurrentMonth,
   monthLabel,
   loading,
+  unavailable = false,
   onPay,
   style,
 }: DashboardUpcomingBillsCardProps) {
@@ -55,6 +58,8 @@ export function DashboardUpcomingBillsCard({
             </li>
           ))}
         </ul>
+      ) : unavailable ? (
+        <p className="flex-1 text-sm text-muted-foreground">Couldn't load your bills</p>
       ) : bills.length === 0 ? (
         <p className="flex-1 text-sm text-muted-foreground">No upcoming bills this cycle</p>
       ) : (

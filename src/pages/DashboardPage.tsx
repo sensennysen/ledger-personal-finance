@@ -210,6 +210,10 @@ export default function DashboardPage() {
   const loading = accountsLoading || txLoading || loansLoading
   // Figures below are sums over these sources; a failed source would read as zero, so say so once.
   const loadFailed = !!(accountsError || txError || loansError)
+  // A failed read with nothing to show is unknown, not zero: those figures and cards say so instead.
+  const accountsUnread = !!accountsError && accounts.length === 0
+  const txUnread = !!txError && transactions.length === 0
+  const UNREAD = '—'
   // A failed read would make the comparison false, so the cards fall back to naming the period (LED-340).
   const periodLabel = isCurrentMonth ? 'This month' : monthLabel
   const netWorthChange = comparisons.netWorthChange
@@ -400,6 +404,7 @@ export default function DashboardPage() {
             isCurrentMonth={isCurrentMonth}
             monthLabel={monthLabel}
             loading={loading}
+            unavailable={txUnread || accountsUnread}
             onPay={payBill}
             style={widgetGridStyle('upcomingBills')}
           />
@@ -409,17 +414,17 @@ export default function DashboardPage() {
       {widgets.stats && (
         <DashboardWidgetBoundary widget="stats" style={widgetGridStyle('stats')}>
           <section className="md:hidden rounded-3xl bg-card px-4 pt-4 pb-4" style={widgetGridStyle('stats')}>
-            <button className="w-full text-left" onClick={()=>setDetailView('balance')}><span className="text-xs text-muted-foreground">Net worth</span><p className="money text-figure-lg leading-none mt-1.5">{loading ? '…' : formatCurrency(stats.totalBalance,currency)}</p>{!loading && stats.scheduledNetWorth !== 0 && <p className="text-xs mt-1.5 text-muted-foreground">{afterScheduledLabel(stats.scheduledNetWorth,currency,formatCurrency)}</p>}</button>
+            <button className="w-full text-left" onClick={()=>setDetailView('balance')}><span className="text-xs text-muted-foreground">Net worth</span><p className="money text-figure-lg leading-none mt-1.5">{loading ? '…' : accountsUnread ? UNREAD : formatCurrency(stats.totalBalance,currency)}</p>{!loading && stats.scheduledNetWorth !== 0 && <p className="text-xs mt-1.5 text-muted-foreground">{afterScheduledLabel(stats.scheduledNetWorth,currency,formatCurrency)}</p>}</button>
             {/* Only when there is a notice: an empty wrapper still takes its margin (LED-202). */}
             {!loading && stats.excludedCurrencies.length > 0 && <div className="mt-2"><UnratedCurrencyNotice currencies={stats.excludedCurrencies} subject="balances" /></div>}
-            <div className="grid grid-cols-2 gap-2 mt-4">{([{view:'income',label:'In',Icon:ArrowDownLeft,value:stats.income,upcoming:stats.upcomingIncome,tone:'income'},{view:'expenses',label:'Out',Icon:ArrowUpRight,value:stats.expenses,upcoming:stats.upcomingExpenses,tone:'expense'}] as const).map(item=><button key={item.view} className="text-left rounded-lg px-3 py-2.5 min-w-0" style={{background:'var(--'+item.tone+'-container)',color:'var(--'+item.tone+')'}} onClick={()=>setDetailView(item.view)}><span className="flex items-center gap-1 text-xs font-medium"><item.Icon className="size-3.5" aria-hidden="true" />{item.label}</span><p className="money text-base mt-1 truncate">{loading?'…':formatCurrency(item.value,currency)}</p>{!loading && item.upcoming > 0 && <p className="text-2xs mt-0.5 truncate">+ {formatCurrency(item.upcoming,currency)} scheduled</p>}</button>)}</div>
+            <div className="grid grid-cols-2 gap-2 mt-4">{([{view:'income',label:'In',Icon:ArrowDownLeft,value:stats.income,upcoming:stats.upcomingIncome,tone:'income'},{view:'expenses',label:'Out',Icon:ArrowUpRight,value:stats.expenses,upcoming:stats.upcomingExpenses,tone:'expense'}] as const).map(item=><button key={item.view} className="text-left rounded-lg px-3 py-2.5 min-w-0" style={{background:'var(--'+item.tone+'-container)',color:'var(--'+item.tone+')'}} onClick={()=>setDetailView(item.view)}><span className="flex items-center gap-1 text-xs font-medium"><item.Icon className="size-3.5" aria-hidden="true" />{item.label}</span><p className="money text-base mt-1 truncate">{loading?'…':txUnread?UNREAD:formatCurrency(item.value,currency)}</p>{!loading && item.upcoming > 0 && <p className="text-2xs mt-0.5 truncate">+ {formatCurrency(item.upcoming,currency)} scheduled</p>}</button>)}</div>
             {!loading && stats.excludedFlowCurrencies.length > 0 && <div className="mt-2"><UnratedCurrencyNotice currencies={stats.excludedFlowCurrencies} subject="income and expenses" /></div>}
           </section>
           <div className="hidden md:grid gap-4 grid-cols-3 col-span-full" style={widgetGridStyle('stats')}>
             <StatCard
               title="Net worth"
-              value={formatCurrency(stats.totalBalance, currency)}
-              sub={withAfterScheduled(netWorthSub, stats.scheduledNetWorth, currency)}
+              value={accountsUnread ? UNREAD : formatCurrency(stats.totalBalance, currency)}
+              sub={accountsUnread ? "Couldn't load your accounts" : withAfterScheduled(netWorthSub, stats.scheduledNetWorth, currency)}
               subTone={netWorthTone}
               note={<UnratedCurrencyNotice currencies={stats.excludedCurrencies} subject="balances" />}
               variant="balance"
@@ -429,9 +434,9 @@ export default function DashboardPage() {
             />
             <StatCard
               title="Monthly income"
-              value={formatCurrency(stats.income, currency)}
+              value={txUnread ? UNREAD : formatCurrency(stats.income, currency)}
               className="animate-fade-up anim-delay-1"
-              sub={withScheduled(loadFailed ? periodLabel : comparisons.income.text, stats.upcomingIncome, currency)}
+              sub={txUnread ? "Couldn't load your transactions" : withScheduled(loadFailed ? periodLabel : comparisons.income.text, stats.upcomingIncome, currency)}
               subTone={loadFailed ? 'neutral' : comparisons.income.tone}
               note={<UnratedCurrencyNotice currencies={stats.excludedFlowCurrencies} subject="income and expenses" />}
               variant="income"
@@ -440,8 +445,8 @@ export default function DashboardPage() {
             />
             <StatCard
               title="Monthly expenses"
-              value={formatCurrency(stats.expenses, currency)}
-              sub={withScheduled(loadFailed ? periodLabel : comparisons.expenses.text, stats.upcomingExpenses, currency)}
+              value={txUnread ? UNREAD : formatCurrency(stats.expenses, currency)}
+              sub={txUnread ? "Couldn't load your transactions" : withScheduled(loadFailed ? periodLabel : comparisons.expenses.text, stats.upcomingExpenses, currency)}
               subTone={loadFailed ? 'neutral' : comparisons.expenses.tone}
               note={<UnratedCurrencyNotice currencies={stats.excludedFlowCurrencies} subject="income and expenses" />}
               variant="expense"
@@ -487,6 +492,7 @@ export default function DashboardPage() {
             currency={currency}
             currencySymbol={currencySymbol}
             loading={loading}
+            unavailable={txUnread}
             monthLabel={monthLabel}
             excludedCurrencies={excludedCashFlowCurrencies}
             style={widgetGridStyle('cashflowChart')}
@@ -503,6 +509,7 @@ export default function DashboardPage() {
               monthLabel={monthLabel}
               currency={currency}
               loading={loading}
+              unavailable={txUnread}
               onClick={() => setDetailView('categories')}
               style={widgetGridStyle('categoryPie')}
             />
@@ -516,6 +523,7 @@ export default function DashboardPage() {
               isCurrentMonth={isCurrentMonth}
               monthLabel={monthLabel}
               loading={loading}
+              unavailable={txUnread}
               style={widgetGridStyle('recentTransactions')}
             />
           </DashboardWidgetBoundary>
@@ -546,6 +554,7 @@ export default function DashboardPage() {
               isCurrentMonth={isCurrentMonth}
               monthLabel={monthLabel}
               loading={loading}
+              unavailable={txUnread || accountsUnread}
               style={widgetGridStyle('cashflowForecast')}
             />
           </DashboardWidgetBoundary>

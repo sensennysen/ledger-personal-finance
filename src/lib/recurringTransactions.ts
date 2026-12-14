@@ -92,12 +92,12 @@ export function recurringRunNotice(run: RecurringRun): { title: string; body: st
   if (run.readFailed) {
     return {
       title: "Couldn't check recurring transactions",
-      body: 'Ledger could not read your recurring transactions, so nothing due was posted.',
+      body: "Ledger couldn't read your recurring transactions, so nothing due was posted.",
     }
   }
   if (run.failed === 0) return null
   return {
     title: 'Recurring transactions not posted',
-    body: `${run.failed} recurring ${run.failed === 1 ? 'transaction is' : 'transactions are'} due but could not be posted.`,
+    body: `${run.failed} recurring ${run.failed === 1 ? 'transaction is' : 'transactions are'} due but couldn't be posted.`,
   }
 }

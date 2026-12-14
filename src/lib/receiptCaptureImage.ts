@@ -36,7 +36,7 @@ export async function prepareCapturedReceipt(file: File): Promise<File> {
 export function encodeCapturedReceipt(file: File): Promise<{ type: string; base64: string }> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
-    reader.onerror = () => reject(new Error('The receipt photo could not be read.'))
+    reader.onerror = () => reject(new Error("The receipt photo couldn't be read."))
     reader.onload = () => resolve({ type: file.type, base64: String(reader.result).split(',')[1] })
     reader.readAsDataURL(file)
   })

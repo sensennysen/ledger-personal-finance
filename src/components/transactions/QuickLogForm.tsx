@@ -23,7 +23,7 @@ const errorMessages: Record<QuickLogErrorCode, string> = {
   rate_limited: 'Quick Log has reached its request limit. Try again in a minute.',
   unavailable: 'Quick Log is currently unavailable. Try again or enter the transaction manually.',
   timeout: 'Quick Log took too long. Try again or enter the transaction manually.',
-  no_extraction: 'Quick Log could not read this entry.',
+  no_extraction: "Quick Log couldn't read this entry.",
 }
 
 async function extractionErrorCode(error: unknown) {

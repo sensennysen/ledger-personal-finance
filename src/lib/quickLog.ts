@@ -115,7 +115,7 @@ export function mentionsLiteral(phrase: string, mention: string | null) {
 }
 
 function matchNamedAccount(accounts: Account[], phrase: string, mention: string, suggestedId: string | null | undefined): AccountMatch {
-  if (!mentionsLiteral(phrase, mention)) return { problem: 'could not be verified in the phrase' }
+  if (!mentionsLiteral(phrase, mention)) return { problem: "couldn't be verified in the phrase" }
   const name = normalize(mention)
   const exact = accounts.filter((account) => normalize(account.name) === name)
   const matches = exact.length > 0 ? exact : accounts.filter((account) =>
@@ -124,7 +124,7 @@ function matchNamedAccount(accounts: Account[], phrase: string, mention: string,
   const [account] = matches
   if (!account) return { problem: 'does not match an active account' }
   if ((suggestedId && suggestedId !== account.id) || (exact.length === 0 && suggestedId !== account.id)) {
-    return { problem: 'could not be matched confidently' }
+    return { problem: "couldn't be matched confidently" }
   }
   return { account }
 }
@@ -233,7 +233,7 @@ export function resolveQuickLog({
   if (!validCurrency) return saveForReview('The currency needs review.')
   if (candidate.intent === 'unclear') return saveForReview(ambiguityReasons.transaction_type)
   if (sourceMatch.problem) return saveForReview('The named account ' + sourceMatch.problem + '.')
-  if (missedAccount) return saveForReview('The phrase mentions an account that could not be matched confidently.')
+  if (missedAccount) return saveForReview("The phrase mentions an account that couldn't be matched confidently.")
   if (!payingAccount) {
     if (source && source.currency !== currency) return saveForReview('The account uses ' + source.currency + ', but the transaction uses ' + currency + '.')
     if (source) return saveForReview('The selected account cannot be used for this transaction type.')

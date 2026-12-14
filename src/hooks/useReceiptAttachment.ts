@@ -128,7 +128,7 @@ export function useReceiptAttachment({ initialReceiptUrl, userId }: UseReceiptAt
       try {
         return await saveReceiptForLater(normalizedFile)
       } catch {
-        setUploadError('Receipt upload failed and the offline backup copy could not be saved locally.')
+        setUploadError("Receipt upload failed and the offline backup copy couldn't be saved locally.")
         return currentReceiptUrl ?? null
       }
     } finally {

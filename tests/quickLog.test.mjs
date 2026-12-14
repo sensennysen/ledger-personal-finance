@@ -97,7 +97,7 @@ test('uses model references for explicit unique shorthand and reviews conflictin
 
   const conflicting = resolve('Jollibee 300 cash', { ...shorthand, accountId: 'wallet' })
   assert.equal(conflicting.ready, false)
-  assert.match(conflicting.reason, /could not be matched confidently/)
+  assert.match(conflicting.reason, /couldn't be matched confidently/)
   const unmatched = resolve('Jollibee 189 via Unknown Bank', { account: 'Unknown Bank' })
   assert.equal(unmatched.ready, false)
   assert.match(unmatched.reason, /does not match an active account/)

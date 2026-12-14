@@ -353,12 +353,12 @@ function LayoutShell() {
       return null
     }
     const validated = transactionSchema.safeParse(draft.values)
-    if (!validated.success) return 'Ledger could not save this transaction.'
+    if (!validated.success) return "Ledger couldn't save this transaction."
     const result = await createTransaction({
       ...validated.data, entry_source: entrySource, reviewed_at: null, destination_currency: draft.destinationCurrency,
     }, id)
     if (result.error) return result.error
-    if (!result.id) return 'Ledger could not confirm that the transaction was saved.'
+    if (!result.id) return "Ledger couldn't confirm that the transaction was saved."
     announceQuickLog(validated.data, result.id, result.queued)
     return null
   }

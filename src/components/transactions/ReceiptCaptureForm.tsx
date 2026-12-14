@@ -65,7 +65,7 @@ export function ReceiptCaptureForm({ online, initialAccountId, onSave, onSaved }
       const image = await prepareCapturedReceipt(file)
       if (!controller.signal.aborted) setPhoto({ file: image, url: URL.createObjectURL(image) })
     } catch (failure) {
-      if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : 'The photo could not be prepared.')
+      if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : "The photo couldn't be prepared.")
     } finally {
       request.current = null
       if (!controller.signal.aborted) setStatus(null)
@@ -93,7 +93,7 @@ export function ReceiptCaptureForm({ online, initialAccountId, onSave, onSaved }
         if (controller.signal.aborted) return
         if (response.error && failure?.code !== 'no_extraction') {
           const messages: Partial<Record<QuickLogErrorCode, string>> = {
-            invalid_input: 'The receipt image could not be read. Choose a JPEG, PNG or WebP photo.',
+            invalid_input: "The receipt image couldn't be read. Choose a JPEG, PNG or WebP photo.",
             auth_required: 'Sign in again to capture a receipt.',
             rate_limited: 'Quick Log has reached its request limit. Try again in a minute.',
             timeout: 'Reading this receipt took too long. Try again.',
@@ -106,7 +106,7 @@ export function ReceiptCaptureForm({ online, initialAccountId, onSave, onSaved }
           expenseAccountId: prefs.quickLogAccountId, incomeAccountId: prefs.quickLogIncomeAccountId,
           currencies: CURRENCIES.map(({ code }) => code), categories, rule: matchRule(response.data.description ?? ''),
         }) : {
-          ready: false, kind: null, reason: 'The receipt could not be read.',
+          ready: false, kind: null, reason: "The receipt couldn't be read.",
           values: { account_id: selectedAccountId ?? '' }, destinationCurrency: null,
         }
         attempt.current = { draft, id: crypto.randomUUID() }
@@ -129,7 +129,7 @@ export function ReceiptCaptureForm({ online, initialAccountId, onSave, onSaved }
       if (failure) setError(failure)
       else onSaved(save.draft)
     } catch (failure) {
-      if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : 'The receipt could not be saved.')
+      if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : "The receipt couldn't be saved.")
     } finally {
       request.current = null
       if (!controller.signal.aborted) setStatus(null)

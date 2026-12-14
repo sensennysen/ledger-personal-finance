@@ -66,7 +66,7 @@ export async function removeUserReceipts(bucket: ReceiptBucket, userId: string):
 export class AccountDeletionIncompleteError extends Error {
   readonly cause: unknown
   constructor(cause: unknown) {
-    super('Your receipt images were removed, but your account could not be deleted. Try again to finish deleting it.')
+    super("Your receipt images were removed, but your account couldn't be deleted. Try again to finish deleting it.")
     this.name = 'AccountDeletionIncompleteError'
     this.cause = cause
   }

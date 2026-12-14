@@ -81,18 +81,18 @@ export function resolveQuickLogReceipt({
     destinationCurrency: destination?.currency ?? null,
   })
   if (candidate.ambiguity === 'multiple_transactions') return review('The image appears to contain more than one transaction.')
-  if (amount === null || candidate.ambiguity === 'amount') return review('The final amount charged or refunded could not be verified.')
+  if (amount === null || candidate.ambiguity === 'amount') return review("The final amount charged or refunded couldn't be verified.")
   if (!kind || candidate.ambiguity === 'transaction_type') return review('The receipt does not clearly show the transaction type.')
-  if (!validCurrency) return review('The receipt currency could not be verified.')
-  if (!date || candidate.ambiguity === 'date') return review('The receipt date could not be verified.')
+  if (!validCurrency) return review("The receipt currency couldn't be verified.")
+  if (!date || candidate.ambiguity === 'date') return review("The receipt date couldn't be verified.")
   if (!source || !eligible(source)) return review('Choose an active account for this receipt.')
   if (source.currency !== currency) return review('The receipt uses ' + currency + ', but the account uses ' + source.currency + '.')
   if (isPayment) return review('Review the payment and its card or loan details.')
   if (type === 'transfer') return review('Review the transfer accounts and amounts shown on the receipt.')
   if (candidate.ambiguity === 'transfer_details' || (candidate.ambiguous && candidate.ambiguity !== 'account')) {
-    return review('Some receipt details could not be verified.')
+    return review("Some receipt details couldn't be verified.")
   }
-  if (!description) return review('The merchant or payer could not be identified.')
+  if (!description) return review("The merchant or payer couldn't be identified.")
   if (rule?.type_hint && rule.type_hint !== type) return review('A matching category rule uses a different transaction type.')
   if (!category) return review('No matching ' + type + ' category was found for the receipt.')
   return { ready: true, values, destinationCurrency: null }

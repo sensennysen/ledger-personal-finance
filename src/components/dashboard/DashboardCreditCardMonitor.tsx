@@ -26,7 +26,7 @@ export function DashboardCreditCardMonitor({
   return (
     <div className="rounded-2xl border border-border p-4 md:p-5 bg-card" style={style}>
       <DashboardCardHeader
-        title="Credit Card Monitor"
+        title="Credit card monitor"
         subtitle="Spending, statement, and payment tracking"
         subtitleOnPhone={false}
         icon={<CreditCard className="w-3.5 h-3.5 text-muted-foreground" />}

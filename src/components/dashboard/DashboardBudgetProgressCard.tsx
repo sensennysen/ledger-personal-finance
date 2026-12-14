@@ -34,7 +34,7 @@ export function DashboardBudgetProgressCard({
     <div className="rounded-2xl border border-border p-4 md:p-5 bg-card" style={style}>
       <DashboardCardHeader
         className="mb-2.5 md:mb-4"
-        title="Budget Progress"
+        title="Budget progress"
         subtitle={`Spending vs budget limits · ${monthLabel}`}
         subtitleOnPhone={false}
         action={

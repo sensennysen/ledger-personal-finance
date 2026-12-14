@@ -17,16 +17,16 @@ export interface DashboardWidgets {
 export type DashboardWidgetKey = keyof DashboardWidgets
 
 export const DASHBOARD_WIDGET_LABELS: Record<DashboardWidgetKey, string> = {
-  stats: 'Stats Cards',
-  cashflowChart: 'Cash Flow Chart',
-  categoryPie: 'Category Pie',
-  recentTransactions: 'Recent Transactions',
-  budgets: 'Budget Progress',
-  savingsGoals: 'Savings Goals',
-  upcomingBills: 'Upcoming Bills',
-  cashflowForecast: 'Cash Flow Forecast',
-  creditCards: 'Credit Card Tracker',
-  quickAdd: 'Quick Add',
+  stats: 'Stats cards',
+  cashflowChart: 'Cash flow chart',
+  categoryPie: 'Category pie',
+  recentTransactions: 'Recent transactions',
+  budgets: 'Budget progress',
+  savingsGoals: 'Savings goals',
+  upcomingBills: 'Upcoming bills',
+  cashflowForecast: 'Cash flow forecast',
+  creditCards: 'Credit card tracker',
+  quickAdd: 'Quick add',
 }
 
 export const DEFAULT_WIDGET_ORDER: DashboardWidgetKey[] = [

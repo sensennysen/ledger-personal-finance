@@ -170,7 +170,7 @@ export function LoanPurchaseForm({ accountId, currency, categories, initialValue
                     const selected = categories.find((category) => category.id === field.value)
                     return (
                       <FormItem>
-                        <FormLabel>Expense Category</FormLabel>
+                        <FormLabel>Expense category</FormLabel>
                         <Select value={field.value} onValueChange={field.onChange}>
                           <FormControl><SelectTrigger><SelectValue placeholder="Select expense category">{selected ? `${selected.icon} ${selected.name}` : 'Select expense category'}</SelectValue></SelectTrigger></FormControl>
                           <SelectContent>
@@ -183,7 +183,7 @@ export function LoanPurchaseForm({ accountId, currency, categories, initialValue
                   }} />
                   <FormField control={form.control} name="principal_amount" render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Purchase Amount</FormLabel>
+                      <FormLabel>Purchase amount</FormLabel>
                       <FormControl><Input inputMode="decimal" type="number" min="0" step="0.01" {...numberInputProps(field)} /></FormControl>
                       <FormMessage />
                     </FormItem>
@@ -213,7 +213,7 @@ export function LoanPurchaseForm({ accountId, currency, categories, initialValue
                     )} />
                     <FormField control={form.control} name="monthly_installment" render={({ field }) => (
                       <FormItem className="col-span-2 sm:col-span-1">
-                        <FormLabel>Monthly Installment</FormLabel>
+                        <FormLabel>Monthly installment</FormLabel>
                         <FormControl>
                           <Input
                             inputMode="decimal"
@@ -243,7 +243,7 @@ export function LoanPurchaseForm({ accountId, currency, categories, initialValue
                   <div className="grid grid-cols-2 gap-3">
                     <FormField control={form.control} name="first_due_date" render={({ field }) => (
                       <FormItem>
-                        <FormLabel>First Due Date</FormLabel>
+                        <FormLabel>First due date</FormLabel>
                         <FormControl><Input type="date" {...field} /></FormControl>
                         <FormMessage />
                       </FormItem>
@@ -341,7 +341,7 @@ export function LoanPurchaseForm({ accountId, currency, categories, initialValue
               Continue
             </Button>
           ) : (
-            <Button key="save-purchase" type="submit" disabled={form.formState.isSubmitting}>{form.formState.isSubmitting ? 'Saving...' : initialValues ? 'Save Changes' : 'Add Purchase'}</Button>
+            <Button key="save-purchase" type="submit" disabled={form.formState.isSubmitting}>{form.formState.isSubmitting ? 'Saving...' : initialValues ? 'Save changes' : 'Add purchase'}</Button>
           )}
         </div>
       </form>

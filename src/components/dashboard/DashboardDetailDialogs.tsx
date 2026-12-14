@@ -122,7 +122,7 @@ export function DashboardDetailDialogs({
       <Dialog open={detailView === 'balance'} onOpenChange={(open) => !open && setDetailView(null)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Net Worth</DialogTitle>
+            <DialogTitle>Net worth</DialogTitle>
           </DialogHeader>
           <ScrollArea className="max-h-[60vh]">
             <div className="space-y-2 pr-2">
@@ -184,7 +184,7 @@ export function DashboardDetailDialogs({
         title={`Income - ${monthLabel}`}
         emptyIcon={TrendingUp}
         emptyMessage="No income this month"
-        totalLabel="Total Income"
+        totalLabel="Total income"
         totalValue={stats.income}
         totalColor={INCOME}
         transactions={monthIncomeTx}
@@ -197,7 +197,7 @@ export function DashboardDetailDialogs({
         title={`Expenses - ${monthLabel}`}
         emptyIcon={TrendingDown}
         emptyMessage="No expenses this month"
-        totalLabel="Total Expenses"
+        totalLabel="Total expenses"
         totalValue={stats.expenses}
         totalColor={EXPENSE}
         transactions={monthExpenseTx}
@@ -207,7 +207,7 @@ export function DashboardDetailDialogs({
       <Dialog open={detailView === 'categories'} onOpenChange={(open) => !open && setDetailView(null)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Expenses by Category</DialogTitle>
+            <DialogTitle>Expenses by category</DialogTitle>
             <p className="text-xs text-muted-foreground">{monthLabel} spending breakdown</p>
             <UnratedCurrencyNotice currencies={categoryExcludedCurrencies} subject="expenses" />
           </DialogHeader>

@@ -52,7 +52,7 @@ export function TransactionKindMenu({
   const liabilities = items.filter((item) => item.group === 'liabilities')
   const quickActions = [
     { label: 'Quick Log', run: onQuickLog, Icon: Zap },
-    { label: 'Capture Receipt', run: onCaptureReceipt, Icon: ReceiptText },
+    { label: 'Capture receipt', run: onCaptureReceipt, Icon: ReceiptText },
   ]
 
   const renderItem = (item: (typeof items)[number]) => {

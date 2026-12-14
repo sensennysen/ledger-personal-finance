@@ -50,7 +50,7 @@ export function DashboardCategoryPieCard({
   const ariaLabel = `View expenses by category for ${monthLabel}`
   const header = (
     <DashboardCardHeader
-      title="Expenses by Category"
+      title="Expenses by category"
       subtitle={`${monthLabel} spending breakdown`}
       action={<ChevronRight className="w-4 h-4 text-muted-foreground/50 mt-0.5" />}
     />

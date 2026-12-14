@@ -37,7 +37,7 @@ export function DashboardUpcomingBillsCard({
       style={style}
     >
       <DashboardCardHeader
-        title="Upcoming Bills"
+        title="Upcoming bills"
         subtitle={isCurrentMonth ? undefined : monthLabel}
         className="mb-0 shrink-0 md:w-40"
         action={

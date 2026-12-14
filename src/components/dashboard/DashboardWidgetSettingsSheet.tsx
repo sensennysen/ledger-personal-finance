@@ -42,7 +42,7 @@ export function DashboardWidgetSettingsSheet({
       {!isDesktopDrag && mobileTools ? createPortal(trigger, mobileTools) : trigger}
       <SheetContent className="w-[280px] sm:max-w-[280px]">
         <SheetHeader>
-          <SheetTitle>Dashboard Widgets</SheetTitle>
+          <SheetTitle>Dashboard widgets</SheetTitle>
         </SheetHeader>
         <div className="px-4 pb-4 space-y-1">
           {orderedWidgetControls.map((key, index) => (

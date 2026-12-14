@@ -192,7 +192,7 @@ function BudgetForm({
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Budget Name</FormLabel>
+              <FormLabel>Budget name</FormLabel>
               <FormControl><Input placeholder="e.g. Monthly Food Budget" {...field} /></FormControl>
               <FormMessage />
             </FormItem>
@@ -281,7 +281,7 @@ function BudgetForm({
             name="amount"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Budget Amount</FormLabel>
+                <FormLabel>Budget amount</FormLabel>
                 <FormControl>
                   <Input
                     type="number"
@@ -351,7 +351,7 @@ function BudgetForm({
             name="start_date"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Start Date</FormLabel>
+                <FormLabel>Start date</FormLabel>
                 <FormControl><Input type="date" {...field} /></FormControl>
                 <FormMessage />
               </FormItem>
@@ -449,7 +449,7 @@ function BudgetForm({
         <div className="flex gap-2 justify-end pt-2">
           <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
           <Button type="submit" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? 'Saving...' : 'Save Budget'}
+            {form.formState.isSubmitting ? 'Saving...' : 'Save budget'}
           </Button>
         </div>
       </form>
@@ -535,7 +535,7 @@ function GoalForm({
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Goal Name</FormLabel>
+                <FormLabel>Goal name</FormLabel>
                 <FormControl><Input placeholder="e.g. Vacation Fund" {...field} /></FormControl>
                 <FormMessage />
               </FormItem>
@@ -591,7 +591,7 @@ function GoalForm({
             name="target_amount"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Target Amount</FormLabel>
+                <FormLabel>Target amount</FormLabel>
                 <FormControl>
                   <Input
                     type="number"
@@ -746,7 +746,7 @@ function GoalForm({
         <div className="flex gap-2 justify-end pt-2">
           <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
           <Button type="submit" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? 'Saving...' : 'Save Goal'}
+            {form.formState.isSubmitting ? 'Saving...' : 'Save goal'}
           </Button>
         </div>
       </form>
@@ -808,7 +808,7 @@ function ContributionDialog({
         <div className="flex gap-2 justify-end">
           <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
           <Button type="submit" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? 'Adding...' : 'Add Contribution'}
+            {form.formState.isSubmitting ? 'Adding...' : 'Add contribution'}
           </Button>
         </div>
       </form>
@@ -1167,7 +1167,7 @@ function SavingsGoalCard({
           </span>
           <span className="font-medium">
             {pct >= 100
-              ? <span style={{ color: INCOME }}>Goal reached!</span>
+              ? <span style={{ color: INCOME }}>Goal reached</span>
               : <span>{formatCurrency(remaining, goal.currency)} to go</span>
             }
           </span>
@@ -1727,7 +1727,7 @@ export default function BudgetsPage() {
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Add Budget</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>Add budget</DialogTitle></DialogHeader>
           <FormError error={formError} />
           <BudgetForm
             onSubmit={handleCreateBudget}
@@ -1748,7 +1748,7 @@ export default function BudgetsPage() {
       />
       <Dialog open={!!editBudget} onOpenChange={(o) => { if (!o) { setEditBudget(null); setFormError(null) } }}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Edit Budget</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>Edit budget</DialogTitle></DialogHeader>
           <FormError error={formError} />
           {editBudget && (
             <BudgetForm
@@ -1764,7 +1764,7 @@ export default function BudgetsPage() {
       {/* Goal dialogs */}
       <Dialog open={createGoalOpen} onOpenChange={setCreateGoalOpen}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Add Savings Goal</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>Add savings goal</DialogTitle></DialogHeader>
           <FormError error={goalFormError} />
           <GoalForm
             onSubmit={handleCreateGoal}
@@ -1776,7 +1776,7 @@ export default function BudgetsPage() {
 
       <Dialog open={!!editGoal} onOpenChange={(o) => { if (!o) { setEditGoal(null); setGoalFormError(null) } }}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Edit Goal</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>Edit goal</DialogTitle></DialogHeader>
           <FormError error={goalFormError} />
           {editGoal && (
             <GoalForm
@@ -1792,7 +1792,7 @@ export default function BudgetsPage() {
       {/* Contribution dialog */}
       <Dialog open={!!contributionGoal} onOpenChange={(o) => { if (!o) closeContribution() }}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Add Contribution</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>Add contribution</DialogTitle></DialogHeader>
           <FormError error={contributionError} />
           {contributionGoal && (
             <ContributionDialog

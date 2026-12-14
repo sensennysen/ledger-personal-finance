@@ -174,7 +174,7 @@ export default function ThirteenthMonthPage() {
       <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-muted-foreground">
         <Link to="/reports" className="rounded-sm hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring">Reports</Link>
         <ChevronRight className="w-3.5 h-3.5" aria-hidden />
-        <span aria-current="page" className="truncate text-foreground">13th Month Pay</span>
+        <span aria-current="page" className="truncate text-foreground">13th month pay</span>
       </nav>
       <div className="flex flex-col gap-1">
         <p className="text-sm text-muted-foreground max-w-prose">

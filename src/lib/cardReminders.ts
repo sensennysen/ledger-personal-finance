@@ -43,7 +43,7 @@ export function dueCardReminders(cards: ReminderCard[], today: string): CardRemi
     if (dueDays !== null && dueDays >= 0 && dueDays <= card.reminderDays && card.remainingToPay > 0) {
       reminders.push({
         key: `${card.id}:due:${today}:${dueDays}`,
-        title: `${card.name}: Payment ${dueDays === 0 ? 'Due Today' : 'Due Soon'}`,
+        title: `${card.name}: payment ${dueDays === 0 ? 'due today' : 'due soon'}`,
         body: dueDays === 0
           ? `Payment due today. Remaining: ${card.remainingToPay.toFixed(2)} ${card.currency}.`
           : `Payment due in ${dueDays} day(s). Remaining: ${card.remainingToPay.toFixed(2)} ${card.currency}.`,

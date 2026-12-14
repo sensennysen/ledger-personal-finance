@@ -285,12 +285,11 @@ export default function DashboardPage() {
     <WidgetDragContext.Provider value={{start:setDraggedWidget,drop:key=>{if(draggedWidget)reorderWidget(draggedWidget,key);setDraggedWidget(null)},end:()=>setDraggedWidget(null)}}>
     <div className="grid w-full min-w-0 gap-3 md:gap-4 overflow-x-hidden p-4 md:p-6 lg:grid-cols-2 2xl:grid-cols-3">
       <div className="hidden md:flex items-start justify-between gap-3 flex-wrap col-span-full">
-        <div className="min-w-0 2xl:flex 2xl:items-baseline 2xl:gap-3">
-          <h1 className="text-2xl font-bold leading-tight truncate">
-            {/* Matches the "Home" nav title (src/App.tsx) so the page doesn't read as two names (LED-181 item, OD-8). */}
-            {profile?.full_name ? `Good day, ${profile.full_name.split(' ')[0]}.` : 'Home'}
-          </h1>
-          <p className="text-muted-foreground text-[0.8125rem] mt-0.5 2xl:mt-0">
+        <div className="min-w-0 self-center">
+          {/* The shell's row 2 already shows "Home" and the cycle, so the heading is for screen readers only:
+              no greeting, and no second visible name for the page (LED-337; LED-181 item, OD-8). */}
+          <h1 className="sr-only">Home</h1>
+          <p className="text-muted-foreground text-[0.8125rem]">
             {new Date().toLocaleDateString('en-US', {
               weekday: 'long',
               month: 'long',
@@ -321,7 +320,7 @@ export default function DashboardPage() {
             trigger={
               <Button size="sm" className="gap-2 shrink-0 max-md:hidden">
                 <Plus className="w-4 h-4" />
-                Add Transaction
+                Add transaction
               </Button>
             }
           />
@@ -408,7 +407,7 @@ export default function DashboardPage() {
           </section>
           <div className="hidden md:grid gap-4 grid-cols-3 col-span-full" style={widgetGridStyle('stats')}>
             <StatCard
-              title="Net Worth"
+              title="Net worth"
               value={formatCurrency(stats.totalBalance, currency)}
               sub={withAfterScheduled('Assets minus Liabilities', stats.scheduledNetWorth, currency)}
               note={<UnratedCurrencyNotice currencies={stats.excludedCurrencies} subject="balances" />}
@@ -418,7 +417,7 @@ export default function DashboardPage() {
               className="animate-fade-up"
             />
             <StatCard
-              title="Monthly Income"
+              title="Monthly income"
               value={formatCurrency(stats.income, currency)}
               className="animate-fade-up anim-delay-1"
               sub={withScheduled(isCurrentMonth ? 'This month' : monthLabel, stats.upcomingIncome, currency)}
@@ -429,7 +428,7 @@ export default function DashboardPage() {
               onClick={() => setDetailView('income')}
             />
             <StatCard
-              title="Monthly Expenses"
+              title="Monthly expenses"
               value={formatCurrency(stats.expenses, currency)}
               sub={withScheduled(isCurrentMonth ? 'This month' : monthLabel, stats.upcomingExpenses, currency)}
               note={<UnratedCurrencyNotice currencies={stats.excludedFlowCurrencies} subject="income and expenses" />}

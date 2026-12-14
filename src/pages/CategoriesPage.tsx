@@ -128,7 +128,7 @@ function CategoryForm({
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Category Name</FormLabel>
+              <FormLabel>Category name</FormLabel>
               <FormControl><Input placeholder="e.g. Groceries" {...field} /></FormControl>
               <FormMessage />
             </FormItem>
@@ -190,7 +190,7 @@ function CategoryForm({
                     <PopoverTrigger render={
                       <Button type="button" variant="outline" className="gap-2">
                         <Smile className="w-4 h-4" />
-                        Choose Emoji
+                        Choose emoji
                       </Button>
                     } />
                   </FormControl>
@@ -237,7 +237,7 @@ function CategoryForm({
         <div className="flex gap-2 justify-end pt-2">
           <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
           <Button type="submit" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? 'Saving...' : 'Save Category'}
+            {form.formState.isSubmitting ? 'Saving...' : 'Save category'}
           </Button>
         </div>
       </form>
@@ -1042,7 +1042,7 @@ export default function CategoriesPage() {
               <Plus className="w-4 h-4" />Add Category
             </DialogTrigger>
             <DialogContent className="max-w-md">
-              <DialogHeader><DialogTitle>Add Category</DialogTitle></DialogHeader>
+              <DialogHeader><DialogTitle>Add category</DialogTitle></DialogHeader>
               <FormError error={formError} />
               <CategoryForm onSubmit={handleCreate} onClose={() => { setCreateOpen(false); setFormError(null) }} />
             </DialogContent>
@@ -1217,7 +1217,7 @@ export default function CategoriesPage() {
 
       <Dialog open={!!editCategory} onOpenChange={(o) => { if (!o) { setEditCategory(null); setFormError(null) } }}>
         <DialogContent className="max-w-md">
-          <DialogHeader><DialogTitle>Edit Category</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>Edit category</DialogTitle></DialogHeader>
           <FormError error={formError} />
           {editCategory && (
             <CategoryForm

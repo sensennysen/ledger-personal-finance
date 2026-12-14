@@ -654,7 +654,7 @@ function LayoutShell() {
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                   {quickLogStep === 'receipt' ? <ReceiptText className="size-5" aria-hidden /> : <Zap className="size-5" aria-hidden />}
                 </span>
-                <DialogTitle>{quickLogStep === 'receipt' ? 'Capture Receipt' : 'Quick Log'}</DialogTitle>
+                <DialogTitle>{quickLogStep === 'receipt' ? 'Capture receipt' : 'Quick Log'}</DialogTitle>
               </DialogHeader>
             ) : sheet === 'add' ? (
               <TransactionEntryHeader kind={transactionKind} onChangeKind={setTransactionKind} />

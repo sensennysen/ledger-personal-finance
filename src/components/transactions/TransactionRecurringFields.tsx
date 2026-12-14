@@ -59,7 +59,7 @@ export function TransactionRecurringFields({
         name="recurrence_end_date"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>End Date</FormLabel>
+            <FormLabel>End date</FormLabel>
             <FormControl>
               <Input
                 type="date"

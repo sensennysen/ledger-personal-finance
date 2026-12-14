@@ -4,13 +4,13 @@ import { WidgetDragContext } from '@/contexts/widgetDragState'
 import type { DashboardWidgetKey } from '@/hooks/useDashboardPrefs'
 
 const widgetKeys: Record<string, DashboardWidgetKey> = {
-  'Cash Flow': 'cashflowChart',
-  'Recent Transactions': 'recentTransactions',
-  'Expenses by Category': 'categoryPie',
-  'Budget Progress': 'budgets',
-  'Upcoming Bills': 'upcomingBills',
-  'Cash Flow Forecast': 'cashflowForecast',
-  'Credit Card Monitor': 'creditCards',
+  'Cash flow': 'cashflowChart',
+  'Recent transactions': 'recentTransactions',
+  'Expenses by category': 'categoryPie',
+  'Budget progress': 'budgets',
+  'Upcoming bills': 'upcomingBills',
+  'Cash flow forecast': 'cashflowForecast',
+  'Credit card monitor': 'creditCards',
 }
 interface DashboardCardHeaderProps {
   title: string

@@ -46,7 +46,7 @@ export function DashboardRecentTransactionsCard({
   return (
     <div className="min-w-0 max-w-full rounded-2xl border border-border p-4 md:p-5 bg-card" style={style}>
       <DashboardCardHeader
-        title="Recent Transactions"
+        title="Recent transactions"
         subtitle={isCurrentMonth ? 'Latest activity' : monthLabel}
         action={(
           <Button

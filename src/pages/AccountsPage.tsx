@@ -849,7 +849,7 @@ export default function AccountsPage() {
               <Plus className="w-4 h-4" />Add Account
             </DialogTrigger>
             <DialogContent className="max-h-[calc(var(--vv-height,100dvh)-0.75rem)] overflow-y-auto sm:max-h-[90vh]">
-              <DialogHeader><DialogTitle>Add Account</DialogTitle></DialogHeader>
+              <DialogHeader><DialogTitle>Add account</DialogTitle></DialogHeader>
               <FormError error={formError} />
               <AccountForm onSubmit={handleCreate} onClose={() => { setCreateOpen(false); setFormError(null) }} defaultValues={{ currency: defaultCurrency }} />
             </DialogContent>
@@ -865,7 +865,7 @@ export default function AccountsPage() {
       ) : loading ? (
         <div className="space-y-6" aria-busy="true" aria-label="Loading accounts">
           <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-border bg-card lg:grid-cols-[1fr_1fr_1fr_1.6fr]">
-            {['Assets', 'Liabilities', 'Net Worth', 'Coming up'].map((label, index) => (
+            {['Assets', 'Liabilities', 'Net worth', 'Coming up'].map((label, index) => (
               <div
                 key={label}
                 className={cn(
@@ -991,7 +991,7 @@ export default function AccountsPage() {
               </p>
             </div>
             <div className="col-span-2 border-b border-border/60 p-4 lg:col-span-1 lg:border-b-0 lg:border-r">
-              <p className="text-xs text-muted-foreground">Net Worth</p>
+              <p className="text-xs text-muted-foreground">Net worth</p>
               <p className="money mt-1 whitespace-nowrap text-lg font-medium tracking-[-0.03em] sm:text-[22px]">{formatCurrency(overview.totals.netWorth, defaultCurrency)}</p>
             </div>
             <div className="col-span-2 p-4 lg:col-span-1">
@@ -1067,7 +1067,7 @@ export default function AccountsPage() {
       {/* Edit dialog */}
       <Dialog open={!!editAccount} onOpenChange={(o) => { if (!o) { setEditAccount(null); setFormError(null) } }}>
         <DialogContent className="max-h-[calc(var(--vv-height,100dvh)-0.75rem)] overflow-y-auto sm:max-h-[90vh]">
-          <DialogHeader><DialogTitle>Edit Account</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>Edit account</DialogTitle></DialogHeader>
           <FormError error={formError} />
           {editAccount && (
             <AccountForm

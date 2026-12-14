@@ -8,7 +8,7 @@ const card = { id: 'acc-1', name: 'Visa', currency: 'PHP', statementDays: 5, due
 test('statement day and a payment coming due each call for a reminder with its own key', () => {
   const reminders = dueCardReminders([{ ...card, statementDays: 0, dueDays: 2, remainingToPay: 1500 }], today)
   assert.deepEqual(reminders.map((r) => r.key), ['acc-1:statement:2026-10-06', 'acc-1:due:2026-10-06:2'])
-  assert.match(reminders[1].title, /Due Soon/)
+  assert.match(reminders[1].title, /due soon/)
   assert.match(reminders[1].body, /1500\.00 PHP/)
 })
 
@@ -22,7 +22,7 @@ test('nothing is due: no statement today, nothing owed, or the due day is furthe
 test('due today says so', () => {
   const [reminder] = dueCardReminders([{ ...card, dueDays: 0, remainingToPay: 10 }], today)
   assert.equal(reminder.key, 'acc-1:due:2026-10-06:0')
-  assert.match(reminder.title, /Due Today/)
+  assert.match(reminder.title, /due today/)
 })
 
 test('rows older than the keep window are pruned', () => {

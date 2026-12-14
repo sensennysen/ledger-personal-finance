@@ -102,7 +102,7 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
   return (
     <section className="space-y-4" aria-labelledby="financed-purchases-title">
       <div className="flex items-start justify-between gap-3">
-        <h2 id="financed-purchases-title" className="text-base font-semibold">Financed Purchases</h2>
+        <h2 id="financed-purchases-title" className="text-base font-semibold">Financed purchases</h2>
         <Button size="sm" className="gap-1.5" disabled={!isOnline} onClick={() => { setAddMode('purchase'); setCreateOpen(true) }}>
           <Plus className="h-3.5 w-3.5" />Add Purchase
         </Button>
@@ -363,7 +363,7 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
             <div className="rounded-xl border bg-card p-3.5">
               <div className="mb-3 flex items-center gap-2">
                 <ReceiptText className="h-4 w-4 text-muted-foreground" />
-                <h3 className="text-sm font-semibold">Recent Payment Splits</h3>
+                <h3 className="text-sm font-semibold">Recent payment splits</h3>
               </div>
               {recentAllocations.length === 0 ? (
                 <p className="text-xs text-muted-foreground">None yet</p>
@@ -391,7 +391,7 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
       <Dialog open={createOpen} onOpenChange={(open) => { setCreateOpen(open); if (!open) setFormError(null) }}>
         <DialogContent className="max-h-[calc(var(--vv-height,100dvh)-0.75rem)] max-w-lg overflow-y-auto p-3 sm:max-h-[90vh] sm:p-4 lg:max-w-3xl">
           <DialogHeader>
-            <DialogTitle>{addMode === 'unitemized' ? 'Add Unitemized Balance as a Purchase' : 'Add Financed Purchase'}</DialogTitle>
+            <DialogTitle>{addMode === 'unitemized' ? 'Add Unitemized Balance as a Purchase' : 'Add financed purchase'}</DialogTitle>
           </DialogHeader>
           <FormError error={formError} />
           {addMode === 'unitemized' ? (
@@ -432,7 +432,7 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
 
       <Dialog open={Boolean(editPurchase)} onOpenChange={(open) => { if (!open) { setEditPurchase(null); setFormError(null) } }}>
         <DialogContent className="max-h-[calc(var(--vv-height,100dvh)-0.75rem)] max-w-lg overflow-y-auto p-3 sm:max-h-[90vh] sm:p-4 lg:max-w-3xl">
-          <DialogHeader><DialogTitle>Edit Financed Purchase</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>Edit financed purchase</DialogTitle></DialogHeader>
           <FormError error={formError} />
           {editPurchase && (
             <LoanPurchaseForm

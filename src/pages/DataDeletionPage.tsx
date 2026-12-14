@@ -37,13 +37,13 @@ const steps = [
   },
   {
     number: '03',
-    heading: 'Choose “Delete My Account”',
+    heading: 'Choose “Delete my account”',
     body: 'It is in the Account section at the bottom of Settings. A confirmation dialog opens.',
   },
   {
     number: '04',
     heading: 'Type DELETE to confirm',
-    body: 'Type DELETE and press “Delete Forever”. When deletion completes, your account, your records and your receipt images are removed from the live Ledger project and cannot be recovered through the app.',
+    body: 'Type DELETE and press “Delete forever”. When deletion completes, your account, your records and your receipt images are removed from the live Ledger project and cannot be recovered through the app.',
   },
 ]
 
@@ -74,7 +74,7 @@ export default function DataDeletionPage() {
       <div className="space-y-10">
         {/* ── What we store ── */}
         <section id="what-we-hold" className="scroll-mt-8">
-          <h2 className="text-base font-semibold text-foreground mb-4">Data We Hold About You</h2>
+          <h2 className="text-base font-semibold text-foreground mb-4">Data we hold about you</h2>
           <ul className="space-y-2">
             {dataItems.map((item, i) => (
               <li key={i} className="flex gap-3 text-sm text-muted-foreground leading-relaxed">

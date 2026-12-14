@@ -184,11 +184,11 @@ export const CURRENCIES = [
 ]
 
 export const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
-  cash: 'Cash on Hand',
-  digital_wallet: 'Digital Wallet',
-  credit_card: 'Credit Card',
-  savings: 'Savings Account',
-  checking: 'Checking Account',
+  cash: 'Cash on hand',
+  digital_wallet: 'Digital wallet',
+  credit_card: 'Credit card',
+  savings: 'Savings account',
+  checking: 'Checking account',
   investment: 'Investment',
   loan: 'Loan',
   other: 'Other',

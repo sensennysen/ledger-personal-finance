@@ -47,7 +47,7 @@ const routeMeta: RouteMetaEntry[] = [
   },
   {
     test: (pathname) => /^\/accounts\/[^/]+$/.test(pathname),
-    title: 'Account Transactions',
+    title: 'Account transactions',
     description: 'Review transactions and activity for this account.',
   },
   {
@@ -82,12 +82,12 @@ const routeMeta: RouteMetaEntry[] = [
   },
   {
     test: (pathname) => pathname === '/login',
-    title: 'Login',
+    title: 'Sign in',
     description: 'Sign in to access your personal wallet dashboard securely.',
   },
   {
     test: (pathname) => pathname === '/thirteenth-month',
-    title: '13th Month Pay',
+    title: '13th month pay',
     description: 'Estimate your 13th month pay from selected basic salary records.',
   },
   {

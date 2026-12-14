@@ -445,7 +445,7 @@ export default function AccountTransactionsPage() {
               </div>
             </div>
           ) : (
-            <h1 className="text-xl font-bold flex-1">Account Transactions</h1>
+            <h1 className="text-xl font-bold flex-1">Account transactions</h1>
           )}
           {account && (
             <Button variant="outline" size="sm" className="gap-2 shrink-0 max-sm:size-9 max-sm:px-0" aria-label="Edit account" onClick={() => setEditAccountOpen(true)}>
@@ -516,7 +516,7 @@ export default function AccountTransactionsPage() {
                   account?.type === 'credit_card' && transactionKind === 'card-payment' ? account.id : undefined
                 }
                 lockedLoanAccountId={account?.type === 'loan' ? account.id : undefined}
-                submitLabel={account?.type === 'loan' ? 'Record Payment' : 'Save Transaction'}
+                submitLabel={account?.type === 'loan' ? 'Record payment' : 'Save transaction'}
                 defaultValues={account?.type === 'loan'
                   ? {
                       type: 'expense',
@@ -723,7 +723,7 @@ export default function AccountTransactionsPage() {
 
         <Dialog open={editAccountOpen} onOpenChange={setEditAccountOpen}>
           <DialogContent className="max-h-[90vh] overflow-y-auto">
-            <DialogHeader><DialogTitle>Edit Account</DialogTitle></DialogHeader>
+            <DialogHeader><DialogTitle>Edit account</DialogTitle></DialogHeader>
             <FormError error={formError} />
             {account && (
               <AccountForm

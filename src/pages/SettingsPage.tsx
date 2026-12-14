@@ -67,13 +67,13 @@ const DATE_FORMAT_LABELS: Record<DateFormat, string> = {
 }
 
 const TRANSACTION_VIEW_LABELS: Record<Preferences['txView'], string> = {
-  grouped: 'Grouped by Date',
-  flat: 'Flat List',
+  grouped: 'Grouped by date',
+  flat: 'Flat list',
 }
 
 const ACCOUNT_VIEW_LABELS: Record<Preferences['accView'], string> = {
-  grouped: 'Grouped by Type',
-  flat: 'Flat Grid',
+  grouped: 'Grouped by type',
+  flat: 'Flat grid',
 }
 
 const THEME_CHOICES = [
@@ -240,7 +240,7 @@ export default function SettingsPage() {
                 name="full_name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Display Name</FormLabel>
+                    <FormLabel>Display name</FormLabel>
                     <FormControl><Input {...field} /></FormControl>
                     <FormMessage />
                   </FormItem>
@@ -251,7 +251,7 @@ export default function SettingsPage() {
                 name="default_currency"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Default Currency</FormLabel>
+                    <FormLabel>Default currency</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
                       <SelectContent>
@@ -267,9 +267,9 @@ export default function SettingsPage() {
               />
               <div className="flex items-center justify-end gap-2">
                 <FormError error={profileError} className="px-0 mt-0" />
-                {saved && <span className="text-sm" style={{ color: INCOME }}>Saved!</span>}
+                {saved && <span className="text-sm" style={{ color: INCOME }}>Saved</span>}
                 <Button type="submit" disabled={form.formState.isSubmitting}>
-                  {form.formState.isSubmitting ? 'Saving...' : 'Save Changes'}
+                  {form.formState.isSubmitting ? 'Saving...' : 'Save changes'}
                 </Button>
               </div>
             </form>
@@ -354,7 +354,7 @@ export default function SettingsPage() {
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label htmlFor="preferences-number-format">Number Format</Label>
+              <Label htmlFor="preferences-number-format">Number format</Label>
               <Select value={prefs.numberLocale} onValueChange={(value) => setPref('numberLocale', value as NumberLocale)}>
                 <SelectTrigger id="preferences-number-format">
                   <SelectValue>{(value: string | null) => value ? NUMBER_LOCALE_LABELS[value as NumberLocale] : 'Select number format'}</SelectValue>
@@ -369,7 +369,7 @@ export default function SettingsPage() {
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="preferences-date-format">Date Format</Label>
+              <Label htmlFor="preferences-date-format">Date format</Label>
               <Select value={prefs.dateFormat} onValueChange={(value) => setPref('dateFormat', value as DateFormat)}>
                 <SelectTrigger id="preferences-date-format">
                   <SelectValue>{(value: string | null) => value ? DATE_FORMAT_LABELS[value as DateFormat] : 'Select date format'}</SelectValue>
@@ -382,7 +382,7 @@ export default function SettingsPage() {
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="preferences-transaction-view">Transaction View</Label>
+              <Label htmlFor="preferences-transaction-view">Transaction view</Label>
               <Select value={prefs.txView} onValueChange={(value) => setPref('txView', value as Preferences['txView'])}>
                 <SelectTrigger id="preferences-transaction-view">
                   <SelectValue>{(value: string | null) => value ? TRANSACTION_VIEW_LABELS[value as Preferences['txView']] : 'Select transaction view'}</SelectValue>
@@ -394,7 +394,7 @@ export default function SettingsPage() {
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="preferences-account-view">Account View</Label>
+              <Label htmlFor="preferences-account-view">Account view</Label>
               <Select value={prefs.accView} onValueChange={(value) => setPref('accView', value as Preferences['accView'])}>
                 <SelectTrigger id="preferences-account-view">
                   <SelectValue>{(value: string | null) => value ? ACCOUNT_VIEW_LABELS[value as Preferences['accView']] : 'Select account view'}</SelectValue>
@@ -469,7 +469,7 @@ export default function SettingsPage() {
           </p>
           {notificationPermission === 'default' && (
             <Button onClick={requestNotificationPermission}>
-              Enable Notifications
+              Enable notifications
             </Button>
           )}
           {notificationPermission === 'denied' && (
@@ -614,7 +614,7 @@ export default function SettingsPage() {
           >
             <div className="flex items-center gap-3">
               <Cookie className="w-5 h-5 text-muted-foreground" />
-              <span className="text-sm font-medium">Cookies and Storage</span>
+              <span className="text-sm font-medium">Cookies and storage</span>
             </div>
             <ChevronRight className="w-4 h-4 text-muted-foreground" />
           </Link>
@@ -649,11 +649,11 @@ export default function SettingsPage() {
           <CardTitle className="text-destructive">Account</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <Button variant="outline" onClick={signOut.request}>Sign Out</Button>
+          <Button variant="outline" onClick={signOut.request}>Sign out</Button>
           <SignOutConfirm {...signOut.confirm} />
           <Separator />
           <div>
-            <p className="text-sm font-medium text-destructive mb-1">Delete Account</p>
+            <p className="text-sm font-medium text-destructive mb-1">Delete account</p>
             <p className="text-xs text-muted-foreground mb-3">
               Permanently removes your account and all associated data. This cannot be undone.
             </p>
@@ -662,7 +662,7 @@ export default function SettingsPage() {
               onClick={() => { setDeleteOpen(true); setDeleteConfirm(''); setDeleteError(null) }}
             >
               <Trash2 className="w-4 h-4 mr-2" />
-              Delete My Account
+              Delete my account
             </Button>
           </div>
         </CardContent>
@@ -705,7 +705,7 @@ export default function SettingsPage() {
               disabled={deleteConfirm !== 'DELETE' || deleting}
               onClick={handleDeleteAccount}
             >
-              {deleting ? 'Deleting…' : 'Delete Forever'}
+              {deleting ? 'Deleting…' : 'Delete forever'}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -129,7 +129,7 @@ async function exportToPdf(
   doc.setFontSize(18)
   doc.setFont('helvetica', 'bold')
   doc.setTextColor(30, 30, 30)
-  doc.text('Expense Report', margin, 20)
+  doc.text('Expense report', margin, 20)
 
   doc.setFontSize(9)
   doc.setFont('helvetica', 'normal')
@@ -142,9 +142,9 @@ async function exportToPdf(
   const boxWidth = (pageWidth - margin * 2 - 8) / 3
   const boxY = 42
   const summaryItems = [
-    { label: 'Total Income', value: pdfFmt(totalIncome, currency), r: 34, g: 197, b: 94 },
-    { label: 'Total Expenses', value: pdfFmt(totalExpenses, currency), r: 239, g: 68, b: 68 },
-    { label: 'Net Change', value: pdfFmt(netChange, currency), r: netChange >= 0 ? 34 : 239, g: netChange >= 0 ? 197 : 68, b: netChange >= 0 ? 94 : 68 },
+    { label: 'Total income', value: pdfFmt(totalIncome, currency), r: 34, g: 197, b: 94 },
+    { label: 'Total expenses', value: pdfFmt(totalExpenses, currency), r: 239, g: 68, b: 68 },
+    { label: 'Net change', value: pdfFmt(netChange, currency), r: netChange >= 0 ? 34 : 239, g: netChange >= 0 ? 197 : 68, b: netChange >= 0 ? 94 : 68 },
   ]
   summaryItems.forEach((item, i) => {
     const x = margin + i * (boxWidth + 4)
@@ -168,7 +168,7 @@ async function exportToPdf(
     doc.setTextColor(30, 30, 30)
     doc.setFont('helvetica', 'bold')
     doc.setFontSize(10)
-    doc.text('Expenses by Category', margin, currentY)
+    doc.text('Expenses by category', margin, currentY)
     currentY += 4
     autoTable(doc, {
       startY: currentY,
@@ -192,7 +192,7 @@ async function exportToPdf(
     doc.setTextColor(30, 30, 30)
     doc.setFont('helvetica', 'bold')
     doc.setFontSize(10)
-    doc.text('Top Merchants', margin, currentY)
+    doc.text('Top merchants', margin, currentY)
     currentY += 4
     autoTable(doc, {
       startY: currentY,
@@ -695,12 +695,12 @@ export default function ReportsPage() {
             <div className="flex items-center gap-2">
               <Link
                 to="/thirteenth-month"
-                aria-label="13th Month Pay"
+                aria-label="13th month pay"
                 className="inline-flex items-center gap-1 shrink-0 text-xs font-medium text-muted-foreground hover:text-primary"
               >
                 {/* 9a draws the short label below lg; the full name stays the accessible name. */}
                 <span aria-hidden className="lg:hidden">13th Mo</span>
-                <span aria-hidden className="hidden lg:inline">13th Month Pay</span>
+                <span aria-hidden className="hidden lg:inline">13th month pay</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
               <DropdownMenu>
@@ -731,7 +731,7 @@ export default function ReportsPage() {
       {/* Summary cards */}
       <div className={cn('grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3', isCustomRange ? 'xl:grid-cols-4' : 'xl:grid-cols-5')}>
         <StatCard
-          title="Total Income"
+          title="Total income"
           value={formatCurrency(totalIncome, currency)}
           color={INCOME}
           sub={scheduledSub(scheduledTotals.income)}
@@ -740,7 +740,7 @@ export default function ReportsPage() {
           note={<UnratedCurrencyNotice currencies={[...new Set([...summaryExcludedCurrencies, ...scheduledTotals.excludedCurrencies])].sort()} subject="income and expenses" />}
         />
         <StatCard
-          title="Total Expenses"
+          title="Total expenses"
           value={formatCurrency(totalExpenses, currency)}
           color={EXPENSE}
           sub={scheduledSub(scheduledTotals.expenses)}
@@ -749,7 +749,7 @@ export default function ReportsPage() {
           note={<UnratedCurrencyNotice currencies={[...new Set([...summaryExcludedCurrencies, ...scheduledTotals.excludedCurrencies])].sort()} subject="income and expenses" />}
         />
         <StatCard
-          title="Net Change"
+          title="Net change"
           value={formatCurrency(netChange, currency)}
           sub={netChange >= 0 && totalIncome > 0
             ? `Surplus · ${Math.round((netChange / totalIncome) * 100)}% of income kept`
@@ -759,7 +759,7 @@ export default function ReportsPage() {
           loading={loading}
         />
         <StatCard
-          title="Net Worth"
+          title="Net worth"
           value={formatCurrency(totalBalance, currency)}
           sub={netWorthAfterScheduled ? `${netWorthSub} · ${netWorthAfterScheduled}` : netWorthSub}
           color={'var(--foreground)'}
@@ -799,7 +799,7 @@ export default function ReportsPage() {
 
         {/* Account balances */}
         <div className="order-3 lg:col-span-2 rounded-2xl border border-border bg-card p-4 flex flex-col gap-3">
-          <p className="text-[0.6875rem] font-medium uppercase tracking-widest text-muted-foreground">Account Balances</p>
+          <p className="text-[0.6875rem] font-medium uppercase tracking-widest text-muted-foreground">Account balances</p>
           {loading ? (
             <div className="flex flex-col gap-1" aria-hidden>
               {[1, 2, 3].map((i) => (
@@ -1056,7 +1056,7 @@ export default function ReportsPage() {
                       width={40}
                     />
                     <Tooltip
-                      formatter={(v) => [formatCurrency(v as number, currency), 'Net Worth']}
+                      formatter={(v) => [formatCurrency(v as number, currency), 'Net worth']}
                       contentStyle={{
                         fontSize: 11,
                         background: 'var(--card)',
@@ -1094,7 +1094,7 @@ export default function ReportsPage() {
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Store className="w-3.5 h-3.5" style={{ color: EXPENSE }} />
-                <p className="text-[0.6875rem] font-medium uppercase tracking-widest text-muted-foreground">Spending by Merchant</p>
+                <p className="text-[0.6875rem] font-medium uppercase tracking-widest text-muted-foreground">Spending by merchant</p>
               </div>
               <span className="text-[0.6875rem] text-muted-foreground">{rangeLabel}</span>
             </div>

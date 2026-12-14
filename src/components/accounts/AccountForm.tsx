@@ -157,7 +157,7 @@ export function AccountForm({
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{type === 'loan' ? 'Loan Name' : 'Account Name'}</FormLabel>
+                <FormLabel>{type === 'loan' ? 'Loan name' : 'Account name'}</FormLabel>
                 <FormControl><Input placeholder={type === 'loan' ? 'e.g. Home loan' : 'e.g. My Savings'} {...field} /></FormControl>
                 <FormMessage />
               </FormItem>
@@ -188,7 +188,7 @@ export function AccountForm({
           name="balance"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{isLiability ? 'Amount currently owed' : 'Current Balance'}</FormLabel>
+              <FormLabel>{isLiability ? 'Amount currently owed' : 'Current balance'}</FormLabel>
               <FormControl><Input type="number" step="0.01" {...field} /></FormControl>
               <FormMessage />
               {balanceChanged && (
@@ -312,7 +312,7 @@ export function AccountForm({
                 name="payment_reminder_days"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Remind Days Before Due</FormLabel>
+                    <FormLabel>Remind days before due</FormLabel>
                     <FormControl>
                       <Input
                         type="number"
@@ -369,7 +369,7 @@ export function AccountForm({
                 name="loan_due_weekday"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Payment Due</FormLabel>
+                    <FormLabel>Payment due</FormLabel>
                     <Select
                       onValueChange={(value) => {
                         field.onChange(Number(value))
@@ -399,7 +399,7 @@ export function AccountForm({
                 name="loan_due_days"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Payments Due</FormLabel>
+                    <FormLabel>Payments due</FormLabel>
                     <FormControl>
                       <div role="group" className="grid grid-cols-2 gap-4">
                         {[0, 1].map((index) => (
@@ -432,7 +432,7 @@ export function AccountForm({
                 name="loan_due_days"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Payment Due Day</FormLabel>
+                    <FormLabel>Payment due day</FormLabel>
                     <FormControl>
                       <Input type="number" min={1} max={31} placeholder="Day of month" onBlur={field.onBlur} value={field.value?.[0] ?? ''} onChange={(event) => field.onChange(event.target.value ? [Number(event.target.value)] : null)} />
                     </FormControl>
@@ -484,7 +484,7 @@ export function AccountForm({
         <div className="flex gap-2 justify-end pt-2">
           <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
           <Button type="submit" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? 'Saving...' : 'Save Account'}
+            {form.formState.isSubmitting ? 'Saving...' : 'Save account'}
           </Button>
         </div>
       </form>

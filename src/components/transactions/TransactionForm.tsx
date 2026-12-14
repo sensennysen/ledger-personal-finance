@@ -78,7 +78,7 @@ export function TransactionForm({
   lockedAccountId,
   lockedLoanAccountId,
   lockedCardAccountId,
-  submitLabel = 'Save Transaction',
+  submitLabel = 'Save transaction',
   entryKind,
   quickLogReview,
   isEditing = false,
@@ -488,7 +488,7 @@ export function TransactionForm({
     Boolean(goalId) ||
     isRecurring ||
     hasReceipt(receiptReference)
-  const effectiveSubmitLabel = isLiabilityPayment && submitLabel === 'Save Transaction' ? 'Record Payment' : submitLabel
+  const effectiveSubmitLabel = isLiabilityPayment && submitLabel === 'Save transaction' ? 'Record payment' : submitLabel
 
   // Amount, currency and the card presets. A card payment reads them right after the band (12a);
   // every other kind keeps them below account and category.

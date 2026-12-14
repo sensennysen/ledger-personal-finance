@@ -685,7 +685,7 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
                     { label: 'Likely duplicates', value: dupeCheck.loading ? '…' : dupeCheck.error ? '—' : summary.duplicates.toLocaleString(), tone: '' },
                   ].map((stat) => (
                     <div key={stat.label} className="bg-popover px-3 py-2.5">
-                      <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{stat.label}</p>
+                      <p className="text-xs font-medium text-muted-foreground">{stat.label}</p>
                       <p className={cn('text-xl font-semibold tabular-nums mt-0.5', stat.tone)}>{stat.value}</p>
                     </div>
                   ))}
@@ -694,7 +694,7 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
                 {cause && (
                   <div className="grid gap-3 sm:grid-cols-[minmax(0,15rem)_1fr] rounded-lg border p-3">
                     <div className="space-y-1">
-                      <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Problems by cause</p>
+                      <p className="text-xs font-medium text-muted-foreground">Problems by cause</p>
                       {causes.map((item) => {
                         const { icon: Icon, className } = SEVERITY_ICON[item.severity]
                         return (
@@ -719,7 +719,7 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
                     </div>
 
                     <div className="space-y-2 text-sm sm:border-l sm:pl-3">
-                      <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                      <p className="text-xs font-medium text-muted-foreground">
                         {cause.severity === 'duplicate'
                           ? `${plural(cause.lines.length, 'row')} already in Ledger`
                           : `Fix all ${cause.lines.length.toLocaleString()} at once`}

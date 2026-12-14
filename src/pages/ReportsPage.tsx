@@ -278,7 +278,7 @@ function StatCard({
     <div className="relative overflow-hidden rounded-xl border border-border/60 p-4 sm:p-5 bg-card">
       <div className="flex items-start justify-between gap-3 sm:gap-4">
         <div className="min-w-0">
-          <p className="text-[0.6875rem] font-medium uppercase tracking-widest text-muted-foreground mb-1">{title}</p>
+          <p className="text-xs font-medium text-muted-foreground mb-1">{title}</p>
           {loading ? (
             <Skeleton className="h-7 w-28" />
           ) : (
@@ -326,7 +326,7 @@ function IncomeExpenseCard({
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex items-center gap-2">
           <FileBarChart2 className="w-3.5 h-3.5 text-muted-foreground" />
-          <p className="text-[0.6875rem] font-medium uppercase tracking-widest text-muted-foreground">
+          <p className="text-xs font-medium text-muted-foreground">
             Income vs. Expenses — {getLookbackSubtitle(lookback, new Date())}
           </p>
         </div>
@@ -799,7 +799,7 @@ export default function ReportsPage() {
 
         {/* Account balances */}
         <div className="order-3 lg:col-span-2 rounded-2xl border border-border bg-card p-4 flex flex-col gap-3">
-          <p className="text-[0.6875rem] font-medium uppercase tracking-widest text-muted-foreground">Account balances</p>
+          <p className="text-xs font-medium text-muted-foreground">Account balances</p>
           {loading ? (
             <div className="flex flex-col gap-1" aria-hidden>
               {[1, 2, 3].map((i) => (
@@ -866,7 +866,7 @@ export default function ReportsPage() {
       {/* Transactions table */}
       <div className="rounded-2xl border border-border bg-card overflow-hidden">
         <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-border/60">
-          <p className="text-[0.6875rem] font-medium uppercase tracking-widest text-muted-foreground">
+          <p className="text-xs font-medium text-muted-foreground">
             Transactions
           </p>
           <div className="flex items-center gap-3">
@@ -1029,7 +1029,7 @@ export default function ReportsPage() {
           <div className="rounded-2xl border border-border bg-card p-4 flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <TrendingUp className="w-3.5 h-3.5" style={{ color: INCOME }} />
-              <p className="text-[0.6875rem] font-medium uppercase tracking-widest text-muted-foreground">Net worth, last 13 months</p>
+              <p className="text-xs font-medium text-muted-foreground">Net worth, last 13 months</p>
             </div>
             {!loading && <UnratedCurrencyNotice currencies={netWorthExcludedCurrencies} />}
             {loading ? (
@@ -1094,7 +1094,7 @@ export default function ReportsPage() {
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Store className="w-3.5 h-3.5" style={{ color: EXPENSE }} />
-                <p className="text-[0.6875rem] font-medium uppercase tracking-widest text-muted-foreground">Spending by merchant</p>
+                <p className="text-xs font-medium text-muted-foreground">Spending by merchant</p>
               </div>
               <span className="text-[0.6875rem] text-muted-foreground">{rangeLabel}</span>
             </div>

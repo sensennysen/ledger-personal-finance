@@ -54,7 +54,7 @@ function DevPasswordLogin() {
       className="mt-5 space-y-3 rounded-2xl border border-dashed border-border p-4"
       aria-label="Development sign-in"
     >
-      <p className="text-[0.6875rem] font-medium uppercase tracking-[.14em] text-muted-foreground">
+      <p className="text-xs font-medium text-muted-foreground">
         Dev only · seeded login
       </p>
       <Input
@@ -258,7 +258,7 @@ export default function LoginPage() {
         <div className="w-full max-w-100 lg:max-w-md">
           <h2
             id="login-capabilities"
-            className="text-xs font-medium uppercase tracking-[.14em] text-muted-foreground mb-6"
+            className="text-xs font-medium text-muted-foreground mb-6"
           >
             What you get
           </h2>

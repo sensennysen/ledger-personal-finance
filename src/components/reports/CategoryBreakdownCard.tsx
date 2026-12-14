@@ -263,7 +263,7 @@ export function CategoryBreakdownCard({
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex flex-col gap-0.5">
-          <p className="text-[0.6875rem] font-medium uppercase tracking-widest text-muted-foreground">
+          <p className="text-xs font-medium text-muted-foreground">
             Spending by category
           </p>
           {!loading && rows.length > 0 && (

@@ -35,7 +35,7 @@ export function OverspendingCard({ categories, month, report }: OverspendingCard
   return (
     <Card className={cn('p-5 gap-3', result.rows.length > 0 && 'border-warning/50')}>
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <span className="flex items-center gap-2 text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-warning">
+        <span className="flex items-center gap-2 text-xs font-medium text-warning">
           <TriangleAlert className="w-4 h-4" />
           Overspending
         </span>
@@ -70,7 +70,7 @@ export function OverspendingCard({ categories, month, report }: OverspendingCard
 
       {(state === 'ready' || state === 'stale-error') && result.rows.length > 0 && (
         <div className="flex flex-col">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-4 py-2 border-t text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-muted-foreground">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-4 py-2 border-t text-xs font-medium text-muted-foreground">
             <span>Category</span>
             <span className="text-right">Over by</span>
             <span className="text-right hidden sm:block w-24">Cycles</span>

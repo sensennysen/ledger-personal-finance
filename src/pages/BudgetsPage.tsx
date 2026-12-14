@@ -671,7 +671,7 @@ function GoalForm({
         {target > 0 && (
           <div className="rounded-lg border bg-muted/40 p-3 space-y-2 text-sm">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">What it takes</span>
+              <span className="text-xs font-medium text-muted-foreground">What it takes</span>
               <span className="text-xs text-muted-foreground tabular-nums">
                 {formatCurrency(saved, watchedCurrency)} of {formatCurrency(target, watchedCurrency)} · {Math.round(pace.pct)}%
               </span>
@@ -1685,7 +1685,7 @@ export default function BudgetsPage() {
               ))}
               {goals.filter((g) => g.is_completed).length > 0 && (
                 <>
-                  <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide pt-2">Completed</p>
+                  <p className="text-xs text-muted-foreground font-medium pt-2">Completed</p>
                   {goals.filter((g) => g.is_completed).map((goal) => (
                     <SavingsGoalCard
                       key={goal.id}

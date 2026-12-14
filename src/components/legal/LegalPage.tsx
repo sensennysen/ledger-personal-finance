@@ -110,7 +110,7 @@ export function LegalPage({ current, title, intro, lastUpdated, toc, aside, read
           <aside className="space-y-6 [grid-area:rail] xl:sticky xl:top-8 xl:self-start">
             {toc.length > 0 && (
               <nav aria-label="On this page" className="hidden xl:block">
-                <p className="mb-3 text-xs font-medium uppercase tracking-[.14em] text-muted-foreground">
+                <p className="mb-3 text-xs font-medium text-muted-foreground">
                   On this page
                 </p>
                 <ul className="space-y-2 border-l border-border/60">

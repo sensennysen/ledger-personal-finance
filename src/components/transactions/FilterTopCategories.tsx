@@ -30,7 +30,7 @@ export function FilterTopCategories({
   const { top, other, excludedCurrencies } = summary
   return (
     <section aria-label="Top categories" className="mt-4 flex flex-col gap-1.5">
-      <p className="text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-foreground">Top categories</p>
+      <p className="text-xs font-medium text-muted-foreground">Top categories</p>
       {top.map((slice) => (
         <div key={slice.key} className="flex items-center justify-between gap-2 text-xs">
           <span className="flex min-w-0 items-center gap-2">

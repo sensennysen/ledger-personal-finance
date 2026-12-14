@@ -9,7 +9,7 @@ export function DashboardSummaryValueRow({
 }: DashboardSummaryValueRowProps) {
   return (
     <div className="flex items-center justify-between">
-      <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">{label}</span>
+      <span className="text-xs text-muted-foreground font-medium">{label}</span>
       {value}
     </div>
   )

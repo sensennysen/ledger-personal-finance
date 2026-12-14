@@ -43,7 +43,7 @@ export function DashboardCashFlowForecastCard({
               <div key={label} className="contents">
                 {index === 1 && <ArrowRight className="w-4 h-4 text-muted-foreground/40 shrink-0" />}
                 <div className="flex-1 rounded-lg bg-muted/40 border border-border/40 px-3 py-2.5 text-center">
-                  <p className="text-[0.625rem] text-muted-foreground uppercase tracking-wider mb-1">{label}</p>
+                  <p className="text-xs text-muted-foreground mb-1">{label}</p>
                   <p className="text-[0.9375rem]"><SkeletonText className="w-20" /></p>
                 </div>
               </div>
@@ -67,12 +67,12 @@ export function DashboardCashFlowForecastCard({
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex-1 rounded-lg bg-muted/40 border border-border/40 px-3 py-2.5 text-center">
-              <p className="text-[0.625rem] text-muted-foreground uppercase tracking-wider mb-1">Current</p>
+              <p className="text-xs text-muted-foreground mb-1">Current</p>
               <p className="money text-[0.9375rem] font-bold balance-gradient">{formatCurrency(currentBalance, currency)}</p>
             </div>
             <ArrowRight className="w-4 h-4 text-muted-foreground/40 shrink-0" />
             <div className="flex-1 rounded-lg bg-muted/40 border border-border/40 px-3 py-2.5 text-center">
-              <p className="text-[0.625rem] text-muted-foreground uppercase tracking-wider mb-1">Projected</p>
+              <p className="text-xs text-muted-foreground mb-1">Projected</p>
               <p
                 className="money text-[0.9375rem] font-bold"
                 style={{ color: forecast.projectedBalance >= currentBalance ? INCOME : EXPENSE }}
@@ -115,7 +115,7 @@ export function DashboardCashFlowForecastCard({
 
           {forecast.forecastItems.length > 0 ? (
             <div className="pt-1 border-t border-border/30 space-y-1">
-              <p className="text-[0.625rem] text-muted-foreground uppercase tracking-wider mb-2">Recurring items</p>
+              <p className="text-xs text-muted-foreground mb-2">Recurring items</p>
               {forecast.forecastItems.slice(0, 4).map((item, index) => (
                 <div key={index} className="flex items-center gap-2 py-1 text-xs">
                   <CategoryIcon icon={item.tx.category?.icon} fallback={<Repeat className="size-4 text-muted-foreground" />} />

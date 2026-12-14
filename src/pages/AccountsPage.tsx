@@ -531,7 +531,7 @@ export default function AccountsPage() {
                 >
                   <GripVertical className="w-3.5 h-3.5" />
                 </button>
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                <p className="text-xs font-medium text-muted-foreground">
                   {ACCOUNT_TYPE_LABELS[type]}
                 </p>
               </div>
@@ -769,7 +769,7 @@ export default function AccountsPage() {
     }
     return (
       <div className="overflow-hidden rounded-xl border border-border bg-card">
-        <div className={cn('grid border-b border-border py-2.5 text-[11px] font-medium uppercase tracking-[0.06em] text-muted-foreground', TABLE_COLS)}>
+        <div className={cn('grid border-b border-border py-2.5 text-xs font-medium text-muted-foreground', TABLE_COLS)}>
           <span>Account</span>
           <span>Type</span>
           <span>Currency</span>
@@ -884,7 +884,7 @@ export default function AccountsPage() {
           </div>
           {/* Mirrors the wide table: three asset rows, two liability rows. */}
           <div className="hidden overflow-hidden rounded-xl border border-border bg-card lg:block">
-            <div className={cn('grid border-b border-border py-2.5 text-[11px] font-medium uppercase tracking-[0.06em] text-muted-foreground', TABLE_COLS)}>
+            <div className={cn('grid border-b border-border py-2.5 text-xs font-medium text-muted-foreground', TABLE_COLS)}>
               <span>Account</span><span>Type</span><span>Currency</span><span>Share · Usage</span>
               <span className="text-right">Scheduled</span><span className="text-right">Balance</span><span />
             </div>
@@ -1037,7 +1037,7 @@ export default function AccountsPage() {
                     <p className="money text-sm font-semibold">{formatCurrency(overview.totals.assets, defaultCurrency)}</p>
                   </div>
                   {prefs.accView === 'flat' && (
-                    <div className="hidden grid-cols-[minmax(0,1.5fr)_3.5rem_minmax(0,1.2fr)_7.5rem_1.75rem] gap-x-3 2xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_3.5rem_minmax(0,1.2fr)_7.5rem_1.75rem] px-4 text-[0.6875rem] uppercase tracking-wide text-muted-foreground md:grid">
+                    <div className="hidden grid-cols-[minmax(0,1.5fr)_3.5rem_minmax(0,1.2fr)_7.5rem_1.75rem] gap-x-3 2xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_3.5rem_minmax(0,1.2fr)_7.5rem_1.75rem] px-4 text-xs text-muted-foreground md:grid">
                       <span>Account</span><span className="hidden 2xl:block">Type</span><span>Currency</span><span>Share</span><span className="text-right">Balance</span><span />
                     </div>
                   )}

@@ -382,7 +382,7 @@ function SubcategoryPanel({
       <div className="flex items-center justify-between gap-3 mb-1">
         <div className="flex items-center gap-1.5">
           <ListTree className="w-3.5 h-3.5 text-muted-foreground" />
-          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Subcategories</span>
+          <span className="text-xs font-medium text-muted-foreground">Subcategories</span>
         </div>
         {subcategories.length > 1 && (
           <Button
@@ -568,7 +568,7 @@ function CategoryPane({
     <div className="space-y-0">
       {header}
       <div className="border-t bg-muted/30 px-3 py-3">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <p className="text-xs font-medium text-muted-foreground">
           {side === 'income' ? 'Income' : 'Spend'} this cycle · {cycleLabel}
         </p>
         <p className="mt-1 text-2xl font-bold tabular-nums">
@@ -583,7 +583,7 @@ function CategoryPane({
       <SubcategoryPanel category={category} spendBySub={row ? row.bySubcategory : null} side={side} currency={currency} />
       <div className="border-t px-3 py-3 space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
             <Zap className="w-3.5 h-3.5" />Auto-categorization
           </span>
           <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={onManageRules}>Manage all</Button>

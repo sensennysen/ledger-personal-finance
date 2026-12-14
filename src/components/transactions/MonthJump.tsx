@@ -70,7 +70,7 @@ export function MonthRail({
 
   return (
     <aside aria-label="Month jump" className="sticky top-4 hidden w-64 shrink-0 self-start lg:block">
-      <p className="mb-2 text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-foreground">Month jump</p>
+      <p className="mb-2 text-xs font-medium text-muted-foreground">Month jump</p>
       <div className="overflow-hidden rounded-md border border-border bg-card">
         <div className={cn(showAll && 'max-h-[60vh] overflow-y-auto')}>
           <MonthList months={shown} activeKey={activeKey} onPick={onPick} />

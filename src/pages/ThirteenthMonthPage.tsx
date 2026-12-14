@@ -216,7 +216,7 @@ export default function ThirteenthMonthPage() {
       <div className="space-y-6 xl:grid xl:grid-cols-[minmax(0,1fr)_420px] xl:items-start xl:gap-6 xl:space-y-0">
       <div className="space-y-6 xl:order-2 xl:sticky xl:top-6">
       <section className="rounded-3xl bg-accent text-accent-foreground p-6">
-        <p className="text-xs uppercase tracking-[.14em]">Estimated 13th month pay</p>
+        <p className="text-xs">Estimated 13th month pay</p>
         {showSkeleton
           ? <p className="text-[40px] leading-tight mt-3"><SkeletonText className="w-40" /></p>
           : picksUnavailable

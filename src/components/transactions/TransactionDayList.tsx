@@ -62,7 +62,7 @@ export function TransactionDayList<T extends { id: string }>({
             data-day={group.date}
             className="scroll-mt-[var(--tx-list-sticky-top,0px)] rounded-xl border border-border bg-card"
           >
-            <div className="sticky top-[var(--tx-list-sticky-top,0px)] z-10 flex items-center justify-between gap-4 rounded-t-xl border-b border-border bg-surface px-4 py-2 text-xs font-semibold uppercase tracking-[0.04em] text-muted-foreground">
+            <div className="sticky top-[var(--tx-list-sticky-top,0px)] z-10 flex items-center justify-between gap-4 rounded-t-xl border-b border-border bg-surface px-4 py-2 text-xs font-medium text-muted-foreground">
               <p>{dayLabel(group.date, today, { short: formatDateShort, full: formatDate })}</p>
               <p className="money normal-case tracking-normal">{formatNet(group.net)}</p>
             </div>
@@ -82,7 +82,7 @@ export function TransactionDayList<T extends { id: string }>({
           className="scroll-mt-[var(--tx-list-sticky-top,0px)]"
         >
           <div className="sticky top-[var(--tx-list-sticky-top,0px)] z-10 -mx-1 mb-2 flex items-center justify-between gap-3 bg-background/95 px-1 py-1.5 backdrop-blur-sm">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+            <p className="text-xs font-medium text-muted-foreground">
               {dayLabel(group.date, today, { short: formatDateShort, full: formatDate })}
             </p>
             <p className="money text-xs text-muted-foreground">{formatNet(group.net)}</p>

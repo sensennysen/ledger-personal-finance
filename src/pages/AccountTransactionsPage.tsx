@@ -663,7 +663,7 @@ export default function AccountTransactionsPage() {
                   </p>
                 )}
                 <div className="border-t border-border/60 pt-2">
-                  <p className="text-[0.6875rem] uppercase tracking-wide text-muted-foreground mb-1.5">Payment history</p>
+                  <p className="text-xs text-muted-foreground mb-1.5">Payment history</p>
                   {historyState === 'loading' ? (
                     <p className="text-xs text-muted-foreground">Loading payment history...</p>
                   ) : historyState === 'error' ? (

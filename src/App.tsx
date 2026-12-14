@@ -199,7 +199,7 @@ function LoadingScreen() {
         className="w-9 h-9 rounded-full border-2 border-t-transparent animate-spin"
         style={{ borderColor: 'color-mix(in srgb, var(--primary) 25%, transparent)', borderTopColor: 'var(--primary)' }}
       />
-      <p className="text-xs text-muted-foreground tracking-[0.12em] uppercase">Loading</p>
+      <p className="text-xs text-muted-foreground">Loading</p>
     </div>
   )
 }

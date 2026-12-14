@@ -84,8 +84,7 @@ export function TopBar({
       <NavLink to="/" tabIndex={-1} aria-label="Ledger home" className="flex items-center gap-2.5 shrink-0">
         <LedgerMark decorative className="size-8 text-foreground" />
         <span
-          className="hidden xl:inline text-sm font-semibold tracking-[0.08em] uppercase text-foreground/80"
-          style={{ fontFamily: '"Roboto", sans-serif' }}
+          className="hidden xl:inline text-base font-medium"
         >
           Ledger
         </span>

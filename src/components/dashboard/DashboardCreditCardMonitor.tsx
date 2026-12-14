@@ -24,7 +24,7 @@ export function DashboardCreditCardMonitor({
   style,
 }: DashboardCreditCardMonitorProps) {
   return (
-    <div className="rounded-[20px] border border-border p-4 md:p-5 bg-card" style={style}>
+    <div className="rounded-2xl border border-border p-4 md:p-5 bg-card" style={style}>
       <DashboardCardHeader
         title="Credit Card Monitor"
         subtitle="Spending, statement, and payment tracking"

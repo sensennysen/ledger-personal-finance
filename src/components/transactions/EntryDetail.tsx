@@ -82,7 +82,7 @@ export function EntryDetail({
 
   return (
     <div className="space-y-5">
-      <div className="text-center rounded-[20px] bg-card p-5">
+      <div className="text-center rounded-2xl bg-card p-5">
         <p className="text-lg font-medium">{transaction.description}</p>
         <p
           className="money text-3xl mt-3 break-words"
@@ -208,7 +208,7 @@ function BudgetImpactBar({ transaction }: { transaction: Transaction }) {
   const before = Math.max(0, impact.spent - impact.entry)
   const over = impact.spent > impact.allowance
   return (
-    <div className="space-y-2 rounded-[16px] bg-card p-4 text-sm">
+    <div className="space-y-2 rounded-xl bg-card p-4 text-sm">
       <div className="flex items-baseline justify-between gap-3">
         <p className="font-medium">Budget impact</p>
         <p className="text-xs text-muted-foreground truncate">{budget.name}</p>

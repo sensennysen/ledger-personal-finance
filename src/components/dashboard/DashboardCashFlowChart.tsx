@@ -42,7 +42,7 @@ export function DashboardCashFlowChart({
   style,
 }: DashboardCashFlowChartProps) {
   return (
-    <div className="rounded-[20px] border border-border overflow-hidden bg-card min-w-0" style={style}>
+    <div className="rounded-2xl border border-border overflow-hidden bg-card min-w-0" style={style}>
       <div className="px-5 pt-5 pb-3">
         <DashboardCardHeader
           title="Cash Flow"

@@ -86,7 +86,7 @@ export function OverspendingCard({ categories, month, report }: OverspendingCard
               >
                 <span className="flex items-center gap-3 min-w-0">
                   <span
-                    className="w-8 h-8 shrink-0 rounded-[10px] flex items-center justify-center text-sm"
+                    className="w-8 h-8 shrink-0 rounded-md flex items-center justify-center text-sm"
                     style={{ backgroundColor: category ? `${ink(category.color)}22` : undefined }}
                   >
                     {category?.icon}
@@ -137,7 +137,7 @@ export function OverspendingCard({ categories, month, report }: OverspendingCard
       <UnratedCurrencyNotice currencies={converted.excludedCurrencies} subject="overspending" />
 
       {(state === 'ready' || state === 'stale-error') && (
-        <div className="flex items-start gap-2.5 rounded-[14px] bg-muted px-3 py-2.5 text-xs leading-snug text-muted-foreground">
+        <div className="flex items-start gap-2.5 rounded-lg bg-muted px-3 py-2.5 text-xs leading-snug text-muted-foreground">
           <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
           <span>
             Your setting is <strong className="text-foreground">{deficitSettingLabel(behaviour)}</strong>

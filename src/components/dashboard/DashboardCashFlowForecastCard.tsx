@@ -29,7 +29,7 @@ export function DashboardCashFlowForecastCard({
   const netChange = forecast.projectedIncome - forecast.projectedExpenses
 
   return (
-    <div className="rounded-[20px] border border-border p-4 md:p-5 bg-card" style={style}>
+    <div className="rounded-2xl border border-border p-4 md:p-5 bg-card" style={style}>
       <DashboardCardHeader
         title="Cash Flow Forecast"
         subtitle={isCurrentMonth ? 'Projected end-of-cycle balance' : `Full cycle · ${monthLabel}`}

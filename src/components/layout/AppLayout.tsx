@@ -759,7 +759,7 @@ function LayoutShell() {
                         setSheet(null)
                         navigate(to)
                       }}
-                      className="bg-card rounded-[18px] py-4 flex flex-col items-center gap-2 text-[11px]"
+                      className="bg-card rounded-xl py-4 flex flex-col items-center gap-2 text-[11px]"
                     >
                       <Icon className="size-5 text-transfer" />
                       {label}
@@ -790,9 +790,9 @@ function LayoutShell() {
 function PageSkeleton() {
   return (
     <div className="p-4 md:p-6 lg:px-8 space-y-6 max-w-[1600px] mx-auto" aria-busy="true" aria-label="Loading page">
-      <Skeleton className="h-32 rounded-[20px]" />
-      <Skeleton className="h-64 rounded-[20px]" />
-      <Skeleton className="h-48 rounded-[20px]" />
+      <Skeleton className="h-32 rounded-2xl" />
+      <Skeleton className="h-64 rounded-2xl" />
+      <Skeleton className="h-48 rounded-2xl" />
     </div>
   )
 }

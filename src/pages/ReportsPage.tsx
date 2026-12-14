@@ -337,7 +337,7 @@ function IncomeExpenseCard({
   excludedCurrencies?: string[]
 }) {
   return (
-    <div className="h-full rounded-[20px] border border-border bg-card p-4 flex flex-col gap-3">
+    <div className="h-full rounded-2xl border border-border bg-card p-4 flex flex-col gap-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex items-center gap-2">
           <FileBarChart2 className="w-3.5 h-3.5 text-muted-foreground" />
@@ -818,7 +818,7 @@ export default function ReportsPage() {
 
 
         {/* Account balances */}
-        <div className="order-3 lg:col-span-2 rounded-[20px] border border-border bg-card p-4 flex flex-col gap-3">
+        <div className="order-3 lg:col-span-2 rounded-2xl border border-border bg-card p-4 flex flex-col gap-3">
           <p className="text-[0.6875rem] font-medium uppercase tracking-widest text-muted-foreground">Account Balances</p>
           {loading ? (
             <div className="flex flex-col gap-1" aria-hidden>
@@ -884,7 +884,7 @@ export default function ReportsPage() {
       </div>
 
       {/* Transactions table */}
-      <div className="rounded-[20px] border border-border bg-card overflow-hidden">
+      <div className="rounded-2xl border border-border bg-card overflow-hidden">
         <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-border/60">
           <p className="text-[0.6875rem] font-medium uppercase tracking-widest text-muted-foreground">
             Transactions
@@ -1046,7 +1046,7 @@ export default function ReportsPage() {
         <TabsContent value="analytics" className="mt-6 flex flex-col gap-6">
 
           {/* Net Worth Over Time */}
-          <div className="rounded-[20px] border border-border bg-card p-4 flex flex-col gap-3">
+          <div className="rounded-2xl border border-border bg-card p-4 flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <TrendingUp className="w-3.5 h-3.5" style={{ color: INCOME }} />
               <p className="text-[0.6875rem] font-medium uppercase tracking-widest text-muted-foreground">Net Worth Over Time — Last 13 months · monthly</p>
@@ -1110,7 +1110,7 @@ export default function ReportsPage() {
           />
 
           {/* Spending by Merchant */}
-          <div className="rounded-[20px] border border-border bg-card p-4 flex flex-col gap-3">
+          <div className="rounded-2xl border border-border bg-card p-4 flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Store className="w-3.5 h-3.5" style={{ color: EXPENSE }} />

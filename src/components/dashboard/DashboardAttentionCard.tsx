@@ -47,7 +47,7 @@ export function DashboardAttentionCard({
       <div key={alert.id} className="flex min-h-14 items-center gap-3 pl-4 pr-1">
         <span
           aria-hidden
-          className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-expense-container"
+          className="flex size-8 shrink-0 items-center justify-center rounded-md bg-expense-container"
         >
           {alert.type === 'large_transaction' ? (
             <Receipt className="size-4 text-expense" />
@@ -78,7 +78,7 @@ export function DashboardAttentionCard({
       <div key={key} className="flex min-h-[60px] items-center gap-3 pl-4 pr-3">
         <span
           aria-hidden
-          className="flex size-8 shrink-0 items-center justify-center rounded-[10px] text-sm"
+          className="flex size-8 shrink-0 items-center justify-center rounded-md text-sm"
           style={{ backgroundColor: `${color}22` }}
         >
           {source === 'loan' && !icon ? (
@@ -114,7 +114,7 @@ export function DashboardAttentionCard({
     ...(showSkeleton
       ? [0, 1].map((item) => (
           <div key={`skeleton-${item}`} className="flex min-h-[60px] items-center gap-3 pl-4 pr-3" aria-hidden>
-            <Skeleton className="size-8 shrink-0 rounded-[10px]" />
+            <Skeleton className="size-8 shrink-0 rounded-md" />
             <div className="min-w-0 flex-1">
               <p className="text-sm"><SkeletonText className="w-32" /></p>
               <p className="text-xs"><SkeletonText className="w-20" /></p>
@@ -128,7 +128,7 @@ export function DashboardAttentionCard({
     <section
       aria-label="Needs attention"
       aria-busy={showSkeleton || undefined}
-      className="col-span-full overflow-hidden rounded-[20px] border border-border bg-card"
+      className="col-span-full overflow-hidden rounded-2xl border border-border bg-card"
       style={style}
     >
       <div className="flex items-center justify-between gap-3 px-4 pt-3.5 pb-1.5">

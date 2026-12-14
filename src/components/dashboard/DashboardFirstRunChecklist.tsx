@@ -61,7 +61,7 @@ export function DashboardFirstRunChecklist({
   }
 
   return (
-    <div className="rounded-[20px] border border-border bg-card p-4 md:p-5">
+    <div className="rounded-2xl border border-border bg-card p-4 md:p-5">
       <div className="mb-4 flex items-center gap-3">
         <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           Setup

@@ -61,6 +61,9 @@ function withAfterScheduled(sub: string, scheduled: number, currency: string): s
   return label ? `${sub} · ${label}` : sub
 }
 
+// A figure whose source failed to load: unknown, not zero (LED-350).
+const UNREAD = '—'
+
 function StatCard({
   title,
   value,
@@ -130,9 +133,10 @@ function StatCard({
           <p
             className={cn(
               'text-figure font-medium leading-none mb-2',
-              'money money-display'
+              'money money-display',
+              value === UNREAD && 'text-muted-foreground'
             )}
-            style={variant !== 'balance' ? { color: accentColor } : undefined}
+            style={variant !== 'balance' && value !== UNREAD ? { color: accentColor } : undefined}
           >
             {value}
           </p>
@@ -213,7 +217,6 @@ export default function DashboardPage() {
   // A failed read with nothing to show is unknown, not zero: those figures and cards say so instead.
   const accountsUnread = !!accountsError && accounts.length === 0
   const txUnread = !!txError && transactions.length === 0
-  const UNREAD = '—'
   // A failed read would make the comparison false, so the cards fall back to naming the period (LED-340).
   const periodLabel = isCurrentMonth ? 'This month' : monthLabel
   const netWorthChange = comparisons.netWorthChange

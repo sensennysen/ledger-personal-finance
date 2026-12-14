@@ -41,7 +41,7 @@ export function CycleStepper({
           size="icon"
           aria-label="Previous cycle"
           onClick={() => move(-1)}
-          className="text-muted-foreground [&_svg]:size-[18px]"
+          className="text-muted-foreground [&_svg]:size-4"
         >
           <ChevronLeft />
         </Button>
@@ -63,7 +63,7 @@ export function CycleStepper({
           aria-label="Next cycle"
           disabled={current}
           onClick={() => move(1)}
-          className="text-muted-foreground [&_svg]:size-[18px]"
+          className="text-muted-foreground [&_svg]:size-4"
         >
           <ChevronRight />
         </Button>

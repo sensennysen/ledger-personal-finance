@@ -269,7 +269,7 @@ export default function SettingsPage() {
                 <FormError error={profileError} className="px-0 mt-0" />
                 {saved && <span className="text-sm" style={{ color: INCOME }}>Saved</span>}
                 <Button type="submit" disabled={form.formState.isSubmitting}>
-                  {form.formState.isSubmitting ? 'Saving...' : 'Save changes'}
+                  {form.formState.isSubmitting ? 'Saving…' : 'Save changes'}
                 </Button>
               </div>
             </form>

@@ -145,7 +145,7 @@ export function TopBar({
         className="flex h-10 w-10 xl:w-60 items-center justify-center xl:justify-start gap-2.5 rounded-full border border-border bg-background xl:px-3.5 text-meta text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
       >
         <Search className="size-4" />
-        <span className="hidden xl:block flex-1 text-left">Search…</span>
+        <span className="hidden xl:block flex-1 text-left">Search</span>
         <kbd className="hidden xl:block rounded-md bg-muted px-1.5 py-0.5 text-2xs font-semibold">
           ⌘K
         </kbd>
@@ -187,9 +187,9 @@ export function TopBar({
       <div className="flex items-center justify-between gap-3 h-14 pl-4 pr-2">
         <div className="min-w-0">
           {titleIsHeading ? (
-            <h1 className="text-xl font-medium tracking-[-0.01em] truncate">{mobileTitle}</h1>
+            <h1 className="text-xl font-medium truncate">{mobileTitle}</h1>
           ) : (
-            <p className="text-xl font-medium tracking-[-0.01em] truncate">{mobileTitle}</p>
+            <p className="text-xl font-medium truncate">{mobileTitle}</p>
           )}
         </div>
         <div className="flex items-center">

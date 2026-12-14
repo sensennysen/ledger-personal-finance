@@ -28,7 +28,7 @@ export function DeleteBudgetButton({
           onClick={(event) => event.stopPropagation()}
         />
       }>
-        <Trash2 className="w-3 h-3" />
+        <Trash2 className="size-3.5" />
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>

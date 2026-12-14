@@ -148,7 +148,7 @@ export function SplitTransactionDialog({ tx, open, onOpenChange, onConfirm }: Pr
                   aria-invalid={touched && blankLines.has(idx) ? true : undefined}
                   value={line.description}
                   onChange={(e) => update(line.id, 'description', e.target.value)}
-                  placeholder="Describe this line…"
+                  placeholder="Description"
                   className="col-span-3 sm:col-span-1 h-9"
                 />
                 <Select

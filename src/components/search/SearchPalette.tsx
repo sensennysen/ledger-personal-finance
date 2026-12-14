@@ -281,7 +281,7 @@ function SearchBody({
               setQuery(value)
               setNavigated(false)
             }}
-            placeholder="Search…"
+            placeholder="Search"
             aria-label="Search"
           />
           {query && (
@@ -292,7 +292,7 @@ function SearchBody({
               onClick={() => setQuery('')}
               className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
             >
-              <X className="size-[18px]" />
+              <X className="size-4" />
             </button>
           )}
         </div>
@@ -334,7 +334,7 @@ function SearchBody({
                 {accountScoped ? (
                   <>
                     {currentAccount.name} only
-                    <X className="size-3" />
+                    <X className="size-3.5" />
                   </>
                 ) : (
                   <>Only in {currentAccount.name}</>

@@ -901,7 +901,7 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
                                 <span className="flex items-center gap-1.5 min-w-0">
                                   {match && <Copy className="w-3.5 h-3.5 shrink-0 text-muted-foreground" />}
                                   {issues.includes('empty-description') ? (
-                                    <span className="flex items-center gap-1 italic text-muted-foreground">
+                                    <span className="flex items-center gap-1 text-muted-foreground">
                                       <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                                       {EMPTY_DESCRIPTION}
                                     </span>
@@ -944,7 +944,7 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
                                         {() =>
                                           transferTo ? (
                                             <span className="inline-flex items-center gap-1">
-                                              <ArrowLeftRight className="w-3 h-3" />
+                                              <ArrowLeftRight className="size-3.5" />
                                               {row.type === 'expense' ? 'To' : 'From'} {accountName(transferTo)}
                                             </span>
                                           ) : category ? (

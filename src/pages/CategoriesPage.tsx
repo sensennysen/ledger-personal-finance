@@ -210,7 +210,7 @@ function CategoryForm({
                       height={380}
                       skinTonesDisabled
                       previewConfig={{ showPreview: false }}
-                      searchPlaceholder="Search emoji..."
+                      searchPlaceholder="Search emoji"
                     />
                   </PopoverContent>
                 </Popover>
@@ -237,7 +237,7 @@ function CategoryForm({
         <div className="flex gap-2 justify-end pt-2">
           <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
           <Button type="submit" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? 'Saving...' : 'Save category'}
+            {form.formState.isSubmitting ? 'Saving…' : 'Save category'}
           </Button>
         </div>
       </form>
@@ -274,7 +274,7 @@ function ReorderButtons({
         onClick={() => onMove(id, -1)}
         disabled={index === 0}
       >
-        <ArrowUp className="w-3 h-3" />
+        <ArrowUp className="size-3.5" />
       </Button>
       <Button
         variant="ghost"
@@ -284,7 +284,7 @@ function ReorderButtons({
         onClick={() => onMove(id, 1)}
         disabled={index === count - 1}
       >
-        <ArrowDown className="w-3 h-3" />
+        <ArrowDown className="size-3.5" />
       </Button>
     </>
   )
@@ -395,7 +395,7 @@ function SubcategoryPanel({
               setDropTargetSubcategoryId(null)
             }}
           >
-            {rearrangeMode ? <Check className="w-3 h-3" /> : <GripVertical className="w-3 h-3" />}
+            {rearrangeMode ? <Check className="size-3.5" /> : <GripVertical className="size-3.5" />}
             {rearrangeMode ? 'Done' : 'Reorder'}
           </Button>
         )}
@@ -480,11 +480,11 @@ function SubcategoryPanel({
                   ) : (
                   <>
                   <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0" onClick={() => startEdit(sub)}>
-                    <Pencil className="w-3 h-3" />
+                    <Pencil className="size-3.5" />
                   </Button>
                   <AlertDialog>
                     <AlertDialogTrigger render={<Button variant="ghost" size="icon" className="h-6 w-6 shrink-0 text-muted-foreground hover:text-destructive" />}>
-                      <Trash2 className="w-3 h-3" />
+                      <Trash2 className="size-3.5" />
                     </AlertDialogTrigger>
                     <AlertDialogContent>
                       <AlertDialogHeader>
@@ -522,7 +522,7 @@ function SubcategoryPanel({
           onKeyDown={(e) => { if (e.key === 'Enter') handleAdd() }}
         />
         <Button size="sm" variant="outline" className="h-7 text-xs gap-1 px-2 shrink-0" onClick={handleAdd} disabled={adding}>
-          <Plus className="w-3 h-3" />{adding ? 'Adding...' : 'Add'}
+          <Plus className="size-3.5" />{adding ? 'Adding…' : 'Add'}
         </Button>
       </div>
       <FormError error={addError} className="text-xs px-0 pl-1 mt-0" />
@@ -970,11 +970,11 @@ export default function CategoriesPage() {
             ) : (
             <>
             <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Edit ${cat.name}`} onClick={() => setEditCategory(cat)}>
-              <Pencil className="w-3 h-3" />
+              <Pencil className="size-3.5" />
             </Button>
             <AlertDialog>
               <AlertDialogTrigger render={<Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive" aria-label={`Delete ${cat.name}`} />}>
-                <Trash2 className="w-3 h-3" />
+                <Trash2 className="size-3.5" />
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
@@ -1017,10 +1017,7 @@ export default function CategoriesPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-3xl xl:max-w-6xl mx-auto">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <div className="min-w-0">
-          <p className="text-muted-foreground text-sm">Customize your transaction categories</p>
-        </div>
+      <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setRulesOpen(true)}>
             <Zap className="w-3.5 h-3.5" />Auto-categorize
@@ -1257,7 +1254,7 @@ export default function CategoriesPage() {
                     </div>
                     <AlertDialog>
                       <AlertDialogTrigger render={<Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive shrink-0" />}>
-                        <Trash2 className="w-3 h-3" />
+                        <Trash2 className="size-3.5" />
                       </AlertDialogTrigger>
                       <AlertDialogContent>
                         <AlertDialogHeader>
@@ -1335,7 +1332,7 @@ export default function CategoriesPage() {
                   setRulePriority(1)
                 }}
               >
-                <Plus className="w-3 h-3" />Add rule
+                <Plus className="size-3.5" />Add rule
               </Button>
             </div>
           </div>

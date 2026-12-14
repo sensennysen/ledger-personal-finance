@@ -77,7 +77,7 @@ export function BudgetTable({
                         {budget.subcategory && <Badge variant="secondary" className="text-xs">{budget.subcategory.name}</Badge>}
                         {rolloverActive && (
                           <Badge variant="outline" className="gap-0.5 border-transfer/40 text-xs text-transfer">
-                            <RefreshCw className="h-2.5 w-2.5" />Rollover
+                            <RefreshCw className="size-3.5" />Rollover
                           </Badge>
                         )}
                         {over && <Badge variant="destructive" className="text-xs">Over budget</Badge>}
@@ -131,7 +131,7 @@ export function BudgetTable({
                         onEdit(budget)
                       }}
                     >
-                      <Pencil className="h-3 w-3" />
+                      <Pencil className="size-3.5" />
                     </Button>
                     <DeleteBudgetButton name={budget.name} onDelete={() => onDelete(budget)} />
                   </div>

@@ -86,7 +86,7 @@ export function DashboardRecentTransactionsCard({
               rightDetail={
                 transaction.queued ? (
                   <span className="inline-flex items-center gap-1 text-2xs text-warning">
-                    <Clock className="h-3 w-3" aria-hidden />Not synced yet
+                    <Clock className="size-3.5" aria-hidden />Not synced yet
                   </span>
                 ) : undefined
               }

@@ -135,7 +135,7 @@ function TransactionRowImpl({
 
   if (variant === 'table') {
     const scheduled = !countsYet(tx.date, getLocalDateString())
-    const flag = 'size-[13px] shrink-0 text-muted-foreground'
+    const flag = 'size-3.5 shrink-0 text-muted-foreground'
     const category =
       paymentKind === 'card-payment'
         ? 'Card payment'
@@ -186,7 +186,7 @@ function TransactionRowImpl({
         )}
         <span className="flex min-w-0 items-center gap-2">
           <span className="flex w-[18px] shrink-0 justify-center text-base leading-none" aria-hidden>
-            {tx.category ? tx.category.icon : <Icon className={`size-[13px] ${TRANSACTION_TYPE_COLOR[tx.type]}`} />}
+            {tx.category ? tx.category.icon : <Icon className={`size-3.5 ${TRANSACTION_TYPE_COLOR[tx.type]}`} />}
           </span>
           <span className="truncate font-medium">{tx.description}</span>
           {needsReview && <span className="shrink-0 text-xs text-muted-foreground">Needs review</span>}
@@ -195,7 +195,7 @@ function TransactionRowImpl({
           )}
           {scheduled && <CalendarClock role="img" aria-label="Scheduled" className={flag} />}
           {tx.receipt_url && <Paperclip role="img" aria-label="Has receipt" className={flag} />}
-          {tx.queued && <Clock role="img" aria-label="Not synced yet" className="size-[13px] shrink-0 text-warning" />}
+          {tx.queued && <Clock role="img" aria-label="Not synced yet" className="size-3.5 shrink-0 text-warning" />}
         </span>
         <span className="truncate text-muted-foreground">
           {onAccountPage && (tx.type === 'transfer' || isLoanRepayment) ? accountLabel : category}
@@ -235,7 +235,7 @@ function TransactionRowImpl({
     ]
       .filter(Boolean)
       .join(' · ')
-    const flag = 'size-[13px] shrink-0 text-muted-foreground'
+    const flag = 'size-3.5 shrink-0 text-muted-foreground'
     return (
       <InteractiveRow
         as="div"
@@ -282,7 +282,7 @@ function TransactionRowImpl({
               <span className="min-w-0 truncate">
                 {tx.queued ? (
                   <span className="inline-flex items-center gap-1 text-warning">
-                    <Clock className="size-3" />Not synced yet
+                    <Clock className="size-3.5" />Not synced yet
                   </span>
                 ) : (
                   meta
@@ -341,7 +341,7 @@ function TransactionRowImpl({
             )}
             {tx.queued && (
               <span className="inline-flex items-center gap-1 text-xs text-warning">
-                <Clock className="w-3 h-3" />Not synced yet
+                <Clock className="size-3.5" />Not synced yet
               </span>
             )}
             {contextAccountId !== undefined ? (
@@ -380,7 +380,7 @@ function TransactionRowImpl({
             )}
             {tx.is_recurring && (
               <Badge variant="outline" className="text-xs py-0 px-1.5 gap-1">
-                <RepeatIcon className="w-2.5 h-2.5" />{tx.recurrence_interval}
+                <RepeatIcon className="size-3.5" />{tx.recurrence_interval}
               </Badge>
             )}
             {tx.type === 'transfer' && tx.transfer_fee != null && tx.transfer_fee > 0 && (
@@ -391,7 +391,7 @@ function TransactionRowImpl({
             {tx.receipt_url && (
               isPendingReceiptReference(tx.receipt_url) ? (
                 <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                  <CloudUpload className="w-3 h-3" />Receipt (syncing…)
+                  <CloudUpload className="size-3.5" />Receipt (syncing…)
                 </span>
               ) : hasReceipt ? (
                 <button
@@ -402,7 +402,7 @@ function TransactionRowImpl({
                   }}
                   className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
                 >
-                  <ImageIcon className="w-3 h-3" />Receipt
+                  <ImageIcon className="size-3.5" />Receipt
                 </button>
               ) : null
             )}
@@ -420,7 +420,7 @@ function TransactionRowImpl({
           className="h-7 w-7 text-muted-foreground hover:text-foreground"
           onClick={() => onEdit(tx)}
         >
-          <Pencil className="w-3 h-3" />
+          <Pencil className="size-3.5" />
         </Button>
 
         {/* Split — always reserves space when onSplit is provided */}
@@ -433,7 +433,7 @@ function TransactionRowImpl({
               title="Split transaction"
               onClick={() => onSplit(tx)}
             >
-              <Scissors className="w-3 h-3" />
+              <Scissors className="size-3.5" />
             </Button>
           ) : (
             <div className="h-7 w-7 shrink-0" aria-hidden />
@@ -448,7 +448,7 @@ function TransactionRowImpl({
             title="Save as template"
             onClick={() => onSaveTemplate(tx)}
           >
-            <Bookmark className="w-3 h-3" />
+            <Bookmark className="size-3.5" />
           </Button>
         )}
         {/* Delete */}
@@ -458,7 +458,7 @@ function TransactionRowImpl({
           className="h-7 w-7 text-muted-foreground hover:text-destructive"
           onClick={async () => { await onDelete(tx.id) }}
         >
-          <Trash2 className="w-3 h-3" />
+          <Trash2 className="size-3.5" />
         </Button>
       </div>
 

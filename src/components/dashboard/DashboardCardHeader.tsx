@@ -59,7 +59,7 @@ export function DashboardCardHeader({
           title="Drag to reorder widgets"
           className="hidden md:flex cursor-grab text-input pt-0.5"
         >
-          <GripVertical className="size-[18px]" />
+          <GripVertical className="size-4" />
         </span>
       )}
       <div className="min-w-0 flex-1">

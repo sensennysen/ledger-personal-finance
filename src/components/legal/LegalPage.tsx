@@ -47,7 +47,7 @@ export function LegalPage({ current, title, intro, lastUpdated, toc, aside, read
     <div className="min-h-dvh bg-background">
       <header className="border-b border-border/60">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4 md:px-6">
-          <Link to="/" className="text-lg font-semibold tracking-tight text-foreground">
+          <Link to="/" className="text-lg font-semibold text-foreground">
             Ledger<span style={{ color: 'var(--primary)' }}>.</span>
           </Link>
           <nav aria-label="Legal documents" className="flex flex-wrap items-center gap-1">

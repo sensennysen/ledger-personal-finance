@@ -87,13 +87,13 @@ export function AccountCombobox({
               className="flex size-6 shrink-0 items-center justify-center rounded-md"
               style={{ backgroundColor: `${ink(selectedAccount?.color ?? '')}18`, color: ink(selectedAccount?.color ?? '') }}
             >
-              <SelectedIcon className="size-3.5" />
+              <SelectedIcon className="size-3.5.5" />
             </span>
           )}
           <span className="truncate">{selectedAccount?.name ?? placeholder}</span>
           {selectedAccount && <span className="shrink-0 text-xs text-muted-foreground">{selectedAccount.currency}</span>}
         </span>
-        <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" />
+        <ChevronsUpDown className="size-3.5.5 shrink-0 text-muted-foreground" />
       </PopoverTrigger>
       <PopoverContent align="start" className="w-(--anchor-width) min-w-64 p-0">
         <Command>
@@ -121,7 +121,7 @@ export function AccountCombobox({
                         className="flex size-7 shrink-0 items-center justify-center rounded-md"
                         style={{ backgroundColor: `${ink(account.color)}18`, color: ink(account.color) }}
                       >
-                        <Icon className="size-3.5" />
+                        <Icon className="size-3.5.5" />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate">{account.name}</span>

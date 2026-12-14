@@ -274,7 +274,7 @@ export default function AccountsPage() {
           onClick={(e) => { e.stopPropagation(); moveAccount(account.id, -1, columnIds) }}
           disabled={idx === 0}
         >
-          <ArrowUp className="w-3 h-3" />
+          <ArrowUp className="size-3.5" />
         </Button>
         <Button
           variant="ghost"
@@ -284,7 +284,7 @@ export default function AccountsPage() {
           onClick={(e) => { e.stopPropagation(); moveAccount(account.id, 1, columnIds) }}
           disabled={idx === columnIds.length - 1}
         >
-          <ArrowDown className="w-3 h-3" />
+          <ArrowDown className="size-3.5" />
         </Button>
       </>
     )
@@ -543,7 +543,7 @@ export default function AccountsPage() {
                   onClick={() => moveGroup(type, -1, groupTypes)}
                   disabled={groupIndex === 0}
                 >
-                  <ArrowUp className="w-3 h-3" />
+                  <ArrowUp className="size-3.5" />
                 </Button>
                 <Button
                   variant="ghost"
@@ -552,7 +552,7 @@ export default function AccountsPage() {
                   onClick={() => moveGroup(type, 1, groupTypes)}
                   disabled={groupIndex === groups.length - 1}
                 >
-                  <ArrowDown className="w-3 h-3" />
+                  <ArrowDown className="size-3.5" />
                 </Button>
                 <p className="text-xs text-muted-foreground">
                   {groupAccounts.length} account{groupAccounts.length > 1 ? 's' : ''}

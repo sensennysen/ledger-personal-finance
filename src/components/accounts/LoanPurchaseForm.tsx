@@ -341,7 +341,7 @@ export function LoanPurchaseForm({ accountId, currency, categories, initialValue
               Continue
             </Button>
           ) : (
-            <Button key="save-purchase" type="submit" disabled={form.formState.isSubmitting}>{form.formState.isSubmitting ? 'Saving...' : initialValues ? 'Save changes' : 'Add purchase'}</Button>
+            <Button key="save-purchase" type="submit" disabled={form.formState.isSubmitting}>{form.formState.isSubmitting ? 'Saving…' : initialValues ? 'Save changes' : 'Add purchase'}</Button>
           )}
         </div>
       </form>

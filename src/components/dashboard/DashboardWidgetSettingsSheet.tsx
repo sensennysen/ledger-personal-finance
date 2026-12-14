@@ -79,7 +79,7 @@ export function DashboardWidgetSettingsSheet({
               <span className="text-sm flex-1">{DASHBOARD_WIDGET_LABELS[key]}</span>
               <div className="flex items-center gap-1 md:hidden">
                 <Button variant="ghost" size="icon-xs" onClick={() => moveWidget(key, -1)} disabled={index === 0}>
-                  <ArrowUp className="w-3 h-3" />
+                  <ArrowUp className="size-3.5" />
                 </Button>
                 <Button
                   variant="ghost"
@@ -87,7 +87,7 @@ export function DashboardWidgetSettingsSheet({
                   onClick={() => moveWidget(key, 1)}
                   disabled={index === orderedWidgetControls.length - 1}
                 >
-                  <ArrowDown className="w-3 h-3" />
+                  <ArrowDown className="size-3.5" />
                 </Button>
               </div>
               <Switch checked={widgets[key]} onCheckedChange={() => toggleWidget(key)} />

@@ -88,7 +88,7 @@ export function OfflineBanner({
             className="ml-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-semibold"
             style={{ background: 'var(--warning)', color: 'var(--warning-container)' }}
           >
-            <RefreshCw className="size-3" aria-hidden />
+            <RefreshCw className="size-3.5" aria-hidden />
             Sync now
           </button>
         </>

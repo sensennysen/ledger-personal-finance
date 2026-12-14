@@ -472,7 +472,7 @@ export function AccountForm({
               <FormLabel>Notes <OptionalMark /></FormLabel>
               <FormControl>
                 <Textarea
-                  placeholder="Any notes about this account..."
+                  placeholder="Notes"
                   value={field.value ?? ''}
                   onChange={(e) => field.onChange(e.target.value || null)}
                   rows={2}
@@ -484,7 +484,7 @@ export function AccountForm({
         <div className="flex gap-2 justify-end pt-2">
           <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
           <Button type="submit" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? 'Saving...' : 'Save account'}
+            {form.formState.isSubmitting ? 'Saving…' : 'Save account'}
           </Button>
         </div>
       </form>

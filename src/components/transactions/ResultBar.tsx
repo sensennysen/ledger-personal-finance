@@ -113,7 +113,7 @@ export function ResultBar({
 
   if (compact) {
     // Phones (M-05): one plain line, sort, and every list action behind ⋯, labelled.
-    const iconTrigger = buttonVariants({ variant: 'ghost', size: 'icon', className: '[&_svg]:size-[18px]' })
+    const iconTrigger = buttonVariants({ variant: 'ghost', size: 'icon', className: '[&_svg]:size-4' })
     const hasOverflow = onSelect || showSavedFilters || onExport || onImport
     return (
       <div className="-mr-2 flex items-center justify-between gap-2 bg-background py-0.5">

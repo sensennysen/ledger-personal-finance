@@ -24,10 +24,10 @@ export function TransactionTagsField({
             key={tag}
             className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary"
           >
-            <Tag className="h-2.5 w-2.5" />
+            <Tag className="size-3.5" />
             {tag}
             <button type="button" className="ml-0.5 hover:text-destructive" onClick={() => removeTag(tag)}>
-              <X className="h-2.5 w-2.5" />
+              <X className="size-3.5" />
             </button>
           </span>
         ))}

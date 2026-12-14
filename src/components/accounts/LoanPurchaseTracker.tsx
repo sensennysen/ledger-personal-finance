@@ -149,7 +149,7 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
                   disabled={!isOnline || reconciling}
                   onClick={() => { setFormError(null); setAddMode('unitemized'); setCreateOpen(true) }}
                 >
-                  <Plus className="h-3 w-3" />Add it as a purchase
+                  <Plus className="size-3.5" />Add it as a purchase
                 </Button>
               )}
               {purchases.length > 0 && onSetLoanAmount && (
@@ -165,7 +165,7 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
                     setFormError(withDetail(result))
                   }}
                 >
-                  {reconciling ? 'Saving...' : `Set the loan amount to ${formatCurrency(itemized, account.currency)}`}
+                  {reconciling ? 'Saving…' : `Set the loan amount to ${formatCurrency(itemized, account.currency)}`}
                 </Button>
               )}
             </div>
@@ -248,10 +248,10 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
                       </DropdownMenu>
                       <div className="hidden items-center gap-1 sm:flex">
                         <Button variant="ghost" size="icon-xs" aria-label={`Edit ${purchase.name}`} title="Edit purchase" onClick={() => { setFormError(null); setEditPurchase(purchase) }}>
-                          <Pencil className="h-3 w-3" />
+                          <Pencil className="size-3.5" />
                         </Button>
                         <Button variant="ghost" size="icon-xs" className="text-muted-foreground hover:text-destructive" aria-label={`Remove ${purchase.name}`} title="Remove purchase" onClick={() => { setFormError(null); setDeleteTarget(purchase) }}>
-                          <Trash2 className="h-3 w-3" />
+                          <Trash2 className="size-3.5" />
                         </Button>
                       </div>
                     </div>

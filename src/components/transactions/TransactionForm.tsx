@@ -908,7 +908,7 @@ export function TransactionForm({
                       Category
                       {isAutoCategory && (
                         <span className="inline-flex items-center gap-0.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-2xs font-medium text-primary/80">
-                          <Tag className="h-2.5 w-2.5" />
+                          <Tag className="size-3.5" />
                           Auto
                           <button
                             type="button"
@@ -1136,10 +1136,10 @@ export function TransactionForm({
           <Button type="submit" disabled={form.formState.isSubmitting || uploading}>
             {uploading ? (
               <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin" /> Uploading...
+                <Loader2 className="h-3.5 w-3.5 animate-spin" /> Uploading…
               </>
             ) : form.formState.isSubmitting ? (
-              'Saving...'
+              'Saving…'
             ) : (
               effectiveSubmitLabel
             )}

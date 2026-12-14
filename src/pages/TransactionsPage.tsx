@@ -652,7 +652,7 @@ export default function TransactionsPage() {
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
-                placeholder={needsReview ? 'Search review entries' : compactList ? 'Search this cycle' : 'Search transactions...'}
+                placeholder={needsReview ? 'Search review entries' : compactList ? 'Search this cycle' : 'Search transactions'}
                 aria-label={needsReview ? 'Search review entries' : compactList ? 'Search this cycle' : 'Search transactions'}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -700,7 +700,7 @@ export default function TransactionsPage() {
               aria-expanded={templatesOpen}
               onClick={() => setTemplatesOpen((open) => !open)}
             >
-              <span className="flex items-center gap-1.5"><Bookmark className="w-3 h-3" />Quick add</span>
+              <span className="flex items-center gap-1.5"><Bookmark className="size-3.5" />Quick add</span>
               <ChevronDown className={`h-3.5 w-3.5 transition-transform ${templatesOpen ? 'rotate-180' : ''}`} />
             </button>
             {templatesOpen && <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-none">
@@ -725,7 +725,7 @@ export default function TransactionsPage() {
                     onClick={(e) => { e.stopPropagation(); void deleteTemplate(tmpl.id, tmpl.name) }}
                     aria-label={`Remove ${tmpl.name} template`}
                   >
-                    <X className="w-2.5 h-2.5" />
+                    <X className="size-3.5" />
                   </button>
                 </InteractiveRow>
               ))}
@@ -751,7 +751,7 @@ export default function TransactionsPage() {
               className="inline-flex items-center gap-1 text-2xs text-muted-foreground border border-border rounded px-1.5 py-0.5 select-none"
               title="Keyboard shortcuts: N = new transaction"
             >
-              <Keyboard className="w-2.5 h-2.5" />N
+              <Keyboard className="size-3.5" />N
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -816,7 +816,7 @@ export default function TransactionsPage() {
                     : 'bg-background text-muted-foreground border-border hover:border-primary/40'
                 }`}
               >
-                <Tag className="w-2.5 h-2.5" />{tag}
+                <Tag className="size-3.5" />{tag}
               </button>
             ))}
             {activeTagFilter && (
@@ -825,7 +825,7 @@ export default function TransactionsPage() {
                 onClick={() => setActiveTagFilter(null)}
                 className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs text-muted-foreground hover:text-foreground"
               >
-                <X className="w-3 h-3" />Clear
+                <X className="size-3.5" />Clear
               </button>
             )}
           </div>

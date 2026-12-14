@@ -449,7 +449,7 @@ function BudgetForm({
         <div className="flex gap-2 justify-end pt-2">
           <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
           <Button type="submit" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? 'Saving...' : 'Save budget'}
+            {form.formState.isSubmitting ? 'Saving…' : 'Save budget'}
           </Button>
         </div>
       </form>
@@ -576,7 +576,7 @@ function GoalForm({
                         height={380}
                         skinTonesDisabled
                         previewConfig={{ showPreview: false }}
-                        searchPlaceholder="Search emoji..."
+                        searchPlaceholder="Search emoji"
                       />
                     </PopoverContent>
                   </Popover>
@@ -746,7 +746,7 @@ function GoalForm({
         <div className="flex gap-2 justify-end pt-2">
           <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
           <Button type="submit" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? 'Saving...' : 'Save goal'}
+            {form.formState.isSubmitting ? 'Saving…' : 'Save goal'}
           </Button>
         </div>
       </form>
@@ -808,7 +808,7 @@ function ContributionDialog({
         <div className="flex gap-2 justify-end">
           <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
           <Button type="submit" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? 'Adding...' : 'Add contribution'}
+            {form.formState.isSubmitting ? 'Adding…' : 'Add contribution'}
           </Button>
         </div>
       </form>
@@ -1109,7 +1109,7 @@ function SavingsGoalCard({
               <div className="flex gap-1.5 mt-0.5 flex-wrap">
                 {goal.deadline && (
                   <Badge variant="outline" className="text-xs gap-1">
-                    <CalendarDays className="w-3 h-3" />
+                    <CalendarDays className="size-3.5" />
                     {formatTargetMonth(goal.deadline)}
                   </Badge>
                 )}
@@ -1125,15 +1125,15 @@ function SavingsGoalCard({
           <div className="flex gap-1">
             {!goal.is_completed && (
               <Button variant="ghost" size="icon" className="h-7 w-7" title="Add contribution" onClick={onContribute}>
-                <Plus className="w-3 h-3" />
+                <Plus className="size-3.5" />
               </Button>
             )}
             <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onEdit}>
-              <Pencil className="w-3 h-3" />
+              <Pencil className="size-3.5" />
             </Button>
             <AlertDialog>
               <AlertDialogTrigger render={<Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive" />}>
-                <Trash2 className="w-3 h-3" />
+                <Trash2 className="size-3.5" />
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
@@ -1198,7 +1198,7 @@ function SavingsGoalCard({
               className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
               onClick={() => setExpanded((v) => !v)}
             >
-              {expanded ? <ChevronDown className="w-3 h-3" /> : <ChevronR className="w-3 h-3" />}
+              {expanded ? <ChevronDown className="size-3.5" /> : <ChevronR className="size-3.5" />}
               {goal.linkedTransactions!.length} linked transaction{goal.linkedTransactions!.length !== 1 ? 's' : ''}
               <span className="ml-1 font-medium" style={{ color: contributed.total >= 0 ? INCOME : EXPENSE }}>
                 ({contributed.total >= 0 ? '+' : ''}{formatCurrency(contributed.total, goal.currency)})
@@ -1406,13 +1406,6 @@ export default function BudgetsPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-6xl mx-auto">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <div className="min-w-0 max-md:basis-full">
-          {/* The phone header is the page's one h1 (M-03). */}
-          <p className="text-muted-foreground text-sm">Track spending limits and savings targets</p>
-        </div>
-      </div>
-
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <TabsList className="grid w-full max-w-xs grid-cols-2" aria-label="Budgets and goals">
@@ -1515,7 +1508,7 @@ export default function BudgetsPage() {
                             )}
                             {rolloverActive && (
                               <Badge variant="outline" className="text-xs gap-0.5 text-transfer border-transfer/40">
-                                <RefreshCw className="w-2.5 h-2.5" />Rollover
+                                <RefreshCw className="size-3.5" />Rollover
                               </Badge>
                             )}
                             {over && (
@@ -1537,7 +1530,7 @@ export default function BudgetsPage() {
                             setEditBudget(budget)
                           }}
                         >
-                          <Pencil className="w-3 h-3" />
+                          <Pencil className="size-3.5" />
                         </Button>
                         <DeleteBudgetButton name={budget.name} onDelete={() => deleteBudget(budget.id)} />
                       </div>
@@ -1552,7 +1545,7 @@ export default function BudgetsPage() {
                         </div>
                         <div className="flex justify-between">
                           <span className="flex items-center gap-1 text-muted-foreground">
-                            <RefreshCw className="w-2.5 h-2.5" />
+                            <RefreshCw className="size-3.5" />
                             {rollover >= 0 ? 'Rollover surplus' : 'Rollover debt'}
                           </span>
                           <span className={rollover >= 0 ? 'text-income dark:text-income' : 'text-destructive'}>
@@ -1595,7 +1588,7 @@ export default function BudgetsPage() {
                         : `Budget: ${formatCurrency(budget.amount, budget.currency)}`}
                     </p>
                     <p className="flex items-center justify-end gap-1 text-xs text-primary">
-                      <CalendarDays className="h-3 w-3" />
+                      <CalendarDays className="size-3.5" />
                       View covered transactions
                     </p>
                   </CardContent>

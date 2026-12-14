@@ -3,9 +3,6 @@ import { Link, useSearchParams } from 'react-router-dom'
 import {
   Download,
   TrendingUp,
-  TrendingDown,
-  TriangleAlert,
-  Wallet,
   FileBarChart2,
   Store,
   ArrowUpRight,
@@ -264,7 +261,6 @@ function StatCard({
   title,
   value,
   sub,
-  icon: Icon,
   color,
   comparison,
   loading,
@@ -273,7 +269,6 @@ function StatCard({
   title: string
   value: string
   sub?: string
-  icon: React.ElementType
   color: string
   comparison?: { text: string; color: string }
   loading?: boolean
@@ -281,10 +276,6 @@ function StatCard({
 }) {
   return (
     <div className="relative overflow-hidden rounded-xl border border-border/60 p-4 sm:p-5 bg-card">
-      <div
-        className="absolute top-0 right-0 w-24 h-24 rounded-full opacity-10 pointer-events-none"
-        style={{ background: color, filter: 'blur(32px)', transform: 'translate(30%, -30%)' }}
-      />
       <div className="flex items-start justify-between gap-3 sm:gap-4">
         <div className="min-w-0">
           <p className="text-[0.6875rem] font-medium uppercase tracking-widest text-muted-foreground mb-1">{title}</p>
@@ -307,12 +298,6 @@ function StatCard({
             </p>
           )}
           {note && !loading && <div className="mt-1.5">{note}</div>}
-        </div>
-        <div
-          className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg shrink-0"
-          style={{ background: `${color.replace(')', ' / 0.12)')}`, boxShadow: `0 0 0 1px ${color.replace(')', ' / 0.20)')}` }}
-        >
-          <Icon className="w-4 h-4" style={{ color }} />
         </div>
       </div>
     </div>
@@ -748,7 +733,6 @@ export default function ReportsPage() {
         <StatCard
           title="Total Income"
           value={formatCurrency(totalIncome, currency)}
-          icon={TrendingUp}
           color={INCOME}
           sub={scheduledSub(scheduledTotals.income)}
           comparison={compare(totalIncome, previousTotals.income, 'up')}
@@ -758,7 +742,6 @@ export default function ReportsPage() {
         <StatCard
           title="Total Expenses"
           value={formatCurrency(totalExpenses, currency)}
-          icon={TrendingDown}
           color={EXPENSE}
           sub={scheduledSub(scheduledTotals.expenses)}
           comparison={compare(totalExpenses, previousTotals.expenses, 'down')}
@@ -771,7 +754,6 @@ export default function ReportsPage() {
           sub={netChange >= 0 && totalIncome > 0
             ? `Surplus · ${Math.round((netChange / totalIncome) * 100)}% of income kept`
             : netChange >= 0 ? 'Surplus' : 'Deficit'}
-          icon={netChange >= 0 ? TrendingUp : TrendingDown}
           color={netChange >= 0 ? INCOME : EXPENSE}
           comparison={compare(netChange, previousTotals.net, 'up')}
           loading={loading}
@@ -780,7 +762,6 @@ export default function ReportsPage() {
           title="Net Worth"
           value={formatCurrency(totalBalance, currency)}
           sub={netWorthAfterScheduled ? `${netWorthSub} · ${netWorthAfterScheduled}` : netWorthSub}
-          icon={Wallet}
           color={'var(--foreground)'}
           note={<UnratedCurrencyNotice currencies={balanceSummary.excludedCurrencies} subject="balances" />}
           comparison={loadFailed ? undefined : {
@@ -796,7 +777,6 @@ export default function ReportsPage() {
             title="Over budget"
             value={overspendingReady ? formatCurrency(overNow, currency) : '—'}
             sub={overspendingSub}
-            icon={TriangleAlert}
             color={overNow > 0 ? 'var(--warning)' : 'var(--foreground)'}
             comparison={overspendingReady ? compare(overNow, overPrevious, 'down') : undefined}
             loading={overspending.state === 'loading'}

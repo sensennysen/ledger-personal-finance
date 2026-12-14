@@ -79,7 +79,7 @@
   --chart-2: var(--income);
   --chart-3: var(--expense);
   --chart-4: var(--transfer);
-  --chart-5: #8B5CF6;
+  --chart-5: var(--muted-foreground);
 
   /* Sidebar — M3 navigation drawer */
   --sidebar: #EFEEF2;             /* frame                 */
@@ -155,7 +155,7 @@
   --chart-2: var(--income);
   --chart-3: var(--expense);
   --chart-4: var(--transfer);
-  --chart-5: #A78BFA;
+  --chart-5: var(--muted-foreground);
 
   --sidebar: #1E1D23;             /* frame                 */
   --sidebar-foreground: var(--foreground);
@@ -445,17 +445,6 @@
   transform: translateY(-1px);
 }
 
-/* Card hover lift for pointer devices */
-@media (hover: hover) {
-  .hover-lift {
-    transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
-  }
-  .hover-lift:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 28px oklch(0 0 0 / 18%);
-  }
-}
-
 /* Respect reduced motion — one block, covering every animated utility in
    play: the four named entrance classes, tw-animate-css's animate-in/out
    family (dialog, sheet, dropdown, popover, tooltip, select), the
@@ -483,9 +472,6 @@
     scale: 1;
   }
   .press-scale:active {
-    transform: none;
-  }
-  .hover-lift:hover {
     transform: none;
   }
   /* Static full-width rule instead of a sweep. */

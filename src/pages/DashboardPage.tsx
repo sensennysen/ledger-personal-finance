@@ -4,9 +4,6 @@ import {
   AlertTriangle,
   ChevronRight,
   Plus,
-  TrendingDown,
-  TrendingUp,
-  Wallet,
   X,
 } from 'lucide-react'
 import { useOutletContext } from 'react-router-dom'
@@ -65,7 +62,6 @@ function StatCard({
   title,
   value,
   sub,
-  icon: Icon,
   trend,
   loading,
   variant = 'default',
@@ -76,7 +72,6 @@ function StatCard({
   title: string
   value: string
   sub?: string
-  icon: React.ElementType
   trend?: 'up' | 'down' | 'neutral'
   loading?: boolean
   variant?: 'balance' | 'income' | 'expense' | 'default'
@@ -113,9 +108,6 @@ function StatCard({
       <div className="flex items-start justify-between mb-4 2xl:mb-2">
         <p className="text-[0.6875rem] font-medium text-muted-foreground uppercase tracking-widest">{title}</p>
         <div className="flex items-center gap-1.5">
-          <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{background: variant==='income'?'var(--income-container)':variant==='expense'?'var(--expense-container)':'var(--accent)'}}>
-            <Icon className="w-3.5 h-3.5" style={{color:accentColor}} />
-          </div>
           {onClick && (
             <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/50 group-hover:text-muted-foreground transition-colors" />
           )}
@@ -334,11 +326,6 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <div
-        className="hidden md:block 2xl:hidden h-px col-span-full"
-        style={{ background: 'linear-gradient(90deg, color-mix(in srgb, var(--primary) 35%, transparent), transparent)' }}
-      />
-
       {loadFailed && !loading && (
         <div className="col-span-full" style={{ order: -1 }}>
           <InlineLoadError
@@ -423,7 +410,6 @@ export default function DashboardPage() {
               value={formatCurrency(stats.totalBalance, currency)}
               sub={withAfterScheduled('Assets minus Liabilities', stats.scheduledNetWorth, currency)}
               note={<UnratedCurrencyNotice currencies={stats.excludedCurrencies} subject="balances" />}
-              icon={Wallet}
               variant="balance"
               loading={loading}
               onClick={() => setDetailView('balance')}
@@ -435,7 +421,6 @@ export default function DashboardPage() {
               className="animate-fade-up anim-delay-1"
               sub={withScheduled(isCurrentMonth ? 'This month' : monthLabel, stats.upcomingIncome, currency)}
               note={<UnratedCurrencyNotice currencies={stats.excludedFlowCurrencies} subject="income and expenses" />}
-              icon={TrendingUp}
               trend="up"
               variant="income"
               loading={loading}
@@ -446,7 +431,6 @@ export default function DashboardPage() {
               value={formatCurrency(stats.expenses, currency)}
               sub={withScheduled(isCurrentMonth ? 'This month' : monthLabel, stats.upcomingExpenses, currency)}
               note={<UnratedCurrencyNotice currencies={stats.excludedFlowCurrencies} subject="income and expenses" />}
-              icon={TrendingDown}
               trend="down"
               variant="expense"
               loading={loading}

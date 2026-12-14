@@ -561,7 +561,7 @@ function LayoutShell() {
                 aria-hidden={fabHidden}
                 tabIndex={fabHidden ? -1 : 0}
                 className={cn(
-                  'fixed right-4 bottom-[calc(96px+env(safe-area-inset-bottom))] z-30 size-14 rounded-2xl bg-primary text-primary-foreground shadow-[0_4px_12px_rgba(0,0,0,.3)] flex items-center justify-center transition-opacity duration-(--dur-base)',
+                  'fixed right-4 bottom-[calc(96px+env(safe-area-inset-bottom))] z-30 size-14 rounded-2xl bg-primary text-primary-foreground shadow-[0_2px_8px_rgb(0_0_0/0.16)] flex items-center justify-center transition-opacity duration-(--dur-base)',
                   fabHidden && 'opacity-0 pointer-events-none',
                 )}
               >

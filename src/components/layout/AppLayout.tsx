@@ -436,11 +436,8 @@ function LayoutShell() {
           }}
           onSearch={() => setSearchOpen(true)}
           setupComplete={setupComplete}
-          mobileTitle={
-            location.pathname === '/'
-              ? 'Good day, ' + (profile?.full_name?.split(' ')[0] ?? 'there')
-              : headerMeta.title
-          }
+          // The page's name, not a greeting: Home is "Home" on a phone too (LED-337).
+          mobileTitle={headerMeta.title}
           titleIsHeading={headerMeta.titleIsHeading}
         />
         <PageHeader onOpenMonths={() => setMonthsOpen(true)} />

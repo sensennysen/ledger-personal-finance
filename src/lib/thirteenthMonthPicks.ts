@@ -1,4 +1,4 @@
-// 13th Month picks (LED-267). Pure: the income records picked as basic salary, per year, stored in
+// 13th month picks (LED-267). Pure: the income records picked as basic salary, per year, stored in
 // `thirteenth_month_selections` (a year was saved) and `thirteenth_month_picks` (what was picked).
 
 /** The per-user, per-year key prefix the picks lived under before LED-267. */

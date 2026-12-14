@@ -21,7 +21,7 @@ const dataItems = [
   'Error reports the app sent when something failed for you.',
   'Your settings: default currency, pay cycle, deficit setting, rate schedule, Home layout, preferences and setup checklist progress.',
   'Your Quick Log default accounts, walkthrough progress and request counter.',
-  'The card reminders already shown to you, and your 13th Month picks.',
+  'The card reminders already shown to you, and your 13th month picks.',
 ]
 
 const steps = [

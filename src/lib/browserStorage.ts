@@ -138,7 +138,7 @@ export const STORAGE_ROWS: StorageRow[] = [
     what: '13th month picks (older copy)',
     keys: ['13th-month-selection:<your id>:<year>'],
     where: 'local storage',
-    why: 'The transactions you picked for the estimate on this browser before they were kept in your account. Ledger copies them to your account the next time you open 13th Month Pay, then removes them here',
+    why: 'The transactions you picked for the estimate on this browser before they were kept in your account. Ledger copies them to your account the next time you open 13th month pay, then removes them here',
     removed: 'When they are copied to your account, or when you sign out',
     clear: 'keys',
     match: (key, userId) => userId !== null && key.startsWith(`13th-month-selection:${userId}:`),

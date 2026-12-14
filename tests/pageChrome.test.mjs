@@ -24,7 +24,7 @@ test('screens that do not follow the cycle hide it', () => {
 test('titles match the destination labels', () => {
   assert.equal(resolveHeaderMeta('/').title, 'Home')
   assert.equal(resolveHeaderMeta('/transactions').title, 'Activity')
-  assert.equal(resolveHeaderMeta('/thirteenth-month').title, '13th Month')
+  assert.equal(resolveHeaderMeta('/thirteenth-month').title, '13th month pay')
   assert.equal(resolveHeaderMeta('/more').title, 'More')
   assert.equal(resolveHeaderMeta('/accounts/abc').title, 'Account')
 })

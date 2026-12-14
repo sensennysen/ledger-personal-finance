@@ -18,7 +18,7 @@ const TITLES: Record<string, string> = {
   '/categories': 'Categories',
   '/budgets': 'Budgets',
   '/reports': 'Reports',
-  '/thirteenth-month': '13th Month',
+  '/thirteenth-month': '13th month pay',
   '/settings': 'Settings',
   '/more': 'More',
 }

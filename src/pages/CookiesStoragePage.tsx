@@ -63,7 +63,7 @@ export default function CookiesStoragePage() {
           <h2 className="mb-3 text-base font-semibold text-foreground">Removing them</h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
             Your preferences, including Quick Log defaults and walkthrough progress, are kept in your account along
-            with your Home layout, setup checklist, saved templates, card reminder history and 13th Month picks.
+            with your Home layout, setup checklist, saved templates, card reminder history and 13th month picks.
             Signing out removes your session, your data copy, changes waiting to sync, pending receipts and any
             older copy of those settings this browser still
             holds. Your theme, text size, accent colour and the install banner choice stay on this device; to remove

@@ -25,7 +25,7 @@ import type { AppLayoutContext } from '@/components/layout/AppLayout'
 const DESTINATIONS: (NavDestination & { Icon: LucideIcon })[] = [
   { to: '/categories', label: 'Categories', icon: 'categories', Icon: Tag },
   { to: '/reports', label: 'Reports', icon: 'reports', Icon: FileBarChart2 },
-  { to: '/thirteenth-month', label: '13th Month', icon: 'thirteenth-month', Icon: CalendarDays },
+  { to: '/thirteenth-month', label: '13th month pay', icon: 'thirteenth-month', Icon: CalendarDays },
   { to: '/settings', label: 'Settings', icon: 'settings', Icon: Settings },
 ]
 

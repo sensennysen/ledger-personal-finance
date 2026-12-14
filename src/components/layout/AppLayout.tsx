@@ -744,7 +744,7 @@ function LayoutShell() {
                     { label: 'Reports', to: '/reports', icon: FileBarChart2 },
                     { label: 'Categories', to: '/categories', icon: Tag },
                     {
-                      label: '13th Month',
+                      label: '13th month pay',
                       to: '/thirteenth-month',
                       icon: CalendarDays,
                     },

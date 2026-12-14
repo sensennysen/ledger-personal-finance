@@ -699,7 +699,7 @@ export default function ReportsPage() {
                 className="inline-flex items-center gap-1 shrink-0 text-xs font-medium text-muted-foreground hover:text-primary"
               >
                 {/* 9a draws the short label below lg; the full name stays the accessible name. */}
-                <span aria-hidden className="lg:hidden">13th Mo</span>
+                <span aria-hidden className="lg:hidden">13th month</span>
                 <span aria-hidden className="hidden lg:inline">13th month pay</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>

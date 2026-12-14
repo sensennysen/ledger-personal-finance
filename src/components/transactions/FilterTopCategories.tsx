@@ -29,8 +29,8 @@ export function FilterTopCategories({
   if (!summary || summary.top.length === 0) return null
   const { top, other, excludedCurrencies } = summary
   return (
-    <section aria-label="Top categories, this filter" className="mt-4 flex flex-col gap-1.5">
-      <p className="text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-foreground">Top categories, this filter</p>
+    <section aria-label="Top categories" className="mt-4 flex flex-col gap-1.5">
+      <p className="text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-foreground">Top categories</p>
       {top.map((slice) => (
         <div key={slice.key} className="flex items-center justify-between gap-2 text-xs">
           <span className="flex min-w-0 items-center gap-2">

@@ -51,7 +51,7 @@ export function DashboardCategoryPieCard({
   const header = (
     <DashboardCardHeader
       title="Expenses by category"
-      subtitle={`${monthLabel} spending breakdown`}
+      subtitle={monthLabel}
       action={<ChevronRight className="w-4 h-4 text-muted-foreground/50 mt-0.5" />}
     />
   )

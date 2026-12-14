@@ -137,7 +137,7 @@ export default function SettingsPage() {
           ? { message: err.message, detail: describeDataError(err.cause as Error, { action: 'delete', entity: 'account' })?.detail ?? null }
           : err instanceof Error
             ? describeDataError(err, { action: 'delete', entity: 'account' })
-            : 'Deletion failed. Please try again.',
+            : 'Couldn’t delete. Try again.',
       )
       setDeleting(false)
     }
@@ -308,7 +308,7 @@ export default function SettingsPage() {
                 )
               })}
             </div>
-            <p className="text-xs text-muted-foreground mt-2">System follows your device and changes with it.</p>
+            <p className="text-xs text-muted-foreground mt-2">System matches your device.</p>
           </div>
 
           <div>
@@ -330,7 +330,6 @@ export default function SettingsPage() {
                 </button>
               ))}
             </div>
-            <p className="text-xs text-muted-foreground mt-2">Adjusts the base font size across the entire app.</p>
           </div>
 
           <div>
@@ -340,7 +339,6 @@ export default function SettingsPage() {
                 onChange={setAccentColor}
                 palette={[DEFAULT_ACCENT, ...SWATCHES]}
               />
-            <p className="text-xs text-muted-foreground mt-2">Customizes the primary action color throughout the app.</p>
           </div>
           </div>
         </CardContent>
@@ -423,7 +421,7 @@ export default function SettingsPage() {
                 value={prefs.largeTransactionThreshold}
                 onChange={(e) => setPref('largeTransactionThreshold', Number(e.target.value) || 0)}
               />
-              <span className="text-sm text-muted-foreground">Transactions above this amount trigger an alert</span>
+              <span className="text-sm text-muted-foreground">Alert above this amount</span>
             </div>
           </div>
         </CardContent>
@@ -533,7 +531,7 @@ export default function SettingsPage() {
       <Card>
         <CardHeader>
           <CardTitle>Budgets</CardTitle>
-          <CardDescription>What happens to the amount you went over by, when the next cycle opens.</CardDescription>
+          <CardDescription>What happens to overspending when a new cycle starts.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <fieldset className="space-y-2" disabled={deficitSaving || !deficitBehaviour}>

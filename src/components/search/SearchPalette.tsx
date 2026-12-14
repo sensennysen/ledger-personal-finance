@@ -303,7 +303,7 @@ function SearchBody({
             setQuery(value)
             setNavigated(false)
           }}
-          placeholder="Search transactions, accounts, categories — or type a command"
+          placeholder="Search or type a command"
           aria-label="Search"
         />
       )}

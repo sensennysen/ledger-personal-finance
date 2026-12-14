@@ -126,7 +126,7 @@ export function SavedFiltersDialog({
             Saved filters
           </DialogTitle>
           <DialogDescription>
-            A saved filter keeps the type, search text and tag you filter Activity by. It applies to whichever cycle you are viewing.
+            Keeps the type, search and tag. Applies to whichever cycle you are viewing.
           </DialogDescription>
         </DialogHeader>
 

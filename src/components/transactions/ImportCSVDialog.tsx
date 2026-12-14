@@ -288,7 +288,7 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
         return
       }
       if (!picked.name.match(/\.(csv|txt)$/i)) {
-        setParseError('Please upload a CSV file (.csv or .txt).')
+        setParseError('Upload a .csv or .txt file.')
         return
       }
       if (picked.size > MAX_IMPORT_FILE_SIZE) {
@@ -526,7 +526,7 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
                 onClick={() => fileInputRef.current?.click()}
               >
                 <Upload className="w-8 h-8 mx-auto mb-3 text-muted-foreground" />
-                <p className="font-medium">Drop your CSV file here or click to browse</p>
+                <p className="font-medium">Drop a CSV file or browse</p>
                 <p className="text-sm text-muted-foreground mt-1">
                   Supports BDO, BPI, Metrobank, and standard CSV exports
                 </p>

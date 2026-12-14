@@ -33,7 +33,7 @@ export function DashboardCashFlowForecastCard({
     <div className="rounded-2xl border border-border p-4 md:p-5 bg-card" style={style}>
       <DashboardCardHeader
         title="Cash flow forecast"
-        subtitle={isCurrentMonth ? 'Projected end-of-cycle balance' : `Full cycle · ${monthLabel}`}
+        subtitle={isCurrentMonth ? 'To end of cycle' : `Full cycle · ${monthLabel}`}
         icon={<BarChart3 className="w-3.5 h-3.5 text-muted-foreground" />}
       />
       {loading ? (

@@ -38,37 +38,37 @@ const routeMeta: RouteMetaEntry[] = [
   {
     test: (pathname) => pathname === '/',
     title: 'Home',
-    description: 'Get a quick overview of balances, spending trends, and your latest activity.',
+    description: 'Net worth, this cycle’s income and spending, bills and budgets.',
   },
   {
     test: (pathname) => pathname === '/accounts',
     title: 'Accounts',
-    description: 'View and organize all your financial accounts in one place.',
+    description: 'Your accounts, cards and loans, with net worth across them.',
   },
   {
     test: (pathname) => /^\/accounts\/[^/]+$/.test(pathname),
     title: 'Account transactions',
-    description: 'Review transactions and activity for this account.',
+    description: 'Every entry for one account.',
   },
   {
     test: (pathname) => pathname === '/transactions',
     title: 'Activity',
-    description: 'Track, search, and manage your income and expenses.',
+    description: 'Income, expenses and transfers, by cycle.',
   },
   {
     test: (pathname) => pathname === '/categories',
     title: 'Categories',
-    description: 'Customize categories to better organize your transactions.',
+    description: 'Categories, subcategories and auto-assign rules.',
   },
   {
     test: (pathname) => pathname === '/budgets',
     title: 'Budgets',
-    description: 'Set budget targets and monitor your spending progress.',
+    description: 'Budgets and savings goals for this cycle.',
   },
   {
     test: (pathname) => pathname === '/settings',
     title: 'Settings',
-    description: 'Manage your profile, preferences, and application settings.',
+    description: 'Profile, display, currency and data.',
   },
   {
     test: (pathname) => pathname === '/more',
@@ -78,17 +78,17 @@ const routeMeta: RouteMetaEntry[] = [
   {
     test: (pathname) => pathname === '/reports',
     title: 'Reports',
-    description: 'Review financial summaries, account balances, and export transaction data.',
+    description: 'Income, spending and net worth over time, with export.',
   },
   {
     test: (pathname) => pathname === '/login',
     title: 'Sign in',
-    description: 'Sign in to access your personal wallet dashboard securely.',
+    description: 'Sign in to Ledger.',
   },
   {
     test: (pathname) => pathname === '/thirteenth-month',
     title: '13th month pay',
-    description: 'Estimate your 13th month pay from selected basic salary records.',
+    description: 'Estimate your 13th month pay from basic salary records.',
   },
   {
     test: (pathname) => pathname === '/privacy',
@@ -103,7 +103,7 @@ const routeMeta: RouteMetaEntry[] = [
   {
     test: (pathname) => pathname === '/terms',
     title: 'Terms of Service',
-    description: 'The terms for using a copy of Ledger, the open-source personal finance app.',
+    description: 'Terms for using a copy of Ledger, the open-source personal finance app.',
   },
   {
     test: (pathname) => pathname === '/cookies',
@@ -155,10 +155,10 @@ function RouteMeta() {
     const matched = routeMeta.find((entry) => entry.test(pathname))
 
     const baseTitle = 'Ledger'
-    const pageTitle = matched ? `${matched.title} | ${baseTitle}` : `Personal Finance Dashboard | ${baseTitle}`
+    const pageTitle = matched ? `${matched.title} | ${baseTitle}` : baseTitle
     const description = matched
       ? matched.description
-      : 'Track accounts, transactions, and budgets with a streamlined personal finance dashboard.'
+      : 'A self-hostable personal finance app: accounts, spending, budgets and net worth.'
 
     document.title = pageTitle
 

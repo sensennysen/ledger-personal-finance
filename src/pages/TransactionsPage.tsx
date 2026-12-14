@@ -835,7 +835,7 @@ export default function TransactionsPage() {
           <SheetContent side="bottom" className="max-h-[85dvh] rounded-t-xl">
             <SheetHeader>
               <SheetTitle>Activity filters</SheetTitle>
-              <SheetDescription>Choose what appears in the transaction list.</SheetDescription>
+              <SheetDescription className="sr-only">Choose what appears in the transaction list.</SheetDescription>
             </SheetHeader>
             <div className="space-y-5 overflow-y-auto px-4 pb-2">
               <div className="space-y-2">

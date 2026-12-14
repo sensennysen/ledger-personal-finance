@@ -46,7 +46,7 @@ export function DashboardCashFlowChart({
       <div className="px-5 pt-5 pb-3">
         <DashboardCardHeader
           title="Cash flow"
-          subtitle={`Income vs expenses ending ${monthLabel}`}
+          subtitle={`Ending ${monthLabel}`}
           action={(
             <Tabs value={chartPeriod} onValueChange={(value) => setChartPeriod(value as DashboardChartPeriod)}>
               <TabsList className="h-8 w-full sm:w-auto" aria-label="Cash flow period">

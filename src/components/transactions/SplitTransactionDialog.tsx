@@ -81,7 +81,7 @@ export function SplitTransactionDialog({ tx, open, onOpenChange, onConfirm }: Pr
       )
       onOpenChange(false)
     } catch {
-      setError('Failed to split transaction. Please try again.')
+      setError('Couldn’t split the transaction. Try again.')
     } finally {
       setSubmitting(false)
     }

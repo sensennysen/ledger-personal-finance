@@ -37,7 +37,7 @@ export function QuickLogSettingsCard() {
         <CardTitle id="quick-log-settings-title" ref={title} tabIndex={-1} className="flex items-center gap-2">
           <Zap className="size-4" aria-hidden /> Quick Log
         </CardTitle>
-        <CardDescription>Choose which accounts Quick Log uses when your expense or income phrase leaves the account out.</CardDescription>
+        <CardDescription>Accounts to use when a phrase names none.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         {error && <InlineLoadError message={error} onRetry={() => void refetch()} />}

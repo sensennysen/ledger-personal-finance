@@ -1243,7 +1243,7 @@ export default function CategoriesPage() {
                 <span className="text-sm"><SkeletonText className="w-40" /></span>
               </div>
             ) : rules.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No rules yet. Add a rule to auto-assign categories when entering transactions.</p>
+              <p className="text-sm text-muted-foreground">No rules yet</p>
             ) : (
               <div className="space-y-1 max-h-60 overflow-y-auto">
                 {rules.map((rule) => (

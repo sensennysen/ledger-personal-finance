@@ -117,7 +117,7 @@ export function parseCSVText(text: string): string[][] {
   }
 
   if (inQuotes) {
-    throw new Error('The CSV file has an unmatched quote. Please export the file again and retry.')
+    throw new Error('The CSV file has an unmatched quote. Export it again and retry.')
   }
 
   if (currentCell.length > 0 || currentRow.length > 0) {

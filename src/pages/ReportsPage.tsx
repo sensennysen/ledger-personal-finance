@@ -666,7 +666,7 @@ export default function ReportsPage() {
     formatCurrency,
   )
   const netWorthSub = balanceSummary.totalLiabilities > 0
-    ? `Assets minus Liabilities`
+    ? `Assets minus liabilities`
     : `${activeAccounts.length} account${activeAccounts.length !== 1 ? 's' : ''}`
 
   // Sorted transactions for table (newest first)
@@ -1029,7 +1029,7 @@ export default function ReportsPage() {
           <div className="rounded-2xl border border-border bg-card p-4 flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <TrendingUp className="w-3.5 h-3.5" style={{ color: INCOME }} />
-              <p className="text-[0.6875rem] font-medium uppercase tracking-widest text-muted-foreground">Net Worth Over Time — Last 13 months · monthly</p>
+              <p className="text-[0.6875rem] font-medium uppercase tracking-widest text-muted-foreground">Net worth, last 13 months</p>
             </div>
             {!loading && <UnratedCurrencyNotice currencies={netWorthExcludedCurrencies} />}
             {loading ? (

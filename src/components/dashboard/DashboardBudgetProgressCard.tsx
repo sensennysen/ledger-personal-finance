@@ -35,7 +35,7 @@ export function DashboardBudgetProgressCard({
       <DashboardCardHeader
         className="mb-2.5 md:mb-4"
         title="Budget progress"
-        subtitle={`Spending vs budget limits · ${monthLabel}`}
+        subtitle={monthLabel}
         subtitleOnPhone={false}
         action={
           budgets.length > PHONE_LIMIT ? (

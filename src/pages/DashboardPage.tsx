@@ -9,6 +9,7 @@ import {
   X,
 } from 'lucide-react'
 import { useOutletContext } from 'react-router-dom'
+import type { ComparisonTone } from '@/lib/dashboardComparison'
 import { useAuth } from '@/contexts/AuthContext'
 import { useExchangeRates } from '@/contexts/exchangeRatesState'
 import { converterTo } from '@/lib/exchangeRates'
@@ -64,7 +65,7 @@ function StatCard({
   title,
   value,
   sub,
-  trend,
+  subTone = 'neutral',
   loading,
   variant = 'default',
   onClick,
@@ -74,7 +75,8 @@ function StatCard({
   title: string
   value: string
   sub?: string
-  trend?: 'up' | 'down' | 'neutral'
+  /** Whether `sub` is good or bad news, from the comparison it carries (LED-340). */
+  subTone?: ComparisonTone
   loading?: boolean
   variant?: 'balance' | 'income' | 'expense' | 'default'
   onClick?: () => void
@@ -138,7 +140,7 @@ function StatCard({
             <p
               className="text-2xs font-medium"
               style={{
-                color: trend === 'up' ? INCOME : trend === 'down' ? EXPENSE : 'var(--muted-foreground)',
+                color: subTone === 'good' ? INCOME : subTone === 'bad' ? EXPENSE : 'var(--muted-foreground)',
               }}
             >
               {sub}
@@ -177,6 +179,7 @@ export default function DashboardPage() {
   const {
     isCurrentMonth,
     stats,
+    comparisons,
     cashFlowData,
     excludedCashFlowCurrencies,
     monthIncomeTx,
@@ -207,6 +210,13 @@ export default function DashboardPage() {
   const loading = accountsLoading || txLoading || loansLoading
   // Figures below are sums over these sources; a failed source would read as zero, so say so once.
   const loadFailed = !!(accountsError || txError || loansError)
+  // A failed read would make the comparison false, so the cards fall back to naming the period (LED-340).
+  const periodLabel = isCurrentMonth ? 'This month' : monthLabel
+  const netWorthChange = comparisons.netWorthChange
+  const netWorthSub = loadFailed
+    ? 'Assets minus liabilities'
+    : `${Math.abs(netWorthChange) < 0.005 ? 'No change' : `${netWorthChange > 0 ? '+' : '−'}${formatCurrency(Math.abs(netWorthChange), currency)}`} ${isCurrentMonth ? 'this cycle' : `in ${monthLabel}`}`
+  const netWorthTone: ComparisonTone = loadFailed || Math.abs(netWorthChange) < 0.005 ? 'neutral' : netWorthChange > 0 ? 'good' : 'bad'
   const retryFailedSources = () => {
     if (accountsError) void refetchAccounts()
     if (txError) void refetchTransactions()
@@ -409,7 +419,8 @@ export default function DashboardPage() {
             <StatCard
               title="Net worth"
               value={formatCurrency(stats.totalBalance, currency)}
-              sub={withAfterScheduled('Assets minus Liabilities', stats.scheduledNetWorth, currency)}
+              sub={withAfterScheduled(netWorthSub, stats.scheduledNetWorth, currency)}
+              subTone={netWorthTone}
               note={<UnratedCurrencyNotice currencies={stats.excludedCurrencies} subject="balances" />}
               variant="balance"
               loading={loading}
@@ -420,9 +431,9 @@ export default function DashboardPage() {
               title="Monthly income"
               value={formatCurrency(stats.income, currency)}
               className="animate-fade-up anim-delay-1"
-              sub={withScheduled(isCurrentMonth ? 'This month' : monthLabel, stats.upcomingIncome, currency)}
+              sub={withScheduled(loadFailed ? periodLabel : comparisons.income.text, stats.upcomingIncome, currency)}
+              subTone={loadFailed ? 'neutral' : comparisons.income.tone}
               note={<UnratedCurrencyNotice currencies={stats.excludedFlowCurrencies} subject="income and expenses" />}
-              trend="up"
               variant="income"
               loading={loading}
               onClick={() => setDetailView('income')}
@@ -430,9 +441,9 @@ export default function DashboardPage() {
             <StatCard
               title="Monthly expenses"
               value={formatCurrency(stats.expenses, currency)}
-              sub={withScheduled(isCurrentMonth ? 'This month' : monthLabel, stats.upcomingExpenses, currency)}
+              sub={withScheduled(loadFailed ? periodLabel : comparisons.expenses.text, stats.upcomingExpenses, currency)}
+              subTone={loadFailed ? 'neutral' : comparisons.expenses.tone}
               note={<UnratedCurrencyNotice currencies={stats.excludedFlowCurrencies} subject="income and expenses" />}
-              trend="down"
               variant="expense"
               loading={loading}
               onClick={() => setDetailView('expenses')}

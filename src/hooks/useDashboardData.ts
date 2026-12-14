@@ -15,6 +15,7 @@ import { summarizeBalances } from '@/lib/accountsOverview'
 import { sumConverted } from '@/lib/convertedTotals'
 import { countedEnd, countsYet } from '@/lib/countsYet'
 import { scheduledNetWorth } from '@/lib/scheduledBalances'
+import { dashboardComparisons } from '@/lib/dashboardComparison'
 import type { ConvertFn, RateTable } from '@/lib/exchangeRates'
 import { buildUpcomingLoanBills } from '@/lib/loanInstallments'
 import { buildCashFlowForecast, type CashFlowForecast, type CashFlowForecastItem as ForecastItem } from '@/lib/cashFlowForecast'
@@ -482,11 +483,18 @@ export function useDashboardData({
     [creditCards]
   )
 
+  // Each stat card's reference point: the previous cycle, day for day while this one is open (LED-340).
+  const comparisons = useMemo(
+    () => dashboardComparisons(transactions, selectedMonth, startDay, today, baseCurrency, rateTable),
+    [transactions, selectedMonth, startDay, today, baseCurrency, rateTable]
+  )
+
   return {
     monthStart,
     monthEnd,
     isCurrentMonth,
     stats,
+    comparisons,
     cashFlowData,
     excludedCashFlowCurrencies,
     monthIncomeTx,

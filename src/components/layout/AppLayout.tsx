@@ -593,7 +593,7 @@ function LayoutShell() {
             className={cn(
               'overflow-y-auto',
               mobile
-                ? 'max-h-[85dvh] rounded-t-[28px] pb-[env(safe-area-inset-bottom)]'
+                ? 'max-h-[85dvh] rounded-t-4xl pb-[env(safe-area-inset-bottom)]'
                 : 'w-[380px] sm:max-w-[380px]',
             )}
           >

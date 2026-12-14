@@ -1,6 +1,6 @@
 # Epic 25 — build order
 
-Phases for `epic-25-unslop-polish-tasks.csv` (LED-334 to LED-348, 15 tickets, 43 points).
+Phases for `epic-25-unslop-polish-tasks.csv` (LED-334 to LED-354, 21 tickets, 54 points).
 
 ## Where this epic comes from
 
@@ -49,3 +49,17 @@ Accounts, Settings and Login.
 | 14 | LED-347 | Ellipses, placeholders, tracking, icon sizes | 3 | `a40661c` |
 | 15 | LED-348 | Quieter Activity rows | 3 | `278575d` |
 | — | guard | ellipses, italic, tracking, red deletes | — | `9a4b9fa` |
+
+## Third pass (full sweep of `e639520`, 2026-12-14)
+
+A scripted sweep rendered 106 scenes: every route, dialog, sheet, menu and form, empty and failed-read
+states, desktop and phone, light and dark.
+
+| # | Ticket | Summary | Pts | Commit |
+| --- | --- | --- | --- | --- |
+| 16 | LED-349 | Categories actions wrap on phones | 1 | `e73bedf` |
+| 17 | LED-350 | Home shows a failed read as unknown | 3 | `6016a8e`, `a26d9e5` |
+| 18 | LED-351 | One name for 13th month pay | 1 | `7c9f3de` |
+| 19 | LED-352 | Sentence-case titles, one error voice | 2 | `3e6e0d6`, `4688e9a` |
+| 20 | LED-353 | No small-text tracking, medium emphasis | 2 | `a35336f` |
+| 21 | LED-354 | Social preview, semibold, overlay transitions | 2 | `1a300e9` |

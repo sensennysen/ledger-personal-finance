@@ -98,3 +98,45 @@ The first pass was pushed as `253d264`. A re-audit the same day rendered the scr
   category tiles, were suggested and not done.
 - Meter fills still animate `width`.
 - Not pushed.
+
+## Third pass (LED-349 to LED-354)
+
+The second pass was pushed as `e639520`. A third run drove headless Chrome over CDP through 97 scenes
+(plus 9 re-runs for overlays whose trigger the first selector missed): every route, overlay, empty and
+failed-read state, at 1440 and 390, light and dark. Each scene measured the signs from computed styles
+and saved a screenshot; every screenshot was looked at.
+
+| Ticket | Change |
+| --- | --- |
+| LED-349 | A regression from LED-347: with the description gone, the Categories actions could not wrap and ran off a phone screen. |
+| LED-350 | Home turned a failed read into $0.00 and "No transactions yet" under its own warning banner. Figures now show a muted dash and cards say they couldn't load. |
+| LED-351 | "13th Month", "13th Month Pay" and "13th month pay" named one page; the phone button read "13th Mo". |
+| LED-352 | Four Title Case dialog and card titles; 26 "could not" messages against 68 "couldn't"; a generic read fallback; a stale manifest description. |
+| LED-353 | A base `h1` rule tracked 20px titles; `money-display` tracked 20px phone figures; `strong` and `th` drew at 700. |
+| LED-354 | The social preview's glow and uppercase labels; Roboto 600 was never loaded, so every `font-semibold` drew at 700; overlays transitioned `all`. |
+
+### Validation
+
+- `pnpm lint`, `pnpm build` and `pnpm test` pass: 1,285 tests (`homeUnread.test.mjs` and four guards).
+- Full sweep after the fixes, same 97 scenes: weight above 600, negative tracking under 24px and
+  `transition-all` went from 24, 116 and 50 findings to 0. What remains is category emoji (the user's own
+  marks), skeleton pulses while loading, merchant and account names, and zero-alpha shadows.
+- With every REST read blocked, Home shows dashes and "Couldn't load …" in each card.
+- At 390px Categories shows all three actions and Reports reads "13th month".
+- Local demo and throwaway users were deleted afterwards.
+
+### Lessons
+
+- A rule can live outside the class names a scan reads: the `h1` base rule, the browser's bold `strong`
+  and `th`, a `duration-*` with no property, and a font weight that was never loaded. Computed styles in a
+  real browser found all four; the source scans had passed.
+- Removing an element can break a layout that leaned on it. LED-347's description removal passed every
+  test and only showed up on a phone render.
+
+### Backlog
+
+- Nav icons carry a 10px sub-glyph (288 hits, one per nav item per scene); left as a deliberate mark.
+- A real pointer hover and touch tablets at `sm`+ were still not exercised.
+- Login's empty right half and generic tagline, neutral category tiles and meter fills animating `width`
+  remain suggestions.
+- Not pushed.

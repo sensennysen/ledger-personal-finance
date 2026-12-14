@@ -90,7 +90,7 @@ function Tile({
   return (
     <div className={cn('min-w-0 rounded-xl border border-border bg-card p-4', className)}>
       <p className="text-xs font-medium text-muted-foreground">{label}</p>
-      <p className={cn('mt-1 truncate text-xl sm:text-figure money money-display font-medium', valueClassName)}>{value}</p>
+      <p className={cn('mt-1 truncate text-xl sm:text-figure money sm:money-display font-medium', valueClassName)}>{value}</p>
       <p className="mt-1 truncate text-xs text-muted-foreground">{children}</p>
     </div>
   )

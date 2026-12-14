@@ -278,7 +278,10 @@
   h1 {
     font-family: 'Roboto', system-ui, sans-serif;
     font-weight: 600;
-    letter-spacing: -0.02em;
+  }
+  /* Browsers default these to bold (700); emphasis here stops at medium. */
+  strong, b, th {
+    font-weight: 500;
   }
   /* Elegant thin scrollbars */
   ::-webkit-scrollbar {
@@ -334,8 +337,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Large figures only (28px and up): tight tracking reads as one number there and cramps small text. */
-.money-display { letter-spacing: -0.02em; }
+/* Large figures only (28px and up): tight tracking reads as one number there and cramps small text.
+   A utility, so a figure that is 20px on phones can take it from sm: up. */
+@utility money-display {
+  letter-spacing: -0.02em;
+}
 
 .font-display {
   font-family: 'Roboto', system-ui, sans-serif;

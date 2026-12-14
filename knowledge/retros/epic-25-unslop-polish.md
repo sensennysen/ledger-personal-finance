@@ -1,4 +1,4 @@
-# Epic 25 — unslop polish and type pass (LED-334 to LED-343)
+# Epic 25 — unslop polish and type pass (LED-334 to LED-348)
 
 An `/unslop` audit on 2026-12-14 found Ledger mostly designed, with a few signs left. This pass fixes the
 craft and keeps the product: same tokens, fonts, layout and features. One commit per ticket, directly on
@@ -58,3 +58,43 @@ radius, `transition-all` or `hover:scale` comes back.
   moment. Not investigated.
 - Nothing is pushed. A push to `main` deploys to production, and CI's audit step has been red since
   2026-12-09.
+
+## Second pass (LED-344 to LED-348)
+
+The first pass was pushed as `253d264`. A re-audit the same day rendered the screens it had not looked at
+(Budgets, Categories, Activity, Accounts, Settings, Login) and found five more groups of signs.
+
+| Ticket | Change |
+| --- | --- |
+| LED-344 | About 15 Title Case labels that follow an icon (`/>Add Budget`), which LED-337's scan could not see. Settings said "Colour" and "Color" side by side. |
+| LED-345 | Summary figures were set four ways (DM Mono 28 and 20, Roboto 24 twice). All are `.money` at 28px (20px on phones). |
+| LED-346 | The "Over budget" tile was gold with nothing over; row delete icons were red at rest; every budget row said "Monthly" and every category "Default" in pills. |
+| LED-347 | 17 three-dot ellipses, placeholders with ellipses, two descriptions that repeated the page name, tight tracking on 20px titles, one italic, icons in five sizes. |
+| LED-348 | Activity rows showed four actions and up to five pills each. Actions now appear on hover or focus (always on touch) and have aria-labels; one category chip. |
+
+### Validation
+
+- `pnpm lint`, `pnpm build` and `pnpm test` pass: 1,270 tests (three new guard tests).
+- In the browser pane against local Supabase, with the seed's demo user (deleted afterwards):
+  - Activity at 1440: row actions have opacity 0 at rest; focusing "Edit Trattoria Roma" shows that row's
+    actions and no other row's. One chip per row; tags and the repeat interval are muted text.
+  - Budgets, Accounts and Categories: summary figures render in DM Mono at 28px; "Over budget 0" has a
+    plain border; delete icons are muted.
+  - Console: only the known dev-server `blob:` worker CSP error and the stale-session 400 (pattern item 31).
+
+### Lessons
+
+- A scan of strings misses text that sits after a JSX element. LED-344's detector matched `>`, `/>` and
+  quotes, across line breaks.
+- The first pass checked Home and Reports in the browser and the rest only in code. The second pass found
+  its five tickets on the screens that were never rendered: render every screen a pass touches.
+
+### Backlog
+
+- Hover reveal was checked through keyboard focus; a real pointer hover was not exercised (the pane's
+  synthetic hover does not set `:hover`). Touch tablets at `sm`+ were not checked.
+- Settings, Login and phone widths were not re-rendered after the second pass.
+- Login's empty right half and its generic tagline, and neutral tiles with a color dot instead of tinted
+  category tiles, were suggested and not done.
+- Meter fills still animate `width`.
+- Not pushed.

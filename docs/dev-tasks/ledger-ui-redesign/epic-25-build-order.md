@@ -1,6 +1,6 @@
 # Epic 25 — build order
 
-Phases for `epic-25-unslop-polish-tasks.csv` (LED-334 to LED-343, 10 tickets, 31 points).
+Phases for `epic-25-unslop-polish-tasks.csv` (LED-334 to LED-348, 15 tickets, 43 points).
 
 ## Where this epic comes from
 
@@ -35,3 +35,17 @@ type because a label's length decides its size.
 
 LED-343 was added after the plan was written (a verbosity scan of 651 UI strings), so its number is out of
 order. It went right after LED-337 because both rewrite the same strings.
+
+## Second pass (re-audit of `253d264`, 2026-12-14)
+
+A second `/unslop` run looked at the screens the first pass never rendered: Budgets, Categories, Activity,
+Accounts, Settings and Login.
+
+| # | Ticket | Summary | Pts | Commit |
+| --- | --- | --- | --- | --- |
+| 11 | LED-344 | Sentence case LED-337 missed | 2 | `012d188` |
+| 12 | LED-345 | One figure style for money | 2 | `5b3fc3b` |
+| 13 | LED-346 | Color only where it means something | 2 | `6ebe8d4` |
+| 14 | LED-347 | Ellipses, placeholders, tracking, icon sizes | 3 | `a40661c` |
+| 15 | LED-348 | Quieter Activity rows | 3 | `278575d` |
+| — | guard | ellipses, italic, tracking, red deletes | — | `9a4b9fa` |

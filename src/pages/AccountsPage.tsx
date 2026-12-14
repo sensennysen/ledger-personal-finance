@@ -846,7 +846,7 @@ export default function AccountsPage() {
           )}
           <Dialog open={createOpen} onOpenChange={setCreateOpen}>
             <DialogTrigger render={<Button className="gap-2" size="sm" />}>
-              <Plus className="w-4 h-4" />Add Account
+              <Plus className="w-4 h-4" />Add account
             </DialogTrigger>
             <DialogContent className="max-h-[calc(var(--vv-height,100dvh)-0.75rem)] overflow-y-auto sm:max-h-[90vh]">
               <DialogHeader><DialogTitle>Add account</DialogTitle></DialogHeader>

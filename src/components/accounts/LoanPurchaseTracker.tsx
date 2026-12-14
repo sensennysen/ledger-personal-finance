@@ -104,7 +104,7 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
       <div className="flex items-start justify-between gap-3">
         <h2 id="financed-purchases-title" className="text-base font-semibold">Financed purchases</h2>
         <Button size="sm" className="gap-1.5" disabled={!isOnline} onClick={() => { setAddMode('purchase'); setCreateOpen(true) }}>
-          <Plus className="h-3.5 w-3.5" />Add Purchase
+          <Plus className="h-3.5 w-3.5" />Add purchase
         </Button>
       </div>
 

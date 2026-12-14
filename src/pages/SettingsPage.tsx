@@ -285,8 +285,8 @@ export default function SettingsPage() {
         <CardContent>
           <div className="space-y-5">
           <div>
-            <p className="text-sm font-medium mb-2 flex items-center gap-2"><Sun className="w-4 h-4" /> Colour Scheme</p>
-            <div className="flex flex-wrap gap-3" role="group" aria-label="Colour scheme">
+            <p className="text-sm font-medium mb-2 flex items-center gap-2"><Sun className="w-4 h-4" /> Color scheme</p>
+            <div className="flex flex-wrap gap-3" role="group" aria-label="Color scheme">
               {THEME_CHOICES.map(({ value, label, Icon }) => {
                 const active = themePreference === value
                 return (
@@ -312,7 +312,7 @@ export default function SettingsPage() {
           </div>
 
           <div>
-            <p className="text-sm font-medium mb-2 flex items-center gap-2"><ALargeSmall className="w-4 h-4" /> Font Size</p>
+            <p className="text-sm font-medium mb-2 flex items-center gap-2"><ALargeSmall className="w-4 h-4" /> Font size</p>
             <div className="grid grid-cols-4 gap-0 rounded-full overflow-hidden border border-input">
               {(['sm', 'md', 'lg', 'xl'] as FontSize[]).map((size) => (
                 <button
@@ -333,7 +333,7 @@ export default function SettingsPage() {
           </div>
 
           <div>
-            <p className="text-sm font-medium mb-2 flex items-center gap-2"><Palette className="w-4 h-4" /> Accent Color</p>
+            <p className="text-sm font-medium mb-2 flex items-center gap-2"><Palette className="w-4 h-4" /> Accent color</p>
             <ColorPicker
                 value={accentColor}
                 onChange={setAccentColor}
@@ -409,7 +409,7 @@ export default function SettingsPage() {
 
           <div className="space-y-1.5">
             <Label htmlFor="preferences-large-transaction-threshold">
-              <AlertTriangle className="w-4 h-4 text-warning" /> Large Transaction Alert Threshold
+              <AlertTriangle className="w-4 h-4 text-warning" /> Large transaction alert
             </Label>
             <div className="flex items-center gap-2">
               <Input
@@ -494,7 +494,7 @@ export default function SettingsPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <CalendarDays className="w-4 h-4" /> Month Cycle
+            <CalendarDays className="w-4 h-4" /> Month cycle
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">

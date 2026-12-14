@@ -23,7 +23,7 @@ export function TransactionGoalField({
         return (
           <FormItem>
             <FormLabel>
-              Link to Savings Goal <span className="font-normal text-muted-foreground">(optional)</span>
+              Link to a savings goal <span className="font-normal text-muted-foreground">(optional)</span>
             </FormLabel>
             <Select modal={false} onValueChange={(value) => field.onChange(value === 'none' ? null : value)} value={field.value ?? 'none'}>
               <FormControl>

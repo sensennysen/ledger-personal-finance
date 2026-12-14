@@ -221,7 +221,7 @@ export function AccountForm({
               name="credit_limit"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Credit Limit <OptionalMark /></FormLabel>
+                  <FormLabel>Credit limit <OptionalMark /></FormLabel>
                   <FormControl>
                     <Input
                       type="number"

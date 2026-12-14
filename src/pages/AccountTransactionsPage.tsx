@@ -487,7 +487,7 @@ export default function AccountTransactionsPage() {
               }}
               trigger={
                 <Button size="sm" className="gap-2 shrink-0">
-                  <Plus className="w-4 h-4" />Add Transaction
+                  <Plus className="w-4 h-4" />Add transaction
                 </Button>
               }
             />

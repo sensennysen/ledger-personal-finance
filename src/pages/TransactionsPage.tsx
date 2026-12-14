@@ -788,7 +788,7 @@ export default function TransactionsPage() {
               }}
               trigger={
                 <Button className="gap-2 max-md:hidden" size="sm">
-                  <Plus className="w-4 h-4" />Add Transaction
+                  <Plus className="w-4 h-4" />Add transaction
                 </Button>
               }
             />

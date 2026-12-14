@@ -1438,13 +1438,13 @@ export default function BudgetsPage() {
                 </Button>
                 {addFromLastReason && <span id="add-from-last-reason" className="sr-only">{addFromLastReason}</span>}
                 <Button className="gap-2" size="sm" onClick={() => setCreateOpen(true)}>
-                  <Plus className="w-4 h-4" />Add Budget
+                  <Plus className="w-4 h-4" />Add budget
                 </Button>
               </>
             )}
             {activeTab === 'goals' && (
               <Button className="gap-2" size="sm" onClick={() => setCreateGoalOpen(true)}>
-                <Plus className="w-4 h-4" />Add Goal
+                <Plus className="w-4 h-4" />Add goal
               </Button>
             )}
           </div>

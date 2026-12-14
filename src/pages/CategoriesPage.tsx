@@ -948,7 +948,7 @@ export default function CategoriesPage() {
               <p className="font-medium text-sm truncate max-w-full">{cat.name}</p>
               <div className="flex flex-wrap items-center gap-1">
                 <Badge variant="outline" className="text-xs">
-                  {cat.type === 'both' ? 'Income & Expense' : cat.type === 'expense' ? 'Expense' : 'Income'}
+                  {cat.type === 'both' ? 'Income & expense' : cat.type === 'expense' ? 'Expense' : 'Income'}
                 </Badge>
                 {cat.is_default && <Badge variant="secondary" className="text-xs">Default</Badge>}
               </div>
@@ -1039,7 +1039,7 @@ export default function CategoriesPage() {
           <div className="sr-only" aria-live="polite">{rearrangeMode ? announcement : ''}</div>
           <Dialog open={createOpen} onOpenChange={setCreateOpen}>
             <DialogTrigger render={<Button className="gap-2" size="sm" />}>
-              <Plus className="w-4 h-4" />Add Category
+              <Plus className="w-4 h-4" />Add category
             </DialogTrigger>
             <DialogContent className="max-w-md">
               <DialogHeader><DialogTitle>Add category</DialogTitle></DialogHeader>
@@ -1191,7 +1191,7 @@ export default function CategoriesPage() {
                     <div className="min-w-0">
                       <p className="font-semibold truncate">{paneCategory.name}</p>
                       <p className="text-xs text-muted-foreground">
-                        {paneCategory.type === 'both' ? 'Income & Expense' : paneCategory.type === 'expense' ? 'Expense' : 'Income'}
+                        {paneCategory.type === 'both' ? 'Income & expense' : paneCategory.type === 'expense' ? 'Expense' : 'Income'}
                       </p>
                     </div>
                   </div>
@@ -1337,7 +1337,7 @@ export default function CategoriesPage() {
                   setRulePriority(1)
                 }}
               >
-                <Plus className="w-3 h-3" />Add Rule
+                <Plus className="w-3 h-3" />Add rule
               </Button>
             </div>
           </div>

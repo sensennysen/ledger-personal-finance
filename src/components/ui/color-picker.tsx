@@ -29,7 +29,7 @@ export function ColorPicker({ value, onChange, palette, className, ...control }:
           key={c}
           type="button"
           onClick={() => onChange(c)}
-          className="w-7 h-7 rounded-full border-2 transition-all hover:scale-110"
+          className="w-7 h-7 rounded-full border-2 transition-shadow hover:ring-2 hover:ring-input"
           style={{
             backgroundColor: c,
             borderColor: value === c ? 'var(--card)' : 'transparent',
@@ -44,7 +44,7 @@ export function ColorPicker({ value, onChange, palette, className, ...control }:
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
-        className="w-7 h-7 rounded-full border-2 transition-all hover:scale-110 flex items-center justify-center overflow-hidden relative"
+        className="w-7 h-7 rounded-full border-2 transition-shadow hover:ring-2 hover:ring-input flex items-center justify-center overflow-hidden relative"
         style={{
           backgroundColor: isCustom ? value : 'transparent',
           borderColor: isCustom ? 'var(--card)' : 'var(--border)',

@@ -1154,7 +1154,7 @@ function SavingsGoalCard({
       <CardContent className="space-y-2">
         <div className="h-2.5 w-full rounded-full bg-muted overflow-hidden">
           <div
-            className="h-full rounded-full transition-all duration-(--dur-meter)"
+            className="h-full rounded-full transition-[width] ease-(--ease-out) duration-(--dur-meter)"
             style={{
               width: `${pct}%`,
               backgroundColor: goal.is_completed ? 'var(--income)' : ink(goal.color),

@@ -225,7 +225,7 @@ export function DashboardDetailDialogs({
                     </div>
                     <div className="h-1.5 rounded-full bg-border overflow-hidden">
                       <div
-                        className="h-full rounded-full transition-all"
+                        className="h-full rounded-full transition-[width] ease-(--ease-out)"
                         style={{ width: `${categoryBreakdown.percentage}%`, backgroundColor: ink(categoryBreakdown.color) }}
                       />
                     </div>

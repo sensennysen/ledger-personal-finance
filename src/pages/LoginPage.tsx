@@ -172,7 +172,7 @@ export default function LoginPage() {
           <button
             onClick={() => void handleSignIn()}
             disabled={loading || isSigningIn}
-            className="w-full flex items-center justify-center gap-3 px-5 h-12 rounded-full text-sm font-medium border border-google-line bg-google-surface text-google-ink transition-all duration-(--dur-base) enabled:hover:bg-google-surface-hover disabled:cursor-not-allowed disabled:border-disabled disabled:bg-disabled disabled:text-disabled-foreground"
+            className="w-full flex items-center justify-center gap-3 px-5 h-12 rounded-full text-sm font-medium border border-google-line bg-google-surface text-google-ink transition-colors duration-(--dur-base) enabled:hover:bg-google-surface-hover disabled:cursor-not-allowed disabled:border-disabled disabled:bg-disabled disabled:text-disabled-foreground"
           >
             {/* Google logo */}
             <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">

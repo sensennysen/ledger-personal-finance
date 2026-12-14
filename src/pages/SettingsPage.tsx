@@ -296,7 +296,7 @@ export default function SettingsPage() {
                     aria-pressed={active}
                     onClick={() => setTheme(value)}
                     className={cn(
-                      'flex items-center gap-2 rounded-full border px-5 h-11 transition-all cursor-pointer',
+                      'flex items-center gap-2 rounded-full border px-5 h-11 transition-colors cursor-pointer',
                       active
                         ? 'border-primary bg-accent'
                         : 'border-border hover:border-primary/40 hover:bg-accent'
@@ -319,7 +319,7 @@ export default function SettingsPage() {
                   key={size}
                   onClick={() => setFontSize(size)}
                   className={cn(
-                    'border-r last:border-r-0 border-input px-2 h-11 transition-all cursor-pointer text-center',
+                    'border-r last:border-r-0 border-input px-2 h-11 transition-colors cursor-pointer text-center',
                     fontSize === size
                       ? 'border-primary bg-accent text-primary font-medium'
                       : 'border-border hover:border-primary/40 hover:bg-accent text-muted-foreground'

@@ -29,7 +29,7 @@ function Meter({ value, max, color, thin }: { value: number; max: number; color:
   return (
     <div className={cn('rounded-full bg-muted overflow-hidden', thin ? 'h-1' : 'h-2')}>
       <div
-        className="h-full rounded-full transition-all duration-(--dur-meter)"
+        className="h-full rounded-full transition-[width] ease-(--ease-out) duration-(--dur-meter)"
         style={{ width: `${max > 0 ? (value / max) * 100 : 0}%`, background: color }}
       />
     </div>

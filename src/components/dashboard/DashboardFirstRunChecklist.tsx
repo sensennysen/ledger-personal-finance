@@ -68,7 +68,7 @@ export function DashboardFirstRunChecklist({
         </span>
         <div className="h-1.5 flex-1 rounded-full bg-muted">
           <div
-            className="h-full rounded-full bg-primary transition-all"
+            className="h-full rounded-full bg-primary transition-[width] ease-(--ease-out)"
             style={{ width: loading ? 0 : `${(doneCount / steps.length) * 100}%` }}
           />
         </div>

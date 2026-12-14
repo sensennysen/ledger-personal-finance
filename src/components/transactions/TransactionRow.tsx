@@ -363,25 +363,25 @@ function TransactionRowImpl({
               </>
             )}
             {needsReview && <Badge variant="outline" className="px-1.5 py-0 text-xs max-md:border-transparent max-md:bg-warning-container max-md:text-warning">Needs review</Badge>}
+            {/* One chip, the category; everything else is quiet meta text (LED-348). */}
             {tx.category && (
-              <Badge variant="secondary" className="text-xs py-0 px-1.5">{tx.category.name}</Badge>
-            )}
-            {tx.subcategory && (
-              <Badge variant="outline" className="text-xs py-0 px-1.5">{tx.subcategory.name}</Badge>
-            )}
-            {tx.tags && tx.tags.length > 0 && tx.tags.map((tag) => (
-              <Badge key={tag} variant="outline" className="text-2xs py-0 px-1.5 h-4 text-muted-foreground gap-0.5">
-                # {tag}
+              <Badge variant="secondary" className="text-xs py-0 px-1.5">
+                {tx.category.name}{tx.subcategory ? ` · ${tx.subcategory.name}` : ''}
               </Badge>
-            ))}
+            )}
+            {tx.tags && tx.tags.length > 0 && (
+              <span className="text-xs text-muted-foreground">{tx.tags.map((tag) => `#${tag}`).join(' ')}</span>
+            )}
             {!countsYet(tx.date, getLocalDateString()) && (
               // Dated later: listed now, counted in totals from its date (LED-238).
-              <Badge variant="outline" className="text-xs py-0 px-1.5">Scheduled</Badge>
+              <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                <CalendarClock className="size-3.5" aria-hidden="true" />Scheduled
+              </span>
             )}
             {tx.is_recurring && (
-              <Badge variant="outline" className="text-xs py-0 px-1.5 gap-1">
-                <RepeatIcon className="size-3.5" />{tx.recurrence_interval}
-              </Badge>
+              <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                <RepeatIcon className="size-3.5" aria-hidden="true" />{tx.recurrence_interval}
+              </span>
             )}
             {tx.type === 'transfer' && tx.transfer_fee != null && tx.transfer_fee > 0 && (
               <span className="text-xs text-muted-foreground">
@@ -412,12 +412,15 @@ function TransactionRowImpl({
       </div>
 
       {/* Action buttons — inline on sm+, dropdown on mobile */}
-      <div className="hidden sm:flex items-center gap-1 shrink-0">
+      {/* Shown on hover or keyboard focus where the pointer can hover; always on touch (LED-348). */}
+      <div className="hidden sm:flex items-center gap-1 shrink-0 transition-opacity duration-(--dur-fast) ease-(--ease-out) [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100">
         {/* Edit */}
         <Button
           variant="ghost"
           size="icon"
           className="h-7 w-7 text-muted-foreground hover:text-foreground"
+          aria-label={`Edit ${tx.description}`}
+          title="Edit"
           onClick={() => onEdit(tx)}
         >
           <Pencil className="size-3.5" />
@@ -431,6 +434,7 @@ function TransactionRowImpl({
               size="icon"
               className="h-7 w-7 text-muted-foreground hover:text-foreground"
               title="Split transaction"
+              aria-label={`Split ${tx.description}`}
               onClick={() => onSplit(tx)}
             >
               <Scissors className="size-3.5" />
@@ -446,6 +450,7 @@ function TransactionRowImpl({
             size="icon"
             className="h-7 w-7 text-muted-foreground hover:text-foreground"
             title="Save as template"
+            aria-label={`Save ${tx.description} as a template`}
             onClick={() => onSaveTemplate(tx)}
           >
             <Bookmark className="size-3.5" />
@@ -456,6 +461,8 @@ function TransactionRowImpl({
           variant="ghost"
           size="icon"
           className="h-7 w-7 text-muted-foreground hover:text-destructive"
+          aria-label={`Delete ${tx.description}`}
+          title="Delete"
           onClick={async () => { await onDelete(tx.id) }}
         >
           <Trash2 className="size-3.5" />

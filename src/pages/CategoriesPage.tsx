@@ -1229,7 +1229,7 @@ export default function CategoriesPage() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Zap className="w-4 h-4" />
-              Auto-Categorization Rules
+              Auto-categorization rules
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-3">

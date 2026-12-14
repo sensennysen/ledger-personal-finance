@@ -73,7 +73,7 @@ export function entityQueryOptions<T>({ queryKey, cacheKey, read, context = { ac
     queryFn: async ({ signal }: { signal: AbortSignal }): Promise<T> => {
       const background = cache.read<T>(cacheKey) !== null
       const { data, error } = await readWithPolicy((retry) => read(retry, signal), { background })
-      if (error) throw new EntityReadError(describeDataError(error, context) ?? { message: 'Something went wrong.', detail: null })
+      if (error) throw new EntityReadError(describeDataError(error, context) ?? { message: "Couldn't read your data.", detail: null })
       const rows = data as T
       if (!signal.aborted) cache.write(cacheKey, rows)
       return rows

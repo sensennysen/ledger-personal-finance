@@ -35,7 +35,7 @@ export function dueCardReminders(cards: ReminderCard[], today: string): CardRemi
     if (card.statementDays === 0) {
       reminders.push({
         key: `${card.id}:statement:${today}`,
-        title: `${card.name}: Statement Day`,
+        title: `${card.name}: statement day`,
         body: 'Your statement closes today. Check your locked statement balance.',
       })
     }

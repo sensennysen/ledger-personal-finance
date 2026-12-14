@@ -370,7 +370,7 @@ export function processFile(text: string): ParsedFile | { error: string } {
   try {
     raw = parseCSVText(text)
   } catch (error) {
-    return { error: error instanceof Error ? error.message : 'Could not parse this CSV file.' }
+    return { error: error instanceof Error ? error.message : "Couldn't read this CSV file." }
   }
 
   if (raw.length < 2) {
@@ -381,7 +381,7 @@ export function processFile(text: string): ParsedFile | { error: string } {
   if (headerIdx < 0) {
     return {
       error:
-        'Could not detect a valid header row. Make sure this is a bank CSV export with columns like Date, Description, Debit, or Credit.',
+        "Couldn't find a header row. Make sure this is a bank CSV export with columns like Date, Description, Debit, or Credit.",
     }
   }
 

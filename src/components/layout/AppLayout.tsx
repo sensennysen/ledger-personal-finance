@@ -337,7 +337,7 @@ function LayoutShell() {
       severity: 'success', title: queued ? 'Transaction queued' : 'Transaction saved', body,
       action: { label: 'Undo', run: () => {
         void deleteTransaction(id).then((result) => notify(result.error
-          ? { severity: 'failure', title: 'Could not undo transaction', body: result.error }
+          ? { severity: 'failure', title: "Couldn't undo the transaction", body: result.error }
           : { severity: 'success', title: result.queued ? 'Undo queued' : 'Transaction undone' }))
       } },
     })

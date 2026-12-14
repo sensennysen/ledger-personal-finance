@@ -532,7 +532,7 @@ export default function TransactionsPage() {
   const markReviewed = (tx: Transaction) => {
     void updateTransaction(tx.id, { reviewed_at: new Date().toISOString() }).then((result) => {
       notify(result.error
-        ? { severity: 'failure', title: 'Could not mark entry reviewed', body: result.error }
+        ? { severity: 'failure', title: "Couldn't mark the entry reviewed", body: result.error }
         : { severity: 'success', title: result.queued ? 'Review queued' : 'Entry marked reviewed' })
     })
   }

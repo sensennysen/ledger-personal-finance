@@ -243,7 +243,7 @@ export default function ThirteenthMonthPage() {
             <div className="min-w-0">
               <CardTitle className="text-base flex items-center gap-2">
                 <CalendarCheck className="w-4 h-4" style={{ color: INCOME }} />
-                Income Records – {shownYear}
+                Income records – {shownYear}
               </CardTitle>
               <CardDescription>
                 {showSkeleton || transactions.length === 0

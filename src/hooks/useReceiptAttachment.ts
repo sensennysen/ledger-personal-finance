@@ -105,7 +105,7 @@ export function useReceiptAttachment({ initialReceiptUrl, userId }: UseReceiptAt
       try {
         return await saveReceiptForLater(normalizedFile)
       } catch {
-        setUploadError('Could not save receipt locally. It will not be attached.')
+        setUploadError("Couldn't save the receipt on this device, so it won't be attached.")
         return currentReceiptUrl ?? null
       }
     }

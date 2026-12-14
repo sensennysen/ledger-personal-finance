@@ -675,7 +675,7 @@ export default function SettingsPage() {
           <AlertDialogHeader>
             <div className="flex items-center gap-2 mb-1">
               <AlertTriangle className="w-5 h-5 text-destructive shrink-0" />
-              <AlertDialogTitle>Delete Account Permanently?</AlertDialogTitle>
+              <AlertDialogTitle>Delete your account permanently?</AlertDialogTitle>
             </div>
             <AlertDialogDescription className="space-y-3">
               <span className="block">

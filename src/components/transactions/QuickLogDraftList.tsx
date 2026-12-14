@@ -49,7 +49,7 @@ function QuickLogDraftRow({ draft, canDiscard, onEdit }: {
         notify({ severity: 'success', title: 'Quick Log draft discarded' })
       }
     } catch {
-      setError('Could not discard the draft. Try again.')
+      setError("Couldn't discard the draft. Try again.")
     } finally {
       setDiscarding(false)
     }

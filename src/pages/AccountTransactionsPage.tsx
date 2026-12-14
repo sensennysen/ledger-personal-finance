@@ -336,7 +336,7 @@ export default function AccountTransactionsPage() {
       .order('created_at', { ascending: false })
 
     if (error) {
-      setPaymentsError(describeDataError(error, { action: 'load' })?.message ?? 'Could not load payment history')
+      setPaymentsError(describeDataError(error, { action: 'load' })?.message ?? "Couldn't load payment history")
       return
     }
     setPaymentsError(null)

@@ -56,3 +56,14 @@ test('no italic for emphasis, no tight tracking below display sizes (LED-347)', 
 test('row delete buttons are muted until hover (LED-346)', () => {
   assert.deepEqual(scan(/text-destructive hover:text-destructive/), [])
 })
+
+test('errors speak in one voice: "Couldn\'t", and no generic fallback (LED-352)', () => {
+  assert.deepEqual(scan(/['"`]Could not\b/), [])
+  assert.deepEqual(scan(/['"`]Something went wrong\.['"`]/), [])
+})
+
+test('dialog titles are sentence case (LED-352)', () => {
+  // Ledger and Quick Log are names, so they keep their capitals.
+  const names = /\b(?:Exit Ledger|Quick Log)\b/
+  assert.deepEqual(scan(/<(?:Alert)?DialogTitle[^>]*>[^<{]*\b[A-Z][a-z]+ [A-Z][a-z]+/).filter((hit) => !names.test(hit)), [])
+})

@@ -1,7 +1,7 @@
 {
   "name": "Ledger – Personal Finance",
   "short_name": "Ledger",
-  "description": "Track spending, manage accounts, and plan budgets.",
+  "description": "A self-hostable personal finance app: accounts, spending, budgets and net worth.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#131218",

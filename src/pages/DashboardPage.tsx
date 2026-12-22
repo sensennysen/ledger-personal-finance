@@ -340,12 +340,13 @@ export default function DashboardPage() {
         detailView={detailView}
         setDetailView={setDetailView}
         accounts={accounts}
-        monthLabel={monthLabel}
+        cycle={{ start: monthStart, end: monthEnd }}
         monthIncomeTx={monthIncomeTx}
         monthExpenseTx={monthExpenseTx}
         expenseCategoryDetails={expenseCategoryDetails}
         categoryExcludedCurrencies={expensesByCategoryExcluded}
         stats={stats}
+        comparisons={comparisons}
         currency={currency}
       />
     </div>

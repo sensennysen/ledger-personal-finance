@@ -8,7 +8,9 @@ import { useCycle } from '@/contexts/cycleState'
 import { useExchangeRates } from '@/contexts/exchangeRatesState'
 import { monthKeyOf } from '@/lib/monthJump'
 import { getBudgetCycleRange } from '@/lib/budgetCycle'
-import { entryBudgetImpact } from '@/lib/budgetImpact'
+import { EntryAmount } from '@/components/ui/entry-amount'
+import { Meter } from '@/components/ui/meter'
+import { budgetForEntry, entryBudgetImpact } from '@/lib/budgetImpact'
 import { isPendingReceiptReference, resolveReceiptUrl } from '@/lib/receiptUrls'
 import type { Transaction } from '@/types'
 import { transactionNeedsReview } from '@/hooks/useTransactions.helpers'
@@ -36,7 +38,7 @@ export function EntryDetail({
   const needsReview = transactionNeedsReview(transaction)
   const status = scheduled || transaction.queued || needsReview ? (
     <span className="inline-flex flex-col items-end">
-      {scheduled && <span>Scheduled · counts from {formatDate(transaction.date)}</span>}
+      {scheduled && <span>Scheduled, counts from {formatDate(transaction.date)}</span>}
       {transaction.queued && <span className="text-warning">Not synced yet</span>}
       {needsReview && <span>Needs review</span>}
     </span>
@@ -49,8 +51,9 @@ export function EntryDetail({
       ? [['Subcategory', transaction.subcategory.name] as [string, React.ReactNode]]
       : []),
     transaction.to_account
-      ? ['From → To', `${accountName} → ${transaction.to_account.name}`]
+      ? ['From', accountName]
       : ['Account', accountName],
+    ...(transaction.to_account ? [['To', transaction.to_account.name] as [string, React.ReactNode]] : []),
     ...(transaction.is_recurring && interval
       ? [[
           'Repeats',
@@ -70,33 +73,28 @@ export function EntryDetail({
           'Tags',
           <span className="inline-flex flex-wrap justify-end gap-1">
             {tags.map((tag) => (
-              <span key={tag} className="rounded-full bg-muted px-2 py-0.5 text-xs">
+              <span key={tag} className="rounded-xs bg-muted px-2 py-0.5 text-xs text-ink-2">
                 #{tag}
               </span>
             ))}
           </span>,
         ] as [string, React.ReactNode]]
       : []),
-    ['Note', transaction.notes ?? '—'],
+    ...(transaction.notes ? [['Note', transaction.notes] as [string, React.ReactNode]] : []),
   ]
 
   return (
     <div className="space-y-5">
-      <div className="text-center rounded-xl bg-card p-5">
-        <p className="text-lg font-medium">{transaction.description}</p>
-        <p
-          className="money money-display text-figure-lg mt-3 break-words"
-          style={{ color: `var(--${transaction.type})` }}
-        >
-          {transaction.type === 'income'
-            ? '+'
-            : transaction.type === 'expense'
-              ? '−'
-              : ''}
-          {formatCurrency(transaction.amount, transaction.currency)}
-        </p>
+      <div>
+        <p className="break-words text-ink-2">{transaction.description}</p>
+        <EntryAmount
+          type={transaction.type}
+          amount={transaction.amount}
+          currency={transaction.currency}
+          className="money-display mt-1 block text-figure leading-9 font-medium"
+        />
       </div>
-      <dl className="divide-y divide-border">
+      <dl className="divide-y divide-border border-y border-border">
         {rows.map(([label, value]) => (
           <div key={label} className="flex gap-4 justify-between py-3 text-sm">
             <dt className="text-muted-foreground shrink-0">{label}</dt>
@@ -135,7 +133,7 @@ export function EntryDetail({
               {onDelete && (
                 <Button
                   variant="outline"
-                  className={onSplit ? 'text-expense' : 'col-span-2 text-expense'}
+                  className={onSplit ? 'text-destructive' : 'col-span-2 text-destructive'}
                   onClick={onDelete}
                 >
                   <Trash2 />
@@ -165,7 +163,7 @@ function ReceiptLink({ value }: { value: string }) {
     <span className="inline-flex flex-col items-end">
       <button
         type="button"
-        className="text-primary underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:text-disabled-foreground disabled:no-underline"
+        className="rounded-xs font-medium text-primary underline-offset-2 focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none hover:underline disabled:cursor-not-allowed disabled:text-disabled-foreground disabled:no-underline"
         disabled={state === 'opening'}
         onClick={async () => {
           setState('opening')
@@ -182,7 +180,7 @@ function ReceiptLink({ value }: { value: string }) {
       </button>
       {state === 'failed' && (
         <span role="alert" className="text-xs text-expense">
-          Couldn't open the receipt. Try again.
+          Couldn't open the receipt. Try again
         </span>
       )}
     </span>
@@ -195,43 +193,29 @@ function BudgetImpactBar({ transaction }: { transaction: Transaction }) {
   const month = monthKeyOf(transaction.date, startDay)
   const { budgets } = useBudgets({ selectedMonth: month, startDay })
   const { table: rates } = useExchangeRates()
-  // The budget on this entry's subcategory when there is one, else the one on its whole category.
-  const budget =
-    budgets.find((b) => b.category_id === transaction.category_id && !!b.subcategory_id && b.subcategory_id === transaction.subcategory_id) ??
-    budgets.find((b) => b.category_id === transaction.category_id && !b.subcategory_id)
+  const budget = budgetForEntry(budgets, transaction)
   const impact = budget
     ? entryBudgetImpact(transaction, budget, getBudgetCycleRange(budget.period, month, startDay), rates)
     : null
   if (!budget || !impact) return null
 
-  const pct = (n: number) => `${Math.min(100, (n / impact.allowance) * 100)}%`
-  const before = Math.max(0, impact.spent - impact.entry)
   const over = impact.spent > impact.allowance
   return (
-    <div className="space-y-2 rounded-xl bg-card p-4 text-sm">
+    <div className="space-y-2 text-sm">
       <div className="flex items-baseline justify-between gap-3">
-        <p className="font-medium">Budget impact</p>
-        <p className="text-xs text-muted-foreground truncate">{budget.name}</p>
+        <p className="min-w-0 truncate">{budget.name}</p>
+        <p className="money shrink-0 text-meta text-ink-2">
+          {formatCurrency(impact.spent, impact.currency)} of {formatCurrency(impact.allowance, impact.currency)}
+        </p>
       </div>
-      <div
-        className="relative h-2 overflow-hidden rounded-full bg-muted"
-        role="img"
-        aria-label={`This entry is ${formatCurrency(impact.entry, impact.currency)} of ${formatCurrency(impact.spent, impact.currency)} spent against a ${formatCurrency(impact.allowance, impact.currency)} budget`}
-      >
-        <div
-          className="absolute inset-y-0 left-0 bg-muted-foreground/40"
-          style={{ width: pct(before) }}
-        />
-        <div
-          className={over ? 'absolute inset-y-0 bg-expense' : 'absolute inset-y-0 bg-primary'}
-          style={{ left: pct(before), width: `calc(${pct(impact.spent)} - ${pct(before)})` }}
-        />
-      </div>
-      <p className="text-xs text-muted-foreground">
-        {formatCurrency(impact.entry, impact.currency)} of{' '}
-        {formatCurrency(impact.spent, impact.currency)} spent ·{' '}
-        {formatCurrency(impact.allowance, impact.currency)} budget
-        {over && <span className="text-expense"> · over</span>}
+      <Meter
+        value={(impact.spent / impact.allowance) * 100}
+        tone={over ? 'over' : 'fine'}
+        label={`${formatCurrency(impact.spent, impact.currency)} spent against a ${formatCurrency(impact.allowance, impact.currency)} budget`}
+      />
+      <p className="text-meta text-muted-foreground">
+        This entry is {formatCurrency(impact.entry, impact.currency)} of it
+        {over && <span className="text-expense">, {formatCurrency(impact.spent - impact.allowance, impact.currency)} over budget</span>}
       </p>
     </div>
   )

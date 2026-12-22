@@ -21,12 +21,12 @@ function movesTo(tx: Transaction): boolean {
 }
 
 /** What an entry is for, in words: its category, or the kind of payment when it has none of its own. */
-function entryCategory(tx: Transaction): string {
+function entryCategory(tx: Transaction, withSubcategory = true): string {
   const kind = inferTransactionKind(tx.type, tx.to_account_id, tx.to_account?.type)
   if (kind === 'card-payment') return 'Card payment'
   if (kind === 'loan-repayment') return 'Loan repayment'
   if (tx.type === 'transfer') return 'Transfer'
-  return [tx.category?.name ?? 'Uncategorized', tx.subcategory?.name].filter(Boolean).join(' · ')
+  return [tx.category?.name ?? 'Uncategorized', withSubcategory && tx.subcategory?.name].filter(Boolean).join(' · ')
 }
 
 /** Inside an account the other side of a transfer is what matters: "From Everyday Checking". */
@@ -93,8 +93,8 @@ function SelectBox({ selected }: { selected?: boolean }) {
 }
 
 const DeskRow = memo(function DeskRow({
-  tx, today, onOpen, selected, onToggle, accountId, covers, repeatedDate, showAccount, roomy,
-}: RowProps & { repeatedDate: boolean; showAccount: boolean; roomy: boolean }) {
+  tx, today, onOpen, selected, onToggle, accountId, covers, repeatedDate, showAccount, roomy, narrow,
+}: RowProps & { repeatedDate: boolean; showAccount: boolean; roomy: boolean; narrow: boolean }) {
   const note = entryNote(tx, today)
   const Icon = TRANSACTION_TYPE_ICON[tx.type]
   const under = covers ?? (tx.tags?.length ? tx.tags.map((tag) => `#${tag}`).join(' ') : null)
@@ -108,8 +108,8 @@ const DeskRow = memo(function DeskRow({
         <span className="flex min-w-0 items-center gap-3">
           {roomy && <IconTile><CategoryIcon icon={tx.category?.icon} fallback={<Icon className="size-4" />} /></IconTile>}
           <span className="min-w-0 flex-1">
-            <span className="flex min-w-0 items-baseline gap-2">
-              <RowName tx={tx} onOpen={onOpen} onToggle={onToggle} selected={selected} className="min-w-0" />
+            <span className={cn('flex min-w-0 items-baseline gap-x-2', narrow && 'flex-wrap py-1')}>
+              <RowName tx={tx} onOpen={onOpen} onToggle={onToggle} selected={selected} className={cn('min-w-0', narrow && 'whitespace-normal')} />
               {note && <span className="shrink-0 text-xs text-muted-foreground">{note}</span>}
               {transactionNeedsReview(tx) && <span className="shrink-0 text-xs text-warning">Needs review</span>}
               {tx.receipt_url && <Paperclip role="img" aria-label="Has receipt" className="size-3.5 shrink-0 self-center text-muted-foreground" />}
@@ -120,7 +120,7 @@ const DeskRow = memo(function DeskRow({
           </span>
         </span>
       </TableCell>
-      <TableCell className="truncate text-ink-2">{accountId && movesTo(tx) ? otherSide(tx, accountId) : entryCategory(tx)}</TableCell>
+      <TableCell className="truncate text-ink-2">{accountId && movesTo(tx) ? otherSide(tx, accountId) : entryCategory(tx, !narrow)}</TableCell>
       {showAccount && <TableCell className="truncate text-ink-2 max-lg:hidden">{entryAccounts(tx)}</TableCell>}
       <TableCell className="text-right"><Amount tx={tx} accountId={accountId} /></TableCell>
     </TableRow>
@@ -198,6 +198,7 @@ export function EntryTable({
   className,
   accountId,
   showAccount = false,
+  narrow = false,
   density = 'default',
   days = false,
   dayNets,
@@ -214,6 +215,8 @@ export function EntryTable({
   /** Set on an account's own page: amounts and directions read from that account's side. */
   accountId?: string
   showAccount?: boolean
+  /** For a side panel: the description gets the room the other columns can spare. */
+  narrow?: boolean
   density?: 'default' | 'compact' | 'comfortable'
   /** Phones: a heading per day and an icon beside each entry, for full lists. */
   days?: boolean
@@ -274,11 +277,11 @@ export function EntryTable({
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             {selection && <TableHead className="w-14"><span className="sr-only">Selected</span></TableHead>}
-            <TableHead className="w-28">Date</TableHead>
+            <TableHead className={narrow ? 'w-22' : 'w-28'}>Date</TableHead>
             <TableHead>Description</TableHead>
-            <TableHead className={showAccount ? 'w-[30%] lg:w-[22%]' : 'w-[32%]'}>Category</TableHead>
+            <TableHead className={showAccount ? 'w-[30%] lg:w-[22%]' : narrow ? 'w-[25%]' : 'w-[32%]'}>Category</TableHead>
             {showAccount && <TableHead className="w-[25%] max-lg:hidden">Account</TableHead>}
-            <TableHead className="w-40 text-right">Amount</TableHead>
+            <TableHead className={cn('text-right', narrow ? 'w-32' : 'w-40')}>Amount</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -291,6 +294,7 @@ export function EntryTable({
                 repeatedDate={!dateEveryRow && (repeated || !!dayNets)}
                 showAccount={showAccount}
                 roomy={density === 'comfortable'}
+                narrow={narrow}
               />
             )
             if (!dayNets || dateEveryRow || repeated) return row

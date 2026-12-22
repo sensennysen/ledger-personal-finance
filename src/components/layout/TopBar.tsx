@@ -3,7 +3,6 @@ import { NavLink, useLocation } from 'react-router-dom'
 import {
   ArrowLeft,
   ArrowLeftRight,
-  CalendarDays,
   Ellipsis,
   FileBarChart2,
   LayoutDashboard,
@@ -41,7 +40,6 @@ const ICONS: Record<NavIconKey, LucideIcon> = {
   categories: Tag,
   reports: FileBarChart2,
   settings: Settings,
-  'thirteenth-month': CalendarDays,
   more: Ellipsis,
 }
 

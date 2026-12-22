@@ -6,7 +6,6 @@ export type NavIconKey =
   | 'categories'
   | 'reports'
   | 'settings'
-  | 'thirteenth-month'
   | 'more'
 
 export interface NavDestination {

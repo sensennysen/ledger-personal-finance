@@ -1,12 +1,12 @@
 import { clsx, type ClassValue } from "clsx"
-import { twMerge } from "tailwind-merge"
 import { CURRENCIES } from "@/types"
 import { monthCycleRange } from "./cycleRange"
+import { mergeClasses } from "./mergeClasses"
 import { amountInCurrency, type RateTable } from "./exchangeRates"
 import type { Transaction, Category } from "@/types"
 
 export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
+  return mergeClasses(clsx(inputs))
 }
 
 /** Format a Date as "YYYY-MM-DD" using the user's LOCAL timezone, not UTC. */

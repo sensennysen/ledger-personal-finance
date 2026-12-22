@@ -7,7 +7,7 @@ import { describeDataError, toResult, type DescribedError, type MutationResult }
 import { forgetLegacyPicksKey, legacyPicksKeys, parseLegacyPicks, picksFromRows, readLegacyPicks } from '@/lib/thirteenthMonthPicks'
 
 interface YearPicks {
-  /** null: never saved, so every record counts. */
+  /** null: never saved, so the page starts from the salary records. */
   picks: Set<string> | null
   loading: boolean
   error: DescribedError | null
@@ -18,7 +18,7 @@ const NOT_LOADED: YearPicks = { picks: null, loading: true, error: null }
 /**
  * The income records picked for each year's 13th Month estimate (LED-267), kept in the account so
  * every device shows the same picks. The first read moves this browser's old picks in, each year only
- * if the account has none for it. A failed read says so and is never shown as "every record counts".
+ * if the account has none for it. A failed read says so and is never shown as a year without saved picks.
  */
 export function useThirteenthMonthPicks(year: number) {
   const { user } = useAuth()

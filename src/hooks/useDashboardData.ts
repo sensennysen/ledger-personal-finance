@@ -5,7 +5,7 @@ import {
   getLocalDateString,
   groupExpensesByCategory,
 } from '@/lib/utils'
-import { computeNextDueDate } from '@/lib/recurringTransactions'
+import { activeRecurringRows, computeNextDueDate } from '@/lib/recurringTransactions'
 import {
   getCreditCardSpending,
   getCreditUtilizationPct,
@@ -61,11 +61,6 @@ export type DashboardStatsSummary = {
 
 type RecurringTransaction = Transaction & {
   recurrence_interval: NonNullable<Transaction['recurrence_interval']>
-}
-
-type RecurringSeriesItem = {
-  key: string
-  tx: RecurringTransaction
 }
 
 export type UpcomingBill = {
@@ -172,25 +167,8 @@ function getCashFlowPeriods(
   })
 }
 
-function groupLatestRecurringSeries(transactions: Transaction[], predicate: (tx: Transaction) => boolean) {
-  const seriesMap = new Map<string, RecurringTransaction>()
-
-  for (const tx of transactions) {
-    if (!tx.recurrence_interval || !predicate(tx)) continue
-
-    const seriesKey = `${tx.description}|${tx.account_id}|${tx.recurrence_interval}`
-    const existing = seriesMap.get(seriesKey)
-
-    if (!existing || tx.date > existing.date) {
-      seriesMap.set(seriesKey, tx as RecurringTransaction)
-    }
-  }
-
-  return Array.from(seriesMap.entries()).map(([key, tx]) => ({ key, tx }))
-}
-
 function buildUpcomingBills(
-  recurringSeries: RecurringSeriesItem[],
+  recurringSeries: RecurringTransaction[],
   cycleStart: Date,
   cycleEnd: Date,
   floor: Date,
@@ -199,7 +177,7 @@ function buildUpcomingBills(
 ) {
   const bills: UpcomingBill[] = []
 
-  for (const { key, tx } of recurringSeries) {
+  for (const tx of recurringSeries) {
     const nextDue = computeNextDueDate(tx.date, tx.recurrence_interval, floor)
 
     if (nextDue > cycleEnd) continue
@@ -207,7 +185,7 @@ function buildUpcomingBills(
     if (tx.recurrence_end_date && nextDue > createDateAtLocalMidnight(tx.recurrence_end_date)) continue
 
     bills.push({
-      key,
+      key: tx.id,
       source: 'recurring',
       title: tx.description,
       icon: tx.category?.icon ?? null,
@@ -398,9 +376,8 @@ export function useDashboardData({
     const cycleEnd = createDateAtLocalMidnight(monthEnd)
     const floor = isCurrentMonth ? today : cycleStart
     const loanAccountIds = new Set(accounts.filter((account) => account.type === 'loan').map((account) => account.id))
-    const recurringExpenses = groupLatestRecurringSeries(
-      transactions,
-      (tx) => tx.type === 'expense' && tx.is_recurring && !loanAccountIds.has(tx.to_account_id ?? '')
+    const recurringExpenses = activeRecurringRows(transactions).filter(
+      (tx) => tx.type === 'expense' && !loanAccountIds.has(tx.to_account_id ?? '')
     )
     const recurringBills = buildUpcomingBills(recurringExpenses, cycleStart, cycleEnd, floor, isCurrentMonth, today)
     const loanBills = buildUpcomingLoanBills(
@@ -430,14 +407,13 @@ export function useDashboardData({
         })()
       : cycleStart
 
-    const recurringSeries = groupLatestRecurringSeries(
-      transactions,
-      (tx) => tx.is_recurring && (tx.type === 'income' || tx.type === 'expense')
+    const recurringSeries = activeRecurringRows(transactions).filter(
+      (tx) => tx.type === 'income' || tx.type === 'expense'
     )
 
     // The balance is already in the base currency, so each occurrence converts into it (LED-310).
     return buildCashFlowForecast({
-      series: recurringSeries.map(({ tx }) => tx),
+      series: recurringSeries,
       cycleStart,
       cycleEnd,
       floor,

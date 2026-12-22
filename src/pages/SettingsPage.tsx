@@ -545,7 +545,7 @@ export default function SettingsPage() {
               {
                 value: 'carry',
                 label: "Reduce next cycle's budget",
-                detail: `Example: a ${formatCurrency(600, currency)} budget with ${formatCurrency(742.3, currency)} spent. The next cycle opens at ${formatCurrency(deficitOutcome(600, 742.3, 'carry'), currency)} \u2014 the budget minus what you went over. This is the current behaviour.`,
+                detail: `Example: a ${formatCurrency(600, currency)} budget with ${formatCurrency(742.3, currency)} spent. The next cycle opens at ${formatCurrency(deficitOutcome(600, 742.3, 'carry'), currency)} \u2014 the budget minus what you went over.`,
               },
             ] as const).map((option) => (
               <label

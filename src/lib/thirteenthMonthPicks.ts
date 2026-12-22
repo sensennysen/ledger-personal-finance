@@ -29,7 +29,7 @@ export function parseLegacyPicks(key: string, raw: string | null, userId: string
   return { year, ids: [...new Set(ids)] }
 }
 
-/** A year's saved picks from the two reads: null when the year was never saved (every record counts). */
+/** A year's saved picks from the two reads: null when the year was never saved (the salary records count). */
 export function picksFromRows(selectionSaved: boolean, rows: { transaction_id: string }[]): Set<string> | null {
   return selectionSaved ? new Set(rows.map((row) => row.transaction_id)) : null
 }

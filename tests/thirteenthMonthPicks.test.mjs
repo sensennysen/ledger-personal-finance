@@ -23,7 +23,7 @@ test('another user\'s key, a bad year, or an unreadable value uploads nothing', 
   assert.equal(parseLegacyPicks(`13th-month-selection:${me}:2026`, null, me), null)
 })
 
-test('a year never saved reads as null (every record counts); a saved one as its picks', () => {
+test('a year never saved reads as null (the salary records count); a saved one as its picks', () => {
   assert.equal(picksFromRows(false, []), null)
   assert.deepEqual([...picksFromRows(true, [])], [])
   assert.deepEqual([...picksFromRows(true, [{ transaction_id: a }])], [a])

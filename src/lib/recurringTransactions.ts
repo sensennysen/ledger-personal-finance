@@ -81,6 +81,20 @@ export function dueRecurringPosts<T extends RecurringSource>(rows: T[], today: s
   return due
 }
 
+/**
+ * The recurring rows that still have an occurrence to come: one per series, the row the generator
+ * posts from next. A posted row is history. The description plays no part, so payroll on the 15th and
+ * on the 30th stay two series (LED-260), here as in `dueRecurringPosts`.
+ */
+export function activeRecurringRows<T extends {
+  is_recurring: boolean
+  recurrence_interval: RecurringInterval | null
+  recurrence_next_posted?: boolean
+}>(rows: T[]): (T & { recurrence_interval: RecurringInterval })[] {
+  return rows.filter((row): row is T & { recurrence_interval: RecurringInterval } =>
+    row.is_recurring && row.recurrence_interval !== null && !row.recurrence_next_posted)
+}
+
 /** What one run of the recurring generator did: rows it posted, posts that failed, and whether the read of due rows failed. */
 export type RecurringRun = { posted: number; failed: number; readFailed?: boolean }
 

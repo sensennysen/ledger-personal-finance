@@ -47,6 +47,7 @@ import {
   type SearchScope,
 } from '@/lib/globalSearch'
 import { activityFilterPath, describeFilter, matchSavedFilters, type SavedFilter } from '@/lib/savedFilters'
+import { shortcutLabel } from '@/lib/shortcutLabel'
 import { cn, formatCurrency, formatDateShort } from '@/lib/utils'
 import type { TransactionKind } from '@/components/transactions/transactionKinds'
 import type { Transaction } from '@/types'
@@ -640,9 +641,9 @@ function SearchBody({
           <>
             <span>↑↓ move</span>
             <span>↵ open</span>
-            {canHandOff && <span>⌘↵ open in {scopedAccount ? scopedAccount.name : 'Activity'}</span>}
+            {canHandOff && <span>{shortcutLabel('↵')} open in {scopedAccount ? scopedAccount.name : 'Activity'}</span>}
             {currentAccount && (
-              <span>⌘F {accountScoped ? 'search everything' : 'filter this account only'}</span>
+              <span>{shortcutLabel('F')} {accountScoped ? 'search everything' : 'filter this account only'}</span>
             )}
             <span>esc close</span>
           </>

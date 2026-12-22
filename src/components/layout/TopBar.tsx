@@ -19,6 +19,7 @@ import {
 import { useTheme } from '@/contexts/ThemeContext'
 import { LedgerMark } from '@/components/brand/LedgerMark'
 import { Button } from '@/components/ui/button'
+import { shortcutLabel } from '@/lib/shortcutLabel'
 import { cn } from '@/lib/utils'
 import {
   NAV_TABS,
@@ -147,7 +148,7 @@ export function TopBar({
         <Search className="size-4" />
         <span className="hidden xl:block flex-1 text-left">Search</span>
         <kbd className="hidden xl:block rounded-md bg-muted px-1.5 py-0.5 text-2xs font-semibold">
-          ⌘K
+          {shortcutLabel('K')}
         </kbd>
       </button>
       <div className="flex items-center gap-1">

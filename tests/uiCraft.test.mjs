@@ -32,6 +32,10 @@ test('text sizes come from the scale, not hand-typed values (LED-339)', () => {
   assert.deepEqual(scan(/\btext-\[\d+(?:\.\d+)?(?:px|rem)\]/), [])
 })
 
+test('size classes are real numbers: size-3.5, never size-3.5.5, which sets no size', () => {
+  assert.deepEqual(scan(/\b(?:size|[wh])-\d+\.\d+\.\d/), [])
+})
+
 test('weights stop at 600 (LED-339)', () => {
   assert.deepEqual(scan(/\bfont-(?:bold|extrabold|black)\b/), [])
 })

@@ -80,15 +80,18 @@ export default function ThirteenthMonthPage() {
     setYear(y)
   }
 
-  // While the old year is still showing, its own saved picks apply, not the new year's. Picks that
-  // could not be read are never passed off as "every record counts": the estimate waits for them.
+  // While the old year is still showing, its own saved picks apply, not the new year's. A year never
+  // saved starts from the salary records, the only pay PD 851 counts. That needs both reads: picks or
+  // categories that could not be read are never passed off as a choice, so the estimate waits for them.
   const shownPicks = picks.forYear(shownYear!)
-  const picksUnavailable = shownPicks.picks === null && (shownPicks.loading || shownPicks.error !== null)
+  const picksFailed = shownPicks.picks === null && shownPicks.error !== null
+  const picksUnavailable = shownPicks.picks === null && (shownPicks.loading || picksFailed || salaryFlagsUnavailable)
   const effectiveIncluded = useMemo(
-    () => shownPicks.picks ?? new Set(picksUnavailable ? [] : transactions.map((transaction) => transaction.id)),
-    [shownPicks.picks, picksUnavailable, transactions]
+    () => shownPicks.picks ?? (picksUnavailable ? new Set<string>() : salaryOnlySelection(transactions, salaryCategoryIds)),
+    [shownPicks.picks, picksUnavailable, transactions, salaryCategoryIds]
   )
-  const showSkeleton = (loading && !refreshing) || (shownPicks.loading && shownPicks.picks === null)
+  const showSkeleton = (loading && !refreshing)
+    || (shownPicks.picks === null && !picksFailed && (shownPicks.loading || categoriesLoading))
 
   const updateIncluded = async (next: Set<string>) => {
     // Editing on top of picks that failed to load would replace them with a guess.
@@ -277,7 +280,9 @@ export default function ThirteenthMonthPage() {
           )}
           {!showSkeleton && transactions.length > 0 && categoriesError && categories.length === 0 && (
             <InlineLoadError
-              message="Couldn't load your categories, so Auto-select salary only can't tell which count as salary."
+              message={shownPicks.picks === null
+                ? "Couldn't load your categories, so there is no estimate yet."
+                : "Couldn't load your categories, so Auto-select salary only can't tell which count as salary."}
               onRetry={() => void refetchCategories()}
             />
           )}

@@ -57,6 +57,27 @@ test('two rows that share a description are separate series, each posting its ow
   ])
 })
 
+import { activeRecurringRows } from '../src/lib/recurringTransactions.ts'
+
+test('payroll on the 15th and on the 30th are both still to come, though everything but the day matches', () => {
+  const payroll = (id, date, posted) =>
+    row({ id, date, description: 'Payroll', account_id: 'a', is_recurring: true, recurrence_next_posted: posted })
+  const rows = [
+    payroll('oct-30', '2026-10-30', true),
+    payroll('nov-15', '2026-11-15', true),
+    payroll('nov-30', '2026-11-30', false),
+    payroll('dec-15', '2026-12-15', false),
+  ]
+  assert.deepEqual(activeRecurringRows(rows).map((r) => r.id), ['nov-30', 'dec-15'])
+})
+
+test('a row that no longer repeats, or has no interval, is not a series', () => {
+  assert.deepEqual(activeRecurringRows([
+    row({ is_recurring: false, recurrence_next_posted: false }),
+    row({ is_recurring: true, recurrence_interval: null, recurrence_next_posted: false }),
+  ]), [])
+})
+
 import { recurringRunNotice } from '../src/lib/recurringTransactions.ts'
 
 test('a clean run reports nothing', () => {

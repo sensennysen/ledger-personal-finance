@@ -200,7 +200,7 @@ function SignedInExport() {
           }
         />
         <ExportRow
-          label="Auto-categorisation rules"
+          label="Rules that pick a category"
           count={transactionRules.rules.length}
           state={transactionRulesState}
           onRetry={() => void transactionRules.refetch()}

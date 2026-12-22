@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/contexts/AuthContext'
 import type { Category } from '@/types'
+import { priorityChanges } from '@/lib/ruleOrder'
 import { describeDataError, toResult, type DescribedError, type MutationResult } from '@/lib/dataErrors'
 
 export interface TransactionRule {
@@ -93,6 +94,24 @@ export function useTransactionRules(enabled = false) {
     [fetchRules, user],
   )
 
+  /** Saves the list's order, top first; the rows move at once and go back if the save fails. */
+  const updateRuleOrder = useCallback(
+    async (ids: string[]): Promise<MutationResult> => {
+      if (!user) return { error: 'Not authenticated' }
+      const changes = priorityChanges(rules, ids)
+      const next = new Map(changes.map(({ id, priority }) => [id, priority]))
+      setRules([...rules]
+        .map((rule) => ({ ...rule, priority: next.get(rule.id) ?? rule.priority }))
+        .sort((a, b) => b.priority - a.priority))
+      const results = await Promise.all(changes.map(({ id, priority }) =>
+        supabase.from('transaction_rules').update({ priority }).eq('id', id).eq('user_id', user.id)))
+      const error = results.find((result) => result.error)?.error ?? null
+      if (error) await fetchRules()
+      return toResult(error, { action: 'save', entity: 'rule' })
+    },
+    [fetchRules, rules, user],
+  )
+
   const deleteRule = useCallback(
     async (id: string): Promise<MutationResult> => {
       if (!user) return { error: 'Not authenticated' }
@@ -114,5 +133,5 @@ export function useTransactionRules(enabled = false) {
     [rules],
   )
 
-  return { rules, loading, error: failure?.message ?? null, refetch: fetchRules, createRule, updateRule, deleteRule, matchRule }
+  return { rules, loading, error: failure?.message ?? null, refetch: fetchRules, createRule, updateRule, updateRuleOrder, deleteRule, matchRule }
 }

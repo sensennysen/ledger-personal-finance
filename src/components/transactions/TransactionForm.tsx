@@ -614,7 +614,7 @@ export function TransactionForm({
         </div>
         {selectedCard?.credit_limit ? (
           <p className="text-xs text-muted-foreground">
-            Utilisation{' '}
+            Utilization{' '}
             <span className="sm:hidden">
               {cardSummary.utilisationBefore.toFixed(0)}% → {cardSummary.utilisationAfter.toFixed(0)}%
             </span>

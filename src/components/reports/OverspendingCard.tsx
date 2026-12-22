@@ -94,7 +94,7 @@ export function OverspendingCard({ categories, month, report }: OverspendingCard
                   </span>
                   <span className="min-w-0">
                     <span className="block text-sm font-medium truncate">
-                      {category?.name ?? 'Uncategorised'}
+                      {category?.name ?? 'Uncategorized'}
                       {row.subcategoryName && <span className="text-muted-foreground"> · {row.subcategoryName}</span>}
                     </span>
                     <span className="block text-xs text-muted-foreground tabular-nums">

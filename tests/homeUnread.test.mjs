@@ -8,10 +8,8 @@ const card = (name) => readFileSync(new URL(`../src/components/dashboard/${name}
 
 const CARDS = [
   'DashboardRecentTransactionsCard',
-  'DashboardCashFlowChart',
-  'DashboardCategoryPieCard',
-  'DashboardUpcomingBillsCard',
-  'DashboardCashFlowForecastCard',
+  'DashboardCategoryCard',
+  'DashboardComingUpCard',
 ]
 
 for (const name of CARDS) {
@@ -29,10 +27,15 @@ for (const name of CARDS) {
   })
 }
 
-test('the three summary figures show a dash, not zero, when their source failed', () => {
-  assert.match(page, /value=\{accountsUnread \? UNREAD : formatCurrency\(stats\.totalBalance/)
-  assert.match(page, /value=\{txUnread \? UNREAD : formatCurrency\(stats\.income/)
-  assert.match(page, /value=\{txUnread \? UNREAD : formatCurrency\(stats\.expenses/)
-  assert.match(page, /accountsUnread \? UNREAD : formatCurrency\(stats\.totalBalance,currency\)/)
-  assert.match(page, /txUnread\?UNREAD:formatCurrency\(item\.value,currency\)/)
+test('the headline figures show a dash, not zero, when their source failed', () => {
+  const netWorth = card('DashboardNetWorthCard')
+  assert.match(netWorth, /accountsUnread \? UNREAD : formatCurrency\(stats\.totalBalance/)
+  assert.match(netWorth, /txUnread \? UNREAD : value/)
+  assert.match(netWorth, /txUnread \? UNREAD : formatCurrency\(stats\.net/)
+  assert.match(netWorth, /isCurrentMonth && !accountsUnread && !txUnread && \(/)
+  const spending = card('DashboardSpendingCard')
+  assert.match(spending, /unavailable \? <span className="text-muted-foreground">—<\/span>/)
+  assert.match(spending, /unavailable \? "Couldn't load your transactions"/)
+  for (const flag of ['accountsUnread', 'txUnread']) assert.match(page, new RegExp(`${flag}=\\{${flag}\\}`))
+  assert.match(page, /<DashboardSpendingCard[\s\S]*?unavailable=\{txUnread\}/)
 })

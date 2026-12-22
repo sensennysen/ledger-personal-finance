@@ -1,6 +1,6 @@
-import { ArrowDown, ArrowUp, GripVertical, Settings2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, GripVertical, SlidersHorizontal } from 'lucide-react'
 import { createPortal } from 'react-dom'
-import { DASHBOARD_WIDGET_LABELS, DEFAULT_WIDGET_ORDER, type DashboardWidgetKey } from '@/hooks/useDashboardPrefs'
+import { DASHBOARD_WIDGET_LABELS, type DashboardWidgetKey } from '@/hooks/useDashboardPrefs'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
@@ -33,19 +33,20 @@ export function DashboardWidgetSettingsSheet({
   toggleWidget,
   setWidgetControlRef,
 }: DashboardWidgetSettingsSheetProps) {
-  const orderedWidgetControls = widgetOrder.filter((key) => DEFAULT_WIDGET_ORDER.includes(key))
-  const trigger = <SheetTrigger render={<Button variant="ghost" size="icon" className="shrink-0" aria-label="Customize dashboard" title="Customize dashboard" />}><Settings2 className="size-5" /></SheetTrigger>
+  const trigger = isDesktopDrag
+    ? <SheetTrigger render={<Button variant="outline" className="shrink-0" />}><SlidersHorizontal />Customize</SheetTrigger>
+    : <SheetTrigger render={<Button variant="ghost" size="icon" className="shrink-0" aria-label="Customize Home" />}><SlidersHorizontal /></SheetTrigger>
   const mobileTools = document.getElementById('mobile-dashboard-tools')
 
   return (
     <Sheet>
       {!isDesktopDrag && mobileTools ? createPortal(trigger, mobileTools) : trigger}
-      <SheetContent className="w-[280px] sm:max-w-[280px]">
+      <SheetContent className="w-80 sm:max-w-80">
         <SheetHeader>
-          <SheetTitle>Dashboard widgets</SheetTitle>
+          <SheetTitle>Customize Home</SheetTitle>
         </SheetHeader>
         <div className="px-4 pb-4 space-y-1">
-          {orderedWidgetControls.map((key, index) => (
+          {widgetOrder.map((key, index) => (
             <div
               key={key}
               ref={setWidgetControlRef(key)}
@@ -78,19 +79,20 @@ export function DashboardWidgetSettingsSheet({
               <span draggable={isDesktopDrag} className="hidden md:block" aria-label={`Drag ${DASHBOARD_WIDGET_LABELS[key]}`}><GripVertical className="reorder-handle size-5 text-input cursor-grab" /></span>
               <span className="text-sm flex-1">{DASHBOARD_WIDGET_LABELS[key]}</span>
               <div className="flex items-center gap-1 md:hidden">
-                <Button variant="ghost" size="icon-xs" onClick={() => moveWidget(key, -1)} disabled={index === 0}>
+                <Button variant="ghost" size="icon-xs" aria-label={`Move ${DASHBOARD_WIDGET_LABELS[key]} up`} onClick={() => moveWidget(key, -1)} disabled={index === 0}>
                   <ArrowUp className="size-3.5" />
                 </Button>
                 <Button
                   variant="ghost"
                   size="icon-xs"
+                  aria-label={`Move ${DASHBOARD_WIDGET_LABELS[key]} down`}
                   onClick={() => moveWidget(key, 1)}
-                  disabled={index === orderedWidgetControls.length - 1}
+                  disabled={index === widgetOrder.length - 1}
                 >
                   <ArrowDown className="size-3.5" />
                 </Button>
               </div>
-              <Switch checked={widgets[key]} onCheckedChange={() => toggleWidget(key)} />
+              <Switch aria-label={`Show ${DASHBOARD_WIDGET_LABELS[key]}`} checked={widgets[key]} onCheckedChange={() => toggleWidget(key)} />
             </div>
           ))}
         </div>

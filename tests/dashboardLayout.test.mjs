@@ -2,11 +2,13 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   DEFAULT_WIDGET_ORDER,
+  HOME_ORDER,
   LEGACY_WIDGETS_KEY,
   LEGACY_WIDGET_ORDER_KEY,
   hiddenToWidgets,
   legacyHiddenUpload,
   normalizeOrder,
+  widgetSpans,
   widgetsToHidden,
 } from '../src/lib/dashboardLayout.ts'
 
@@ -41,10 +43,26 @@ test('an old key with nothing turned off, or unreadable, uploads nothing', () =>
 })
 
 test('the order keeps known widgets and appends the missing ones', () => {
-  assert.deepEqual(normalizeOrder(null), DEFAULT_WIDGET_ORDER)
+  assert.deepEqual(normalizeOrder(null), HOME_ORDER)
   const order = normalizeOrder(['budgets', 'bogus', 'stats'])
   assert.deepEqual(order.slice(0, 2), ['budgets', 'stats'])
-  assert.equal(order.length, DEFAULT_WIDGET_ORDER.length)
+  assert.equal(order.length, HOME_ORDER.length)
+})
+
+test('an account still holding the database default gets the designed order; a chosen one is kept (LED-365)', () => {
+  assert.deepEqual(normalizeOrder([...DEFAULT_WIDGET_ORDER]), HOME_ORDER)
+  const chosen = [...DEFAULT_WIDGET_ORDER].reverse()
+  assert.deepEqual(normalizeOrder(chosen), chosen.filter((key) => key !== 'cashflowForecast'))
+})
+
+test('cards fill every row of twelve, in any order and with any of them hidden (LED-365)', () => {
+  assert.deepEqual(widgetSpans(HOME_ORDER), { cashflowChart: 8, stats: 4, upcomingBills: 5, budgets: 4, creditCards: 3, recentTransactions: 7, categoryPie: 5 })
+  assert.deepEqual(widgetSpans(HOME_ORDER.filter((key) => key !== 'creditCards')), { cashflowChart: 8, stats: 4, upcomingBills: 8, budgets: 4, recentTransactions: 7, categoryPie: 5 })
+  assert.deepEqual(widgetSpans(['budgets']), { budgets: 12 })
+  for (let mask = 1; mask < 128; mask++) {
+    const spans = widgetSpans(HOME_ORDER.filter((_, index) => mask & (1 << index)))
+    assert.equal(Object.values(spans).reduce((a, b) => a + b, 0) % 12, 0)
+  }
 })
 
 test('the old keys are the ones the storage notice lists', () => {

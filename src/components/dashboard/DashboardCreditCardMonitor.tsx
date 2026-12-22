@@ -1,92 +1,90 @@
-import { CalendarClock, CreditCard } from 'lucide-react'
-import { WARNING_INK } from '@/constants/colors'
-import { formatCurrency } from '@/lib/utils'
-import { TONED_PROGRESS_CLASS, utilizationToneStyle } from '@/lib/utilizationTone'
+import { nextDayOfMonthDate } from '@/lib/creditCards'
+import { utilizationMeterTone } from '@/lib/utilizationTone'
+import { formatCurrency, formatDate, getLocalDateString } from '@/lib/utils'
 import type { CreditCardWithState } from '@/hooks/useDashboardData'
-import { DashboardCardHeader } from '@/components/dashboard/DashboardCardHeader'
-import { Progress } from '@/components/ui/progress'
+import { CardLink, DashboardCardHeader } from '@/components/dashboard/DashboardCardHeader'
+import { Button } from '@/components/ui/button'
+import { Meter } from '@/components/ui/meter'
 
 interface DashboardCreditCardMonitorProps {
   creditCards: CreditCardWithState[]
+  onPay: (accountId: string) => void
+  className?: string
   style?: React.CSSProperties
 }
 
-function formatCountdown(countdown: number | null) {
-  if (countdown == null) return 'not set'
-  if (countdown === 0) return 'today'
-  return `in ${countdown} ${countdown === 1 ? 'day' : 'days'}`
+const dayDate = (day: number | null | undefined) => {
+  const date = nextDayOfMonthDate(day)
+  return date ? formatDate(getLocalDateString(date)) : null
 }
 
-// One card, one divided row per credit card (LED-77). Reminders are a single
-// inline line in the app palette: gold means a liability is due.
-export function DashboardCreditCardMonitor({
-  creditCards,
-  style,
-}: DashboardCreditCardMonitorProps) {
+function CardDetails({ card, onPay }: { card: CreditCardWithState; onPay: (accountId: string) => void }) {
+  const { acc } = card
+  const due = dayDate(acc.due_day)
+  const rows: [string, string, boolean][] = []
+  if (due) rows.push(['Due', due, card.paymentReminder])
+  const statement = dayDate(acc.statement_day)
+  if (statement) rows.push(['Statement', statement, false])
+  if (acc.last_payment_date && acc.last_payment_amount != null) rows.push(['Last paid', formatCurrency(acc.last_payment_amount, acc.currency), false])
   return (
-    <div className="rounded-xl border border-border p-4 md:p-5 bg-card" style={style}>
-      <DashboardCardHeader
-        title="Credit card monitor"
-        subtitleOnPhone={false}
-        icon={<CreditCard className="w-3.5 h-3.5 text-muted-foreground" />}
-        iconOnPhone={false}
-        className="mb-1 max-md:hidden"
-      />
-      {/* Phones (M-08): a short title and the count. */}
-      <div className="mb-1 flex items-baseline justify-between gap-3 md:hidden">
-        <h3 className="text-base font-medium">Credit cards</h3>
-        <span className="text-xs text-muted-foreground">
-          {creditCards.length} {creditCards.length === 1 ? 'card' : 'cards'}
-        </span>
-      </div>
-      <ul className="divide-y divide-border/60">
-        {creditCards.map((card) => (
-          <li key={card.acc.id} className="space-y-2 py-3 last:pb-0 max-md:first:pt-2">
-            <div className="flex items-baseline justify-between gap-3">
-              <div className="min-w-0">
-                <p className="truncate text-sm font-medium">{card.acc.name}</p>
-                <p className="text-xs text-muted-foreground">
-                  Spent {formatCurrency(card.spending, card.acc.currency)} of{' '}
-                  {formatCurrency(card.acc.credit_limit ?? 0, card.acc.currency)}
-                </p>
-              </div>
-              <p className="shrink-0 text-xs font-medium text-foreground">
-                {card.utilizationPct.toFixed(1)}% used
-              </p>
-            </div>
-            <Progress
-              value={Math.min(card.utilizationPct, 100)}
-              aria-label={`${card.acc.name} utilisation`}
-              className={TONED_PROGRESS_CLASS}
-              style={utilizationToneStyle(card.utilizationPct, card.targetPct) as React.CSSProperties}
-            />
-            <p className="text-xs text-muted-foreground">
-              Statement {formatCountdown(card.statementCountdown)} · Due {formatCountdown(card.dueCountdown)} · To pay{' '}
-              <span className="money font-medium text-foreground">{formatCurrency(card.amountToPay, card.acc.currency)}</span>
-              {card.amountToPay > 0 && (
-                <>
-                  {' '}· Remaining{' '}
-                  <span className="money font-medium text-foreground">{formatCurrency(card.remainingToPay, card.acc.currency)}</span>
-                </>
-              )}
-            </p>
-            {(card.paymentReminder || card.statementReminder) && (
-              <p className="flex items-center gap-1.5 text-xs font-medium" style={{ color: card.paymentReminder ? WARNING_INK : undefined }}>
-                <CalendarClock className="w-3.5 h-3.5 shrink-0" aria-hidden />
-                {[
-                  card.paymentReminder && `Payment due ${formatCountdown(card.dueCountdown)}`,
-                  card.statementReminder && `Statement closes ${formatCountdown(card.statementCountdown)}`,
-                ].filter(Boolean).join(' · ')}
-              </p>
-            )}
-            {card.acc.last_payment_date && card.acc.last_payment_amount != null && (
-              <p className="text-2xs text-muted-foreground max-md:hidden">
-                Last payment: {formatCurrency(card.acc.last_payment_amount, card.acc.currency)} on {card.acc.last_payment_date}
-              </p>
-            )}
-          </li>
+    <>
+      <p>{acc.name}</p>
+      <p className="money mt-1 text-xl font-medium">{formatCurrency(card.spending, acc.currency)}</p>
+      {!!acc.credit_limit && (
+        <>
+          <Meter className="mt-3" value={card.utilizationPct} tone={utilizationMeterTone(card.utilizationPct, card.targetPct)} label={`${acc.name}: ${Math.round(card.utilizationPct)}% of its limit used`} />
+          <p className="mt-2 text-meta text-ink-2">
+            {Math.round(card.utilizationPct)}% of <span className="money">{formatCurrency(acc.credit_limit, acc.currency)}</span>
+            <span className="md:hidden">{due && `, due ${due}`}</span>
+          </p>
+        </>
+      )}
+      <dl className="mt-3 max-md:hidden">
+        {rows.map(([label, value, attention]) => (
+          <div key={label} className="flex min-h-8 items-center justify-between gap-3">
+            <dt className="text-ink-2">{label}</dt>
+            <dd className={attention ? 'money font-medium text-warning' : 'money'}>{value}</dd>
+          </div>
         ))}
-      </ul>
-    </div>
+      </dl>
+      {card.spending > 0 && (
+        <Button variant="outline" className="mt-4" onClick={() => onPay(acc.id)}>Pay card</Button>
+      )}
+    </>
+  )
+}
+
+// One card shows its dates and Pay; several share the card as rows, each a link to its own page (LED-365).
+export function DashboardCreditCardMonitor({ creditCards, onPay, className = '', style }: DashboardCreditCardMonitorProps) {
+  const only = creditCards.length === 1 ? creditCards[0] : null
+  return (
+    <section className={`rounded-xl border border-border bg-card p-4 md:p-6 ${className}`} style={style}>
+      <DashboardCardHeader
+        title={only ? 'Credit card' : 'Credit cards'}
+        action={<CardLink to={only ? `/accounts/${only.acc.id}` : '/accounts'}>{only ? 'View card' : 'All accounts'}</CardLink>}
+      />
+      {only ? (
+        <CardDetails card={only} onPay={onPay} />
+      ) : (
+        <ul className="divide-y divide-border">
+          {creditCards.map((card) => {
+            const due = dayDate(card.acc.due_day)
+            return (
+              <li key={card.acc.id} className="space-y-2 py-3 first:pt-0 last:pb-0">
+                <div className="flex items-baseline justify-between gap-3">
+                  <CardLink to={`/accounts/${card.acc.id}`}>{card.acc.name}</CardLink>
+                  <span className="money">{formatCurrency(card.spending, card.acc.currency)}</span>
+                </div>
+                <Meter value={card.utilizationPct} tone={utilizationMeterTone(card.utilizationPct, card.targetPct)} label={`${card.acc.name}: ${Math.round(card.utilizationPct)}% of its limit used`} />
+                <p className="text-meta text-muted-foreground">
+                  {Math.round(card.utilizationPct)}% used
+                  {due && <span className={card.paymentReminder ? 'font-medium text-warning' : ''}>, due {due}</span>}
+                </p>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </section>
   )
 }

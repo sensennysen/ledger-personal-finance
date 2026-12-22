@@ -17,18 +17,19 @@ export interface DashboardWidgets {
 export type DashboardWidgetKey = keyof DashboardWidgets
 
 export const DASHBOARD_WIDGET_LABELS: Record<DashboardWidgetKey, string> = {
-  stats: 'Stats cards',
-  cashflowChart: 'Cash flow chart',
-  categoryPie: 'Category pie',
+  stats: 'Net worth',
+  cashflowChart: 'Spending',
+  categoryPie: 'Spending by category',
   recentTransactions: 'Recent transactions',
-  budgets: 'Budget progress',
+  budgets: 'Budgets',
   savingsGoals: 'Savings goals',
-  upcomingBills: 'Upcoming bills',
+  upcomingBills: 'Coming up',
   cashflowForecast: 'Cash flow forecast',
-  creditCards: 'Credit card tracker',
+  creditCards: 'Credit cards',
   quickAdd: 'Quick add',
 }
 
+/** What a new profile is given by the database. An account still holding it never chose an order, so it gets HOME_ORDER. */
 export const DEFAULT_WIDGET_ORDER: DashboardWidgetKey[] = [
   'upcomingBills',
   'stats',
@@ -40,6 +41,54 @@ export const DEFAULT_WIDGET_ORDER: DashboardWidgetKey[] = [
   'cashflowForecast',
 ]
 
+/**
+ * Home as designed (LED-365): spending leads, net worth sits beside it, then what comes next. The forecast
+ * is a line in the net worth card, so it is no longer a card of its own.
+ */
+export const HOME_ORDER: DashboardWidgetKey[] = [
+  'cashflowChart',
+  'stats',
+  'upcomingBills',
+  'budgets',
+  'creditCards',
+  'recentTransactions',
+  'categoryPie',
+]
+
+/** Columns of twelve each card asks for; a row's spare columns go to its widest card. */
+const WIDGET_COLUMNS: Partial<Record<DashboardWidgetKey, number>> = {
+  cashflowChart: 8,
+  stats: 4,
+  upcomingBills: 5,
+  budgets: 4,
+  creditCards: 3,
+  recentTransactions: 7,
+  categoryPie: 5,
+}
+
+/** Packs the shown cards into rows of twelve in their order, so no order or hidden card leaves a hole. */
+export function widgetSpans(shown: readonly DashboardWidgetKey[]): Partial<Record<DashboardWidgetKey, number>> {
+  const spans: Partial<Record<DashboardWidgetKey, number>> = {}
+  let row: DashboardWidgetKey[] = []
+  let used = 0
+  const close = () => {
+    if (row.length === 0) return
+    const widest = row.reduce((a, b) => ((spans[b] ?? 0) > (spans[a] ?? 0) ? b : a))
+    spans[widest] = (spans[widest] ?? 0) + 12 - used
+    row = []
+    used = 0
+  }
+  for (const key of shown) {
+    const columns = WIDGET_COLUMNS[key] ?? 12
+    if (used + columns > 12) close()
+    spans[key] = columns
+    row.push(key)
+    used += columns
+  }
+  close()
+  return spans
+}
+
 const WIDGET_KEYS = Object.keys(DASHBOARD_WIDGET_LABELS) as DashboardWidgetKey[]
 
 /** Where the hidden widgets and the order lived before LED-264, for the whole browser. */
@@ -48,9 +97,10 @@ export const LEGACY_WIDGET_ORDER_KEY = 'ledger-dashboard-widget-order'
 
 /** The stored order, known widgets only, with any missing ones after it in their default place. */
 export function normalizeOrder(order: unknown): DashboardWidgetKey[] {
-  const valid = new Set<DashboardWidgetKey>(DEFAULT_WIDGET_ORDER)
+  if (Array.isArray(order) && order.length === DEFAULT_WIDGET_ORDER.length && order.every((key, index) => key === DEFAULT_WIDGET_ORDER[index])) return HOME_ORDER
+  const valid = new Set<DashboardWidgetKey>(HOME_ORDER)
   const parsed = Array.isArray(order) ? order.filter((key): key is DashboardWidgetKey => valid.has(key as DashboardWidgetKey)) : []
-  return [...parsed, ...DEFAULT_WIDGET_ORDER.filter((key) => !parsed.includes(key))]
+  return [...parsed, ...HOME_ORDER.filter((key) => !parsed.includes(key))]
 }
 
 /** Every widget shows unless the stored list names it. */

@@ -1,72 +1,54 @@
-import { Link } from 'react-router-dom'
-import { BUDGET_TONE_BAR_CLASS, budgetTone } from '@/lib/budgetUsage'
-import { EXPENSE, WARNING_INK } from '@/constants/colors'
-import { formatCurrency } from '@/lib/utils'
+import { budgetMeterTone, budgetUsage } from '@/lib/budgetUsage'
+import { cycleDaysLeft, sortByUsage } from '@/lib/budgetSummary'
+import { daysBetween } from '@/lib/cycleSpending'
+import { cn, formatCurrency, getLocalDateString } from '@/lib/utils'
 import type { Budget } from '@/types'
-import { DashboardCardHeader } from '@/components/dashboard/DashboardCardHeader'
-import { Progress } from '@/components/ui/progress'
-import { CategoryIcon } from '@/components/ui/category-icon'
+import { CardLink, DashboardCardHeader } from '@/components/dashboard/DashboardCardHeader'
+import { Meter } from '@/components/ui/meter'
 
 interface DashboardBudgetProgressCardProps {
   budgets: Budget[]
   monthLabel: string
-  style?: React.CSSProperties
+  cycleStart: string
+  cycleEnd: string
+  className?: string
 }
 
-const DESKTOP_LIMIT = 4
-// A phone shows two budgets, as design 18a does, so Home's first four widgets fit above the
-// bottom nav at 390x844 (LED-202); the link leads to the rest.
-const PHONE_LIMIT = 2
+const DESKTOP_LIMIT = 5
+const PHONE_LIMIT = 3
 
-function getBudgetAmountColor(over: boolean, percentage: number) {
-  const tone = budgetTone(percentage, over)
-  if (tone === 'expense') return EXPENSE
-  if (tone === 'gold') return WARNING_INK
-  return 'var(--muted-foreground)'
-}
-
-export function DashboardBudgetProgressCard({
-  budgets,
-  monthLabel,
-  style,
-}: DashboardBudgetProgressCardProps) {
+// The closest to its limit first, each with what is left to spend; the tick is today (LED-365).
+export function DashboardBudgetProgressCard({ budgets, monthLabel, cycleStart, cycleEnd, className = '' }: DashboardBudgetProgressCardProps) {
+  const today = getLocalDateString()
+  const daysLeft = cycleDaysLeft(cycleStart, cycleEnd, today)
+  const length = daysBetween(cycleStart, cycleEnd) + 1
+  const mark = daysLeft === null ? null : ((length - daysLeft) / length) * 100
   return (
-    <div className="rounded-xl border border-border p-4 md:p-5 bg-card" style={style}>
+    <section className={`h-full rounded-xl border border-border bg-card p-4 md:p-6 ${className}`}>
       <DashboardCardHeader
-        className="mb-2.5 md:mb-4"
-        title="Budget progress"
-        subtitle={monthLabel}
-        subtitleOnPhone={false}
-        action={
-          budgets.length > PHONE_LIMIT ? (
-            <Link to="/budgets" className="text-xs font-medium text-muted-foreground hover:text-foreground hover:underline md:hidden">
-              See all {budgets.length}
-            </Link>
-          ) : undefined
-        }
+        title="Budgets"
+        subtitle={daysLeft === null ? monthLabel : `${daysLeft === 0 ? 'Last day' : `${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left`}, the mark is today`}
+        action={<CardLink to="/budgets">{budgets.length > 1 ? `All ${budgets.length}` : 'View'}</CardLink>}
       />
-      <div className="space-y-3 md:space-y-4">
-        {budgets.slice(0, DESKTOP_LIMIT).map((budget, index) => {
+      <ul>
+        {sortByUsage(budgets).slice(0, DESKTOP_LIMIT).map((budget, index) => {
           const spent = budget.spent ?? 0
-          const percentage = Math.min((spent / budget.amount) * 100, 100)
-          const over = spent > budget.amount
-
+          const limit = budget.effective_amount ?? budget.amount
+          const { usedPct, barPct, over } = budgetUsage(spent, limit)
+          const tone = budgetMeterTone(barPct, over)
           return (
-            <div key={budget.id} className={`space-y-1.5 ${index >= PHONE_LIMIT ? 'max-md:hidden' : ''}`}>
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-meta">
-                  <CategoryIcon icon={budget.category?.icon} />
-                  <span className="text-foreground/80">{budget.name}</span>
-                </span>
-                <span className="money text-xs" style={{ color: getBudgetAmountColor(over, percentage) }}>
-                  {formatCurrency(spent, budget.currency)} / {formatCurrency(budget.amount, budget.currency)}
+            <li key={budget.id} className={cn('min-h-12', index >= PHONE_LIMIT && 'max-md:hidden')}>
+              <div className="mb-2 flex items-center justify-between gap-3">
+                <span className="truncate">{budget.name}</span>
+                <span className={cn('shrink-0 text-meta text-ink-2', tone === 'over' && 'font-medium text-expense', tone === 'near' && 'font-medium text-warning')}>
+                  <span className="money">{formatCurrency(Math.abs(limit - spent), budget.currency)}</span> {over ? 'over' : 'left'}
                 </span>
               </div>
-              <Progress value={percentage} className={BUDGET_TONE_BAR_CLASS[budgetTone(percentage, over)]} />
-            </div>
+              <Meter value={barPct} tone={tone} mark={budget.period === 'monthly' ? mark : null} label={`${budget.name}: ${usedPct ?? 100}% used`} />
+            </li>
           )
         })}
-      </div>
-    </div>
+      </ul>
+    </section>
   )
 }

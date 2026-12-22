@@ -7,9 +7,7 @@ export type AlertType = 'budget_warning' | 'budget_exceeded' | 'large_transactio
 export interface SpendingAlert {
   id: string
   type: AlertType
-  /** Desktop's one-line warning. */
-  message: string
-  /** Phone's Needs attention row (M-08): a title and a short detail line. */
+  /** The banner's sentence and the figure that goes with it (LED-365). */
   title: string
   detail: string
   budgetId?: string
@@ -23,11 +21,15 @@ export function useSpendingAlerts(
   budgets: Budget[],
   transactions: Transaction[],
   largeTransactionThreshold: number = 0,
+  /** Days left in the cycle on screen, or null when it is not the current one. */
+  daysLeft: number | null = null,
 ): SpendingAlert[] {
   const [referenceDate] = useState(() => new Date())
 
   return useMemo(() => {
     const alerts: SpendingAlert[] = []
+    const timeLeft = (budget: Budget) =>
+      daysLeft === null || budget.period !== 'monthly' ? '' : daysLeft === 0 ? ' on the last day' : ` for ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'}`
 
     // Budget alerts
     for (const b of budgets) {
@@ -40,9 +42,8 @@ export function useSpendingAlerts(
         alerts.push({
           id: `budget-exceeded-${b.id}`,
           type: 'budget_exceeded',
-          message: `Budget "${b.name}" exceeded (${Math.round(percent * 100)}% spent)`,
           title: `${b.name} is over budget`,
-          detail: `${Math.round(percent * 100)}% spent`,
+          detail: `${formatCurrency(spent - effective, b.currency)} more than its limit${timeLeft(b)}`,
           budgetId: b.id,
           budgetName: b.name,
           percent,
@@ -51,9 +52,8 @@ export function useSpendingAlerts(
         alerts.push({
           id: `budget-warning-${b.id}`,
           type: 'budget_warning',
-          message: `Budget "${b.name}" is at ${Math.round(percent * 100)}%`,
-          title: `${b.name} is at ${Math.round(percent * 100)}%`,
-          detail: 'Close to the limit',
+          title: `${b.name} is close to its limit`,
+          detail: `${formatCurrency(effective - spent, b.currency)} left${timeLeft(b)}`,
           budgetId: b.id,
           budgetName: b.name,
           percent,
@@ -74,13 +74,13 @@ export function useSpendingAlerts(
         alerts.push({
           id: `large-tx-${tx.id}`,
           type: 'large_transaction',
-          message: `Large transaction: "${tx.description}" — ${tx.currency} ${tx.amount.toFixed(2)}`,
-          title: `Large transaction · ${tx.description}`,
+          title: `Large transaction: ${tx.description}`,
           detail: formatCurrency(tx.amount, tx.currency),
         })
       }
     }
 
-    return alerts
-  }, [budgets, transactions, largeTransactionThreshold, referenceDate])
+    // Over its limit first, then the closest to it, then large transactions.
+    return alerts.sort((a, b) => (b.percent ?? 0) - (a.percent ?? 0))
+  }, [budgets, transactions, largeTransactionThreshold, daysLeft, referenceDate])
 }

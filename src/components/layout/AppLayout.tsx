@@ -493,7 +493,7 @@ function LayoutShell() {
             ref={mainRef}
             tabIndex={-1}
             onScroll={syncFab}
-            className="outline-none flex-1 min-w-0 overflow-x-hidden overflow-y-auto pb-[calc(72px+env(safe-area-inset-bottom))] md:pb-0 md:[scrollbar-gutter:stable]"
+            className="outline-none flex-1 min-w-0 overflow-x-hidden overflow-y-auto pb-[calc(152px+env(safe-area-inset-bottom))] md:pb-0 md:[scrollbar-gutter:stable]"
           >
             <div
               key={location.pathname}

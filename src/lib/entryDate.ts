@@ -1,7 +1,8 @@
 export type EntryDateFormat = 'MDY' | 'DMY' | 'YMD'
 
 /**
- * How a date reads in the app: "Dec 22", with the year only when it is not the current one. The day-first
+ * How a date reads in the app: "Dec 22", with the year only when the date alone could be mistaken: in another
+ * year and more than half a year away. In December, a bill on "Jan 5" is next month's. The day-first
  * and ISO orders come from the Settings date preference. ISO always keeps its year: "12-22" is ambiguous.
  */
 export function formatEntryDate(
@@ -13,7 +14,8 @@ export function formatEntryDate(
   const [, year, month, day] = match
   if (format === 'YMD') return `${year}-${month}-${day}`
   const name = new Date(Number(year), Number(month) - 1, Number(day)).toLocaleDateString('en-US', { month: 'short' })
-  const showYear = withYear ?? Number(year) !== today.getFullYear()
+  const days = Math.abs(new Date(Number(year), Number(month) - 1, Number(day)).getTime() - today.getTime()) / 86_400_000
+  const showYear = withYear ?? (Number(year) !== today.getFullYear() && days > 183)
   const dayNumber = String(Number(day))
   if (format === 'DMY') return `${dayNumber} ${name}${showYear ? ` ${year}` : ''}`
   return `${name} ${dayNumber}${showYear ? `, ${year}` : ''}`

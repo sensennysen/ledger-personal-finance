@@ -1,20 +1,20 @@
 import type { LucideIcon } from 'lucide-react'
 import { PieChart, TrendingDown, TrendingUp, Wallet } from 'lucide-react'
-import { EXPENSE, INCOME } from '@/constants/colors'
 import { ACCOUNT_ICONS } from '@/constants/accounts'
 import { getAccountNetWorthContribution } from '@/lib/creditCards'
 import { afterScheduledLabel } from '@/lib/scheduledBalances'
-import { formatCurrency } from '@/lib/utils'
+import { formatCurrency, formatDate } from '@/lib/utils'
 import { MINUS } from '@/lib/netSign'
 import type { DashboardExpenseCategoryDetail, DashboardStatsSummary } from '@/hooks/useDashboardData'
-import type { Account, Transaction } from '@/types'
+import { ACCOUNT_TYPE_LABELS, type Account, type Transaction } from '@/types'
 import { DialogHeader } from '@/components/ui/dialog'
 import { DetailSurface as Dialog, DetailContent as DialogContent, DetailTitle as DialogTitle } from './DashboardDetailSurface'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { EmptyState } from '@/components/ui/empty-state'
 import { DashboardSummaryValueRow } from '@/components/dashboard/DashboardSummaryValueRow'
-import { DashboardTransactionRow } from '@/components/dashboard/DashboardTransactionRow'
-import { useCategoryInk } from '@/hooks/useCategoryInk'
+import { CategoryIcon, IconTile } from '@/components/ui/category-icon'
+import { EntryAmount } from '@/components/ui/entry-amount'
+import { Meter } from '@/components/ui/meter'
 import { UnratedCurrencyNotice } from '@/components/UnratedCurrencyNotice'
 
 export type DashboardDetailView = 'balance' | 'income' | 'expenses' | 'categories' | null
@@ -41,9 +41,7 @@ function TransactionListDialog({
   emptyMessage,
   totalLabel,
   totalValue,
-  totalColor,
   transactions,
-  prefix,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -52,9 +50,7 @@ function TransactionListDialog({
   emptyMessage: string
   totalLabel: string
   totalValue: number
-  totalColor: string
   transactions: Transaction[]
-  prefix: '+' | '-'
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -66,21 +62,16 @@ function TransactionListDialog({
           </p>
         </DialogHeader>
         <ScrollArea className="max-h-[60vh]">
-          <div className="space-y-1 pr-2">
+          <div className="pr-2">
             {transactions.map((tx) => (
-              <DashboardTransactionRow
-                key={tx.id}
-                icon={tx.category?.icon ?? (prefix === '+' ? 'In' : 'Out')}
-                iconBackgroundColor={`var(--${tx.type}-container)`}
-                title={tx.description}
-                subtitle={`${tx.category?.name ?? 'Uncategorized'} - ${tx.date}`}
-                amount={
-                  <span style={{ color: totalColor }}>
-                    {prefix === '-' ? MINUS : prefix}
-                    {formatCurrency(tx.amount, tx.currency)}
-                  </span>
-                }
-              />
+              <div key={tx.id} className="flex min-h-14 items-center gap-3 border-b border-border last:border-b-0">
+                <CategoryIcon icon={tx.category?.icon} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate">{tx.description}</p>
+                  <p className="truncate text-xs text-muted-foreground">{tx.category?.name ?? 'Uncategorized'}, {formatDate(tx.date)}</p>
+                </div>
+                <EntryAmount type={tx.type} amount={tx.amount} currency={tx.currency} />
+              </div>
             ))}
             {transactions.length === 0 && (
               <EmptyState icon={emptyIcon} title={emptyMessage} bare />
@@ -92,7 +83,7 @@ function TransactionListDialog({
             <DashboardSummaryValueRow
               label={totalLabel}
               value={
-                <span className="money text-base font-medium" style={{ color: totalColor }}>
+                <span className="money total-rule text-base font-medium">
                   {formatCurrency(totalValue, transactions[0]?.currency ?? 'USD')}
                 </span>
               }
@@ -116,7 +107,6 @@ export function DashboardDetailDialogs({
   stats,
   currency,
 }: DashboardDetailDialogsProps) {
-  const ink = useCategoryInk()
   return (
     <>
       <Dialog open={detailView === 'balance'} onOpenChange={(open) => !open && setDetailView(null)}>
@@ -125,25 +115,18 @@ export function DashboardDetailDialogs({
             <DialogTitle>Net worth</DialogTitle>
           </DialogHeader>
           <ScrollArea className="max-h-[60vh]">
-            <div className="space-y-2 pr-2">
+            <div className="pr-2">
               {accounts.map((account) => {
                 const contribution = getAccountNetWorthContribution(account)
                 const AccountIcon = ACCOUNT_ICONS[account.type]
                 return (
-                  <div key={account.id} className="flex items-center gap-3 rounded-lg border border-border/50 px-3 py-2.5 bg-muted/30">
-                    <div
-                      className="w-8 h-8 rounded-lg flex items-center justify-center text-base shrink-0 border border-border/50"
-                      style={{ backgroundColor: ink(account.color) + '22' }}
-                    >
-                      <AccountIcon className="w-4 h-4" style={{ color: ink(account.color) }} />
-                    </div>
+                  <div key={account.id} className="flex min-h-14 items-center gap-3 border-b border-border last:border-b-0">
+                    <IconTile><AccountIcon /></IconTile>
                     <div className="flex-1 min-w-0">
-                      <p className="text-meta font-medium truncate">{account.name}</p>
-                      <p className="text-2xs text-muted-foreground capitalize">{account.type.replace('_', ' ')}</p>
+                      <p className="truncate">{account.name}</p>
+                      <p className="text-xs text-muted-foreground">{ACCOUNT_TYPE_LABELS[account.type]}</p>
                     </div>
-                    <p className="money text-sm font-medium shrink-0" style={{ color: contribution >= 0 ? INCOME : EXPENSE }}>
-                      {formatCurrency(contribution, account.currency)}
-                    </p>
+                    <p className="money shrink-0">{formatCurrency(contribution, account.currency)}</p>
                   </div>
                 )
               })}
@@ -160,7 +143,7 @@ export function DashboardDetailDialogs({
                 <DashboardSummaryValueRow
                   label="Liabilities"
                   value={
-                    <span className="money text-sm font-medium" style={{ color: EXPENSE }}>
+                    <span className="money text-sm font-medium">
                       {MINUS}{formatCurrency(stats.totalLiabilities, currency)}
                     </span>
                   }
@@ -168,7 +151,7 @@ export function DashboardDetailDialogs({
               )}
               <DashboardSummaryValueRow
                 label="Net"
-                value={<span className="money text-base font-medium">{formatCurrency(stats.totalBalance, currency)}</span>}
+                value={<span className="money total-rule text-base font-medium">{formatCurrency(stats.totalBalance, currency)}</span>}
               />
               {stats.scheduledNetWorth !== 0 && (
                 <p className="text-right text-xs text-muted-foreground">{afterScheduledLabel(stats.scheduledNetWorth, currency, formatCurrency)}</p>
@@ -181,69 +164,52 @@ export function DashboardDetailDialogs({
       <TransactionListDialog
         open={detailView === 'income'}
         onOpenChange={(open) => !open && setDetailView(null)}
-        title={`Income - ${monthLabel}`}
+        title={`Income in ${monthLabel}`}
         emptyIcon={TrendingUp}
         emptyMessage="No income this month"
         totalLabel="Total income"
         totalValue={stats.income}
-        totalColor={INCOME}
         transactions={monthIncomeTx}
-        prefix="+"
       />
 
       <TransactionListDialog
         open={detailView === 'expenses'}
         onOpenChange={(open) => !open && setDetailView(null)}
-        title={`Expenses - ${monthLabel}`}
+        title={`Expenses in ${monthLabel}`}
         emptyIcon={TrendingDown}
         emptyMessage="No expenses this month"
         totalLabel="Total expenses"
         totalValue={stats.expenses}
-        totalColor={EXPENSE}
         transactions={monthExpenseTx}
-        prefix="-"
       />
 
       <Dialog open={detailView === 'categories'} onOpenChange={(open) => !open && setDetailView(null)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Expenses by category</DialogTitle>
-            <p className="text-xs text-muted-foreground">{monthLabel} spending breakdown</p>
+            <p className="text-xs text-muted-foreground">{monthLabel}</p>
             <UnratedCurrencyNotice currencies={categoryExcludedCurrencies} subject="expenses" />
           </DialogHeader>
           <ScrollArea className="max-h-[60vh]">
-            <div className="space-y-3 pr-2">
+            <div className="pr-2">
               {expenseCategoryDetails.map((categoryBreakdown, index) => {
                 return (
-                  <div key={index} className="rounded-lg border border-border/50 px-3 py-3 bg-muted/20 space-y-2">
+                  <div key={index} className="space-y-2 border-b border-border py-3 first:pt-0 last:border-b-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-lg">{categoryBreakdown.icon}</span>
-                      <span className="flex-1 text-meta font-medium">{categoryBreakdown.name}</span>
-                      <span className="money text-meta font-medium shrink-0" style={{ color: ink(categoryBreakdown.color) }}>
-                        {formatCurrency(categoryBreakdown.amount, currency)}
-                      </span>
+                      <CategoryIcon icon={categoryBreakdown.icon} />
+                      <span className="min-w-0 flex-1 truncate font-medium">{categoryBreakdown.name}</span>
+                      <span className="money shrink-0 font-medium">{formatCurrency(categoryBreakdown.amount, currency)}</span>
                     </div>
-                    <div className="h-1.5 rounded-full bg-border overflow-hidden">
-                      <div
-                        className="h-full rounded-full transition-[width] ease-(--ease-out)"
-                        style={{ width: `${categoryBreakdown.percentage}%`, backgroundColor: ink(categoryBreakdown.color) }}
-                      />
-                    </div>
-                    <p className="text-2xs text-muted-foreground">
-                      {categoryBreakdown.percentage.toFixed(1)}% of total - {categoryBreakdown.transactions.length} transaction{categoryBreakdown.transactions.length !== 1 ? 's' : ''}
+                    <Meter value={categoryBreakdown.percentage} label={`${Math.round(categoryBreakdown.percentage)}% of spending`} />
+                    <p className="text-xs text-muted-foreground">
+                      {Math.round(categoryBreakdown.percentage)}% of spending, {categoryBreakdown.transactions.length} {categoryBreakdown.transactions.length === 1 ? 'entry' : 'entries'}
                     </p>
-                    {categoryBreakdown.transactions.length > 0 && (
-                      <div className="space-y-1 pt-1 border-t border-border/30">
-                        {categoryBreakdown.transactions.map((tx) => (
-                          <div key={tx.id} className="flex items-center justify-between gap-2 py-1">
-                            <p className="text-xs text-muted-foreground truncate flex-1">{tx.description}</p>
-                            <p className="text-xs money font-medium shrink-0" style={{ color: EXPENSE }}>
-                              -{formatCurrency(tx.amount, tx.currency)}
-                            </p>
-                          </div>
-                        ))}
+                    {categoryBreakdown.transactions.map((tx) => (
+                      <div key={tx.id} className="flex items-center justify-between gap-2 text-meta">
+                        <p className="min-w-0 flex-1 truncate text-ink-2">{tx.description}</p>
+                        <EntryAmount type={tx.type} amount={tx.amount} currency={tx.currency} />
                       </div>
-                    )}
+                    ))}
                   </div>
                 )
               })}

@@ -14,7 +14,7 @@ test('GOLD is its own token, not an alias of the accent', () => {
 // Files whose colour means warning, pending or liability due. --primary is accent, links and active state.
 const STATUS_FILES = [
   'components/layout/OfflineBanner.tsx',
-  'components/dashboard/DashboardUpcomingBillsCard.tsx',
+  'components/dashboard/DashboardComingUpCard.tsx',
   'components/dashboard/DashboardBudgetProgressCard.tsx',
   'components/dashboard/DashboardCreditCardMonitor.tsx',
   'lib/utilizationTone.ts',
@@ -42,7 +42,7 @@ test('utilisation tone is a fill; it passes through --gold, so it is never text 
 // for real links/accents that a whole-file ban would wrongly flag.
 const PENDING_MARKER_FILES = [
   'components/transactions/TransactionRow.tsx',
-  'components/dashboard/DashboardRecentTransactionsCard.tsx',
+  'components/transactions/EntryTable.tsx',
 ]
 
 for (const file of PENDING_MARKER_FILES) {

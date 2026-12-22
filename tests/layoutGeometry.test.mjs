@@ -10,11 +10,13 @@ const banner = read('components/layout/PWAInstallBanner.tsx')
 
 const px = (src, re) => Number(src.match(re)?.[1])
 
-test('main reserves exactly the bottom nav height below md', () => {
+test('main reserves the bottom nav and the add button below md, so neither covers the last row (LED-365)', () => {
+  const fab = px(layout, /fixed right-4 bottom-\[calc\((\d+)px\+env/)
   const nav = px(bottomNav, /h-\[calc\((\d+)px\+env/)
   const main = px(layout, /<main[^>]*pb-\[calc\((\d+)px\+env/)
   assert.ok(nav > 0)
-  assert.equal(main, nav)
+  assert.ok(fab > nav)
+  assert.equal(main, fab + 56 + 8)
 })
 
 test('FAB, toast and install banner clear the bottom nav', () => {

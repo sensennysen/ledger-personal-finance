@@ -15,6 +15,12 @@ export function utilizationTone(pct: number, targetPct: number = 30): string {
   return mix('--gold', '--expense', (pct - target) / (100 - target))
 }
 
+/** The meter's tone for a credit limit: brand under the card's target, gold from it, red at the limit (LED-364). */
+export function utilizationMeterTone(pct: number, targetPct: number = 30): 'fine' | 'near' | 'over' {
+  if (pct >= 100) return 'over'
+  return pct >= targetPct ? 'near' : 'fine'
+}
+
 /** Pass as `style` to <Progress>; its indicator reads --progress-tone. */
 export function utilizationToneStyle(pct: number, targetPct?: number): Record<string, string> {
   return { '--progress-tone': utilizationTone(pct, targetPct) }

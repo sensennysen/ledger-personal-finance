@@ -5,23 +5,25 @@ import {
   getLocalDateString,
   groupExpensesByCategory,
 } from '@/lib/utils'
-import { activeRecurringRows, computeNextDueDate } from '@/lib/recurringTransactions'
+import { activeRecurringRows, addRecurringInterval, computeNextDueDate } from '@/lib/recurringTransactions'
+import { buildCycleSpending, paydaysInCycle } from '@/lib/cycleSpending'
 import {
   getCreditCardSpending,
   getCreditUtilizationPct,
   daysUntilDayOfMonth,
+  nextDayOfMonthDate,
 } from '@/lib/creditCards'
 import { summarizeBalances } from '@/lib/accountsOverview'
 import { sumConverted } from '@/lib/convertedTotals'
 import { countedEnd, countsYet } from '@/lib/countsYet'
 import { scheduledNetWorth } from '@/lib/scheduledBalances'
 import { dashboardComparisons } from '@/lib/dashboardComparison'
-import type { ConvertFn, RateTable } from '@/lib/exchangeRates'
+import { amountInCurrency, type ConvertFn, type RateTable } from '@/lib/exchangeRates'
 import { buildUpcomingLoanBills } from '@/lib/loanInstallments'
 import { buildCashFlowForecast, type CashFlowForecast, type CashFlowForecastItem as ForecastItem } from '@/lib/cashFlowForecast'
 import type { Account, Category, LoanPaymentAllocation, LoanPurchase, Transaction } from '@/types'
 
-export type DashboardChartPeriod = 'week' | 'month' | 'quarterly' | 'yearly'
+export type DashboardChartPeriod = 'cycle' | 'quarterly' | 'yearly'
 export type DashboardCashFlowPoint = {
   label: string
   income: number
@@ -65,17 +67,17 @@ type RecurringTransaction = Transaction & {
 
 export type UpcomingBill = {
   key: string
-  source: 'recurring' | 'loan'
+  source: 'recurring' | 'loan' | 'card'
+  type: 'income' | 'expense'
   title: string
-  icon: string | null
-  color: string
   amount: number
   currency: string
-  detail: string | null
+  /** `amount` in the base currency, or null when no rate converts it. */
+  converted: number | null
   nextDue: Date
   daysUntil: number | null
-  /** The loan this bill pays, with the amount and due date the form opens on (Pay now, LED-145). Only loan bills have one. */
-  payment: { accountId: string; amount: number; date: string } | null
+  /** The loan or card this bill pays, with the amount and due date the form opens on (Pay now, LED-145). */
+  payment: { accountId: string; amount: number; date: string; kind: 'loan-repayment' | 'card-payment' } | null
 }
 
 export type CashFlowForecastItem = ForecastItem<RecurringTransaction>
@@ -107,54 +109,9 @@ function addMonthsToKey(monthKey: string, delta: number) {
   return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}`
 }
 
-function formatShortDate(date: Date) {
-  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
-}
-
-function getCashFlowPeriods(
-  chartPeriod: DashboardChartPeriod,
-  selectedMonth: string,
-  monthStart: string,
-  monthEnd: string,
-  startDay: number,
-) {
-  if (chartPeriod === 'month') {
-    const periods: Array<{ label: string; start: string; end: string }> = []
-    const cursor = createDateAtLocalMidnight(monthStart)
-    const end = createDateAtLocalMidnight(monthEnd)
-
-    while (cursor <= end) {
-      const date = getLocalDateString(cursor)
-      periods.push({ label: String(cursor.getDate()), start: date, end: date })
-      cursor.setDate(cursor.getDate() + 1)
-    }
-
-    return periods
-  }
-
-  if (chartPeriod === 'week') {
-    const periods: Array<{ label: string; start: string; end: string }> = []
-    const cursor = createDateAtLocalMidnight(monthStart)
-    const cycleEnd = createDateAtLocalMidnight(monthEnd)
-
-    while (cursor <= cycleEnd) {
-      const rangeStart = new Date(cursor)
-      const rangeEnd = new Date(cursor)
-      rangeEnd.setDate(rangeEnd.getDate() + 6)
-      if (rangeEnd > cycleEnd) rangeEnd.setTime(cycleEnd.getTime())
-
-      periods.push({
-        label: `${formatShortDate(rangeStart)}-${rangeEnd.getDate()}`,
-        start: getLocalDateString(rangeStart),
-        end: getLocalDateString(rangeEnd),
-      })
-      cursor.setDate(cursor.getDate() + 7)
-    }
-
-    return periods
-  }
-
-  const monthCount = chartPeriod === 'quarterly' ? 3 : 12
+/** The cycles up to the one on screen, oldest first. */
+function getCashFlowPeriods(chartPeriod: DashboardChartPeriod, selectedMonth: string, startDay: number) {
+  const monthCount = chartPeriod === 'yearly' ? 12 : 3
   return Array.from({ length: monthCount }, (_, index) => {
     const key = addMonthsToKey(selectedMonth, index - monthCount + 1)
     const range = getCustomMonthRange(key, startDay)
@@ -167,39 +124,42 @@ function getCashFlowPeriods(
   })
 }
 
-function buildUpcomingBills(
+/** How far past today Coming up looks, so rent on the 1st shows on the 22nd (LED-365). */
+const COMING_UP_DAYS = 30
+
+function buildRecurringBills(
   recurringSeries: RecurringTransaction[],
-  cycleStart: Date,
-  cycleEnd: Date,
+  start: Date,
+  end: Date,
   floor: Date,
   isCurrentMonth: boolean,
   today: Date,
+  toBase: (row: { amount: number; currency: string; exchange_rate: number | null }) => number | null,
 ) {
   const bills: UpcomingBill[] = []
 
   for (const tx of recurringSeries) {
     const nextDue = computeNextDueDate(tx.date, tx.recurrence_interval, floor)
 
-    if (nextDue > cycleEnd) continue
-    if (nextDue < cycleStart) continue
+    if (nextDue > end) continue
+    if (nextDue < start) continue
     if (tx.recurrence_end_date && nextDue > createDateAtLocalMidnight(tx.recurrence_end_date)) continue
 
     bills.push({
       key: tx.id,
       source: 'recurring',
+      type: tx.type === 'income' ? 'income' : 'expense',
       title: tx.description,
-      icon: tx.category?.icon ?? null,
-      color: tx.category?.color ?? '#6b7280',
       amount: tx.amount,
       currency: tx.currency,
-      detail: tx.recurrence_interval,
+      converted: toBase({ amount: tx.amount, currency: tx.currency, exchange_rate: tx.exchange_rate ?? null }),
       nextDue,
       daysUntil: isCurrentMonth ? Math.round((nextDue.getTime() - today.getTime()) / 86400000) : null,
       payment: null,
     })
   }
 
-  return bills.sort((a, b) => a.nextDue.getTime() - b.nextDue.getTime())
+  return bills
 }
 
 export function useDashboardData({
@@ -314,7 +274,7 @@ export function useDashboardData({
   }, [accounts, transactions, today, baseCurrency, convert, rateTable, monthTransactionGroups])
 
   const { cashFlowData, excludedCashFlowCurrencies } = useMemo(() => {
-    const periods = getCashFlowPeriods(chartPeriod, selectedMonth, monthStart, monthEnd, startDay)
+    const periods = getCashFlowPeriods(chartPeriod, selectedMonth, startDay)
     const excluded = new Set<string>()
 
     const cashFlowData = periods.map(({ label, start, end }) => {
@@ -331,8 +291,10 @@ export function useDashboardData({
       }
     })
 
-    return { cashFlowData, excludedCashFlowCurrencies: [...excluded].sort() }
-  }, [transactions, chartPeriod, selectedMonth, monthStart, monthEnd, startDay, baseCurrency, rateTable, today])
+    // Cycles from before the first entry say nothing, so the average and the bars start where the records do.
+    const first = cashFlowData.findIndex((row) => row.income > 0 || row.expenses > 0)
+    return { cashFlowData: first > 0 ? cashFlowData.slice(first) : cashFlowData, excludedCashFlowCurrencies: [...excluded].sort() }
+  }, [transactions, chartPeriod, selectedMonth, startDay, baseCurrency, rateTable, today])
 
   const monthIncomeTx = useMemo(
     () => monthTransactionGroups.income,
@@ -351,7 +313,7 @@ export function useDashboardData({
     [transactions, categories, monthStart, monthEnd, baseCurrency, rateTable, today]
   )
 
-  const recentTx = useMemo(() => monthTransactions.slice(0, 5), [monthTransactions])
+  const recentTx = useMemo(() => monthTransactions.slice(0, 8), [monthTransactions])
 
   const expenseCategoryDetails = useMemo<DashboardExpenseCategoryDetail[]>(() => {
     return expensesByCategory.map((breakdown) => {
@@ -372,26 +334,86 @@ export function useDashboardData({
     const today = new Date()
     today.setHours(0, 0, 0, 0)
 
-    const cycleStart = createDateAtLocalMidnight(monthStart)
+    const start = createDateAtLocalMidnight(monthStart)
     const cycleEnd = createDateAtLocalMidnight(monthEnd)
-    const floor = isCurrentMonth ? today : cycleStart
+    const horizon = new Date(today)
+    horizon.setDate(horizon.getDate() + COMING_UP_DAYS)
+    const end = isCurrentMonth && horizon > cycleEnd ? horizon : cycleEnd
+    const floor = isCurrentMonth ? today : start
+    const toBase = (row: { amount: number; currency: string; exchange_rate: number | null }) => amountInCurrency(row, baseCurrency, rateTable)
     const loanAccountIds = new Set(accounts.filter((account) => account.type === 'loan').map((account) => account.id))
-    const recurringExpenses = activeRecurringRows(transactions).filter(
-      (tx) => tx.type === 'expense' && !loanAccountIds.has(tx.to_account_id ?? '')
+    const recurring = activeRecurringRows(transactions).filter(
+      (tx) => tx.type === 'income' || (tx.type === 'expense' && !loanAccountIds.has(tx.to_account_id ?? ''))
     )
-    const recurringBills = buildUpcomingBills(recurringExpenses, cycleStart, cycleEnd, floor, isCurrentMonth, today)
-    const loanBills = buildUpcomingLoanBills(
-      accounts,
-      loanPurchases,
-      loanAllocations,
-      cycleStart,
-      cycleEnd,
-      isCurrentMonth,
-      today,
-    )
+    const bills: UpcomingBill[] = buildRecurringBills(recurring, start, end, floor, isCurrentMonth, today, toBase)
+    for (const loan of buildUpcomingLoanBills(accounts, loanPurchases, loanAllocations, start, end, isCurrentMonth, today)) {
+      bills.push({
+        key: loan.key,
+        source: 'loan',
+        type: 'expense',
+        title: loan.title,
+        amount: loan.amount,
+        currency: loan.currency,
+        converted: toBase({ amount: loan.amount, currency: loan.currency, exchange_rate: null }),
+        nextDue: loan.nextDue,
+        daysUntil: loan.daysUntil,
+        payment: loan.payment && { ...loan.payment, kind: 'loan-repayment' },
+      })
+    }
+    // What a card's next due date asks for: the rest of its statement, or the balance when none is recorded.
+    if (isCurrentMonth) {
+      for (const card of accounts) {
+        const nextDue = card.type === 'credit_card' ? nextDayOfMonthDate(card.due_day, today) : null
+        if (!nextDue || nextDue > end) continue
+        const amount = card.statement_balance == null
+          ? getCreditCardSpending(card)
+          : Math.max(0, card.statement_balance - (card.statement_paid_amount ?? 0))
+        if (amount <= 0) continue
+        bills.push({
+          key: `card:${card.id}`,
+          source: 'card',
+          type: 'expense',
+          title: `${card.name} payment`,
+          amount,
+          currency: card.currency,
+          converted: toBase({ amount, currency: card.currency, exchange_rate: null }),
+          nextDue,
+          daysUntil: Math.round((nextDue.getTime() - today.getTime()) / 86400000),
+          payment: { accountId: card.id, amount, date: getLocalDateString(today), kind: 'card-payment' },
+        })
+      }
+    }
 
-    return [...recurringBills, ...loanBills].sort((left, right) => left.nextDue.getTime() - right.nextDue.getTime())
-  }, [accounts, transactions, loanPurchases, loanAllocations, monthStart, monthEnd, isCurrentMonth])
+    // A payday comes before the bills due the same day.
+    return bills.sort((left, right) =>
+      left.nextDue.getTime() - right.nextDue.getTime() || Number(right.type === 'income') - Number(left.type === 'income'))
+  }, [accounts, transactions, loanPurchases, loanAllocations, monthStart, monthEnd, isCurrentMonth, baseCurrency, rateTable])
+
+  const spending = useMemo(
+    () => buildCycleSpending(transactions, selectedMonth, startDay, today, baseCurrency, rateTable),
+    [transactions, selectedMonth, startDay, today, baseCurrency, rateTable]
+  )
+
+  // Salary and repeating income that arrived, and each date a repeating income is still due this cycle.
+  const paydays = useMemo(() => {
+    const salary = new Set(categories.filter((category) => category.counts_as_salary).map((category) => category.id))
+    const rows = monthTransactions.map((tx) => ({
+      type: tx.type as string,
+      date: tx.date,
+      payday: tx.is_recurring || salary.has(tx.category_id ?? ''),
+    }))
+    const end = createDateAtLocalMidnight(monthEnd)
+    for (const tx of activeRecurringRows(transactions)) {
+      if (tx.type !== 'income') continue
+      const last = tx.recurrence_end_date ? createDateAtLocalMidnight(tx.recurrence_end_date) : end
+      let due = addRecurringInterval(createDateAtLocalMidnight(tx.date), tx.recurrence_interval)
+      while (due <= end && due <= last) {
+        rows.push({ type: 'income', date: getLocalDateString(due), payday: true })
+        due = addRecurringInterval(due, tx.recurrence_interval)
+      }
+    }
+    return paydaysInCycle(rows, selectedMonth, startDay)
+  }, [categories, monthTransactions, transactions, monthEnd, selectedMonth, startDay])
 
   const cashFlowForecast = useMemo<DashboardCashFlowForecast>(() => {
     const today = new Date()
@@ -468,6 +490,8 @@ export function useDashboardData({
   return {
     monthStart,
     monthEnd,
+    spending,
+    paydays,
     isCurrentMonth,
     stats,
     comparisons,

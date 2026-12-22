@@ -26,6 +26,12 @@ export function budgetTone(pct: number, over: boolean): BudgetTone {
   return pct > BUDGET_WARNING_THRESHOLD ? 'gold' : 'income'
 }
 
+/** The meter's tone for a budget: brand while fine, gold near the limit, red over it (LED-364). */
+export function budgetMeterTone(pct: number, over: boolean): 'fine' | 'near' | 'over' {
+  const tone = budgetTone(pct, over)
+  return tone === 'expense' ? 'over' : tone === 'gold' ? 'near' : 'fine'
+}
+
 /** Literal class strings so Tailwind's scanner keeps them. */
 export const BUDGET_TONE_BAR_CLASS: Record<BudgetTone, string> = {
   income: '[&_[data-slot=progress-indicator]]:bg-income',

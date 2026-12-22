@@ -6,10 +6,11 @@ import { categoryGlyph } from '../src/lib/categoryGlyph.ts'
 
 const today = new Date(2026, 11, 22)
 
-test('a date shows its year only when it is not the current one', () => {
+test('a date shows its year only when the date alone could be mistaken', () => {
   assert.equal(formatEntryDate('2026-12-22', { today }), 'Dec 22')
   assert.equal(formatEntryDate('2025-03-05', { today }), 'Mar 5, 2025')
-  assert.equal(formatEntryDate('2027-01-01', { today, format: 'DMY' }), '1 Jan 2027')
+  assert.equal(formatEntryDate('2027-01-01', { today }), 'Jan 1')
+  assert.equal(formatEntryDate('2027-08-01', { today, format: 'DMY' }), '1 Aug 2027')
   assert.equal(formatEntryDate('2026-12-22', { today, format: 'YMD' }), '2026-12-22')
   assert.equal(formatEntryDate('not a date', { today }), 'not a date')
 })

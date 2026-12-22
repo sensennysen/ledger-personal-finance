@@ -4,7 +4,7 @@ import { hiddenToWidgets, normalizeOrder, widgetsToHidden, type DashboardWidgetK
 
 export {
   DASHBOARD_WIDGET_LABELS,
-  DEFAULT_WIDGET_ORDER,
+  HOME_ORDER,
   type DashboardWidgetKey,
   type DashboardWidgets,
 } from '@/lib/dashboardLayout'

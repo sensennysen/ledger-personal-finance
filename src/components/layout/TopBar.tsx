@@ -81,7 +81,7 @@ export function TopBar({
   const SettingsIcon = ICONS[SETTINGS_DESTINATION.icon]
   return (
     <>
-    <header className="hidden md:flex shrink-0 h-14 border-b border-border bg-sidebar">
+    <header className="hidden md:flex shrink-0 h-14 border-b border-border bg-sidebar md:pr-1">
       <div className="page-shell flex items-center gap-6">
       {/* Out of the tab order (LED-148): Home is the next stop and the tab group is the way in. */}
       <NavLink to="/" tabIndex={-1} aria-label="Ledger home" className="-ml-1.5 flex shrink-0 items-center gap-1">

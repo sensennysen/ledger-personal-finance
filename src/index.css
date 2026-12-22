@@ -276,7 +276,8 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply text-foreground;
+    /* 14px is the app's reading size; anything larger is named where it is used. */
+    @apply text-sm text-foreground;
     background-color: var(--background);
 
     font-family: 'Roboto', system-ui, sans-serif;

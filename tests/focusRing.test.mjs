@@ -28,9 +28,9 @@ const SITES = [
     marker: 'SETTINGS_DESTINATION.label}',
   },
   {
-    label: 'Home "Dismiss warning" button',
-    file: 'pages/DashboardPage.tsx',
-    marker: 'aria-label="Dismiss warning"',
+    label: 'Home warning link',
+    file: 'components/dashboard/DashboardAlertBanner.tsx',
+    marker: 'underline underline-offset-2',
   },
 ]
 

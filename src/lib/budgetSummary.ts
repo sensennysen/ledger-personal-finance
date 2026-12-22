@@ -1,7 +1,9 @@
-import { budgetTone, budgetUsage } from './budgetUsage.ts'
+import { budgetUsage } from './budgetUsage.ts'
+import { daysBetween } from './cycleSpending.ts'
+import type { BudgetHistoryEntry } from '../types/index.ts'
 
-// Pure figures for the Budgets page (LED-139): the four summary tiles, the
-// "Needs attention" block and the % used ordering. No app imports, so node --test loads it.
+// Pure figures for the Budgets page (LED-139, LED-369): the cycle's totals, the % used ordering and
+// the past cycles. No app imports, so node --test loads it.
 
 export interface SummaryBudget {
   id: string
@@ -98,40 +100,54 @@ export function sortByUsage<T extends SummaryBudget>(budgets: T[]): T[] {
     .map((row) => row.budget)
 }
 
-export type AttentionItem =
-  | { kind: 'over'; id: string; name: string; currency: string; overBy: number }
-  | { kind: 'near'; id: string; name: string; currency: string; usedPct: number }
-
-/**
- * Budgets worth a look: over budget (largest overspend first), then near the
- * limit (the gold band of budgetTone, most used first).
- */
-export function needsAttention(budgets: SummaryBudget[]): AttentionItem[] {
-  const over: Extract<AttentionItem, { kind: 'over' }>[] = []
-  const near: Extract<AttentionItem, { kind: 'near' }>[] = []
-  for (const budget of budgets) {
-    const limit = effectiveOf(budget)
-    const spent = spentOf(budget)
-    const usage = budgetUsage(spent, limit)
-    const name = budget.category?.name ?? budget.name
-    if (usage.over) {
-      over.push({ kind: 'over', id: budget.id, name, currency: budget.currency, overBy: spent - limit })
-    } else if (budgetTone(usage.barPct, false) === 'gold' && usage.usedPct !== null) {
-      near.push({ kind: 'near', id: budget.id, name, currency: budget.currency, usedPct: usage.usedPct })
-    }
-  }
-  over.sort((a, b) => b.overBy - a.overBy)
-  near.sort((a, b) => b.usedPct - a.usedPct)
-  return [...over, ...near]
+export interface PastCycles {
+  /** First day of each closed cycle shown, oldest first. */
+  starts: string[]
+  /** One row per budget; a cell is null for a cycle the budget has no record of. */
+  rows: { id: string; name: string; currency: string; cells: ({ spent: number; left: number } | null)[] }[]
+  /** Each cycle across every budget, for phones. */
+  totals: { start: string; spent: Record<string, number>; over: { name: string; by: number; currency: string }[] }[]
 }
 
-const dayNumber = (date: string) => {
-  const [year, month, day] = date.slice(0, 10).split('-').map(Number)
-  return Date.UTC(year, month - 1, day) / 86_400_000
+/** The last `limit` closed cycles of every budget side by side. What was left counts the balance carried in. */
+export function pastCycles(
+  budgets: (Pick<SummaryBudget, 'id' | 'name' | 'currency'> & { history?: BudgetHistoryEntry[] })[],
+  limit = 3,
+): PastCycles {
+  const starts = [...new Set(budgets.flatMap((budget) => (budget.history ?? []).map((entry) => entry.period_start)))].sort().slice(-limit)
+  const rows = budgets.map(({ id, name, currency, history = [] }) => ({
+    id,
+    name,
+    currency,
+    cells: starts.map((start) => {
+      const entry = history.find((candidate) => candidate.period_start === start)
+      return entry ? { spent: entry.spent_amount, left: entry.budget_amount + entry.rollover_in - entry.spent_amount } : null
+    }),
+  }))
+  const totals = starts.map((start, index) => {
+    const spent: Record<string, number> = {}
+    const over: PastCycles['totals'][number]['over'] = []
+    for (const row of rows) {
+      const cell = row.cells[index]
+      if (!cell) continue
+      spent[row.currency] = (spent[row.currency] ?? 0) + cell.spent
+      if (cell.left < 0) over.push({ name: row.name, by: -cell.left, currency: row.currency })
+    }
+    return { start, spent, over }
+  })
+  return { starts, rows, totals }
 }
 
 /** Days from `today` to the cycle's last day, or null when `today` is outside the cycle. */
 export function cycleDaysLeft(start: string, end: string, today: string): number | null {
   if (today < start || today > end) return null
-  return dayNumber(end) - dayNumber(today)
+  return daysBetween(today, end)
+}
+
+/** Where today falls between the two dates, 0 to 100, for the mark on a budget's bar; null outside them. */
+export function cycleMark(start: string, end: string, today: string): number | null {
+  const left = cycleDaysLeft(start, end, today)
+  if (left === null) return null
+  const length = daysBetween(start, end) + 1
+  return ((length - left) / length) * 100
 }

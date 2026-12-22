@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { BUDGET_TONE_BAR_CLASS, BUDGET_WARNING_THRESHOLD, budgetTone, budgetUsage } from '../src/lib/budgetUsage.ts'
+import { BUDGET_WARNING_THRESHOLD, budgetTone, budgetUsage } from '../src/lib/budgetUsage.ts'
 
 test('over budget caps the bar and keeps the true percentage', () => {
   assert.deepEqual(budgetUsage(742.3, 600), { usedPct: 124, barPct: 100, over: true })
@@ -36,6 +36,3 @@ test('budgetTone: fine up to the threshold, gold above it, expense when over', (
   assert.equal(budgetTone(100, true), 'expense')
 })
 
-test('every tone has a bar class', () => {
-  for (const tone of ['income', 'gold', 'expense']) assert.match(BUDGET_TONE_BAR_CLASS[tone], /progress-indicator/)
-})

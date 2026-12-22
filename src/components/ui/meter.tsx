@@ -35,7 +35,7 @@ export function Meter({
         style={{ width: width > 0 ? `max(${width}%, 4px)` : 0 }}
       />
       {mark != null && mark > 0 && mark < 100 && (
-        <span aria-hidden className="absolute -top-0.75 h-3 w-0.5 bg-foreground" style={{ left: `${mark}%` }} />
+        <span aria-hidden className="absolute -inset-y-0.75 w-0.5 bg-foreground" style={{ left: `${mark}%` }} />
       )}
     </div>
   )

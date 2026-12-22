@@ -31,10 +31,3 @@ export function budgetMeterTone(pct: number, over: boolean): 'fine' | 'near' | '
   const tone = budgetTone(pct, over)
   return tone === 'expense' ? 'over' : tone === 'gold' ? 'near' : 'fine'
 }
-
-/** Literal class strings so Tailwind's scanner keeps them. */
-export const BUDGET_TONE_BAR_CLASS: Record<BudgetTone, string> = {
-  income: '[&_[data-slot=progress-indicator]]:bg-income',
-  gold: '[&_[data-slot=progress-indicator]]:bg-gold',
-  expense: '[&_[data-slot=progress-indicator]]:bg-expense',
-}

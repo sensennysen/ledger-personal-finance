@@ -1,6 +1,5 @@
 import { budgetMeterTone, budgetUsage } from '@/lib/budgetUsage'
-import { cycleDaysLeft, sortByUsage } from '@/lib/budgetSummary'
-import { daysBetween } from '@/lib/cycleSpending'
+import { cycleDaysLeft, cycleMark, sortByUsage } from '@/lib/budgetSummary'
 import { cn, formatCurrency, getLocalDateString } from '@/lib/utils'
 import type { Budget } from '@/types'
 import { CardLink, DashboardCardHeader } from '@/components/dashboard/DashboardCardHeader'
@@ -21,8 +20,7 @@ const PHONE_LIMIT = 3
 export function DashboardBudgetProgressCard({ budgets, monthLabel, cycleStart, cycleEnd, className = '' }: DashboardBudgetProgressCardProps) {
   const today = getLocalDateString()
   const daysLeft = cycleDaysLeft(cycleStart, cycleEnd, today)
-  const length = daysBetween(cycleStart, cycleEnd) + 1
-  const mark = daysLeft === null ? null : ((length - daysLeft) / length) * 100
+  const mark = cycleMark(cycleStart, cycleEnd, today)
   return (
     <section className={`h-full rounded-xl border border-border bg-card p-4 md:p-6 ${className}`}>
       <DashboardCardHeader

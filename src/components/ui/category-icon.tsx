@@ -9,6 +9,7 @@ import {
   HeartPulse,
   House,
   Laptop,
+  LifeBuoy,
   Plane,
   Plug,
   ShoppingBag,
@@ -39,6 +40,7 @@ const GLYPHS: Record<CategoryGlyph, LucideIcon> = {
   building: Building2,
   gift: Gift,
   target: Target,
+  lifebuoy: LifeBuoy,
 }
 
 // A category's icon in one fixed 20px box, so every list lines up (LED-336). The seeded emoji are drawn as

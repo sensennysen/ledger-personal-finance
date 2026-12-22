@@ -356,6 +356,11 @@
 }
 
 /* One page width and gutter for every screen (LED-364): 1280px of content, 16px gutters on phones, 24px above. */
+/* A row that scrolls sideways on phones, without a bar under it. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+}
+
 @utility page-shell {
   width: 100%;
   max-width: 83rem;

@@ -19,6 +19,8 @@ export const CATEGORY_GLYPHS = {
   '🏢': 'building',
   '🎁': 'gift',
   '🎯': 'target',
+  // The demo's emergency fund.
+  '🛟': 'lifebuoy',
 } as const
 
 export type CategoryGlyph = (typeof CATEGORY_GLYPHS)[keyof typeof CATEGORY_GLYPHS]

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { summarizeBudgets, sortByUsage, needsAttention, cycleDaysLeft } from '../src/lib/budgetSummary.ts'
+import { summarizeBudgets, sortByUsage, pastCycles, cycleDaysLeft, cycleMark } from '../src/lib/budgetSummary.ts'
 import { spendByCategory, lastCycleCandidates } from '../src/lib/budgetSuggestions.ts'
 
 const budget = (id, spent, amount, extra = {}) => ({
@@ -77,25 +77,28 @@ test('sortByUsage orders by percent used, a zero limit with spending first, ties
   assert.deepEqual(rows.map((row) => row.id), ['a', 'b', 'c', 'd', 'e'])
 })
 
-test('needsAttention lists over-budget by overspend, then near the limit by use', () => {
-  const items = needsAttention([
-    ...list,
-    budget('subs', 85, 100),
-    budget('fun', 95, 100),
-    budget('rent', 80, 100),
-    budget('mid', 30, 100),
-  ])
-  assert.deepEqual(
-    items.map((item) => [item.kind, item.name]),
-    [['over', 'Dining'], ['over', 'Transport'], ['near', 'Fun'], ['near', 'Subs'], ['near', 'Groceries']],
-  )
-  assert.equal(Math.round(items[0].overBy * 100) / 100, 142.3)
-  assert.equal(items[4].usedPct, 84)
+const closed = (start, budgeted, spent, carried = 0) => ({
+  period_start: start, period_end: start, budget_amount: budgeted, rollover_in: carried, spent_amount: spent, currency: 'USD',
 })
 
-test('exactly 100% used is near the limit, not over', () => {
-  const items = needsAttention([budget('full', 100, 100)])
-  assert.deepEqual(items.map((item) => item.kind), ['near'])
+test('pastCycles puts the last closed cycles side by side, with what was left after the balance carried in', () => {
+  const { starts, rows, totals } = pastCycles([
+    { id: 'a', name: 'Groceries', currency: 'USD', history: [closed('2026-08-01', 500, 1), closed('2026-09-01', 500, 486.2), closed('2026-10-01', 500, 593.75), closed('2026-11-01', 500, 400)] },
+    { id: 'b', name: 'Fun', currency: 'USD', history: [closed('2026-10-01', 100, 90, 20), closed('2026-11-01', 100, 90, 30)] },
+    { id: 'c', name: 'Trip', currency: 'EUR', history: [closed('2026-11-01', 10, 15)] },
+  ])
+  assert.deepEqual(starts, ['2026-09-01', '2026-10-01', '2026-11-01'])
+  assert.deepEqual(rows[0].cells.map((cell) => Math.round(cell.left * 100) / 100), [13.8, -93.75, 100])
+  assert.deepEqual(rows[1].cells, [null, { spent: 90, left: 30 }, { spent: 90, left: 40 }], 'no record is not zero spent')
+  assert.deepEqual(totals[1].over, [{ name: 'Groceries', by: 93.75, currency: 'USD' }])
+  assert.deepEqual(totals[2].spent, { USD: 490, EUR: 15 }, 'currencies are not added together')
+  assert.deepEqual(pastCycles([{ id: 'd', name: 'New', currency: 'USD' }]).starts, [])
+})
+
+test('cycleMark is how much of the cycle is gone, today included, and nothing outside it', () => {
+  assert.equal(cycleMark('2026-12-01', '2026-12-10', '2026-12-05'), 50)
+  assert.equal(cycleMark('2026-12-01', '2026-12-10', '2026-12-10'), 100)
+  assert.equal(cycleMark('2026-12-01', '2026-12-10', '2026-12-11'), null)
 })
 
 test('cycleDaysLeft counts to the last day and is null outside the cycle', () => {

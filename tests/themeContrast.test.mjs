@@ -118,28 +118,11 @@ for (const [theme, map] of Object.entries(themes)) {
   }
 }
 
-test('cards on the page hover to the solid surface, not a see-through accent', () => {
-  const sites = [
-    ['../src/pages/BudgetsPage.tsx', 'as={Card}'],
-  ]
-  for (const [file, anchor] of sites) {
-    const src = readFileSync(new URL(file, import.meta.url), 'utf8')
-    const at = src.indexOf(anchor)
-    assert.ok(at >= 0, `${file}: ${anchor} not found`)
-    const near = src.slice(at, at + 400)
-    assert.match(near, /hover:bg-surface-hover/, file)
-    assert.doesNotMatch(near.split('\n').slice(0, 3).join('\n'), /hover:bg-accent\/\d+/, file)
-  }
-})
-
 // Completed goal (LED-249): opacity-75 on the whole card took its muted text to 3.73:1 in light. A completed
 // goal is not a disabled control, so it keeps full-strength text; the check icon and income bar mark it.
 test('a completed goal card is not dimmed with opacity', () => {
-  const src = readFileSync(new URL('../src/pages/BudgetsPage.tsx', import.meta.url), 'utf8')
-  const start = src.indexOf('function SavingsGoalCard(')
-  assert.ok(start >= 0, 'SavingsGoalCard not found')
-  const body = src.slice(start, src.indexOf('\nfunction ', start + 1))
-  assert.doesNotMatch(body, /(?<![\w-])opacity-\d+/)
+  const src = readFileSync(new URL('../src/components/budgets/GoalList.tsx', import.meta.url), 'utf8')
+  assert.doesNotMatch(src, /(?<![\w-])opacity-\d+/)
 })
 
 // Button hovers (LED-248): default hover:bg-primary/85 let the surface through and drew the white label at

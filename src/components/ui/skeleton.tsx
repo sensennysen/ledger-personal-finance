@@ -26,4 +26,21 @@ function SkeletonText({ className, ...props }: React.ComponentProps<"span">) {
   )
 }
 
-export { Skeleton, SkeletonText }
+// A whole card of rows still loading: the card itself is drawn, only its text is grey.
+function SkeletonCard({ rows = 4, className }: { rows?: number; className?: string }) {
+  return (
+    <div className={cn("rounded-xl border border-border bg-card p-4 md:p-6", className)} aria-hidden>
+      <div className="text-title"><SkeletonText className="w-28" /></div>
+      <div className="mt-3 divide-y divide-border">
+        {Array.from({ length: rows }, (_, row) => (
+          <div key={row} className="flex h-11 items-center justify-between gap-4 text-sm">
+            <span><SkeletonText className={row % 2 ? "w-32" : "w-44"} /></span>
+            <span><SkeletonText className="w-20" /></span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export { Skeleton, SkeletonCard, SkeletonText }

@@ -1,146 +1,180 @@
-import { Pencil, RefreshCw } from 'lucide-react'
+import { MoreHorizontal, Pencil, ReceiptText, Trash2 } from 'lucide-react'
 import { UnratedCurrencyNotice } from '@/components/UnratedCurrencyNotice'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Progress } from '@/components/ui/progress'
-import { DeleteBudgetButton } from '@/components/budgets/DeleteBudgetButton'
+import { CategoryIcon, IconTile } from '@/components/ui/category-icon'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { Meter } from '@/components/ui/meter'
+import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { canRollover } from '@/lib/budgetRollover'
+import type { BudgetSummary } from '@/lib/budgetSummary'
+import { budgetMeterTone, budgetUsage } from '@/lib/budgetUsage'
 import { spendWindowLabel } from '@/lib/overspending'
-import { BUDGET_TONE_BAR_CLASS, budgetTone, budgetUsage } from '@/lib/budgetUsage'
 import { cn, formatCurrency } from '@/lib/utils'
-import type { MutationResult } from '@/lib/dataErrors'
 import type { Budget } from '@/types'
-import { CategoryIcon } from '@/components/ui/category-icon'
 
-// The md-and-up surface of the budget list (design 4b): one row per budget in the order
-// it is given (the page sorts by % used). Below md the page draws the same budgets as cards.
+const plural = (count: number, one: string) => `${count} ${count === 1 ? one : `${one}s`}`
+
+/** What the limit or the spending needs explained: another period, one subcategory, a balance carried in. */
+function budgetNotes(budget: Budget, periodLabel: string): string {
+  const rollover = budget.rollover_enabled && canRollover(budget.period) ? budget.rollover_amount ?? 0 : 0
+  return [
+    budget.period !== 'monthly' && [periodLabel, spendWindowLabel(budget.period)].filter(Boolean).join(', '),
+    budget.subcategory?.name !== budget.name && budget.subcategory?.name,
+    rollover > 0 && `includes ${formatCurrency(rollover, budget.currency)} rollover`,
+    rollover < 0 && `${formatCurrency(-rollover, budget.currency)} less after last cycle`,
+    (budget.scheduled ?? 0) > 0 && `${formatCurrency(budget.scheduled ?? 0, budget.currency)} scheduled`,
+  ].filter(Boolean).join(', ')
+}
+
+function rowOf(budget: Budget) {
+  const spent = budget.spent ?? 0
+  const limit = budget.effective_amount ?? budget.amount
+  const { usedPct, barPct, over } = budgetUsage(spent, limit)
+  const tone = budgetMeterTone(barPct, over)
+  return {
+    spent, limit, usedPct, barPct, over, tone,
+    left: `${formatCurrency(Math.abs(limit - spent), budget.currency)}`,
+    ink: tone === 'over' ? 'font-medium text-expense' : tone === 'near' ? 'font-medium text-warning' : '',
+  }
+}
+
+const OPEN = 'text-left after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-3 focus-visible:after:ring-ring focus-visible:after:ring-inset'
+
+/** This cycle's budgets, most used first: a table from md, a list on phones (LED-139, LED-369). */
 export function BudgetTable({
   budgets,
-  defaultCurrency,
+  summary,
+  currency,
   periodLabel,
+  markFor,
   onSelect,
   onEdit,
   onDelete,
 }: {
   budgets: Budget[]
-  defaultCurrency: string
+  summary: BudgetSummary
+  /** The currency of the totals. */
+  currency: string
   periodLabel: (period: Budget['period']) => string
+  /** Where today falls in a budget's own period, or null outside it. */
+  markFor: (budget: Budget) => number | null
   onSelect: (budget: Budget) => void
   onEdit: (budget: Budget) => void
-  onDelete: (budget: Budget) => Promise<MutationResult>
+  onDelete: (budget: Budget) => void
 }) {
+  const omitted = [
+    summary.otherCurrency > 0 && `${plural(summary.otherCurrency, 'budget')} in another currency`,
+    summary.otherPeriod > 0 && `${plural(summary.otherPeriod, 'budget')} on another period`,
+    summary.otherType > 0 && `${plural(summary.otherType, 'income budget')}`,
+  ].filter(Boolean).join(', ')
+  const marked = budgets.some((budget) => markFor(budget) !== null)
+
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-card">
-      <table className="w-full text-sm">
-        <caption className="sr-only">Category budgets, sorted by percent used</caption>
-        <thead>
-          <tr className="border-b border-border text-left text-xs font-medium text-muted-foreground">
-            <th scope="col" className="px-4 py-2.5">Category</th>
-            <th scope="col" className="px-4 py-2.5 text-right">Spent</th>
-            <th scope="col" className="px-4 py-2.5 text-right">Budget</th>
-            <th scope="col" className="w-56 px-4 py-2.5">Used</th>
-            <th scope="col" className="w-20 px-2 py-2.5"><span className="sr-only">Actions</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          {budgets.map((budget) => {
-            const spent = budget.spent ?? 0
-            const effective = budget.effective_amount ?? budget.amount
-            const { usedPct, barPct, over } = budgetUsage(spent, effective)
-            const tone = budgetTone(barPct, over)
-            const rollover = budget.rollover_amount ?? 0
-            const rolloverActive = budget.rollover_enabled && canRollover(budget.period)
-            const hasRollover = rolloverActive && rollover !== 0
-            const spendWindow = spendWindowLabel(budget.period)
-            return (
-              <tr
-                key={budget.id}
-                onClick={() => onSelect(budget)}
-                className="cursor-pointer border-b border-border last:border-b-0 hover:bg-accent/20"
-              >
-                <td className="min-w-0 px-4 py-3 align-top">
-                  <div className="flex items-start gap-2">
-                    {budget.category && <CategoryIcon icon={budget.category.icon} className="mt-0.5" />}
-                    <div className="min-w-0">
-                      <button
-                        type="button"
-                        onClick={(event) => {
-                          event.stopPropagation()
-                          onSelect(budget)
-                        }}
-                        className="rounded-sm text-left font-medium hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
-                      >
-                        {budget.name}
-                      </button>
-                      <div className="mt-0.5 flex flex-wrap gap-1">
-                        {budget.period !== 'monthly' && <span className="text-xs text-muted-foreground">{periodLabel(budget.period)}</span>}
-                        {budget.subcategory && <Badge variant="secondary" className="text-xs">{budget.subcategory.name}</Badge>}
-                        {rolloverActive && (
-                          <Badge variant="outline" className="gap-0.5 border-transfer/40 text-xs text-transfer">
-                            <RefreshCw className="size-3.5" />Rollover
-                          </Badge>
-                        )}
-                        {over && <Badge variant="destructive" className="text-xs">Over budget</Badge>}
-                        {tone === 'gold' && (
-                          <Badge variant="outline" className="border-warning/40 text-xs text-warning">Warning</Badge>
-                        )}
-                      </div>
-                      {hasRollover && (
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          Base {formatCurrency(budget.amount, budget.currency)}{' '}
-                          {rollover >= 0 ? '+ surplus ' : '− debt '}
-                          {formatCurrency(Math.abs(rollover), budget.currency)}
-                        </p>
-                      )}
-                      {budget.currency !== defaultCurrency && (
-                        <p className="mt-1 text-xs text-primary">
-                          In {budget.currency}: other currencies are converted with their exchange rate.
-                        </p>
-                      )}
-                      <UnratedCurrencyNotice currencies={budget.unrated_currencies ?? []} />
-                    </div>
-                  </div>
-                </td>
-                <td className={cn('px-4 py-3 text-right align-top tabular-nums', over && 'font-medium text-destructive')}>
-                  {formatCurrency(spent, budget.currency)}
-                  {spendWindow && <span className="block text-xs font-normal text-muted-foreground">{spendWindow}</span>}
-                  {(budget.scheduled ?? 0) > 0 && (
-                    <span className="block text-xs font-normal text-muted-foreground">+ {formatCurrency(budget.scheduled ?? 0, budget.currency)} scheduled</span>
-                  )}
-                </td>
-                <td className="px-4 py-3 text-right align-top tabular-nums">
-                  {formatCurrency(effective, budget.currency)}
-                </td>
-                <td className="px-4 py-3 align-top">
-                  <div className="flex items-center gap-3">
-                    <Progress value={barPct} className={cn('flex-1', BUDGET_TONE_BAR_CLASS[tone])} aria-label={`${budget.name} used`} />
-                    <span className={cn('w-12 shrink-0 text-right font-medium tabular-nums', over ? 'text-destructive' : 'text-muted-foreground')}>
-                      {usedPct === null ? 'Over' : `${usedPct}%`}
+    <section aria-labelledby="budgets-heading" className="overflow-hidden rounded-xl border border-border bg-card">
+      <div className="flex items-baseline justify-between gap-3 px-6 pt-6 pb-3 max-md:sr-only">
+        <h2 id="budgets-heading" className="text-title font-medium">This cycle</h2>
+        {marked && <span className="text-meta text-muted-foreground">The mark on each bar is today</span>}
+      </div>
+
+      <ul aria-labelledby="budgets-heading" className="px-4 md:hidden">
+        {budgets.map((budget) => {
+          const row = rowOf(budget)
+          const notes = budgetNotes(budget, periodLabel(budget.period))
+          return (
+            <li key={budget.id} className="relative flex items-center gap-3 border-t border-border py-3 first:border-t-0">
+              <IconTile className="size-9"><CategoryIcon icon={budget.category?.icon} /></IconTile>
+              <div className="min-w-0 flex-1">
+                <div className="mb-2 flex items-baseline justify-between gap-3">
+                  <button type="button" onClick={() => onSelect(budget)} className={cn('truncate', OPEN)}>{budget.name}</button>
+                  <span className={cn('shrink-0', row.ink)}><span className="money">{row.left}</span> {row.over ? 'over' : 'left'}</span>
+                </div>
+                <Meter value={row.barPct} tone={row.tone} mark={markFor(budget)} label={`${row.usedPct ?? 100}% used`} />
+                <p className="mt-2 text-meta text-ink-2">
+                  <span className="money">{formatCurrency(row.spent, budget.currency)}</span> of <span className="money">{formatCurrency(row.limit, budget.currency)}</span>
+                </p>
+                {notes && <p className="text-xs text-muted-foreground">{notes[0].toUpperCase() + notes.slice(1)}</p>}
+                <UnratedCurrencyNotice currencies={budget.unrated_currencies ?? []} />
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+
+      <div className="max-md:hidden">
+        <Table aria-label="Budgets this cycle, most used first" className="table-fixed [&_tbody_td]:h-13">
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="w-[28%]">Budget</TableHead>
+              <TableHead>Used</TableHead>
+              <TableHead className="w-[14%] text-right">Spent</TableHead>
+              <TableHead className="w-[14%] text-right">Limit</TableHead>
+              <TableHead className="w-[13%] text-right">Left</TableHead>
+              <TableHead className="w-18"><span className="sr-only">Actions</span></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {budgets.map((budget) => {
+              const row = rowOf(budget)
+              const notes = budgetNotes(budget, periodLabel(budget.period))
+              return (
+                <TableRow key={budget.id} className="relative">
+                  <TableCell>
+                    <span className="flex min-w-0 items-center gap-3">
+                      <IconTile><CategoryIcon icon={budget.category?.icon} /></IconTile>
+                      <span className="min-w-0">
+                        <span className="flex flex-wrap items-baseline gap-x-3">
+                          <button type="button" onClick={() => onSelect(budget)} className={cn('max-w-full truncate font-medium', OPEN)}>{budget.name}</button>
+                          {notes && <span className="text-meta text-muted-foreground">{notes}</span>}
+                        </span>
+                        <UnratedCurrencyNotice currencies={budget.unrated_currencies ?? []} />
+                      </span>
                     </span>
-                  </div>
-                </td>
-                <td className="px-2 py-2.5 align-top">
-                  <div className="flex justify-end gap-1">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-7 w-7"
-                      aria-label={`Edit ${budget.name}`}
-                      onClick={(event) => {
-                        event.stopPropagation()
-                        onEdit(budget)
-                      }}
-                    >
-                      <Pencil className="size-3.5" />
-                    </Button>
-                    <DeleteBudgetButton name={budget.name} onDelete={() => onDelete(budget)} />
-                  </div>
-                </td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
-    </div>
+                  </TableCell>
+                  <TableCell>
+                    <span className="flex items-center gap-3 pr-4">
+                      <Meter className="flex-1" value={row.barPct} tone={row.tone} mark={markFor(budget)} label={`${budget.name}: ${row.usedPct ?? 100}% used`} />
+                      <span aria-hidden className={cn('money w-11 shrink-0 text-right text-meta text-ink-2', row.ink)}>{row.usedPct === null ? 'Over' : `${row.usedPct}%`}</span>
+                    </span>
+                  </TableCell>
+                  <TableCell className="money text-right">{formatCurrency(row.spent, budget.currency)}</TableCell>
+                  <TableCell className="money text-right text-ink-2">{formatCurrency(row.limit, budget.currency)}</TableCell>
+                  <TableCell className={cn('text-right font-medium whitespace-nowrap', row.ink)}>
+                    <span className="money">{row.left}</span>{row.over && ' over'}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" className="relative z-10" aria-label={`More for ${budget.name}`} />}>
+                        <MoreHorizontal />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-48">
+                        <DropdownMenuItem onClick={() => onEdit(budget)}><Pencil />Edit budget</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => onSelect(budget)}><ReceiptText />Transactions</DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem variant="destructive" onClick={() => onDelete(budget)}><Trash2 />Delete</DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              )
+            })}
+          </TableBody>
+          {summary.counted > 1 && (
+            <TableFooter>
+              <TableRow>
+                <TableCell colSpan={2}>Total{omitted && <span className="ml-3 text-meta font-normal text-muted-foreground">without {omitted}</span>}</TableCell>
+                <TableCell className="money text-right">{formatCurrency(summary.spent, currency)}</TableCell>
+                <TableCell className="money text-right">{formatCurrency(summary.budgeted, currency)}</TableCell>
+                <TableCell className="text-right whitespace-nowrap">
+                  <span className={cn('money total-rule inline-block', summary.remaining < 0 && 'text-expense')}>{formatCurrency(Math.abs(summary.remaining), currency)}</span>
+                  {summary.remaining < 0 && <span className="text-expense"> over</span>}
+                </TableCell>
+                <TableCell />
+              </TableRow>
+            </TableFooter>
+          )}
+        </Table>
+      </div>
+      {omitted && <p className="border-t border-border px-4 py-3 text-meta text-muted-foreground md:hidden">The total leaves out {omitted}</p>}
+    </section>
   )
 }

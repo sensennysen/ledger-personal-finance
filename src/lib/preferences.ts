@@ -28,7 +28,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   quickLogIntroSeen: false,
   txView: 'grouped',
   txDensity: 'comfortable',
-  accView: 'grouped',
+  accView: 'flat',
 }
 
 /**

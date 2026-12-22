@@ -19,7 +19,7 @@ import {
 import { useTheme } from '@/contexts/ThemeContext'
 import { LedgerMark } from '@/components/brand/LedgerMark'
 import { Button } from '@/components/ui/button'
-import { MOBILE_TITLE_ID } from '@/lib/pageChrome'
+import { MOBILE_TITLE_ID, MOBILE_TOOLS_ID } from '@/lib/pageChrome'
 import { shortcutLabel } from '@/lib/shortcutLabel'
 import { cn } from '@/lib/utils'
 import {
@@ -195,7 +195,7 @@ export function TopBar({
           ) : null}
         </div>
         <div className="flex items-center">
-          <div id="mobile-dashboard-tools" />
+          <div id={MOBILE_TOOLS_ID} className="flex items-center empty:hidden" />
           <Button
             variant="ghost"
             size="icon"

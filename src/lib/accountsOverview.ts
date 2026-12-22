@@ -1,5 +1,5 @@
 import type { Account, LoanPaymentAllocation, LoanPurchase } from '@/types'
-import { daysUntilDayOfMonth, getBalanceSummary, getCreditCardSpending, getCreditUtilizationPct, type BalanceSummary } from './creditCards.ts'
+import { nextDayOfMonthDate, getBalanceSummary, getCreditCardSpending, getCreditUtilizationPct, type BalanceSummary } from './creditCards.ts'
 import { getLoanAmountOwed } from './loans.ts'
 import { getLoanDeadlines, getPurchaseInstallments, roundMoney } from './loanInstallments.ts'
 import type { ConvertFn } from './exchangeRates.ts'
@@ -30,6 +30,14 @@ export interface AssetRow {
   excluded: boolean
 }
 
+export interface NextPayment {
+  amount: number
+  /** "YYYY-MM-DD". */
+  date: string
+  /** Days from today; negative when overdue. */
+  days: number
+}
+
 export interface LiabilityRow {
   account: Account
   owed: number
@@ -38,14 +46,8 @@ export interface LiabilityRow {
   excluded: boolean
   utilizationPct: number | null
   loanProgress: LoanProgress | null
-}
-
-export interface ComingUpItem {
-  account: Account
-  label: string
-  amount: number
-  /** Days from today; negative when overdue. */
-  days: number
+  /** What the account asks for next, or null when nothing is owed or it has no due date. */
+  nextPayment: NextPayment | null
 }
 
 export interface AccountsOverview {
@@ -55,7 +57,6 @@ export interface AccountsOverview {
   excludedCurrencies: string[]
   /** Currencies counted in the totals at a converted rate. */
   convertedCurrencies: string[]
-  comingUp: ComingUpItem[]
 }
 
 export interface BalancesSummary extends BalanceSummary {
@@ -167,12 +168,11 @@ export function buildAccountsOverview(
     sharePct: counted(account) && positiveAssets > 0 ? (Math.max(0, baseBalance(account)) / positiveAssets) * 100 : counted(account) ? 0 : null,
   }))
 
-  const comingUp: ComingUpItem[] = []
   const liabilities = liabilityAccounts.map((account) => {
     if (account.type === 'credit_card') {
-      const due = daysUntilDayOfMonth(account.due_day, today)
+      const due = nextDayOfMonthDate(account.due_day, today)
       const amount = cardAmountDue(account)
-      if (due !== null && amount > 0) comingUp.push({ account, label: `${account.name} payment`, amount, days: due })
+      const dueDate = due && [due.getFullYear(), String(due.getMonth() + 1).padStart(2, '0'), String(due.getDate()).padStart(2, '0')].join('-')
       return {
         account,
         owed: getCreditCardSpending(account),
@@ -180,11 +180,11 @@ export function buildAccountsOverview(
         excluded: !counted(account),
         utilizationPct: account.credit_limit ? getCreditUtilizationPct(account) : null,
         loanProgress: null,
+        nextPayment: dueDate && amount > 0 ? { amount, date: dueDate, days: daysUntilDate(dueDate, today) } : null,
       }
     }
     const purchases = loans.purchases.filter((purchase) => purchase.account_id === account.id)
     const next = getLoanDeadlines(purchases, loans.allocations)[0]
-    if (next) comingUp.push({ account, label: `${account.name} installment`, amount: next.total, days: daysUntilDate(next.dueDate, today) })
     return {
       account,
       owed: getLoanAmountOwed(account),
@@ -192,6 +192,7 @@ export function buildAccountsOverview(
       excluded: !counted(account),
       utilizationPct: null,
       loanProgress: loanProgress(purchases, loans.allocations),
+      nextPayment: next ? { amount: next.total, date: next.dueDate, days: daysUntilDate(next.dueDate, today) } : null,
     }
   })
 
@@ -203,7 +204,6 @@ export function buildAccountsOverview(
     totals: { assets: totalAssets, liabilities: totalLiabilities, netWorth },
     excludedCurrencies,
     convertedCurrencies,
-    comingUp: comingUp.sort((left, right) => left.days - right.days),
   }
 }
 

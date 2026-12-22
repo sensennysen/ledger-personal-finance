@@ -1,7 +1,7 @@
 import { useSyncExternalStore, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { MOBILE_TITLE_ID, PAGE_ACTIONS_ID, PAGE_TITLE_ID } from '@/lib/pageChrome'
+import { MOBILE_TITLE_ID, MOBILE_TOOLS_ID, PAGE_ACTIONS_ID, PAGE_NOTE_ID, PAGE_TITLE_ID } from '@/lib/pageChrome'
 
 function useShellSlot(id: string) {
   return useSyncExternalStore(
@@ -33,4 +33,18 @@ export function PageTitle({ children }: { children: ReactNode }) {
   const wide = useMediaQuery('(min-width: 768px)')
   const target = useShellSlot(wide ? PAGE_TITLE_ID : MOBILE_TITLE_ID)
   return target ? createPortal(children, target) : null
+}
+
+/** Icon buttons for the phone bar, beside Search. Nothing from md, where PageActions has the room. */
+export function PhoneActions({ children }: { children: ReactNode }) {
+  const wide = useMediaQuery('(min-width: 768px)')
+  const target = useShellSlot(MOBILE_TOOLS_ID)
+  return !wide && target ? createPortal(children, target) : null
+}
+
+/** One quiet line under the page's heading; phones do without it. */
+export function PageNote({ children }: { children: ReactNode }) {
+  const wide = useMediaQuery('(min-width: 768px)')
+  const target = useShellSlot(PAGE_NOTE_ID)
+  return wide && target ? createPortal(children, target) : null
 }

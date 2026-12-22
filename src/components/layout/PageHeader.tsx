@@ -1,5 +1,5 @@
 import { useLocation } from 'react-router-dom'
-import { PAGE_ACTIONS_ID, PAGE_TITLE_ID, resolveHeaderMeta } from '@/lib/pageChrome'
+import { PAGE_ACTIONS_ID, PAGE_NOTE_ID, PAGE_TITLE_ID, resolveHeaderMeta } from '@/lib/pageChrome'
 import { CycleStepper } from './CycleStepper'
 
 // The page's title row. Reads only the route and the cycle, never page data,
@@ -16,8 +16,11 @@ export function PageHeader({ onOpenMonths }: { onOpenMonths: () => void }) {
     <div className="hidden md:block shrink-0 bg-background md:pr-1">
       <div className="page-shell flex min-h-19 items-center justify-between gap-4 pt-5 pb-5">
         <div className="flex min-w-0 items-center gap-3">
-          <div id={PAGE_TITLE_ID} className="min-w-0 empty:hidden">
-            {titleIsHeading ? <h1 className="truncate text-xl">{title}</h1> : null}
+          <div className="min-w-0">
+            <div id={PAGE_TITLE_ID} className="min-w-0 empty:hidden">
+              {titleIsHeading ? <h1 className="truncate text-xl">{title}</h1> : null}
+            </div>
+            <div id={PAGE_NOTE_ID} className="truncate text-meta text-muted-foreground empty:hidden" />
           </div>
           {showStepper && <CycleStepper variant="bar" />}
         </div>

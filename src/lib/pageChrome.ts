@@ -4,6 +4,10 @@ export const PAGE_ACTIONS_ID = 'page-actions'
 /** Where a page that owns its heading (an account) puts it: the desktop header row and the phone bar. */
 export const PAGE_TITLE_ID = 'page-title'
 export const MOBILE_TITLE_ID = 'mobile-page-title'
+/** One quiet line under the heading in the desktop header row. */
+export const PAGE_NOTE_ID = 'page-note'
+/** The page's own icon buttons in the phone bar. */
+export const MOBILE_TOOLS_ID = 'mobile-page-tools'
 
 export interface HeaderMeta {
   title: string

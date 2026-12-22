@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp, GripVertical, SlidersHorizontal } from 'lucide-react'
-import { createPortal } from 'react-dom'
 import { DASHBOARD_WIDGET_LABELS, type DashboardWidgetKey } from '@/hooks/useDashboardPrefs'
 import { cn } from '@/lib/utils'
+import { PhoneActions } from '@/components/layout/PageActions'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
@@ -36,11 +36,10 @@ export function DashboardWidgetSettingsSheet({
   const trigger = isDesktopDrag
     ? <SheetTrigger render={<Button variant="outline" className="shrink-0" />}><SlidersHorizontal />Customize</SheetTrigger>
     : <SheetTrigger render={<Button variant="ghost" size="icon" className="shrink-0" aria-label="Customize Home" />}><SlidersHorizontal /></SheetTrigger>
-  const mobileTools = document.getElementById('mobile-dashboard-tools')
 
   return (
     <Sheet>
-      {!isDesktopDrag && mobileTools ? createPortal(trigger, mobileTools) : trigger}
+      {isDesktopDrag ? trigger : <PhoneActions>{trigger}</PhoneActions>}
       <SheetContent className="w-80 sm:max-w-80">
         <SheetHeader>
           <SheetTitle>Customize Home</SheetTitle>

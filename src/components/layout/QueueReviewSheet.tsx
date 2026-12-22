@@ -45,13 +45,13 @@ export function QueueReviewSheet({
         <SheetHeader>
           <SheetTitle>Waiting to sync</SheetTitle>
           <SheetDescription>
-            Held on this device only — clearing site data loses them.
+            Held on this device only. Clearing site data loses them.
           </SheetDescription>
         </SheetHeader>
 
         {/* Mounted with the sheet, so discarding the last item is announced (LED-273). */}
         <p role="status" className={items.length === 0 ? 'flex-1 px-4 py-6 text-sm text-muted-foreground' : 'sr-only'}>
-          {items.length === 0 ? 'Nothing is waiting.' : ''}
+          {items.length === 0 ? 'Nothing is waiting' : ''}
         </p>
         <ul className="flex-1 overflow-y-auto px-4" hidden={items.length === 0}>
           {items.map((item) => {
@@ -73,13 +73,13 @@ export function QueueReviewSheet({
                 <span className="min-w-0 flex-1 max-sm:basis-[calc(100%-2.75rem)]">
                   <span className="block truncate text-sm font-medium">{title}</span>
                   <span className="block text-xs text-muted-foreground">
-                    {itemNote(item)} · {age(item.timestamp)}
+                    {itemNote(item)}, {age(item.timestamp)}
                   </span>
                   {describeConflict(item).map((change) => (
                     <span key={change.field} className="block text-xs">
                       <span className="capitalize">{fieldLabel(change.field)}</span>:{' '}
                       <span className="text-muted-foreground">yours</span> {showValue(change.mine)}
-                      {' · '}
+                      {', '}
                       <span className="text-muted-foreground">theirs</span> {showValue(change.theirs)}
                     </span>
                   ))}

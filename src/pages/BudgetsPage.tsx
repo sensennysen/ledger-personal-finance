@@ -659,7 +659,7 @@ function GoalForm({
             <div className="flex items-baseline justify-between gap-2">
               <span className="text-xs font-medium text-muted-foreground">What it takes</span>
               <span className="text-xs text-muted-foreground tabular-nums">
-                {formatCurrency(saved, watchedCurrency)} of {formatCurrency(target, watchedCurrency)} · {Math.round(pace.pct)}%
+                {formatCurrency(saved, watchedCurrency)} of {formatCurrency(target, watchedCurrency)}, {Math.round(pace.pct)}%
               </span>
             </div>
             {status && (

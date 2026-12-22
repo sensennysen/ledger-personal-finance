@@ -328,8 +328,8 @@ function LayoutShell() {
     const destination = accounts.find((account) => account.id === values.to_account_id)
     const amount = formatAmount(values.amount, values.currency)
     const body = values.type === 'transfer' && destination
-      ? `${source?.name ?? 'From account'} · ${amount} → ${destination.name} · ${formatAmount(values.destination_amount ?? values.amount, destination.currency)}`
-      : `${amount} · ${source?.name ?? values.description}`
+      ? `${source?.name ?? 'From account'} ${amount} → ${destination.name} ${formatAmount(values.destination_amount ?? values.amount, destination.currency)}`
+      : `${amount}, ${source?.name ?? values.description}`
     notify({
       severity: 'success', title: queued ? 'Transaction queued' : 'Transaction saved', body,
       action: { label: 'Undo', run: () => {

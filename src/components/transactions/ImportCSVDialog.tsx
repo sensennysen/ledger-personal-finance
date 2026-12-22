@@ -40,7 +40,7 @@ import { amountInCurrency, lookupRate, ratesAsOfLabel } from '@/lib/exchangeRate
 import { importTransferAmounts, looksLikeTransfer, transferCandidates, transferLegs } from '@/lib/importTransfer'
 import { WINDOW_STEP } from '@/lib/transactionWindow'
 import { CURRENCIES } from '@/types'
-import { cn, formatCurrency } from '@/lib/utils'
+import { cn, formatCurrency, formatDate } from '@/lib/utils'
 import { MINUS } from '@/lib/netSign'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -57,6 +57,8 @@ import {
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
+import { IconTile } from '@/components/ui/category-icon'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { TechnicalDetail } from '@/components/ui/technical-detail'
 import { transferCredit } from '@/lib/transferCredit'
 
@@ -102,22 +104,11 @@ const ORDER_LABELS: Record<DateOrder, string> = { DMY: 'D/M/Y', MDY: 'M/D/Y' }
 
 function DateOrderToggle({ order, onChange }: { order: DateOrder; onChange: (order: DateOrder) => void }) {
   return (
-    <div className="inline-flex rounded-full border p-0.5">
-      {(['DMY', 'MDY'] as DateOrder[]).map((option) => (
-        <button
-          key={option}
-          type="button"
-          aria-pressed={order === option}
-          onClick={() => onChange(option)}
-          className={cn(
-            'rounded-full px-3 py-1 text-xs font-medium transition-colors',
-            order === option ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
-          )}
-        >
-          {ORDER_LABELS[option]}
-        </button>
-      ))}
-    </div>
+    <Tabs value={order} onValueChange={(next) => onChange(next as DateOrder)}>
+      <TabsList aria-label="Order of day and month">
+        {(['DMY', 'MDY'] as DateOrder[]).map((option) => <TabsTrigger key={option} value={option}>{ORDER_LABELS[option]}</TabsTrigger>)}
+      </TabsList>
+    </Tabs>
   )
 }
 
@@ -459,13 +450,13 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
       const amount = inbound
         ? transferCredit({ amount: Number(match.amount), exchange_rate: Number(match.exchange_rate ?? 1), destination_amount: match.destination_amount == null ? null : Number(match.destination_amount) })
         : Number(match.amount)
-      return `${match.date} · transfer ${inbound ? `from ${accountName(match.account_id)}` : `to ${accountName(match.to_account_id)}`} · ${formatCurrency(amount, accountCurrency)}`
+      return `transfer ${inbound ? `from ${accountName(match.account_id)}` : `to ${accountName(match.to_account_id)}`} on ${formatDate(match.date)}, ${formatCurrency(amount, accountCurrency)}`
     }
     if (match.type === 'expense' && match.to_account_id) {
       const inbound = match.account_id !== accountId
-      return `${match.date} · payment ${inbound ? `from ${accountName(match.account_id)}` : `to ${accountName(match.to_account_id)}`} · ${formatCurrency(Number(match.amount), accountCurrency)}`
+      return `payment ${inbound ? `from ${accountName(match.account_id)}` : `to ${accountName(match.to_account_id)}`} on ${formatDate(match.date)}, ${formatCurrency(Number(match.amount), accountCurrency)}`
     }
-    return `${match.date} · ${match.description || EMPTY_DESCRIPTION} · ${formatCurrency(Number(match.amount), accountCurrency)}`
+    return `${match.description || EMPTY_DESCRIPTION} on ${formatDate(match.date)}, ${formatCurrency(Number(match.amount), accountCurrency)}`
   }
 
   const firstShown = listed.length > 0 ? 1 : 0
@@ -480,23 +471,18 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
     >
       <DialogContent className="max-w-3xl max-h-[90vh] grid-cols-[minmax(0,1fr)] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Upload className="w-4 h-4" />
-            Import from CSV
-          </DialogTitle>
+          <DialogTitle>Import from CSV</DialogTitle>
         </DialogHeader>
 
         {importResult ? (
           <div className="flex flex-col items-center gap-4 py-6 text-center">
-            <div className="w-14 h-14 rounded-full bg-income-container flex items-center justify-center">
-              <FileText className="w-7 h-7 text-income" />
-            </div>
+            <IconTile className="size-10"><FileText className="size-5" /></IconTile>
             <div>
               <p className="font-medium text-lg">
                 {importResult.imported} transaction{importResult.imported !== 1 ? 's' : ''} imported
               </p>
               <p className="text-sm text-muted-foreground mt-1">
-                Added to <span className="font-medium">{importResult.account}</span>.
+                Added to {importResult.account}
               </p>
             </div>
             <Button
@@ -512,10 +498,10 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
           <div className="space-y-4">
             {!file && (
               <div
-                className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-colors ${
+                className={`rounded-xl border border-dashed p-8 text-center cursor-pointer transition-colors ${
                   dragOver
                     ? 'border-primary bg-primary/5'
-                    : 'border-muted-foreground/30 hover:border-primary/50 hover:bg-muted/30'
+                    : 'border-input hover:bg-background'
                 }`}
                 onDragOver={(event) => {
                   event.preventDefault()
@@ -525,7 +511,7 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
                 onDrop={handleDrop}
                 onClick={() => fileInputRef.current?.click()}
               >
-                <Upload className="w-8 h-8 mx-auto mb-3 text-muted-foreground" />
+                <IconTile className="mx-auto mb-3 size-10"><Upload className="size-5" /></IconTile>
                 <p className="font-medium">Drop a CSV file or browse</p>
                 <p className="text-sm text-muted-foreground mt-1">
                   Supports BDO, BPI, Metrobank, and standard CSV exports
@@ -542,7 +528,7 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
 
             {parseError && (
               <div className="flex items-start gap-2 p-3 bg-destructive/10 text-destructive rounded-lg text-sm">
-                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+                <AlertCircle className="size-4 mt-0.5 shrink-0" />
                 <span>{parseError}</span>
               </div>
             )}
@@ -554,11 +540,11 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
                     <Badge variant="secondary">{FORMAT_LABELS[file.format]}</Badge>
                     <span className="text-sm text-muted-foreground">
                       {plural(rows.length, 'row')} parsed
-                      {built.ignored > 0 && ` · ${plural(built.ignored, 'balance or zero line')} ignored`}
+                      {built.ignored > 0 && `, ${plural(built.ignored, 'balance or zero line')} ignored`}
                     </span>
                   </div>
                   <Button variant="ghost" size="sm" onClick={reset} className="gap-1.5 h-7">
-                    <X className="w-3.5 h-3.5" />
+                    <X className="size-3.5" />
                     Change file
                   </Button>
                 </div>
@@ -614,7 +600,7 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
 
                 {conversion.kind !== 'same' && (
                   <div className="flex flex-wrap items-center gap-2 rounded-lg border border-warning/40 bg-warning-container px-3 py-2 text-sm">
-                    <AlertTriangle className="w-4 h-4 shrink-0 text-warning" />
+                    <AlertTriangle className="size-4 shrink-0 text-warning" />
                     <span className="flex-1 min-w-48">
                       Statement is in {statementCurrency}; {selectedAccount?.name} is in {accountCurrency}. Amounts
                       convert at the rate below.
@@ -650,7 +636,7 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
 
                 {categoryMemory.error && (
                   <div className="flex items-start gap-2 p-3 bg-destructive/10 text-destructive rounded-lg text-sm">
-                    <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+                    <AlertCircle className="size-4 mt-0.5 shrink-0" />
                     <div className="flex-1">
                       <p>
                         Couldn't load category suggestions. {categoryMemory.error} Rows import uncategorized unless you
@@ -666,7 +652,7 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
 
                 {dupeCheck.error && (
                   <div className="flex items-start gap-2 p-3 bg-destructive/10 text-destructive rounded-lg text-sm">
-                    <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+                    <AlertCircle className="size-4 mt-0.5 shrink-0" />
                     <div className="flex-1">
                       <p>Couldn't check for duplicates. {dupeCheck.error}</p>
                       {dupeCheck.errorDetail && <TechnicalDetail detail={dupeCheck.errorDetail} className="mt-1" />}
@@ -677,16 +663,17 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
                   </div>
                 )}
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-px rounded-lg border bg-border overflow-hidden">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-3 border-y border-border py-3 sm:grid-cols-4">
                   {[
-                    { label: 'Ready', value: summary.ready.toLocaleString(), tone: '' },
-                    { label: 'Errors · blocks import', value: summary.errors.toLocaleString(), tone: summary.errors > 0 ? 'text-destructive' : '' },
-                    { label: 'Warnings · imports anyway', value: summary.warnings.toLocaleString(), tone: '' },
-                    { label: 'Likely duplicates', value: dupeCheck.loading ? '…' : dupeCheck.error ? '—' : summary.duplicates.toLocaleString(), tone: '' },
+                    { label: 'Ready', note: '', value: summary.ready.toLocaleString(), tone: '' },
+                    { label: 'Errors', note: 'Stop the import', value: summary.errors.toLocaleString(), tone: summary.errors > 0 ? 'text-destructive' : '' },
+                    { label: 'Warnings', note: 'Import anyway', value: summary.warnings.toLocaleString(), tone: '' },
+                    { label: 'Likely duplicates', note: 'Skipped unless ticked', value: dupeCheck.loading ? '…' : dupeCheck.error ? '—' : summary.duplicates.toLocaleString(), tone: '' },
                   ].map((stat) => (
-                    <div key={stat.label} className="bg-popover px-3 py-2.5">
-                      <p className="text-xs font-medium text-muted-foreground">{stat.label}</p>
-                      <p className={cn('money text-xl font-medium mt-0.5', stat.tone)}>{stat.value}</p>
+                    <div key={stat.label}>
+                      <p className="text-meta text-muted-foreground">{stat.label}</p>
+                      <p className={cn('money text-xl', stat.tone)}>{stat.value}</p>
+                      {stat.note && <p className="text-xs text-muted-foreground">{stat.note}</p>}
                     </div>
                   ))}
                 </div>
@@ -708,7 +695,7 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
                               item.id === cause.id ? 'bg-muted font-medium' : 'hover:bg-muted/50',
                             )}
                           >
-                            <Icon className={cn('w-3.5 h-3.5 shrink-0', className)} />
+                            <Icon className={cn('size-3.5 shrink-0', className)} />
                             <span className={cn('flex-1 truncate', skipped.has(item.id) && 'line-through text-muted-foreground')}>
                               {item.label}
                             </span>
@@ -722,7 +709,7 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
                       <p className="text-xs font-medium text-muted-foreground">
                         {cause.severity === 'duplicate'
                           ? `${plural(cause.lines.length, 'row')} already in Ledger`
-                          : `Fix all ${cause.lines.length.toLocaleString()} at once`}
+                          : cause.lines.length === 1 ? 'Fix this row' : `Fix all ${cause.lines.length.toLocaleString()} at once`}
                       </p>
 
                       {cause.id === 'bad-date' && (
@@ -838,13 +825,14 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
                 )}
 
                 <div>
-                  <div className="rounded-lg border overflow-x-auto">
+                  <div className="overflow-x-auto rounded-xl border border-border">
                     <table className="w-full text-sm">
                       <thead>
-                        <tr className="border-b bg-muted/50">
+                        <tr className="border-b border-border">
                           <th className="w-8 px-2 py-2 text-center">
                             <input
                               type="checkbox"
+                              className="size-4 accent-primary"
                               aria-label="Select every row that can be imported"
                               checked={allSelected}
                               disabled={selectableRows.length === 0}
@@ -874,12 +862,13 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
                           return (
                             <tr
                               key={row.line}
-                              className="border-b last:border-0 hover:bg-muted/30"
+                              className="border-b border-border last:border-0 hover:bg-background"
                             >
                               <td className="px-2 py-2 text-center">
                                 {selectable && (
                                   <input
                                     type="checkbox"
+                              className="size-4 accent-primary"
                                     aria-label={match ? `Import row ${row.line} anyway` : `Import row ${row.line}`}
                                     checked={selected}
                                     onChange={() => setToggled((current) => flip(current, row.line))}
@@ -887,10 +876,10 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
                                 )}
                               </td>
                               <td className="px-2 py-2 text-right text-xs text-muted-foreground tabular-nums">{row.line}</td>
-                              <td className="px-3 py-2 text-xs whitespace-nowrap">
+                              <td className="money px-3 py-2 text-meta whitespace-nowrap">
                                 {issues.includes('bad-date') ? (
                                   <span className="flex items-center gap-1 text-destructive">
-                                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                                    <AlertCircle className="size-3.5 shrink-0" />
                                     {row.rawDate || '(empty)'}
                                   </span>
                                 ) : (
@@ -899,10 +888,10 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
                               </td>
                               <td className="px-3 py-2 max-w-72">
                                 <span className="flex items-center gap-1.5 min-w-0">
-                                  {match && <Copy className="w-3.5 h-3.5 shrink-0 text-muted-foreground" />}
+                                  {match && <Copy className="size-3.5 shrink-0 text-muted-foreground" />}
                                   {issues.includes('empty-description') ? (
                                     <span className="flex items-center gap-1 text-muted-foreground">
-                                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                                      <AlertTriangle className="size-3.5 shrink-0" />
                                       {EMPTY_DESCRIPTION}
                                     </span>
                                   ) : (
@@ -1016,15 +1005,15 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
                                   </span>
                                 )}
                               </td>
-                              <td className="px-3 py-2 text-right font-medium tabular-nums whitespace-nowrap">
+                              <td className="money px-3 py-2 text-right whitespace-nowrap">
                                 {issues.includes('bad-amount') ? (
                                   <span className="inline-flex items-center gap-1 text-destructive">
-                                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                                    <AlertCircle className="size-3.5 shrink-0" />
                                     {row.rawAmount || '(empty)'}
                                   </span>
                                 ) : (
                                   <>
-                                    <span className={cn('block', transferTo || row.type === null ? 'text-foreground' : row.type === 'expense' ? 'text-expense' : 'text-income')}>
+                                    <span className={cn('block', !transferTo && row.type === 'income' ? 'text-income' : 'text-foreground')}>
                                       {row.type === null ? '' : row.type === 'expense' ? MINUS : '+'}
                                       {statementCurrency
                                         ? formatCurrency(row.amount ?? 0, statementCurrency)
@@ -1050,9 +1039,9 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
                       <span className="font-medium text-foreground">
                         {summary.ready.toLocaleString()} of {rows.length.toLocaleString()} selected
                       </span>
-                      {summary.excludedDuplicates > 0 && ` · ${plural(summary.excludedDuplicates, 'duplicate')} skipped`}
-                      {' · '}
-                      {causes.length > 0 ? 'problems first · ' : ''}
+                      {summary.excludedDuplicates > 0 && `, ${plural(summary.excludedDuplicates, 'duplicate')} skipped`}
+                      {', '}
+                      {causes.length > 0 ? 'problems first, ' : ''}
                       showing {firstShown}–{rendered.toLocaleString()} of {listed.length.toLocaleString()}
                     </p>
                     <Button
@@ -1063,7 +1052,7 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
                       disabled={causes.length === 0}
                       onClick={() => setOnlyProblems((value) => !value)}
                     >
-                      <Filter className="w-3.5 h-3.5" />
+                      <Filter className="size-3.5" />
                       Only problems
                     </Button>
                   </div>
@@ -1092,18 +1081,18 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
                 <Button onClick={handleImport} disabled={!accountId || importing || blocked || toImport.length === 0}>
                   {importing ? (
                     <>
-                      <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
-                      Importing...
+                      <Loader2 className="size-3.5 mr-1.5 animate-spin" />
+                      Importing…
                     </>
                   ) : dupeCheck.loading ? (
                     <>
-                      <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
-                      Checking for duplicates...
+                      <Loader2 className="size-3.5 mr-1.5 animate-spin" />
+                      Checking for duplicates…
                     </>
                   ) : categoryMemory.loading ? (
                     <>
-                      <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
-                      Matching categories...
+                      <Loader2 className="size-3.5 mr-1.5 animate-spin" />
+                      Matching categories…
                     </>
                   ) : summary.errors > 0 ? (
                     `Fix or skip ${plural(summary.errors, 'error row')}`

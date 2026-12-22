@@ -27,7 +27,7 @@ export function OfflineBanner({
         style={{ background: 'var(--expense-container)', color: 'var(--expense)' }}
       >
         <AlertTriangle className="size-4 shrink-0" />
-        Offline — {storageError}
+        Offline. {storageError}
       </div>
     )
   }
@@ -61,14 +61,14 @@ export function OfflineBanner({
         <>
           <CloudOff className="size-4 shrink-0" />
           {pendingCount === 0
-            ? "Offline — you're not connected"
-            : `Offline — ${pendingCount} ${pendingCount === 1 ? 'entry' : 'entries'} will sync when you reconnect`}
+            ? "You're offline"
+            : `Offline. ${pendingCount} ${pendingCount === 1 ? 'entry' : 'entries'} will sync when you reconnect`}
         </>
       )}
       {isOnline && isSyncing && (
         <>
           <span
-            className="inline-block w-3 h-3 rounded-full border border-t-transparent animate-spin"
+            className="inline-block size-3 rounded-full border border-t-transparent animate-spin"
             style={{
               borderColor: 'currentColor',
               borderTopColor: 'transparent',
@@ -81,11 +81,11 @@ export function OfflineBanner({
       {isOnline && !isSyncing && pendingCount > 0 && (
         <>
           <Clock className="size-4 shrink-0" aria-hidden />
-          Back online — {pendingCount} change{pendingCount !== 1 ? 's' : ''} still queued{' '}
+          Back online. {pendingCount} change{pendingCount !== 1 ? 's' : ''} still queued{' '}
           <button
             type="button"
             onClick={() => void syncNow()}
-            className="ml-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium"
+            className="ml-1 inline-flex items-center gap-1.5 rounded-md px-3 py-1 font-medium"
             style={{ background: 'var(--warning)', color: 'var(--warning-container)' }}
           >
             <RefreshCw className="size-3.5" aria-hidden />

@@ -25,7 +25,7 @@ export const MAX_IMPORT_ROWS = 5000
 export const EMPTY_DESCRIPTION = 'No description'
 
 export const CAUSES: Record<CauseId, { label: string; severity: Severity }> = {
-  'bad-date': { label: 'Unparseable date', severity: 'error' },
+  'bad-date': { label: 'Date not readable', severity: 'error' },
   'ambiguous-date': { label: 'Ambiguous date order', severity: 'warning' },
   'bad-amount': { label: 'Amount not a number', severity: 'error' },
   'bad-type': { label: 'Type not income or expense', severity: 'error' },

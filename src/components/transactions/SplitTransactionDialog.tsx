@@ -1,6 +1,6 @@
 import { CategoryLabel } from '@/components/ui/category-icon'
 import { useState } from 'react'
-import { Plus, Trash2, Scissors } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 import { useCategories } from '@/hooks/useCategories'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import { resolveSplit, type SplitBlocker } from '@/lib/splitState'
@@ -103,29 +103,26 @@ export function SplitTransactionDialog({ tx, open, onOpenChange, onConfirm }: Pr
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[720px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Scissors className="w-4 h-4" />
-            Split transaction
-          </DialogTitle>
+          <DialogTitle>Split transaction</DialogTitle>
           <DialogDescription>
-            The original is replaced by these lines. Totals must match.
+            These lines replace the original, so they must add up to it
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           {/* Original transaction summary */}
-          <div className="flex items-center justify-between p-3 bg-muted/60 rounded-lg text-sm">
+          <div className="flex items-center justify-between gap-3 border-y border-border py-3 text-sm">
             <div className="min-w-0">
-              <p className="font-medium truncate">{tx.description}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                {formatDate(tx.date)} · {tx.account?.name}
+              <p className="truncate">{tx.description}</p>
+              <p className="text-meta text-muted-foreground">
+                {formatDate(tx.date)}, {tx.account?.name}
               </p>
             </div>
-            <p className="font-medium shrink-0 ml-2">{formatCurrency(total, tx.currency)}</p>
+            <p className="money shrink-0">{formatCurrency(total, tx.currency)}</p>
           </div>
 
           {/* Split lines: one row each; below sm the description takes its own line */}
-          <div className="rounded-lg border divide-y">
+          <div className="divide-y divide-border rounded-xl border border-border">
             <div
               aria-hidden
               className="hidden sm:grid grid-cols-[1.5rem_1fr_11rem_7rem_2rem] gap-2 px-3 py-2 text-xs text-muted-foreground"
@@ -139,7 +136,7 @@ export function SplitTransactionDialog({ tx, open, onOpenChange, onConfirm }: Pr
             {lines.map((line, idx) => (
               <div
                 key={line.id}
-                className="grid grid-cols-[1.5rem_1fr_7rem_2rem] sm:grid-cols-[1.5rem_1fr_11rem_7rem_2rem] items-center gap-x-2 gap-y-1.5 px-3 py-2"
+                className="grid grid-cols-[1.5rem_1fr_7rem_2rem] sm:grid-cols-[1.5rem_1fr_11rem_7rem_2rem] items-center gap-x-2 gap-y-2 px-3 py-2"
               >
                 <span className="text-xs text-muted-foreground tabular-nums row-span-2 sm:row-span-1 self-start sm:self-center pt-2 sm:pt-0">
                   {idx + 1}
@@ -156,7 +153,7 @@ export function SplitTransactionDialog({ tx, open, onOpenChange, onConfirm }: Pr
                   value={line.category_id ?? UNCATEGORIZED_VALUE}
                   onValueChange={(v) => update(line.id, 'category_id', v === UNCATEGORIZED_VALUE ? null : v)}
                 >
-                  <SelectTrigger aria-label={`Line ${idx + 1} category`} className="w-full h-9 min-w-0">
+                  <SelectTrigger aria-label={`Line ${idx + 1} category`} className="min-w-0 data-[size=default]:h-9">
                     <SelectValue placeholder="Category">
                       <span className="min-w-0 truncate">
                         {line.category_id
@@ -196,7 +193,7 @@ export function SplitTransactionDialog({ tx, open, onOpenChange, onConfirm }: Pr
                   onClick={() => removeLine(line.id)}
                   disabled={lines.length <= 2}
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="size-3.5" />
                 </Button>
               </div>
             ))}
@@ -205,7 +202,7 @@ export function SplitTransactionDialog({ tx, open, onOpenChange, onConfirm }: Pr
           {/* Balance row */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Button variant="outline" size="sm" onClick={addLine} className="gap-1.5">
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="size-3.5" />
               Add line
             </Button>
             <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-sm">

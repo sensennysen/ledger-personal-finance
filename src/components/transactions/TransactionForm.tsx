@@ -32,6 +32,7 @@ import { ACCOUNT_TYPE_LABELS, CURRENCIES, type Account, type AccountType } from 
 import { useAuth } from '@/contexts/AuthContext'
 import { readCache } from '@/lib/dataCache'
 import { pickerGroupOrder, pickOfflineDefaultAccount } from '@/lib/accountDefault'
+import { amountInputText } from '@/lib/entryAmount'
 import { cn, formatCurrency, getCurrencySymbol, getLocalDateString } from '@/lib/utils'
 import { destinationAmountFor, needsAmountReceived, paySourceAmounts } from '@/lib/transferCredit'
 import { amountInCurrency, ratesAsOfLabel } from '@/lib/exchangeRates'
@@ -516,7 +517,7 @@ export function TransactionForm({
                 onBlur={field.onBlur}
                 // A new entry starts at 0, which no save accepts (amount > 0). Show it empty, so typing
                 // 12.50 reads 12.50 rather than 012.50.
-                value={field.value === 0 ? '' : typeof field.value === 'number' || typeof field.value === 'string' ? field.value : ''}
+                value={amountInputText(field.value)}
                 onChange={(event) => {
                   setSentTyped(true)
                   setPresetReceived(null)

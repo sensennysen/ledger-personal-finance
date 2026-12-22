@@ -47,7 +47,7 @@ export default function CookiesStoragePage() {
                       in{' '}
                     </>
                   )}
-                  {row.where} · Removed: {row.removed.charAt(0).toLowerCase() + row.removed.slice(1)}
+                  {row.where}. Removed: {row.removed.charAt(0).toLowerCase() + row.removed.slice(1)}
                 </dd>
               </div>
             ))}

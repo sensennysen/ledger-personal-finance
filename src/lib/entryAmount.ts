@@ -18,3 +18,14 @@ export function entryAmountClass(type: EntryType): string {
 export function trueMinus(text: string): string {
   return text.replace('-', MINUS)
 }
+
+/**
+ * What the amount field shows. Typed text stays as typed; a saved or suggested number reads as money,
+ * so 12.5 is 12.50. A new entry's 0 is empty, so typing starts from nothing.
+ */
+export function amountInputText(value: unknown): string {
+  if (typeof value === 'string') return value
+  if (typeof value !== 'number' || !Number.isFinite(value) || value === 0) return ''
+  const text = String(value)
+  return /\.\d$/.test(text) ? `${text}0` : text
+}

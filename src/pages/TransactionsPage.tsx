@@ -535,7 +535,7 @@ export default function TransactionsPage() {
 
   const plainNet = (type: 'income' | 'expense') =>
     Object.entries(sumByCurrency(filtered.filter((tx) => tx.type === type)))
-      .map(([currency, amount]) => formatCurrency(Math.abs(amount), currency)).join(' · ')
+      .map(([currency, amount]) => formatCurrency(Math.abs(amount), currency)).join(' + ')
   const moneyIn = plainNet('income')
   const moneyOut = plainNet('expense')
   const count = `${filtered.length.toLocaleString()} ${filtered.length === 1 ? 'entry' : 'entries'}`

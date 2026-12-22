@@ -39,17 +39,17 @@ export function LoanPurchaseDetail({ purchase, allocations, currency, onEdit, on
 
   return (
     <div className="space-y-5">
-      <div className="rounded-xl bg-card p-5 text-center">
-        <p className="text-lg font-medium break-words">{purchase.name}</p>
-        <p className="money money-display mt-3 text-figure-lg break-words">{money(paidOff ? purchase.total_payable : purchase.remaining_balance ?? purchase.total_payable)}</p>
-        <p className="mt-2 text-xs text-muted-foreground">{paidOff ? 'Paid in full' : `left of ${money(purchase.total_payable)}`}</p>
+      <div>
+        <p className="break-words text-ink-2">{purchase.name}</p>
+        <p className="money money-display mt-1 text-figure leading-9 font-medium break-words">{money(paidOff ? purchase.total_payable : purchase.remaining_balance ?? purchase.total_payable)}</p>
+        <p className="mt-1 text-meta text-muted-foreground">{paidOff ? 'Paid in full' : <>left of <span className="money">{money(purchase.total_payable)}</span></>}</p>
       </div>
 
-      <div className="space-y-2 rounded-xl bg-card p-4 text-meta">
+      <div className="space-y-2 text-meta">
         <div
           role="img"
           aria-label={`${money(split.repaidAmount)} paid through Ledger, ${money(split.importedAmount)} imported as already paid, of ${money(purchase.total_payable)}`}
-          className="flex h-2 overflow-hidden rounded-full bg-muted"
+          className="flex h-1.5 overflow-hidden rounded-full bg-track"
         >
           <div className="h-full bg-primary/40" style={{ width: `${split.importedPct}%` }} />
           <div className="h-full bg-primary" style={{ width: `${split.repaidPct}%` }} />
@@ -68,7 +68,7 @@ export function LoanPurchaseDetail({ purchase, allocations, currency, onEdit, on
         )}
       </div>
 
-      <dl className="divide-y divide-border">
+      <dl className="divide-y divide-border border-y border-border">
         {rows.map(([label, value]) => (
           <div key={label} className="flex justify-between gap-4 py-3 text-sm">
             <dt className="shrink-0 text-muted-foreground">{label}</dt>
@@ -84,10 +84,10 @@ export function LoanPurchaseDetail({ purchase, allocations, currency, onEdit, on
         ) : (
           <ul className="mt-1 divide-y divide-border">
             {payments.map((payment) => (
-              <li key={payment.id} className="flex items-baseline justify-between gap-4 py-2.5 text-sm">
+              <li key={payment.id} className="flex items-baseline justify-between gap-4 py-3 text-sm">
                 <span className="min-w-0">
                   {labels.get(payment.id) ?? 'Payment'}
-                  {payment.transaction?.date && <span className="text-muted-foreground"> · {formatDate(payment.transaction.date)}</span>}
+                  {payment.transaction?.date && <span className="text-muted-foreground">, {formatDate(payment.transaction.date)}</span>}
                 </span>
                 <span className="money shrink-0">{money(payment.amount)}</span>
               </li>
@@ -98,7 +98,7 @@ export function LoanPurchaseDetail({ purchase, allocations, currency, onEdit, on
 
       <div className="grid grid-cols-2 gap-2">
         <Button variant="outline" onClick={onEdit}><Pencil />Edit</Button>
-        <Button variant="outline" className="text-expense" onClick={onRemove}><Trash2 />Remove</Button>
+        <Button variant="outline" className="text-destructive" onClick={onRemove}><Trash2 />Remove</Button>
       </div>
     </div>
   )

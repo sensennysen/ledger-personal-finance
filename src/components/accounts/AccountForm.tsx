@@ -173,7 +173,7 @@ export function AccountForm({
                   <FormControl><SelectTrigger><SelectValue>{(v: string | null) => v ?? 'Select currency'}</SelectValue></SelectTrigger></FormControl>
                   <SelectContent>
                     {CURRENCIES.map((c) => (
-                      <SelectItem key={c.code} value={c.code}>{c.code} — {c.name}</SelectItem>
+                      <SelectItem key={c.code} value={c.code}>{c.code}, {c.name}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -281,7 +281,7 @@ export function AccountForm({
             )}
             {available !== null && (
               <div className="flex items-center justify-between rounded-md bg-muted/50 px-3 py-2 text-sm">
-                <span className="text-muted-foreground">Available credit <span className="text-xs">· limit minus what you owe</span></span>
+                <span className="text-muted-foreground">Available credit <span className="text-xs">(limit minus what you owe)</span></span>
                 <span className="money font-medium" style={{ color: available < 0 ? 'var(--expense)' : undefined }}>
                   {formatCurrency(available, form.getValues('currency'))}
                 </span>

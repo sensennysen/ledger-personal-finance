@@ -100,7 +100,7 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
       {!isOnline && (
         <div className="flex items-center gap-3 rounded-lg bg-muted px-3.5 py-3 text-xs text-muted-foreground">
           <CloudOff className="h-4 w-4 shrink-0" />
-          Financed purchases need a connection — they can't be queued.
+          Financed purchases need a connection, so they can't be queued
         </div>
       )}
 

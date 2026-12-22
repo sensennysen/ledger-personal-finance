@@ -7,7 +7,7 @@ test('the table has seven columns', () => {
 })
 
 test('wide screens show every column', () => {
-  assert.deepEqual([...defaultColumns(true)], REPORT_COLUMNS.map((c) => c.key))
+  assert.deepEqual([...defaultColumns(true)], REPORT_COLUMNS.map((c) => c.key).filter((key) => key !== 'type'))
 })
 
 test('narrow screens start with date, description and amount', () => {
@@ -30,9 +30,9 @@ test('required columns cannot be hidden', () => {
 })
 
 test('exportColumns follows the visible columns in table order', () => {
-  const visible = toggleColumn(toggleColumn(defaultColumns(true), 'account'), 'type')
+  const visible = toggleColumn(defaultColumns(true), 'account')
   assert.deepEqual(exportColumns(visible), ['date', 'description', 'category', 'amount', 'balance'])
-  assert.deepEqual(exportColumns(defaultColumns(true)), REPORT_COLUMNS.map((c) => c.key))
+  assert.deepEqual(exportColumns(toggleColumn(defaultColumns(true), 'type')), REPORT_COLUMNS.map((c) => c.key))
 })
 
 test('exportColumns keeps the required columns even for a set that omits them', () => {

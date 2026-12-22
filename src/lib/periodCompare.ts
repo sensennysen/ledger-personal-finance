@@ -62,18 +62,6 @@ export function likeForLikeWindows(current: Window, previous: Window, today: str
   }
 }
 
-/** What the comparison is against: "Aug" for a whole cycle, "Aug 25 – Aug 28" for part of one (LED-237). */
-export function comparisonLabel(previousKey: string, windows: { previous: Window; partial: boolean }): string {
-  if (!windows.partial) return cycleMonthLabel(previousKey)
-  return windowLabel(windows.previous)
-}
-
-/** A window by its days, "Aug 25 – Aug 28": what a custom report range is compared against. */
-export function windowLabel(window: Window): string {
-  const short = (date: string) => parseDay(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-  return `${short(window.start)} – ${short(window.end)}`
-}
-
 /**
  * Income, expenses and net for transactions dated within [start, end], converted into `target`.
  * A row with no rate is left out and its currency named, never counted at a rate of 1 (LED-183).
@@ -153,9 +141,19 @@ export function compareToPrevious(current: number, previous: number): { pct: num
   return { pct: Math.abs(pct), direction: pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat' }
 }
 
-/** "↑ 11.8% vs Aug", "Same as Aug", or "Nothing in Aug to compare". */
-export function formatComparison(cmp: { pct: number | null; direction: Direction }, label: string): string {
-  if (cmp.pct === null) return cmp.direction === 'flat' ? `Same as ${label}` : `Nothing in ${label} to compare`
-  if (cmp.direction === 'flat') return `Same as ${label}`
-  return `${cmp.direction === 'up' ? '↑' : '↓'} ${cmp.pct}% vs ${label}`
+/**
+ * "4.2% less than by Nov 22" while the cycle is open, "4.2% less than in Nov" once it is closed, and the
+ * same number of days before it for a range the user picked. Words, not an arrow: less spending is not a fall to worry about.
+ */
+export function formatComparison(cmp: { pct: number | null; direction: Direction }, against: string): string {
+  if (cmp.direction === 'flat') return `The same as ${against}`
+  if (cmp.pct === null) return `Nothing ${against} to compare`
+  return `${cmp.pct}% ${cmp.direction === 'up' ? 'more' : 'less'} than ${against}`
+}
+
+/** What a like-for-like comparison is against, as `formatComparison` reads it. */
+export function comparisonAgainst(previousKey: string | null, windows: { previous: Window; partial: boolean }): string {
+  if (previousKey === null) return `in the ${Math.round((parseDay(windows.previous.end).getTime() - parseDay(windows.previous.start).getTime()) / 86400000) + 1} days before`
+  if (!windows.partial) return `in ${cycleMonthLabel(previousKey)}`
+  return `by ${parseDay(windows.previous.end).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
 }

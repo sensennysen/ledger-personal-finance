@@ -9,7 +9,7 @@ import {
   compareToPrevious,
   formatComparison,
   likeForLikeWindows,
-  comparisonLabel,
+  comparisonAgainst,
 } from '../src/lib/periodCompare.ts'
 
 // 1 USD = 56 PHP.
@@ -101,11 +101,11 @@ test('nothing to compare against gives no percentage', () => {
 })
 
 test('formatComparison wording', () => {
-  assert.equal(formatComparison({ pct: 11.8, direction: 'up' }, 'Aug'), '↑ 11.8% vs Aug')
-  assert.equal(formatComparison({ pct: 4.2, direction: 'down' }, 'Aug'), '↓ 4.2% vs Aug')
-  assert.equal(formatComparison({ pct: 0, direction: 'flat' }, 'Aug'), 'Same as Aug')
-  assert.equal(formatComparison({ pct: null, direction: 'up' }, 'Aug'), 'Nothing in Aug to compare')
-  assert.equal(formatComparison({ pct: null, direction: 'flat' }, 'Aug'), 'Same as Aug')
+  assert.equal(formatComparison({ pct: 11.8, direction: 'up' }, 'in Aug'), '11.8% more than in Aug')
+  assert.equal(formatComparison({ pct: 4.2, direction: 'down' }, 'by Aug 22'), '4.2% less than by Aug 22')
+  assert.equal(formatComparison({ pct: 0, direction: 'flat' }, 'in Aug'), 'The same as in Aug')
+  assert.equal(formatComparison({ pct: null, direction: 'up' }, 'in Aug'), 'Nothing in Aug to compare')
+  assert.equal(formatComparison({ pct: null, direction: 'flat' }, 'in Aug'), 'The same as in Aug')
 })
 
 test('convertedNetWorthEffect: a transfer between two currencies moves net worth by what arrived less what left (LED-185)', () => {
@@ -130,7 +130,7 @@ test('an open cycle on day 4 compares day 1 to 4 of each', () => {
   assert.deepEqual(w.current, { start: '2026-09-01', end: '2026-09-04' })
   assert.deepEqual(w.previous, { start: '2026-08-01', end: '2026-08-04' })
   assert.equal(w.partial, true)
-  assert.equal(comparisonLabel('2026-08', w), 'Aug 1 – Aug 4')
+  assert.equal(comparisonAgainst('2026-08', w), 'by Aug 4')
 })
 
 test('day 1 compares one day with one day', () => {
@@ -150,7 +150,7 @@ test('a previous cycle shorter than N days is used whole', () => {
   const w = likeForLikeWindows(mar, feb, '2026-03-30')
   assert.deepEqual(w.previous, feb)
   assert.equal(w.partial, false)
-  assert.equal(comparisonLabel('2026-02', w), 'Feb')
+  assert.equal(comparisonAgainst('2026-02', w), 'in Feb')
 })
 
 test('a closed cycle compares whole with whole', () => {
@@ -158,7 +158,7 @@ test('a closed cycle compares whole with whole', () => {
   assert.deepEqual(w.current, aug)
   assert.deepEqual(w.previous, { start: '2026-07-01', end: '2026-07-31' })
   assert.equal(w.partial, false)
-  assert.equal(comparisonLabel('2026-07', w), 'Jul')
+  assert.equal(comparisonAgainst('2026-07', w), 'in Jul')
 })
 
 test('a cycle starting on the 25th crosses the year', () => {
@@ -167,5 +167,10 @@ test('a cycle starting on the 25th crosses the year', () => {
   const w = likeForLikeWindows(current, previous, '2027-01-02')
   assert.deepEqual(w.current, { start: '2026-12-25', end: '2027-01-02' })
   assert.deepEqual(w.previous, { start: '2026-11-25', end: '2026-12-03' })
-  assert.equal(comparisonLabel('2026-11', w), 'Nov 25 – Dec 3')
+  assert.equal(comparisonAgainst('2026-11', w), 'by Dec 3')
+})
+
+test('a picked range is compared against the days before it, not a month (LED-371)', () => {
+  const w = { previous: { start: '2026-08-25', end: '2026-08-28' }, partial: false }
+  assert.equal(formatComparison({ pct: 5, direction: 'up' }, comparisonAgainst(null, w)), '5% more than in the 4 days before')
 })

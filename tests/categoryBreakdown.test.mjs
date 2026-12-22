@@ -3,11 +3,9 @@ import assert from 'node:assert/strict'
 import {
   buildCategoryBreakdown,
   rollupBreakdown,
-  previewOther,
   topCategories,
-  PIE_MAX_CATEGORIES,
+  LIST_MAX_CATEGORIES,
   RANKED_TOP,
-  OTHER_PREVIEW,
 } from '../src/lib/categoryBreakdown.ts'
 
 const tx = (overrides) => ({
@@ -78,15 +76,13 @@ test('two categories with the same name stay separate', () => {
   assert.deepEqual(rows.map((r) => r.key), ['a', 'b'])
 })
 
-test('12 categories keep the pie; 13 roll up into top 8 plus Other', () => {
-  assert.equal(PIE_MAX_CATEGORIES, 12)
-  const pie = rollupBreakdown(spread(12))
-  assert.equal(pie.mode, 'pie')
-  assert.equal(pie.top.length, 12)
-  assert.equal(pie.other, null)
+test('12 categories are all listed; 13 roll up into top 8 plus Other', () => {
+  assert.equal(LIST_MAX_CATEGORIES, 12)
+  const whole = rollupBreakdown(spread(12))
+  assert.equal(whole.top.length, 12)
+  assert.equal(whole.other, null)
 
   const ranked = rollupBreakdown(spread(13))
-  assert.equal(ranked.mode, 'ranked')
   assert.equal(ranked.top.length, RANKED_TOP)
   assert.equal(ranked.other.count, 5)
   assert.equal(ranked.other.amount, 5 + 4 + 3 + 2 + 1)
@@ -99,17 +95,6 @@ test('top shares plus the Other share add up to the whole', () => {
   const sum = top.reduce((s, r) => s + r.share, 0) + other.share
   assert.ok(Math.abs(sum - 1) < 1e-9)
   assert.equal(total, (34 * 35) / 2)
-})
-
-test('Other previews its first rows and summarises the rest', () => {
-  const { other } = rollupBreakdown(spread(34))
-  const { shown, more } = previewOther(other)
-  assert.equal(shown.length, OTHER_PREVIEW)
-  assert.equal(more.count, 26 - OTHER_PREVIEW)
-  assert.equal(more.amount, other.amount - shown.reduce((s, r) => s + r.amount, 0))
-
-  const small = rollupBreakdown(spread(13)).other
-  assert.equal(previewOther(small).more, null)
 })
 
 test('subcategories split each category, remainder is "No subcategory"', () => {
@@ -132,7 +117,7 @@ test('a zero total never divides by zero', () => {
   const { rows } = buildCategoryBreakdown([tx({ amount: 0 })], categories(1), 'PHP')
   assert.equal(rows[0].share, 0)
   assert.equal(rows[0].subcategories[0].share, 0)
-  assert.deepEqual(rollupBreakdown([]), { mode: 'pie', total: 0, top: [], other: null })
+  assert.deepEqual(rollupBreakdown([]), { total: 0, top: [], other: null })
 })
 
 test('topCategories keeps the biggest four and rolls the rest into one Other line (29a rail)', () => {
@@ -157,8 +142,7 @@ test('topCategories names a single leftover category instead of an "Other" of on
 })
 
 test('the Reports and Home Other line never stands for fewer than two categories (LED-227)', () => {
-  // Ranked mode starts above PIE_MAX_CATEGORIES, so its tail is at least that minus RANKED_TOP plus one.
-  const first = rollupBreakdown(spread(PIE_MAX_CATEGORIES + 1))
-  assert.equal(first.mode, 'ranked')
+  // The Other row starts above LIST_MAX_CATEGORIES, so its tail is at least that minus RANKED_TOP plus one.
+  const first = rollupBreakdown(spread(LIST_MAX_CATEGORIES + 1))
   assert.ok(first.other.count >= 2, `Other holds ${first.other.count}`)
 })

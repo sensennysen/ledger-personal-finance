@@ -19,7 +19,7 @@ import { QueueReviewSheet } from './QueueReviewSheet'
 import { PWAInstallBanner } from './PWAInstallBanner'
 import { resolveHeaderMeta } from '@/lib/pageChrome'
 import { CycleProvider } from '@/contexts/CycleContext'
-import { Skeleton } from '@/components/ui/skeleton'
+import { SkeletonCard } from '@/components/ui/skeleton'
 import { useCycle } from '@/contexts/cycleState'
 import { buildMonthNets } from '@/lib/monthJump'
 import { cn, getCurrentCycleMonthKey } from '@/lib/utils'
@@ -788,9 +788,8 @@ function LayoutShell() {
 function PageSkeleton() {
   return (
     <div className="page-shell space-y-5 py-4 md:pt-0" aria-busy="true" aria-label="Loading page">
-      <Skeleton className="h-32 rounded-xl" />
-      <Skeleton className="h-64 rounded-xl" />
-      <Skeleton className="h-48 rounded-xl" />
+      <SkeletonCard rows={1} />
+      <SkeletonCard rows={6} />
     </div>
   )
 }

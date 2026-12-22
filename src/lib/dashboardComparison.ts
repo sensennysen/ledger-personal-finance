@@ -2,7 +2,7 @@ import { monthCycleRange } from './cycleRange.ts'
 import type { RateTable } from './exchangeRates.ts'
 import {
   compareToPrevious,
-  comparisonLabel,
+  comparisonAgainst,
   convertedNetWorthEffect,
   formatComparison,
   likeForLikeWindows,
@@ -26,10 +26,10 @@ export interface DashboardComparisons {
   netWorthChange: number
 }
 
-function toStat(current: number, previous: number, good: 'up' | 'down', label: string): StatComparison {
+function toStat(current: number, previous: number, good: 'up' | 'down', against: string): StatComparison {
   const cmp = compareToPrevious(current, previous)
   const tone: ComparisonTone = cmp.pct === null || cmp.direction === 'flat' ? 'neutral' : cmp.direction === good ? 'good' : 'bad'
-  return { text: formatComparison(cmp, label), tone }
+  return { text: formatComparison(cmp, against), tone }
 }
 
 /**
@@ -47,7 +47,7 @@ export function dashboardComparisons(
 ): DashboardComparisons {
   const previousKey = previousCycleKey(selectedMonth)
   const windows = likeForLikeWindows(monthCycleRange(selectedMonth, startDay), monthCycleRange(previousKey, startDay), today)
-  const label = comparisonLabel(previousKey, windows)
+  const against = comparisonAgainst(previousKey, windows)
   const now = summarizeRange(transactions, windows.current.start, windows.current.end, target, table)
   const before = summarizeRange(transactions, windows.previous.start, windows.previous.end, target, table)
   let netWorthChange = 0
@@ -56,8 +56,8 @@ export function dashboardComparisons(
     netWorthChange += convertedNetWorthEffect(tx, target, table) ?? 0
   }
   return {
-    income: toStat(now.income, before.income, 'up', label),
-    expenses: toStat(now.expenses, before.expenses, 'down', label),
+    income: toStat(now.income, before.income, 'up', against),
+    expenses: toStat(now.expenses, before.expenses, 'down', against),
     netWorthChange,
   }
 }

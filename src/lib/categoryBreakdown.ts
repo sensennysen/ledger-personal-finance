@@ -1,12 +1,10 @@
-// Category breakdown (spec §7 V4): at 20–50 categories a pie is unreadable, so
-// above PIE_MAX_CATEGORIES the Reports card ranks bars, shows the top
-// RANKED_TOP and rolls the tail into one expandable "Other" row with its own share.
+// Category breakdown. Up to LIST_MAX_CATEGORIES every category is a row; above that the top
+// RANKED_TOP are, and the tail rolls into one "Other" row with its own share.
 
 import { amountInCurrency, type RateTable } from './exchangeRates.ts'
 
-export const PIE_MAX_CATEGORIES = 12
+export const LIST_MAX_CATEGORIES = 12
 export const RANKED_TOP = 8
-export const OTHER_PREVIEW = 6
 
 const NO_CATEGORY = '__none__'
 const NO_SUBCATEGORY = '__none__'
@@ -53,7 +51,6 @@ export interface OtherSlice {
 }
 
 export interface BreakdownRollup {
-  mode: 'pie' | 'ranked'
   total: number
   top: CategorySlice[]
   other: OtherSlice | null
@@ -115,28 +112,19 @@ export function buildCategoryBreakdown(
   return { rows, excludedCurrencies: [...excluded].sort() }
 }
 
-/** Pie at 12 or fewer categories; above that the top 8 plus one "Other" row. */
+/** Every category at 12 or fewer; above that the top 8 plus one "Other" row. */
 export function rollupBreakdown(rows: CategorySlice[]): BreakdownRollup {
   const total = rows.reduce((sum, r) => sum + r.amount, 0)
-  if (rows.length <= PIE_MAX_CATEGORIES) return { mode: 'pie', total, top: rows, other: null }
+  if (rows.length <= LIST_MAX_CATEGORIES) return { total, top: rows, other: null }
 
   const top = rows.slice(0, RANKED_TOP)
   const tail = rows.slice(RANKED_TOP)
   const amount = tail.reduce((sum, r) => sum + r.amount, 0)
   return {
-    mode: 'ranked',
     total,
     top,
     other: { count: tail.length, amount, share: shareOf(amount, total), rows: tail },
   }
-}
-
-/** The first few "Other" rows, and what the "N more" line stands for. */
-export function previewOther(other: OtherSlice): { shown: CategorySlice[]; more: { count: number; amount: number } | null } {
-  const shown = other.rows.slice(0, OTHER_PREVIEW)
-  const rest = other.rows.slice(OTHER_PREVIEW)
-  if (rest.length === 0) return { shown, more: null }
-  return { shown, more: { count: rest.length, amount: rest.reduce((sum, r) => sum + r.amount, 0) } }
 }
 
 /**

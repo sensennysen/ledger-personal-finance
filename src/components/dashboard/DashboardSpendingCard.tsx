@@ -19,6 +19,7 @@ import { abbreviateTick } from '@/lib/chartTicks'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { DASHBOARD_CHART_TOOLTIP_STYLE } from '@/components/dashboard/chartTooltipStyle'
+import { LegendKey } from '@/components/ui/legend-key'
 import { Skeleton, SkeletonText } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { UnratedCurrencyNotice } from '@/components/UnratedCurrencyNotice'
@@ -49,15 +50,6 @@ function comparison(spending: CycleSpending, currency: string, isCurrentMonth: b
   const against = isCurrentMonth ? `by ${formatDate(spending.previousDate)}` : `in ${previousName}`
   if (Math.abs(diff) < 0.005) return `The same as ${against}`
   return `${formatCurrency(Math.abs(diff), currency)} ${diff > 0 ? 'more' : 'less'} than ${against}`
-}
-
-function LegendKey({ color, label }: { color: string; label: string }) {
-  return (
-    <span className="flex items-center gap-2 text-meta text-ink-2">
-      <span aria-hidden className="h-0.75 w-4 rounded-full" style={{ background: color }} />
-      {label}
-    </span>
-  )
 }
 
 // Home's lead (LED-365): is this cycle running ahead of the last one, and did payday come yet?

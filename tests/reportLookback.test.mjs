@@ -4,7 +4,8 @@ import {
   DEFAULT_LOOKBACK,
   LOOKBACK_OPTIONS,
   getLookbackBuckets,
-  getLookbackSubtitle,
+  lookbackNote,
+  sinceFirstEntry,
 } from '../src/lib/reportLookback.ts'
 
 const today = new Date(2026, 8, 17) // Sep 17 2026
@@ -57,8 +58,20 @@ test('12 months labels prior-year months with a year suffix', () => {
 })
 
 test('subtitles name range and bucket size', () => {
-  assert.equal(getLookbackSubtitle('30d', today), 'Last 30 days · Aug 19 – Sep 17 · daily')
-  assert.equal(getLookbackSubtitle('90d', today), 'Last 90 days · Jun 19 – Sep 17 · weekly')
-  assert.equal(getLookbackSubtitle('ytd', today), 'Year to date · Jan 1 – Sep 17 · monthly')
-  assert.equal(getLookbackSubtitle('12m', today), 'Last 12 months · Oct 1 – Sep 17 · monthly')
+  assert.equal(lookbackNote('30d', null, today), 'By day, Aug 19 – Sep 17')
+  assert.equal(lookbackNote('90d', null, today), 'By week, Jun 19 – Sep 17')
+  assert.equal(lookbackNote('ytd', null, today), 'By month, Jan 1 – Sep 17')
+  assert.equal(lookbackNote('12m', '2024-02-03', today), 'By month, Oct 1 – Sep 17')
+})
+
+test('months before the first entry are left out, and the note says so (LED-371)', () => {
+  const year = getLookbackBuckets('12m', today)
+  const { buckets, trimmed } = sinceFirstEntry(year, '2026-06-20')
+  assert.deepEqual(buckets.map((b) => b.label), ['Jun', 'Jul', 'Aug', 'Sep'])
+  assert.equal(trimmed, true)
+  assert.equal(lookbackNote('12m', '2026-06-20', today), 'Since your first entry in June')
+  assert.equal(lookbackNote('12m', '2025-11-20', today), 'Since your first entry in November 2025')
+  // Nothing recorded, or only dates still to come: every month stays.
+  assert.equal(sinceFirstEntry(year, null).buckets.length, 12)
+  assert.equal(sinceFirstEntry(year, '2026-12-01').buckets.length, 12)
 })

@@ -1,10 +1,10 @@
 export type Lookback = '30d' | '90d' | 'ytd' | '12m'
 
 export const LOOKBACK_OPTIONS: { value: Lookback; label: string }[] = [
-  { value: '30d', label: 'Last 30 days' },
-  { value: '90d', label: 'Last 90 days' },
+  { value: '30d', label: '30 days' },
+  { value: '90d', label: '90 days' },
   { value: 'ytd', label: 'Year to date' },
-  { value: '12m', label: 'Last 12 months' },
+  { value: '12m', label: '12 months' },
 ]
 
 export const DEFAULT_LOOKBACK: Lookback = '12m'
@@ -15,11 +15,11 @@ export interface LookbackBucket {
   label: string
 }
 
-const BUCKET_SIZE: Record<Lookback, 'daily' | 'weekly' | 'monthly'> = {
-  '30d': 'daily',
-  '90d': 'weekly',
-  ytd: 'monthly',
-  '12m': 'monthly',
+const BUCKET_SIZE: Record<Lookback, 'day' | 'week' | 'month'> = {
+  '30d': 'day',
+  '90d': 'week',
+  ytd: 'month',
+  '12m': 'month',
 }
 
 function dateStr(date: Date): string {
@@ -76,11 +76,26 @@ export function getLookbackBuckets(lookback: Lookback, today: Date): LookbackBuc
   )
 }
 
-/** e.g. "Last 90 days · Jun 19 – Sep 17 · weekly" */
-export function getLookbackSubtitle(lookback: Lookback, today: Date): string {
-  const buckets = getLookbackBuckets(lookback, today)
-  const [sy, sm, sd] = buckets[0].start.split('-').map(Number)
-  const first = new Date(sy, sm - 1, sd)
-  const option = LOOKBACK_OPTIONS.find((o) => o.value === lookback)!
-  return `${option.label} · ${shortDate(first)} – ${shortDate(today)} · ${BUCKET_SIZE[lookback]}`
+/**
+ * The buckets from the one holding the first entry on (LED-371): months before anyone used the app are not
+ * months without spending. `trimmed` says whether any were left out, so the chart can name where it starts.
+ */
+export function sinceFirstEntry(buckets: readonly LookbackBucket[], firstDate: string | null): { buckets: LookbackBucket[]; trimmed: boolean } {
+  if (firstDate === null) return { buckets: [...buckets], trimmed: false }
+  const kept = buckets.filter((bucket) => bucket.end >= firstDate)
+  return kept.length === 0 ? { buckets: [...buckets], trimmed: false } : { buckets: kept, trimmed: kept.length < buckets.length }
+}
+
+/** "Since your first entry in September", or how the bars are cut: "By week, Jun 19 – Sep 17". */
+export function lookbackNote(lookback: Lookback, firstDate: string | null, today: Date): string {
+  const { buckets, trimmed } = sinceFirstEntry(getLookbackBuckets(lookback, today), firstDate)
+  if (trimmed && firstDate) return firstEntryNote(firstDate, today)
+  const [year, month, day] = buckets[0].start.split('-').map(Number)
+  return `By ${BUCKET_SIZE[lookback]}, ${shortDate(new Date(year, month - 1, day))} – ${shortDate(today)}`
+}
+
+export function firstEntryNote(firstDate: string, today: Date): string {
+  const [year, month] = firstDate.split('-').map(Number)
+  const name = new Date(year, month - 1, 1).toLocaleDateString('en-US', { month: 'long' })
+  return `Since your first entry in ${name}${year === today.getFullYear() ? '' : ` ${year}`}`
 }

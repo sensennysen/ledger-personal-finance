@@ -1,19 +1,15 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { resolveReportTab } from '../src/lib/reportTabs.ts'
+import { reportTabHref, resolveReportTab } from '../src/lib/reportTabs.ts'
 
-test('live tabs are kept', () => {
-  assert.equal(resolveReportTab('overview'), 'overview')
+test('the address opens its tab, and anything else is Overview', () => {
   assert.equal(resolveReportTab('analytics'), 'analytics')
+  for (const view of ['overview', 'thirteenth', 'nope', '', null, undefined]) assert.equal(resolveReportTab(view), 'overview')
 })
 
-test('a preset saved with the removed 13th Month tab falls back to overview', () => {
-  assert.equal(resolveReportTab('thirteenth'), 'overview')
-})
-
-test('missing or unknown values fall back to overview', () => {
-  assert.equal(resolveReportTab(undefined), 'overview')
-  assert.equal(resolveReportTab(null), 'overview')
-  assert.equal(resolveReportTab(''), 'overview')
-  assert.equal(resolveReportTab('nope'), 'overview')
+test('Overview and Analytics keep the picked dates between them', () => {
+  assert.equal(reportTabHref('analytics', '?from=2026-01-01&to=2026-03-31'), '/reports?view=analytics&from=2026-01-01&to=2026-03-31')
+  assert.equal(reportTabHref('overview', '?view=analytics&from=2026-01-01&to=2026-03-31'), '/reports?from=2026-01-01&to=2026-03-31')
+  assert.equal(reportTabHref('overview', '?view=analytics'), '/reports')
+  assert.equal(reportTabHref('thirteenth', '?from=2026-01-01&to=2026-03-31'), '/thirteenth-month')
 })

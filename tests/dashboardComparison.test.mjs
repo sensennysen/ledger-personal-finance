@@ -13,22 +13,22 @@ test('an open cycle is compared day for day with the last one, and named by thos
     tx('2026-12-06', 'expense', 150),
   ]
   const result = dashboardComparisons(rows, '2026-12', 1, '2026-12-14', 'USD')
-  assert.equal(result.income.text, '↑ 10% vs Nov 1 – Nov 14')
+  assert.equal(result.income.text, '10% more than by Nov 14')
   assert.equal(result.income.tone, 'good')
-  assert.equal(result.expenses.text, '↓ 25% vs Nov 1 – Nov 14')
+  assert.equal(result.expenses.text, '25% less than by Nov 14')
   assert.equal(result.expenses.tone, 'good')
 })
 
 test('a closed cycle is compared whole, and more spending is bad news', () => {
   const rows = [tx('2026-10-10', 'expense', 100), tx('2026-11-28', 'expense', 150)]
   const result = dashboardComparisons(rows, '2026-11', 1, '2026-12-14', 'USD')
-  assert.equal(result.expenses.text, '↑ 50% vs Oct')
+  assert.equal(result.expenses.text, '50% more than in Oct')
   assert.equal(result.expenses.tone, 'bad')
 })
 
 test('nothing last cycle is neutral, not a percentage', () => {
   const result = dashboardComparisons([tx('2026-12-02', 'income', 500)], '2026-12', 1, '2026-12-14', 'USD')
-  assert.equal(result.income.text, 'Nothing in Nov 1 – Nov 14 to compare')
+  assert.equal(result.income.text, 'Nothing by Nov 14 to compare')
   assert.equal(result.income.tone, 'neutral')
 })
 

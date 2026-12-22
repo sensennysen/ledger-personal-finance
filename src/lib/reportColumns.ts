@@ -19,9 +19,12 @@ export const REPORT_COLUMNS: { key: ReportColumn; label: string; required: boole
 
 const REQUIRED = new Set(REPORT_COLUMNS.filter((c) => c.required).map((c) => c.key))
 
-/** All seven columns when there is room; only the required ones on a phone. */
+/**
+ * With room, every column but Type, which the sign and color of the amount already say; only the required ones on
+ * a phone.
+ */
 export function defaultColumns(wide: boolean): Set<ReportColumn> {
-  return new Set(REPORT_COLUMNS.filter((c) => wide || c.required).map((c) => c.key))
+  return new Set(REPORT_COLUMNS.filter((c) => (wide && c.key !== 'type') || c.required).map((c) => c.key))
 }
 
 /** Toggles an optional column. Required columns can never be hidden. */

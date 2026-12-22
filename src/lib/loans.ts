@@ -74,3 +74,29 @@ export function formatLoanSchedule(account: Pick<Account, 'type' | 'loan_pay_per
   }
   return period
 }
+
+function ordinal(day: number): string {
+  const suffix = day % 100 >= 11 && day % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[day % 10] ?? 'th')
+  return `${day}${suffix}`
+}
+
+/** The schedule as the loan page's header says it, "due on the 5th of each month", or null without one (LED-356). */
+export function formatLoanDue(account: Pick<Account, 'type' | 'loan_pay_period' | 'loan_due_days' | 'loan_due_weekday'>): string | null {
+  if (account.type !== 'loan' || !account.loan_pay_period) return null
+
+  const days = (account.loan_due_days ?? []).map(ordinal)
+  switch (account.loan_pay_period) {
+    case 'daily':
+      return 'due every day'
+    case 'weekly':
+      return account.loan_due_weekday != null ? `due every ${WEEKDAY_LABELS[account.loan_due_weekday]}` : 'due every week'
+    case 'monthly':
+      return days.length > 0 ? `due on the ${days[0]} of each month` : 'due every month'
+    case 'twice_monthly':
+      return days.length > 0 ? `due on the ${days.join(' and ')} of each month` : 'due twice a month'
+    default: {
+      const period = { quarterly: 'every quarter', bi_yearly: 'twice a year', yearly: 'every year' }[account.loan_pay_period]
+      return days.length > 0 ? `due ${period} on the ${days[0]}` : `due ${period}`
+    }
+  }
+}

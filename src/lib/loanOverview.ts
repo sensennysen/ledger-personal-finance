@@ -88,3 +88,9 @@ const COMPARE: Record<PurchaseSort, (left: Sortable, right: Sortable) => number>
 export function sortPurchases<T extends Sortable>(purchases: T[], sort: PurchaseSort = 'ends'): T[] {
   return [...purchases].sort((left, right) => COMPARE[sort](left, right) || left.name.localeCompare(right.name))
 }
+
+/** "Feb 2028" for a "YYYY-MM" month or a "YYYY-MM-DD" date. */
+export function formatMonthYear(month: string): string {
+  const [year, number] = month.split('-').map(Number)
+  return new Date(year, number - 1, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
+}

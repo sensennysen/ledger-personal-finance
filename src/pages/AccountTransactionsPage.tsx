@@ -9,10 +9,12 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useExchangeRates } from '@/contexts/exchangeRatesState'
 import { useCycle } from '@/contexts/cycleState'
 import { ACCOUNT_TYPE_LABELS } from '@/types'
-import { formatCurrency, formatDate, getCurrentCycleMonthKey, getCustomMonthRange, getLocalDateString } from '@/lib/utils'
+import { formatCurrency, getCurrentCycleMonthKey, getCustomMonthRange } from '@/lib/utils'
 import { getCreditCardSpending, getCreditUtilizationPct, daysUntilDayOfMonth, normalizeCreditCardBalanceForStorage } from '@/lib/creditCards'
-import { daysUntilDue, formatLoanSchedule, formatOverdue, getLoanAmountOwed } from '@/lib/loans'
-import { scheduledByAccount } from '@/lib/scheduledBalances'
+import { formatLoanDue, getLoanAmountOwed } from '@/lib/loans'
+import { debtFreeMonth, splitPurchases } from '@/lib/loanOverview'
+import { getItemizationGap } from '@/lib/loanSummary'
+import { afterScheduledLabel, scheduledByAccount } from '@/lib/scheduledBalances'
 import { formatNet } from '@/lib/formatNet'
 import { supabase } from '@/lib/supabase'
 import { Button } from '@/components/ui/button'
@@ -51,6 +53,7 @@ import { buildMonthNets, monthJumpTarget } from '@/lib/monthJump'
 import { cardAmountDue, loanProgress } from '@/lib/accountsOverview'
 import { buildCategoryBreakdown } from '@/lib/categoryBreakdown'
 import { TONED_PROGRESS_CLASS, utilizationToneStyle } from '@/lib/utilizationTone'
+import { LoanSummaryBand } from '@/components/accounts/LoanSummaryBand'
 import { LoanPurchaseTracker } from '@/components/accounts/LoanPurchaseTracker'
 import { payNowDate, type LoanDeadline } from '@/lib/loanInstallments'
 import { ACCOUNT_ICONS } from '@/constants/accounts'
@@ -131,7 +134,7 @@ export default function AccountTransactionsPage() {
   // The rows are kept with the card they were read for, so a card change never shows the last card's payments.
   const [paymentHistory, setPaymentHistory] = useState<{ accountId: string; rows: CreditCardPayment[] } | null>(null)
   const [paymentsError, setPaymentsError] = useState<string | null>(null)
-  const [loanSection, setLoanSection] = useState<'summary' | 'purchases' | 'activity'>('summary')
+  const [loanSection, setLoanSection] = useState<'overview' | 'activity'>('overview')
 
   // Every card payment, from the header or the pane, saves the transfer, the payment record and the statement (LED-146).
   const { createWithStatement } = useCardPayment(createTransaction)
@@ -152,11 +155,8 @@ export default function AccountTransactionsPage() {
   )
 
   const loanRepayment = loanProgress(loanData.purchases, loanData.allocations)
-  const nextLoanDeadline = loanData.deadlines[0] ?? null
-  // "Next payment" had no overdue flag, unlike Home's Upcoming Bills (LED-181 item, OD-8).
-  const nextPaymentOverdue = nextLoanDeadline
-    ? formatOverdue(daysUntilDue(nextLoanDeadline.dueDate, getLocalDateString()))
-    : null
+  // The purchases' own read: a failed one must not pass for "nothing repaid" (LED-356).
+  const loanLoadState = resolveLoadState({ loading: loanData.loading, error: loanData.error, hasData: loanData.purchases.length > 0 })
 
   // Filter to only transactions involving this account (source or destination)
   const accountTransactions = useMemo(() => {
@@ -286,14 +286,6 @@ export default function AccountTransactionsPage() {
     setCreateOpen(true)
   }
 
-  // Both "Make payment" buttons open the same form, prefilled for the next deadline (LED-146).
-  const openLoanPayment = () => {
-    if (nextLoanDeadline) return handleRecordPayment(nextLoanDeadline)
-    setFormError(null)
-    setTransactionKind('loan-repayment')
-    setCreateOpen(true)
-  }
-
   const openCardPayment = () => {
     setFormError(null)
     setTransactionKind('card-payment')
@@ -385,26 +377,24 @@ export default function AccountTransactionsPage() {
     months.length > 0
 
   // "Where it went" and the account facts: a side column from lg, a disclosure below it (LED-146).
-  const accountFacts = account ? (
+  const accountFacts = account && account.type !== 'loan' ? (
     <>
-      {account.type !== 'loan' && (
-        <section className="space-y-2 rounded-xl border border-border bg-card p-4">
-          <h2 className="text-sm font-semibold">This cycle</h2>
-          {cycleBreakdown.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No spending this cycle.</p>
-          ) : (
-            <ul className="space-y-1.5">
-              {cycleBreakdown.slice(0, 4).map((slice) => (
-                <li key={slice.key} className="flex items-center gap-2 text-sm">
-                  <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: ink(slice.color) }} aria-hidden />
-                  <span className="min-w-0 flex-1 truncate">{slice.name}</span>
-                  <span className="money shrink-0 font-medium">{formatCurrency(slice.amount, currency)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
+      <section className="space-y-2 rounded-xl border border-border bg-card p-4">
+        <h2 className="text-sm font-semibold">This cycle</h2>
+        {cycleBreakdown.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No spending this cycle.</p>
+        ) : (
+          <ul className="space-y-1.5">
+            {cycleBreakdown.slice(0, 4).map((slice) => (
+              <li key={slice.key} className="flex items-center gap-2 text-sm">
+                <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: ink(slice.color) }} aria-hidden />
+                <span className="min-w-0 flex-1 truncate">{slice.name}</span>
+                <span className="money shrink-0 font-medium">{formatCurrency(slice.amount, currency)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       <section className="rounded-xl border border-border bg-card p-4">
         <h2 className="mb-2 text-sm font-semibold">Account</h2>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
@@ -420,6 +410,13 @@ export default function AccountTransactionsPage() {
       </section>
     </>
   ) : null
+
+  // A loan's line also carries its schedule, and its currency when that isn't the default (LED-356).
+  const accountLine = account && [
+    ACCOUNT_TYPE_LABELS[account.type],
+    formatLoanDue(account),
+    account.type === 'loan' && account.currency !== (profile?.default_currency ?? 'USD') ? account.currency : null,
+  ].filter(Boolean).join(' · ')
 
   return (
     <div className="mx-auto flex w-full max-w-6xl gap-6 p-4 md:p-6">
@@ -441,7 +438,7 @@ export default function AccountTransactionsPage() {
               </div>
               <div className="min-w-0">
                 <h1 className="text-xl font-semibold truncate">{account.name}</h1>
-                <p className="text-sm text-muted-foreground">{ACCOUNT_TYPE_LABELS[account.type]}</p>
+                <p className="text-sm text-muted-foreground">{accountLine}</p>
               </div>
             </div>
           ) : (
@@ -452,15 +449,7 @@ export default function AccountTransactionsPage() {
               <Pencil className="w-4 h-4" /><span className="max-sm:hidden">Edit account</span>
             </Button>
           )}
-          {account?.type === 'loan' ? (
-            <Button
-              size="sm"
-              className="gap-2 shrink-0"
-              onClick={openLoanPayment}
-            >
-              <Plus className="w-4 h-4" />Make payment
-            </Button>
-          ) : (
+          {account?.type !== 'loan' && (
             <div className="flex shrink-0 items-center gap-2">
             {account?.type === 'credit_card' && (
               <Button
@@ -549,9 +538,8 @@ export default function AccountTransactionsPage() {
 
         {account?.type === 'loan' && (
           <Tabs value={loanSection} onValueChange={(value) => setLoanSection(value as typeof loanSection)}>
-            <TabsList className="grid w-full grid-cols-3" aria-label="Loan sections">
-              <TabsTrigger value="summary">Summary</TabsTrigger>
-              <TabsTrigger value="purchases">Purchases</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-2 sm:w-72" aria-label="Loan sections">
+              <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="activity">Activity</TabsTrigger>
             </TabsList>
           </Tabs>
@@ -562,7 +550,19 @@ export default function AccountTransactionsPage() {
         )}
 
         {/* Key figures (LED-98): one ruled band instead of stacked cards */}
-        {account && (account.type !== 'loan' || loanSection === 'summary') && (
+        {account?.type === 'loan' && loanSection === 'overview' && (
+          <LoanSummaryBand
+            owed={getLoanAmountOwed(account)}
+            currency={currency}
+            state={loanLoadState}
+            activeCount={splitPurchases(loanData.purchases).active.length}
+            repayment={loanRepayment}
+            debtFree={debtFreeMonth(loanData.deadlines)}
+            unitemized={getItemizationGap(getLoanAmountOwed(account), loanData.purchases).gap > 0}
+            scheduled={afterScheduledLabel(-scheduledDelta, currency, formatCurrency)}
+          />
+        )}
+        {account && account.type !== 'loan' && (
           <div className="overflow-hidden rounded-xl border border-border bg-card">
             <div className="grid grid-cols-2 gap-px bg-border/60 lg:grid-flow-col lg:grid-cols-none lg:auto-cols-fr [&>div]:bg-card [&>div]:p-4 [&>div:last-child:nth-child(odd)]:col-span-2 lg:[&>div:last-child:nth-child(odd)]:col-span-1">
               {account.type === 'credit_card' ? (
@@ -576,22 +576,6 @@ export default function AccountTransactionsPage() {
                   )}
                   {bandCell('Statement closes', account.statement_day ? dayInDaysLabel(statementDays) : 'Not set', account.statement_day ? formatDueIn(statementDays) : undefined, false)}
                   {bandCell('Payment due', account.due_day ? dayInDaysLabel(dueDays) : 'Not set', account.due_day ? formatDueIn(dueDays) : undefined, false)}
-                </>
-              ) : account.type === 'loan' ? (
-                <>
-                  {bandCell('Outstanding', formatCurrency(getLoanAmountOwed(account), currency))}
-                  {bandCell('Scheduled', scheduledLabel, undefined, true, false, true)}
-                  {bandCell(
-                    'Repaid',
-                    formatCurrency(loanRepayment?.totalPaid ?? 0, currency),
-                    loanRepayment ? `${loanRepayment.paidInstallments} of ${loanRepayment.totalInstallments} installments` : 'No financed purchases',
-                  )}
-                  {bandCell(
-                    'Next payment',
-                    nextLoanDeadline ? formatCurrency(nextLoanDeadline.total, currency) : 'None due',
-                    nextLoanDeadline ? formatDate(nextLoanDeadline.dueDate) : undefined,
-                  )}
-                  {bandCell('Schedule', formatLoanSchedule(account) ?? 'Per purchase', undefined, false, true)}
                 </>
               ) : (
                 <>
@@ -616,25 +600,15 @@ export default function AccountTransactionsPage() {
                   style={utilizationToneStyle(getCreditUtilizationPct(account), account.utilization_target_pct ?? 30) as React.CSSProperties}
                 />
               </div>
-            ) : account.type === 'loan' && loanRepayment ? (
-              <div className="space-y-1.5 border-t border-border/60 px-4 py-3">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground">Repayment progress</span>
-                  <span className="font-semibold">{loanRepayment.pct.toFixed(0)}%</span>
-                </div>
-                <Progress value={loanRepayment.pct} aria-label="Repayment progress" />
-              </div>
             ) : null}
           </div>
         )}
 
         {/* Side column from xl: at lg the month rail is already beside the page, and a third column left the list 344px wide at 1024 (LED-231). */}
-        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
-        {account && (
+        <div className={`grid items-start gap-6 ${account?.type === 'loan' ? '' : 'xl:grid-cols-[minmax(0,1fr)_20rem]'}`}>
+        {account && account.type !== 'loan' && (
           <aside
-            className={account.type === 'loan' && loanSection === 'summary'
-              ? 'space-y-4 lg:col-span-full lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0'
-              : 'space-y-4 xl:col-start-2 xl:row-start-1'}
+            className="space-y-4 xl:col-start-2 xl:row-start-1"
             aria-label="Account summary"
           >
             {account.type === 'credit_card' && (
@@ -684,21 +658,6 @@ export default function AccountTransactionsPage() {
                 </div>
               </section>
             )}
-            {account.type === 'loan' && (
-              <section className="space-y-3 rounded-xl border border-border bg-card p-4">
-                <h2 className="text-sm font-semibold">Next payment</h2>
-                <div className="flex items-baseline justify-between">
-                  <span className="text-xs text-muted-foreground">
-                    {nextLoanDeadline ? formatDate(nextLoanDeadline.dueDate) : 'Nothing scheduled'}
-                    {nextPaymentOverdue && <span className="ml-1.5 font-medium text-expense">{nextPaymentOverdue}</span>}
-                  </span>
-                  <span className="money text-lg font-medium">{formatCurrency(nextLoanDeadline?.total ?? 0, currency)}</span>
-                </div>
-                <Button className="w-full" onClick={openLoanPayment}>
-                  Make payment
-                </Button>
-              </section>
-            )}
             {/* Account facts: beside the list from xl, behind a disclosure below that so a phone or tablet can reach them (LED-146). */}
             <div className="hidden space-y-4 xl:block">{accountFacts}</div>
             <details className="group xl:hidden">
@@ -711,7 +670,7 @@ export default function AccountTransactionsPage() {
           </aside>
         )}
         <div className="min-w-0 space-y-4 xl:col-start-1 xl:row-start-1">
-        {account?.type === 'loan' && loanSection === 'purchases' && (
+        {account?.type === 'loan' && loanSection === 'overview' && (
           <LoanPurchaseTracker
             account={account}
             onAccountChanged={refetchAccounts}

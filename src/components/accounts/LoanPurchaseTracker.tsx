@@ -17,7 +17,6 @@ import { formatCurrency, formatDate } from '@/lib/utils'
 import { getLoanAmountOwed } from '@/lib/loans'
 import { getItemizationGap, labelAllocationInstallments, splitPurchaseProgress, unitemisedLoanContext, unitemisedPrefill, type LoanContext } from '@/lib/loanSummary'
 import { daysUntilDate } from '@/lib/accountsOverview'
-import type { LoanDeadline } from '@/lib/loanInstallments'
 import type { Account, LoanPurchase } from '@/types'
 
 /**
@@ -46,8 +45,6 @@ interface LoanPurchaseTrackerProps {
   loanData?: ReturnType<typeof useLoanPurchases>
   /** Sets what the loan owes; the page routes it through the balance-adjustment path. */
   onSetLoanAmount?: (owed: number) => Promise<MutationResult>
-  /** Opens the loan-repayment form prefilled for this deadline. */
-  onRecordPayment?: (deadline: LoanDeadline) => void
 }
 
 function formatDueIn(days: number) {
@@ -56,7 +53,7 @@ function formatDueIn(days: number) {
   return `in ${days} day${days === 1 ? '' : 's'}`
 }
 
-export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSetLoanAmount, onRecordPayment }: LoanPurchaseTrackerProps) {
+export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSetLoanAmount }: LoanPurchaseTrackerProps) {
   const [createOpen, setCreateOpen] = useState(false)
   const [editPurchase, setEditPurchase] = useState<LoanPurchase | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<LoanPurchase | null>(null)
@@ -311,11 +308,6 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
                         </div>
                       ))}
                     </div>
-                    {onRecordPayment && (
-                      <Button size="sm" className="mt-3 w-full" onClick={() => onRecordPayment(nextDeadline)}>
-                        Record this payment
-                      </Button>
-                    )}
                   </div>
                   {laterDeadlines.length > 0 && (
                     <div className="mt-3 max-h-72 space-y-1 overflow-y-auto pr-1" role="region" aria-label="Later payments" tabIndex={0}>

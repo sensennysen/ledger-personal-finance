@@ -53,6 +53,7 @@ import { buildMonthNets, monthJumpTarget } from '@/lib/monthJump'
 import { cardAmountDue, loanProgress } from '@/lib/accountsOverview'
 import { buildCategoryBreakdown } from '@/lib/categoryBreakdown'
 import { TONED_PROGRESS_CLASS, utilizationToneStyle } from '@/lib/utilizationTone'
+import { LoanDueCard } from '@/components/accounts/LoanDueCard'
 import { LoanSummaryBand } from '@/components/accounts/LoanSummaryBand'
 import { LoanPurchaseTracker } from '@/components/accounts/LoanPurchaseTracker'
 import { payNowDate, type LoanDeadline } from '@/lib/loanInstallments'
@@ -125,7 +126,7 @@ export default function AccountTransactionsPage() {
     }, { replace: true })
   }, [handoffQuery, setSearchParams])
   const [createOpen, setCreateOpen] = useState(false)
-  /** Set by the tracker's "Record this payment"; cleared whenever the create dialog closes. */
+  /** Set by the Due card's payment button; cleared whenever the create dialog closes. */
   const [repaymentPrefill, setRepaymentPrefill] = useState<{ amount: number; date: string } | null>(null)
   const [transactionKind, setTransactionKind] = useState<TransactionKind>('expense')
   const [editAccountOpen, setEditAccountOpen] = useState(false)
@@ -155,6 +156,7 @@ export default function AccountTransactionsPage() {
   )
 
   const loanRepayment = loanProgress(loanData.purchases, loanData.allocations)
+  const nextLoanDeadline = loanData.deadlines[0] ?? null
   // The purchases' own read: a failed one must not pass for "nothing repaid" (LED-356).
   const loanLoadState = resolveLoadState({ loading: loanData.loading, error: loanData.error, hasData: loanData.purchases.length > 0 })
 
@@ -283,6 +285,14 @@ export default function AccountTransactionsPage() {
     setFormError(null)
     setTransactionKind('loan-repayment')
     setRepaymentPrefill({ amount: deadline.total, date: payNowDate(deadline.dueDate, new Date()) })
+    setCreateOpen(true)
+  }
+
+  // The Due card's button opens the form prefilled for the next deadline (LED-146, LED-357).
+  const openLoanPayment = () => {
+    if (nextLoanDeadline) return handleRecordPayment(nextLoanDeadline)
+    setFormError(null)
+    setTransactionKind('loan-repayment')
     setCreateOpen(true)
   }
 
@@ -671,12 +681,14 @@ export default function AccountTransactionsPage() {
         )}
         <div className="min-w-0 space-y-4 xl:col-start-1 xl:row-start-1">
         {account?.type === 'loan' && loanSection === 'overview' && (
+          <LoanDueCard deadline={nextLoanDeadline} purchases={loanData.purchases} currency={currency} state={loanLoadState} onPay={openLoanPayment} />
+        )}
+        {account?.type === 'loan' && loanSection === 'overview' && (
           <LoanPurchaseTracker
             account={account}
             onAccountChanged={refetchAccounts}
             loanData={loanData}
             onSetLoanAmount={handleSetLoanAmount}
-            onRecordPayment={handleRecordPayment}
           />
         )}
 

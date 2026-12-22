@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { addMonthsClamped, enrichLoanPurchase, getLoanDeadlines } from '../src/lib/loanInstallments.ts'
-import { debtFreeMonth, isPaidOff, monthlyTotals, purchaseEndDate, sortPurchases, splitPurchases } from '../src/lib/loanOverview.ts'
+import { debtFreeMonth, isPaidOff, monthlyTotals, purchaseEndDate, sortPurchases, splitDueItems, splitPurchases } from '../src/lib/loanOverview.ts'
 
 const purchase = (over) => ({
   id: over.name ?? 'p1', account_id: 'loan', name: 'Purchase', term_months: 3, monthly_installment: 100,
@@ -85,4 +85,13 @@ test('the 18-purchase loan: 12 active and 6 paid off, with their totals (LED-355
   assert.equal(split.paidOffTotal, 2361.15)
   assert.deepEqual(names(sortPurchases(split.active)).slice(0, 3), ['Eyeglasses', 'Refrigerator', 'Running shoes'])
   assert.equal(sortPurchases(split.active).at(-1).name, 'Laptop for work')
+})
+
+test('the Due card shows the four largest items and hides the rest only when there are several (LED-357)', () => {
+  const [next] = getLoanDeadlines(payLater, [])
+  const { top, rest } = splitDueItems(next.items)
+  assert.deepEqual(top.map((item) => item.purchaseName), ['Flight to Tokyo', 'Dental implant', 'Air conditioner', 'Phone, 256 GB'])
+  assert.equal(rest.length, 8)
+  assert.deepEqual(splitDueItems(next.items.slice(0, 5)).rest, [])
+  assert.deepEqual(splitDueItems([]), { top: [], rest: [] })
 })

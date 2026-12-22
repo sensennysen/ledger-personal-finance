@@ -37,3 +37,9 @@ test('a failed purchases read shows no repaid share and no debt-free month (LED-
   assert.match(band, /const unread = state === 'error'/)
   assert.match(band, /Couldn't load your purchases/)
 })
+
+test('a loan has one way to pay: the Due card (LED-357)', () => {
+  assert.equal((page.match(/onPay=\{openLoanPayment\}/g) ?? []).length, 1)
+  assert.equal((page.match(/openLoanPayment/g) ?? []).length, 2)
+  assert.doesNotMatch(read('components/accounts/LoanPurchaseTracker.tsx'), /Record this payment|onRecordPayment/)
+})

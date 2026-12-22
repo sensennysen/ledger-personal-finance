@@ -1,5 +1,5 @@
 import type { LoanPurchase } from '@/types'
-import { addMonthsClamped, roundMoney, type LoanDeadline } from './loanInstallments.ts'
+import { addMonthsClamped, roundMoney, type LoanDeadline, type LoanInstallment } from './loanInstallments.ts'
 
 /** The figures and the purchase order on a loan's Overview (LED-355). */
 
@@ -93,4 +93,11 @@ export function sortPurchases<T extends Sortable>(purchases: T[], sort: Purchase
 export function formatMonthYear(month: string): string {
   const [year, number] = month.split('-').map(Number)
   return new Date(year, number - 1, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
+}
+
+/** The largest items of a deadline, and the rest behind "N more". A single leftover isn't worth hiding. */
+export function splitDueItems<T extends Pick<LoanInstallment, 'remainingAmount'>>(items: T[], shown = 4): { top: T[]; rest: T[] } {
+  const sorted = [...items].sort((left, right) => right.remainingAmount - left.remainingAmount)
+  const cut = sorted.length <= shown + 1 ? sorted.length : shown
+  return { top: sorted.slice(0, cut), rest: sorted.slice(cut) }
 }

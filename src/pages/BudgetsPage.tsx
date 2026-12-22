@@ -1088,10 +1088,10 @@ export default function BudgetsPage() {
               variant="outline"
               disabled={addFromLastReason !== null}
               aria-describedby={addFromLastReason ? 'add-from-last-reason' : undefined}
-              title={addFromLastReason ?? undefined}
+              title={addFromLastReason ?? 'Add from last cycle'}
               onClick={() => setAddFromLastOpen(true)}
             >
-              <CopyPlus />Add from last cycle
+              <CopyPlus /><span className="max-lg:sr-only">Add from last cycle</span>
             </Button>
             {addFromLastReason && <span id="add-from-last-reason" className="sr-only">{addFromLastReason}</span>}
             <Button onClick={() => setCreateOpen(true)}><Plus />Add budget</Button>

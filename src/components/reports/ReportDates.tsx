@@ -34,7 +34,7 @@ export function ReportDates({ custom, cycleRange, label, iconOnly = false, onCha
           ? <Button variant="ghost" size="icon" className="size-11 [&_svg]:size-5" aria-label={custom ? `Dates: ${label}` : 'Choose dates'} />
           : <Button variant="outline" />}
       >
-        <CalendarDays />{!iconOnly && (custom ? label : 'Choose dates')}
+        <CalendarDays />{!iconOnly && <span className="max-lg:sr-only">{custom ? label : 'Choose dates'}</span>}
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72 gap-4 p-4" aria-label="Report dates">
         <div className="grid gap-1.5">

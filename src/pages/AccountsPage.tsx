@@ -287,7 +287,7 @@ export default function AccountsPage() {
         <ErrorState title="Couldn't load your accounts" description={error} detail={errorDetail} onRetry={() => void refetch()} />
       ) : loading ? (
         <div className="space-y-4 md:space-y-5" aria-busy="true" aria-label="Loading accounts">
-          <div className="grid gap-6 rounded-xl border border-border bg-card p-4 md:grid-cols-[2fr_1fr_1fr] md:p-6">
+          <div className="grid gap-6 rounded-xl border border-border bg-card p-4 md:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr] md:p-6">
             {['Net worth', 'Assets', 'Liabilities'].map((label, index) => (
               <div key={label} className={index > 0 ? 'max-md:hidden' : undefined}>
                 <p className="text-meta text-muted-foreground">{label}</p>
@@ -309,7 +309,7 @@ export default function AccountsPage() {
       ) : (
         <>
           {/* Phones show each side's total beside its own heading instead. */}
-          <section aria-label="Totals" className="grid gap-6 rounded-xl border border-border bg-card p-4 md:grid-cols-[2fr_1fr_1fr] md:p-6">
+          <section aria-label="Totals" className="grid gap-6 rounded-xl border border-border bg-card p-4 md:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr] md:p-6">
             <div>
               <p className="text-meta text-muted-foreground">Net worth</p>
               <p className="money money-display total-rule mt-1 inline-block text-figure leading-8 font-medium">{formatCurrency(overview.totals.netWorth, defaultCurrency)}</p>
@@ -321,12 +321,12 @@ export default function AccountsPage() {
             </div>
             <div className="max-md:hidden">
               <p className="text-meta text-muted-foreground">Assets</p>
-              <p className="money money-display mt-1 text-figure leading-8 font-medium">{formatCurrency(overview.totals.assets, defaultCurrency)}</p>
+              <p className="money money-display mt-1 text-figure leading-8 font-medium whitespace-nowrap">{formatCurrency(overview.totals.assets, defaultCurrency)}</p>
               <p className="mt-1 text-meta text-ink-2">{plural(overview.assets.length, 'account')}</p>
             </div>
             <div className="max-md:hidden">
               <p className="text-meta text-muted-foreground">Liabilities</p>
-              <p className="money money-display mt-1 text-figure leading-8 font-medium">{overview.totals.liabilities > 0 ? MINUS : ''}{formatCurrency(overview.totals.liabilities, defaultCurrency)}</p>
+              <p className="money money-display mt-1 text-figure leading-8 font-medium whitespace-nowrap">{overview.totals.liabilities > 0 ? MINUS : ''}{formatCurrency(overview.totals.liabilities, defaultCurrency)}</p>
               <p className="mt-1 text-meta text-ink-2">
                 {[cards > 0 && plural(cards, 'card'), loans > 0 && plural(loans, 'loan')].filter(Boolean).join(', ') || 'Nothing owed'}
               </p>

@@ -475,7 +475,7 @@ export default function ReportsPage() {
       <PageActions desktopOnly>
         {dates}
         <DropdownMenu>
-          <DropdownMenuTrigger disabled={nothingToExport} render={<Button variant="outline" />}><Download />Export<ChevronDown /></DropdownMenuTrigger>
+          <DropdownMenuTrigger disabled={nothingToExport} render={<Button variant="outline" />}><Download /><span className="max-lg:sr-only">Export</span><ChevronDown /></DropdownMenuTrigger>
           {exportItems}
         </DropdownMenu>
       </PageActions>

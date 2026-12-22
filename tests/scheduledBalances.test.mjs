@@ -75,7 +75,7 @@ test('rows on accounts that are not loaded are ignored', () => {
 })
 
 test('the label is signed and absent when nothing is scheduled', () => {
-  assert.equal(afterScheduledLabel(-100, 'USD', format), 'after − USD 100.00 scheduled')
-  assert.equal(afterScheduledLabel(12.5, 'USD', format), 'after + USD 12.50 scheduled')
+  assert.equal(afterScheduledLabel(-100, 'USD', format), 'after −USD 100.00 scheduled')
+  assert.equal(afterScheduledLabel(12.5, 'USD', format), 'after +USD 12.50 scheduled')
   assert.equal(afterScheduledLabel(0, 'USD', format), null)
 })

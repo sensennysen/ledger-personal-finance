@@ -56,8 +56,8 @@ export function scheduledNetWorth(
   return roundMoney(stored - asOfToday)
 }
 
-/** "after − ₱100.00 scheduled" beside a stored balance, or null when nothing scheduled moves it. */
+/** "after −₱100.00 scheduled" beside a stored balance, or null when nothing scheduled moves it. */
 export function afterScheduledLabel(delta: number, currency: string, format: (amount: number, currency: string) => string): string | null {
   if (!delta) return null
-  return `after ${delta < 0 ? '−' : '+'} ${format(Math.abs(delta), currency)} scheduled`
+  return `after ${delta < 0 ? '−' : '+'}${format(Math.abs(delta), currency)} scheduled`
 }

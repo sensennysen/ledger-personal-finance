@@ -2,7 +2,7 @@ import type { useNetworkStatus } from '@/hooks/useNetworkStatus'
 import { AlertTriangle, Clock, CloudOff, RefreshCw } from 'lucide-react'
 
 const TONES = {
-  offline: { background: 'var(--expense-container)', color: 'var(--expense)' },
+  offline: { background: 'var(--warning-container)', color: 'var(--warning)' },
   syncing: { background: 'var(--primary)', color: 'var(--primary-foreground)' },
   pending: { background: 'var(--warning-container)', color: 'var(--warning)' },
 }
@@ -23,7 +23,7 @@ export function OfflineBanner({
     return (
       <div
         role="alert"
-        className="shrink-0 flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium"
+        className="mb-4 flex shrink-0 items-center justify-center gap-2 px-4 py-2 text-meta font-medium md:mb-5"
         style={{ background: 'var(--expense-container)', color: 'var(--expense)' }}
       >
         <AlertTriangle className="size-4 shrink-0" />
@@ -36,7 +36,7 @@ export function OfflineBanner({
     return (
       <div
         role="alert"
-        className="shrink-0 flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium"
+        className="mb-4 flex shrink-0 items-center justify-center gap-2 px-4 py-2 text-meta font-medium md:mb-5"
         style={{ background: 'var(--expense-container)', color: 'var(--expense)' }}
       >
         <AlertTriangle className="size-4 shrink-0" />
@@ -54,7 +54,7 @@ export function OfflineBanner({
     <div
       role="status"
       aria-live="polite"
-      className="shrink-0 flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium"
+      className="mb-4 flex shrink-0 items-center justify-center gap-2 px-4 py-2 text-meta font-medium md:mb-5"
       style={TONES[!isOnline ? 'offline' : isSyncing ? 'syncing' : 'pending']}
     >
       {!isOnline && (

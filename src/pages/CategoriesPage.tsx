@@ -447,8 +447,11 @@ export default function CategoriesPage() {
         </Tabs>
       </PageSwitch>
       <PageActions desktopOnly>
-        <Button variant="outline" onClick={() => setRulesOpen(true)}><Zap />Rules</Button>
-        {canReorder && <Button variant="outline" aria-pressed={ordering} onClick={() => setOrdering((on) => !on)}>{reorderLabel}</Button>}
+        {/* Below lg the switch and three buttons leave no room for the page's name, so two lose their text. */}
+        <Button variant="outline" title="Rules" onClick={() => setRulesOpen(true)}><Zap /><span className="max-lg:sr-only">Rules</span></Button>
+        {canReorder && <Button variant="outline" aria-pressed={ordering} title={ordering ? 'Done' : 'Reorder'} onClick={() => setOrdering((on) => !on)}>
+          {ordering ? <Check /> : <GripVertical />}<span className="max-lg:sr-only">{ordering ? 'Done' : 'Reorder'}</span>
+        </Button>}
         <Button onClick={() => setCreateOpen(true)}><Plus />Add category</Button>
       </PageActions>
       <PhoneActions>

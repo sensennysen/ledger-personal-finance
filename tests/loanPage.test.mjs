@@ -43,3 +43,11 @@ test('a loan has one way to pay: the Due card (LED-357)', () => {
   assert.equal((page.match(/openLoanPayment/g) ?? []).length, 2)
   assert.doesNotMatch(read('components/accounts/LoanPurchaseTracker.tsx'), /Record this payment|onRecordPayment/)
 })
+
+test('purchases are a table: no 0% rate, named row actions, its own search-empty line (LED-359)', () => {
+  const table = read('components/accounts/LoanPurchaseTable.tsx')
+  assert.match(table, /monthly_interest_rate > 0 \?/)
+  assert.match(table, /Actions for \{purchase\.name\}/)
+  assert.match(table, /purchase matches “/)
+  assert.doesNotMatch(read('components/accounts/LoanPurchaseTracker.tsx'), /% monthly|imported paid/)
+})

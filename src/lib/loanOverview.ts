@@ -1,5 +1,5 @@
-import type { LoanPurchase } from '@/types'
-import { addMonthsClamped, roundMoney, type LoanDeadline, type LoanInstallment } from './loanInstallments.ts'
+import type { LoanPaymentAllocation, LoanPurchase } from '@/types'
+import { addMonthsClamped, getPurchaseInstallments, roundMoney, type LoanDeadline, type LoanInstallment } from './loanInstallments.ts'
 
 /** The figures and the purchase order on a loan's Overview (LED-355). */
 
@@ -146,4 +146,16 @@ export function describePayments(months: LoanMonthTotal[], format: (amount: numb
   const [year, number] = drop.month.split('-').map(Number)
   const name = new Date(year, number - 1, 1).toLocaleDateString('en-US', { month: 'long', ...(withYear ? { year: 'numeric' } : {}) })
   return `Drops to ${format(drop.total)} in ${name}`
+}
+
+/** How many of a purchase's installments are paid in full. */
+export function paidInstallments(purchase: LoanPurchase, allocations: LoanPaymentAllocation[]): number {
+  return getPurchaseInstallments(purchase, allocations).filter((installment) => installment.remainingAmount <= 0).length
+}
+
+/** Purchases whose name or category contains the query, in any case; all of them for an empty one. */
+export function matchPurchases<T extends { name: string; category?: { name: string } | null }>(purchases: T[], query: string): T[] {
+  const needle = query.trim().toLowerCase()
+  if (!needle) return purchases
+  return purchases.filter((purchase) => purchase.name.toLowerCase().includes(needle) || (purchase.category?.name.toLowerCase().includes(needle) ?? false))
 }

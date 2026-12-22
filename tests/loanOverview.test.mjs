@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { addMonthsClamped, enrichLoanPurchase, getLoanDeadlines } from '../src/lib/loanInstallments.ts'
-import { debtFreeMonth, describePayments, fillMonths, isPaidOff, monthlyTotals, purchaseEndDate, sortPurchases, splitDueItems, splitPurchases } from '../src/lib/loanOverview.ts'
+import { debtFreeMonth, describePayments, fillMonths, isPaidOff, matchPurchases, monthlyTotals, paidInstallments, purchaseEndDate, sortPurchases, splitDueItems, splitPurchases } from '../src/lib/loanOverview.ts'
 
 const purchase = (over) => ({
   id: over.name ?? 'p1', account_id: 'loan', name: 'Purchase', term_months: 3, monthly_installment: 100,
@@ -112,4 +112,19 @@ test('the caption names the amount the payments settle at (LED-358)', () => {
   assert.equal(describePayments(of(50, 100, 100), dollars), 'Ends in Mar 2027', 'a part-paid first month is no drop')
   assert.equal(describePayments(of(...Array(12).fill(9), 4), dollars), 'Drops to $4 in January 2028')
   assert.equal(describePayments([], dollars), '')
+})
+
+test('installments paid counts whole ones only (LED-359)', () => {
+  assert.equal(paidInstallments(purchase({ opening_paid_amount: 100 }), []), 1)
+  assert.equal(paidInstallments(purchase({ opening_paid_amount: 100 }), [{ loan_purchase_id: 'p1', amount: 99.99 }]), 1)
+  assert.equal(paidInstallments(purchase({ opening_paid_amount: 100 }), [{ loan_purchase_id: 'p1', amount: 200 }]), 3)
+  assert.equal(payLater.reduce((sum, item) => sum + paidInstallments(item, []), 0), 99)
+})
+
+test('search finds a purchase by name or category (LED-359)', () => {
+  const list = [purchase({ name: 'Sofa', category: { name: 'Housing & Rent' } }), purchase({ name: 'Tablet', category: null })]
+  assert.deepEqual(names(matchPurchases(list, ' sof ')), ['Sofa'])
+  assert.deepEqual(names(matchPurchases(list, 'HOUSING')), ['Sofa'])
+  assert.deepEqual(names(matchPurchases(list, '')), ['Sofa', 'Tablet'])
+  assert.deepEqual(matchPurchases(list, 'boat'), [])
 })

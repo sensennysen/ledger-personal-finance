@@ -48,7 +48,7 @@ export function LoanSummaryBand({ owed, currency, state, activeCount, repayment,
         ].filter(Boolean).join(' · ')}
       </Figure>
       {(waiting || repayment) && (
-        <Figure label="Repaid" muted={unread} value={waiting ? placeholder : `${Math.floor(repayment!.pct)}%`}>
+        <Figure label="Repaid" muted={unread} value={waiting ? placeholder : `${repayment!.pct < 100 ? Math.min(99, Math.round(repayment!.pct)) : 100}%`}>
           {!waiting && repayment && (
             <>
               <Progress value={repayment.pct} aria-label="Repaid" className="mb-1.5" />

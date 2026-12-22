@@ -1,21 +1,20 @@
 import { useEffect, useMemo, useState } from 'react'
-import { AlertTriangle, CalendarDays, ChevronDown, CloudOff, Layers3, MoreVertical, Pencil, Plus, ReceiptText, Trash2 } from 'lucide-react'
+import { AlertTriangle, CalendarDays, ChevronDown, CloudOff, Layers3, Plus, ReceiptText } from 'lucide-react'
 import { LoanPurchaseForm } from '@/components/accounts/LoanPurchaseForm'
-import { Badge } from '@/components/ui/badge'
+import { LoanPurchaseTable } from '@/components/accounts/LoanPurchaseTable'
 import { Button } from '@/components/ui/button'
 import { ErrorState, InlineLoadError } from '@/components/ui/error-state'
 import { FormError } from '@/components/ui/form-error'
 import { withDetail, type FormErrorValue, type MutationResult } from '@/lib/dataErrors'
 import { resolveLoadState } from '@/lib/loadState'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
 import { SkeletonText } from '@/components/ui/skeleton'
 import { useCategories } from '@/hooks/useCategories'
 import { useLoanPurchases } from '@/hooks/useLoanPurchases'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import { getLoanAmountOwed } from '@/lib/loans'
-import { getItemizationGap, labelAllocationInstallments, splitPurchaseProgress, unitemisedLoanContext, unitemisedPrefill, type LoanContext } from '@/lib/loanSummary'
+import { getItemizationGap, labelAllocationInstallments, unitemisedLoanContext, unitemisedPrefill, type LoanContext } from '@/lib/loanSummary'
 import { daysUntilDate } from '@/lib/accountsOverview'
 import type { Account, LoanPurchase } from '@/types'
 
@@ -84,7 +83,6 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
   )
   const installmentLabels = labelAllocationInstallments(purchases, allocations)
   const [nextDeadline, ...laterDeadlines] = deadlines
-  const hasImportedProgress = purchases.some((purchase) => purchase.opening_paid_amount > 0)
   // The loan as it stands without `excluded`, so the form can show what saving it does.
   const loanContextWithout = (excluded: LoanPurchase | null): LoanContext => {
     const others = purchases.filter((purchase) => purchase.id !== excluded?.id && (purchase.remaining_balance ?? purchase.total_payable) > 0)
@@ -96,14 +94,16 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
     }
   }
 
+  const openAdd = () => { setFormError(null); setAddMode('purchase'); setCreateOpen(true) }
+
   return (
     <section className="space-y-4" aria-labelledby="financed-purchases-title">
-      <div className="flex items-start justify-between gap-3">
-        <h2 id="financed-purchases-title" className="text-base font-semibold">Financed purchases</h2>
-        <Button size="sm" className="gap-1.5" disabled={!isOnline} onClick={() => { setAddMode('purchase'); setCreateOpen(true) }}>
-          <Plus className="h-3.5 w-3.5" />Add purchase
-        </Button>
-      </div>
+      {loadState !== 'ready' && loadState !== 'stale-error' && (
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="financed-purchases-title" className="text-sm font-semibold">Purchases</h2>
+          {loadState === 'empty' && <Button variant="secondary" disabled={!isOnline} onClick={openAdd}><Plus className="size-3.5" />Add purchase</Button>}
+        </div>
+      )}
 
       {!isOnline && (
         <div className="flex items-center gap-3 rounded-lg bg-muted px-3.5 py-3 text-xs text-muted-foreground">
@@ -172,27 +172,13 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
 
       {loadState === 'error' ? (
         <ErrorState title="Couldn't load your financed purchases" description={error} detail={errorDetail} onRetry={() => void refetch()} />
-      ) : loading ? (
-        <div className="space-y-2" aria-busy="true" aria-label="Loading financed purchases">
-          {[0, 1].map((item) => (
-            <article key={item} className="rounded-xl border bg-card p-3.5">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <h3 className="text-sm font-semibold"><SkeletonText className="w-32" /></h3>
-                  <div className="mt-1 text-xs"><SkeletonText className="w-40" /></div>
-                </div>
-                <div className="mr-1 text-right">
-                  <p className="text-sm font-semibold"><SkeletonText className="w-20" /></p>
-                  <p className="text-2xs"><SkeletonText className="w-16" /></p>
-                </div>
-              </div>
-              <div className="mt-3 h-1.5 rounded-full bg-muted" />
-              {/* Spans, so each run keeps its line: a bare inline-block flex item is 9px, the text line is 16px (LED-200). */}
-              <div className="mt-2 flex items-center justify-between text-xs">
-                <span><SkeletonText className="w-20" /></span>
-                <span><SkeletonText className="w-24" /></span>
-              </div>
-            </article>
+      ) : loadState === 'loading' ? (
+        <div className="divide-y divide-border rounded-xl border border-border bg-card" aria-busy="true" aria-label="Loading financed purchases">
+          {[0, 1, 2].map((item) => (
+            <div key={item} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+              <span><SkeletonText className="w-32" /></span>
+              <span><SkeletonText className="w-20" /></span>
+            </div>
           ))}
         </div>
       ) : purchases.length === 0 ? (
@@ -202,79 +188,16 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
         </div>
       ) : (
         <>
-          <div className="space-y-2">
-            {purchases.map((purchase) => {
-              const paid = purchase.paid_amount ?? 0
-              const remaining = purchase.remaining_balance ?? purchase.total_payable
-              const split = splitPurchaseProgress(purchase)
-              return (
-                <article key={purchase.id} className="rounded-xl border bg-card p-3.5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <h3 className="truncate text-sm font-semibold">{purchase.name}</h3>
-                      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                        <span>{purchase.term_months} month{purchase.term_months === 1 ? '' : 's'}</span>
-                        <span aria-hidden>·</span>
-                        <span>{purchase.monthly_interest_rate}% monthly</span>
-                        {purchase.opening_installments_paid > 0 && (
-                          <Badge variant="outline" className="h-4 px-1.5 py-0 text-2xs">
-                            {purchase.opening_installments_paid} imported paid
-                          </Badge>
-                        )}
-                        {purchase.category && <Badge variant="secondary" className="h-4 px-1.5 py-0 text-2xs">{purchase.category.name}</Badge>}
-                      </div>
-                    </div>
-                    <div className="flex shrink-0 items-start gap-1">
-                      <div className="mr-1 text-right">
-                        <p className="money text-sm font-semibold">{formatCurrency(purchase.monthly_installment, account.currency)}/mo</p>
-                        <p className="text-2xs text-muted-foreground">from {formatDate(purchase.first_due_date)}</p>
-                      </div>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="-mr-2 -mt-1 h-8 w-8 text-muted-foreground sm:hidden" />}>
-                          <MoreVertical className="h-4 w-4" />
-                          <span className="sr-only">Actions for {purchase.name}</span>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => { setFormError(null); setEditPurchase(purchase) }}>
-                            <Pencil /> Edit purchase
-                          </DropdownMenuItem>
-                          <DropdownMenuItem variant="destructive" onClick={() => { setFormError(null); setDeleteTarget(purchase) }}>
-                            <Trash2 /> Remove purchase
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                      <div className="hidden items-center gap-1 sm:flex">
-                        <Button variant="ghost" size="icon-xs" aria-label={`Edit ${purchase.name}`} title="Edit purchase" onClick={() => { setFormError(null); setEditPurchase(purchase) }}>
-                          <Pencil className="size-3.5" />
-                        </Button>
-                        <Button variant="ghost" size="icon-xs" className="text-muted-foreground hover:text-destructive" aria-label={`Remove ${purchase.name}`} title="Remove purchase" onClick={() => { setFormError(null); setDeleteTarget(purchase) }}>
-                          <Trash2 className="size-3.5" />
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                  <div
-                    role="img"
-                    aria-label={`${formatCurrency(split.repaidAmount, account.currency)} paid through Ledger, ${formatCurrency(split.importedAmount, account.currency)} imported as already paid, of ${formatCurrency(purchase.total_payable, account.currency)}`}
-                    className="mt-3 flex h-1.5 overflow-hidden rounded-full bg-muted"
-                  >
-                    <div className="h-full bg-primary/40" style={{ width: `${split.importedPct}%` }} />
-                    <div className="h-full bg-primary" style={{ width: `${split.repaidPct}%` }} />
-                  </div>
-                  <div className="mt-2 flex items-center justify-between text-xs">
-                    <span className="text-muted-foreground">Paid {formatCurrency(paid, account.currency)}</span>
-                    <span className="font-medium">{formatCurrency(remaining, account.currency)} remaining</span>
-                  </div>
-                </article>
-              )
-            })}
-            {hasImportedProgress && (
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-2xs text-muted-foreground" aria-hidden>
-                <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-primary" />Paid through Ledger</span>
-                <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-primary/40" />Imported as already paid</span>
-              </div>
-            )}
-          </div>
+          <LoanPurchaseTable
+            purchases={purchases}
+            allocations={allocations}
+            currency={account.currency}
+            titleId="financed-purchases-title"
+            canAdd={isOnline}
+            onAdd={openAdd}
+            onEdit={(purchase) => { setFormError(null); setEditPurchase(purchase) }}
+            onRemove={(purchase) => { setFormError(null); setDeleteTarget(purchase) }}
+          />
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <div className="rounded-xl border bg-card p-3.5">

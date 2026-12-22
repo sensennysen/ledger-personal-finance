@@ -6,6 +6,8 @@ export const PAGE_TITLE_ID = 'page-title'
 export const MOBILE_TITLE_ID = 'mobile-page-title'
 /** One quiet line under the heading in the desktop header row. */
 export const PAGE_NOTE_ID = 'page-note'
+/** A switch between a page's views, beside its heading. */
+export const PAGE_SWITCH_ID = 'page-switch'
 /** The page's own icon buttons in the phone bar. */
 export const MOBILE_TOOLS_ID = 'mobile-page-tools'
 
@@ -14,6 +16,8 @@ export interface HeaderMeta {
   showStepper: boolean
   // false when the page owns the visible heading (e.g. the account name)
   titleIsHeading: boolean
+  /** The page one level up, for a page inside a section. */
+  back?: { to: string; label: string }
 }
 
 const STEPPER_PATHS = ['/', '/transactions', '/budgets', '/reports']
@@ -30,18 +34,18 @@ const TITLES: Record<string, string> = {
   '/more': 'More',
 }
 
-// Goals, custom report ranges and the pending review list are independent of the selected cycle.
+// Goals, custom report ranges and Activity's review and repeating lists are independent of the selected cycle.
 function followsCycle(pathname: string, search: string): boolean {
   if (!STEPPER_PATHS.includes(pathname)) return false
   if (pathname === '/reports' && parseCustomRange(search)) return false
   const params = new URLSearchParams(search)
-  if (pathname === '/transactions' && params.get('review') === 'needed') return false
+  if (pathname === '/transactions' && (params.get('review') === 'needed' || params.get('recurring') === '1')) return false
   return !(pathname === '/budgets' && params.get('view') === 'goals')
 }
 
 export function resolveHeaderMeta(pathname: string, search = ''): HeaderMeta {
   if (/^\/accounts\/[^/]+$/.test(pathname)) {
-    return { title: 'Account', showStepper: false, titleIsHeading: false }
+    return { title: 'Account', showStepper: false, titleIsHeading: false, back: { to: '/accounts', label: 'Accounts' } }
   }
   return {
     title: TITLES[pathname] ?? 'Ledger',

@@ -1,7 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { shiftMonthKey, monthKeyOf, buildMonthNets, monthJumpTarget } from '../src/lib/monthJump.ts'
-import { groupByDay } from '../src/lib/transactionWindow.ts'
+import { shiftMonthKey, monthKeyOf, buildMonthNets, monthName } from '../src/lib/monthJump.ts'
 
 const tx = (overrides) => ({
   date: '2026-09-17',
@@ -72,33 +71,9 @@ test('inside an account, an incoming transfer counts as positive', () => {
   assert.deepEqual(month.net, { USD: 250 })
 })
 
-const history = [
-  tx({ date: '2026-09-10' }),
-  tx({ date: '2026-09-10' }),
-  tx({ date: '2026-08-20' }),
-  tx({ date: '2026-08-05' }),
-  tx({ date: '2026-07-01' }),
-]
-
-test('jump target, newest first: the latest day of the month and the rows needed to show it', () => {
-  const groups = groupByDay(history, undefined, 'newest')
-  assert.deepEqual(monthJumpTarget(groups, { start: '2026-08-01', end: '2026-08-31' }), {
-    date: '2026-08-20',
-    rowsThrough: 3,
-  })
-})
-
-test('jump target, oldest first: the earliest day of the month', () => {
-  const groups = groupByDay(history, undefined, 'oldest')
-  assert.deepEqual(monthJumpTarget(groups, { start: '2026-08-01', end: '2026-08-31' }), {
-    date: '2026-08-05',
-    rowsThrough: 2,
-  })
-})
-
-test('jump target is null for a month with no rows', () => {
-  const groups = groupByDay(history)
-  assert.equal(monthJumpTarget(groups, { start: '2026-06-01', end: '2026-06-30' }), null)
+test('a cycle key reads as its month', () => {
+  assert.equal(monthName('2026-12'), 'Dec 2026')
+  assert.equal(monthName('2027-01'), 'Jan 2027')
 })
 
 test('Month jump totals match the Sum: a transfer between two currencies opens no bucket (LED-282)', async () => {

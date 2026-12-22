@@ -67,8 +67,8 @@ const DATE_FORMAT_LABELS: Record<DateFormat, string> = {
 }
 
 const TRANSACTION_VIEW_LABELS: Record<Preferences['txView'], string> = {
-  grouped: 'Grouped by date',
-  flat: 'Flat list',
+  grouped: 'With daily totals',
+  flat: 'Entries only',
 }
 
 const ACCOUNT_VIEW_LABELS: Record<Preferences['accView'], string> = {

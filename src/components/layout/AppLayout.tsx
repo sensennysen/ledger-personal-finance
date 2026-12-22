@@ -439,6 +439,7 @@ function LayoutShell() {
           // The page's name, not a greeting: Home is "Home" on a phone too (LED-337).
           mobileTitle={headerMeta.title}
           titleIsHeading={headerMeta.titleIsHeading}
+          back={headerMeta.back}
         />
         <PageHeader onOpenMonths={() => setMonthsOpen(true)} />
         <MonthJumpSheet

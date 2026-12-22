@@ -4,9 +4,7 @@ import {
   WINDOW_STEP,
   signedAmount,
   amountDisplay,
-  effectiveDensity,
   groupByDay,
-  sliceGroups,
   nextRowCount,
   dayLabel,
   sortByDate,
@@ -56,30 +54,10 @@ test('groups newest day first, keeps order within a day and nets per currency', 
   assert.deepEqual(groups[1].net, { USD: -5 })
 })
 
-test('a day cut by the window keeps its whole-day count and net', () => {
-  const rows = [
-    tx({ date: '2026-09-17', amount: 1 }),
-    tx({ date: '2026-09-16', amount: 2 }),
-    tx({ date: '2026-09-16', amount: 3 }),
-    tx({ date: '2026-09-16', amount: 4 }),
-  ]
-  const sliced = sliceGroups(groupByDay(rows), 2)
-  assert.equal(sliced.length, 2)
-  assert.equal(sliced[1].items.length, 1)
-  assert.equal(sliced[1].count, 3)
-  assert.equal(sliced[1].net.USD, -9)
-})
-
-test('2,000 rows on one account render one window step at a time', () => {
-  const rows = Array.from({ length: 2000 }, (_, i) =>
-    tx({ date: `2026-${String(12 - Math.floor(i / 200)).padStart(2, '0')}-${String((i % 28) + 1).padStart(2, '0')}` }),
-  )
-  const groups = groupByDay(rows)
-  const rendered = (count) => sliceGroups(groups, count).reduce((n, g) => n + g.items.length, 0)
-  assert.equal(rendered(WINDOW_STEP.desktop), 60)
-  assert.equal(rendered(nextRowCount(WINDOW_STEP.desktop, WINDOW_STEP.desktop, 2000)), 120)
-  assert.equal(rendered(WINDOW_STEP.mobile), 30)
-  assert.equal(rendered(5000), 2000)
+test('a long list grows one window step at a time', () => {
+  assert.deepEqual(WINDOW_STEP, { desktop: 60, mobile: 30 })
+  assert.equal(nextRowCount(WINDOW_STEP.desktop, WINDOW_STEP.desktop, 2000), 120)
+  assert.equal(nextRowCount(WINDOW_STEP.mobile, WINDOW_STEP.mobile, 2000), 60)
 })
 
 test('the window never grows past the total', () => {
@@ -89,9 +67,9 @@ test('the window never grows past the total', () => {
 
 test('day labels name today and yesterday, across a month boundary', () => {
   const format = { short: (d) => `short:${d}`, full: (d) => `full:${d}` }
-  assert.equal(dayLabel('2026-09-17', '2026-09-17', format), 'Today · short:2026-09-17')
-  assert.equal(dayLabel('2026-09-16', '2026-09-17', format), 'Yesterday · short:2026-09-16')
-  assert.equal(dayLabel('2026-08-31', '2026-09-01', format), 'Yesterday · short:2026-08-31')
+  assert.equal(dayLabel('2026-09-17', '2026-09-17', format), 'Today, short:2026-09-17')
+  assert.equal(dayLabel('2026-09-16', '2026-09-17', format), 'Yesterday, short:2026-09-16')
+  assert.equal(dayLabel('2026-08-31', '2026-09-01', format), 'Yesterday, short:2026-08-31')
   assert.equal(dayLabel('2026-09-10', '2026-09-17', format), 'full:2026-09-10')
 })
 
@@ -146,10 +124,10 @@ test('amountDisplay shows a transfer without a context unsigned, at its own amou
   assert.deepEqual(amountDisplay(tx({ type: 'transfer', amount: 25, to_account_id: 'b' })), { sign: '', value: 25, currency: 'USD' })
 })
 
-test('amountDisplay inside an account: outgoing transfer unsigned, incoming at the rate', () => {
+test('amountDisplay inside an account: a transfer out is a minus, one in is a plus at the rate (LED-368)', () => {
   assert.deepEqual(
     amountDisplay(tx({ type: 'transfer', amount: 25, account_id: 'a', to_account_id: 'b' }), 'a'),
-    { sign: '', value: 25, currency: 'USD' },
+    { sign: '−', value: 25, currency: 'USD' },
   )
   assert.deepEqual(
     amountDisplay(tx({ type: 'transfer', amount: 10, exchange_rate: 1.5, to_account_id: 'b' }), 'b'),
@@ -174,19 +152,13 @@ test('the value amountDisplay prints is the value signedAmount nets', () => {
   }
 })
 
-test('Compact density is ignored on a phone and kept elsewhere', () => {
-  assert.equal(effectiveDensity('compact', true), 'comfortable')
-  assert.equal(effectiveDensity('compact', false), 'compact')
-  assert.equal(effectiveDensity('comfortable', false), 'comfortable')
-})
-
 test('an incoming cross-currency transfer is labelled and netted in the destination currency (LED-149)', () => {
   const t = tx({ type: 'transfer', amount: 100, currency: 'USD', exchange_rate: 56, to_account_id: 'php', to_account: { currency: 'PHP' } })
   assert.deepEqual(amountDisplay(t, 'php'), { sign: '+', value: 5600, currency: 'PHP' })
   assert.deepEqual(sumByCurrency([t], 'php'), { PHP: 5600 })
   assert.equal(groupByDay([t], 'php')[0].net.PHP, 5600)
   // From the source account it is still money out, in the source currency.
-  assert.deepEqual(amountDisplay(t, 'usd'), { sign: '', value: 100, currency: 'USD' })
+  assert.deepEqual(amountDisplay(t, 'usd'), { sign: '−', value: 100, currency: 'USD' })
   assert.deepEqual(sumByCurrency([t], 'usd'), { USD: -100 })
 })
 

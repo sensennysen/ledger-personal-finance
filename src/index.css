@@ -261,6 +261,7 @@
   --color-foreground: var(--foreground);
   --color-background: var(--background);
   /* Radius steps (LED-364): inner pill of a 10px control 7, small controls 8, controls 10, cards 16, sheets 24 to 28. */
+  --radius-2xs: 0.1875rem;        /* 3px: installment marks, chart bars */
   --radius-xs: 0.4375rem;
   --radius-sm: 0.5rem;
   --radius-md: var(--radius);

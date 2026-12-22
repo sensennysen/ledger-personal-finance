@@ -1,6 +1,7 @@
 import { type KeyboardEvent, type ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import {
+  ArrowLeft,
   ArrowLeftRight,
   CalendarDays,
   Ellipsis,
@@ -65,6 +66,7 @@ export function TopBar({
   onSearch,
   mobileTitle,
   titleIsHeading,
+  back,
   setupComplete = true,
 }: {
   avatar: ReactNode
@@ -73,6 +75,8 @@ export function TopBar({
   onSearch: () => void
   mobileTitle: string
   titleIsHeading: boolean
+  /** The page one level up; phones show it as an arrow before the title. */
+  back?: { to: string; label: string }
   setupComplete?: boolean
 }) {
   const { pathname } = useLocation()
@@ -188,7 +192,12 @@ export function TopBar({
     {/* Phones: one title and two actions. Sections live in the bottom nav
         and More (M-01); OfflineBanner below carries sync status (M-03). */}
     <header className="md:hidden shrink-0 bg-background">
-      <div className="flex items-center justify-between gap-3 h-14 pl-4 pr-2">
+      <div className={cn('flex items-center justify-between h-14 pr-2', back ? 'gap-1 pl-1' : 'gap-3 pl-4')}>
+        {back && (
+          <NavLink to={back.to} aria-label={`Back to ${back.label}`} className="flex size-11 shrink-0 items-center justify-center rounded-md text-ink-2 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring">
+            <ArrowLeft className="size-5" />
+          </NavLink>
+        )}
         <div id={MOBILE_TITLE_ID} className="min-w-0 flex-1">
           {titleIsHeading ? (
             <h1 className="text-xl font-medium truncate">{mobileTitle}</h1>
@@ -196,7 +205,8 @@ export function TopBar({
         </div>
         <div className="flex items-center">
           <div id={MOBILE_TOOLS_ID} className="flex items-center empty:hidden" />
-          <Button
+          {/* A page inside a section keeps the bar for its own actions; Search and the account are one level up. */}
+          {!back && <><Button
             variant="ghost"
             size="icon"
             onClick={onSearch}
@@ -212,7 +222,7 @@ export function TopBar({
             className="flex size-11 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
           >
             {mobileAvatar}
-          </button>
+          </button></>}
         </div>
       </div>
     </header>

@@ -29,20 +29,15 @@ test('FAB, toast and install banner clear the bottom nav', () => {
   assert.ok(bannerBottom > fab + 56)
 })
 
-test('entry-detail pane docks only where it fits beside the full-width Activity list', () => {
-  const activity = read('pages/TransactionsPage.tsx')
-  // Activity shares the Budgets/Categories container: Tailwind max-w-6xl = 72rem = 1152px,
-  // with md:p-6 inside it. The list column and the month rail share that width.
-  assert.match(activity, /mx-auto flex w-full max-w-6xl gap-6 p-4 md:p-6/)
-  const container = 1152
+test('entry-detail pane docks only where it fits beside a full-width page (LED-367)', () => {
+  // Every page shares page-shell: 83rem with its 24px gutters, so 1280px of content.
+  assert.match(read('pages/TransactionsPage.tsx'), /className="page-shell /)
+  const container = px(read('index.css'), /@utility page-shell \{\s+width: 100%;\s+max-width: (\d+)rem/) * 16
+  assert.equal(container, 1328)
   const pane = px(layout, /aria-label="Entry detail"\s+className="relative w-\[(\d+)px\]/)
   const dock = px(layout, /const wide = useMediaQuery\('\(min-width: (\d+)px\)'\)/)
   assert.equal(dock, 1920)
-  // Activity's month rail (LED-62) sits beside the list at lg+: Tailwind w-64 = 256px.
-  const rail = 256
-  assert.match(read('components/transactions/MonthJump.tsx'), /aria-label="Month jump" className="sticky top-4 hidden w-64/)
-  assert.ok(dock - pane >= container, 'docked at 1920 the whole Activity container keeps its width')
-  assert.ok(1024 - pane - 2 * 24 - 24 - rail < 768, 'at lg a docked column would squeeze the list')
+  assert.ok(dock - pane >= container, 'docked at 1920 the whole page keeps its width')
   // Below the dock width the pane is an overlay sheet, never a column.
   assert.match(layout, /\{wide && sheet === 'detail' && entry && \(\s*<aside/)
   assert.match(layout, /open=\{!wide && sheet === 'detail'/)

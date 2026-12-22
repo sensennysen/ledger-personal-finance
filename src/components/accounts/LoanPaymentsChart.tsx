@@ -19,7 +19,7 @@ function MonthTick({ x = 0, y = 0, payload, first, long }: { x?: number; y?: num
   )
 }
 
-/** What is left to pay each month, to the last installment (LED-358). `compact` drops the axes for the Due card on a phone. */
+/** What is left to pay each month, to the last installment (LED-358). `compact` drops the axes on a phone. */
 function LoanPaymentsChart({ months, currency, compact = false }: {
   /** At least two months, earliest first. */
   months: LoanMonthTotal[]
@@ -32,7 +32,7 @@ function LoanPaymentsChart({ months, currency, compact = false }: {
   const long = data.length > 18
 
   const chart = (
-    <div className={compact ? 'h-16' : 'h-52'} aria-hidden>
+    <div className={compact ? 'h-16' : 'h-44'} aria-hidden>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={compact ? { top: 0, right: 0, left: 0, bottom: 0 } : { top: 4, right: 4, left: -8, bottom: 0 }} barCategoryGap={compact ? '12%' : '18%'}>
           {!compact && <CartesianGrid stroke="var(--border)" vertical={false} />}
@@ -81,10 +81,10 @@ function LoanPaymentsChart({ months, currency, compact = false }: {
     )
   }
   return (
-    <section className="flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-card p-4" aria-labelledby="loan-months-title">
+    <section className="flex min-w-0 flex-col gap-3" aria-labelledby="loan-months-title">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 id="loan-months-title" className="text-sm font-medium">What you pay each month</h2>
-        <p className="text-xs text-muted-foreground">{caption}</p>
+        <h2 id="loan-months-title" className="text-title font-medium">What you pay each month</h2>
+        <p className="text-meta text-ink-2">{caption}</p>
       </div>
       <div className="mt-auto">{chart}</div>
       {list}

@@ -1,5 +1,6 @@
 import { ArrowLeftRight } from 'lucide-react'
 import { useEntryDetail } from '@/contexts/EntryContext'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import type { Transaction } from '@/types'
 import { CardLink, DashboardCardHeader } from '@/components/dashboard/DashboardCardHeader'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -28,6 +29,7 @@ export function DashboardRecentTransactionsCard({
   style,
 }: DashboardRecentTransactionsCardProps) {
   const openDetail = useEntryDetail()
+  const phone = useMediaQuery('(max-width: 767px)')
   return (
     <section className={`min-w-0 overflow-hidden rounded-xl border border-border bg-card pt-4 md:pt-6 ${className}`} style={style}>
       <div className="px-4 md:px-6">
@@ -44,10 +46,7 @@ export function DashboardRecentTransactionsCard({
       ) : recentTransactions.length === 0 ? (
         <EmptyState icon={ArrowLeftRight} title={isCurrentMonth ? 'No transactions yet' : `No transactions in ${monthLabel}`} bare />
       ) : (
-        <>
-          <EntryTable label="Recent transactions" entries={recentTransactions} onOpen={openDetail ?? undefined} className="max-md:hidden" />
-          <EntryTable label="Recent transactions" entries={recentTransactions.slice(0, PHONE_ROWS)} onOpen={openDetail ?? undefined} className="md:hidden" />
-        </>
+        <EntryTable label="Recent transactions" entries={phone ? recentTransactions.slice(0, PHONE_ROWS) : recentTransactions} onOpen={openDetail ?? undefined} />
       )}
     </section>
   )

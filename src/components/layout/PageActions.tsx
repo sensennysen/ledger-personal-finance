@@ -1,7 +1,7 @@
 import { useSyncExternalStore, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { MOBILE_TITLE_ID, MOBILE_TOOLS_ID, PAGE_ACTIONS_ID, PAGE_NOTE_ID, PAGE_TITLE_ID } from '@/lib/pageChrome'
+import { MOBILE_TITLE_ID, MOBILE_TOOLS_ID, PAGE_ACTIONS_ID, PAGE_NOTE_ID, PAGE_SWITCH_ID, PAGE_TITLE_ID } from '@/lib/pageChrome'
 
 function useShellSlot(id: string) {
   return useSyncExternalStore(
@@ -32,6 +32,14 @@ export function PageActions({
 export function PageTitle({ children }: { children: ReactNode }) {
   const wide = useMediaQuery('(min-width: 768px)')
   const target = useShellSlot(wide ? PAGE_TITLE_ID : MOBILE_TITLE_ID)
+  return target ? createPortal(children, target) : null
+}
+
+/** The switch between a page's views: beside the heading on desktop, on its own line on phones. */
+export function PageSwitch({ children }: { children: ReactNode }) {
+  const wide = useMediaQuery('(min-width: 768px)')
+  const target = useShellSlot(PAGE_SWITCH_ID)
+  if (!wide) return <>{children}</>
   return target ? createPortal(children, target) : null
 }
 

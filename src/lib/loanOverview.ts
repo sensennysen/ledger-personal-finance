@@ -133,6 +133,18 @@ export function paymentDrop(months: LoanMonthTotal[]): LoanMonthTotal | null {
   return best
 }
 
+/**
+ * What every month asks for when they all ask for the same with no month skipped, else null. The last month
+ * may differ by a rounding remainder, under 1%.
+ */
+export function constantPayment(months: LoanMonthTotal[]): number | null {
+  if (months.length === 0) return 0
+  const [{ total }] = months
+  const filled = fillMonths(months)
+  return filled.every((month, index) =>
+    month.total === total || (index === filled.length - 1 && Math.abs(month.total - total) < total / 100)) ? total : null
+}
+
 /** The chart's caption: "Drops to $232.08 in July", with the year once the month is a year or more out. */
 export function describePayments(months: LoanMonthTotal[], format: (amount: number) => string): string {
   if (months.length === 0) return ''

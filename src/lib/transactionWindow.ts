@@ -30,7 +30,7 @@ export interface DayGroup<T> {
  * moves money between the user's own accounts and nets to zero. Inside an
  * account, money arriving (transfer or loan repayment into it) is positive and is what the
  * destination was credited (paymentCredit: the destination amount of a payment between two
- * currencies), matching TransactionRow.
+ * currencies), matching the row.
  */
 export function signedAmount(tx: WindowedTx, contextAccountId?: string): number {
   if (contextAccountId !== undefined) {
@@ -59,22 +59,14 @@ export function signedCurrency(tx: WindowedTx, contextAccountId?: string): strin
 /**
  * What a transaction row prints for its amount: the sign, then the size. It follows
  * signedAmount, so the row, the day header and the result-bar sum cannot disagree.
- * Two display-only rules: money arriving is carried at the exchange rate (already in
- * signedAmount), and a transfer going out of the account shows no sign, because it
- * is a move between the user's own accounts, not spending.
+ * Money arriving is carried at the exchange rate (already in signedAmount). Outside an account a
+ * transfer shows no sign, because it changes no total; on an account's own page it does, so it
+ * reads "−" going out and "+" coming in, like the net under the list (LED-368).
  */
 export function amountDisplay(tx: WindowedTx, contextAccountId?: string): { sign: string; value: number; currency: string } {
   const signed = signedAmount(tx, contextAccountId)
-  const sign = tx.type === 'transfer' && signed < 0 ? '' : signPrefix(signed)
+  const sign = tx.type === 'transfer' && contextAccountId === undefined ? '' : signPrefix(signed)
   return { sign, value: signed === 0 ? tx.amount : Math.abs(signed), currency: signedCurrency(tx, contextAccountId) }
-}
-
-/**
- * The density the list actually uses. The stored preference is per browser, but the
- * toggle is hidden on a phone, so a Compact set on desktop must not stick there.
- */
-export function effectiveDensity(preference: 'comfortable' | 'compact', mobile: boolean): 'comfortable' | 'compact' {
-  return mobile ? 'comfortable' : preference
 }
 
 /** Result-bar sort (spec §7 V2). Date only, so day groups stay intact either way. */
@@ -173,26 +165,9 @@ export function groupByDay<T extends WindowedTx>(
     group.items.push(tx)
     group.count += 1
   }
-  // Keyed by the currency TransactionRow labels the amount with.
+  // Keyed by the currency the row labels the amount with.
   for (const group of byDate.values()) group.net = netByCurrency(group.items, contextAccountId)
   return [...byDate.values()].sort((a, b) => compareDates(a.date, b.date, sort))
-}
-
-/** Cuts groups so exactly `rowCount` rows render; partial days keep their full count and net. */
-export function sliceGroups<T>(groups: DayGroup<T>[], rowCount: number): DayGroup<T>[] {
-  const out: DayGroup<T>[] = []
-  let remaining = rowCount
-  for (const group of groups) {
-    if (remaining <= 0) break
-    if (group.items.length <= remaining) {
-      out.push(group)
-      remaining -= group.items.length
-    } else {
-      out.push({ ...group, items: group.items.slice(0, remaining) })
-      remaining = 0
-    }
-  }
-  return out
 }
 
 export function nextRowCount(current: number, step: number, total: number): number {
@@ -205,13 +180,13 @@ function shiftDate(date: string, days: number): string {
   return shifted.toISOString().slice(0, 10)
 }
 
-/** "Today · Sep 17", "Yesterday · Sep 16", otherwise the full date. */
+/** "Today, Sep 17", "Yesterday, Sep 16", otherwise the full date. */
 export function dayLabel(
   date: string,
   today: string,
   format: { short: (date: string) => string; full: (date: string) => string },
 ): string {
-  if (date === today) return `Today · ${format.short(date)}`
-  if (date === shiftDate(today, -1)) return `Yesterday · ${format.short(date)}`
+  if (date === today) return `Today, ${format.short(date)}`
+  if (date === shiftDate(today, -1)) return `Yesterday, ${format.short(date)}`
   return format.full(date)
 }

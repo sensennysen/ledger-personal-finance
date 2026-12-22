@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { SkeletonText } from '@/components/ui/skeleton'
@@ -11,7 +11,7 @@ import { formatCurrency, formatDateShort } from '@/lib/utils'
 import type { LoanPurchase } from '@/types'
 
 /** The next deadline and the one way to pay it (LED-357). */
-export function LoanDueCard({ deadline, purchases, currency, state, onPay, compact = false, children }: {
+export function LoanDueCard({ deadline, purchases, currency, state, onPay, compact = false }: {
   deadline: LoanDeadline | null
   purchases: Pick<LoanPurchase, 'id' | 'term_months'>[]
   currency: string
@@ -21,8 +21,6 @@ export function LoanDueCard({ deadline, purchases, currency, state, onPay, compa
   onPay: () => void
   /** Phones: every item starts folded (LED-362). */
   compact?: boolean
-  /** The monthly chart, on phones. */
-  children?: ReactNode
 }) {
   const [expanded, setExpanded] = useState(false)
   const terms = new Map(purchases.map((purchase) => [purchase.id, purchase.term_months]))
@@ -33,7 +31,7 @@ export function LoanDueCard({ deadline, purchases, currency, state, onPay, compa
 
   if (state === 'loading') {
     return (
-      <section className="space-y-3 rounded-xl border border-border bg-card p-4" aria-busy="true" aria-label="Loading what is due next">
+      <section className="space-y-3 rounded-xl border border-border bg-card p-4 md:p-6" aria-busy="true" aria-label="Loading what is due next">
         <p className="text-sm"><SkeletonText className="w-24" /></p>
         <p className="text-figure"><SkeletonText className="w-32" /></p>
         <p className="text-sm"><SkeletonText className="w-48" /></p>
@@ -43,8 +41,8 @@ export function LoanDueCard({ deadline, purchases, currency, state, onPay, compa
 
   if (!deadline) {
     return (
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4" aria-labelledby="loan-due-title">
-        <h2 id="loan-due-title" className="text-sm font-medium">
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4 md:p-6" aria-labelledby="loan-due-title">
+        <h2 id="loan-due-title" className="text-title font-medium">
           {state === 'error' ? "Couldn't load what's due next" : 'Nothing due'}
         </h2>
         <Button variant="outline" className="max-md:h-11" onClick={onPay}>Make a payment</Button>
@@ -56,23 +54,22 @@ export function LoanDueCard({ deadline, purchases, currency, state, onPay, compa
     <li key={`${item.purchaseId}-${item.installmentNumber}`} className="flex items-baseline justify-between gap-3">
       <span className="min-w-0 truncate">
         {item.purchaseName}
-        <span className="text-muted-foreground"> · {item.installmentNumber} of {terms.get(item.purchaseId) ?? item.installmentNumber}</span>
+        <span className="text-muted-foreground">, {item.installmentNumber} of {terms.get(item.purchaseId) ?? item.installmentNumber}</span>
       </span>
-      <span className="money shrink-0">{formatCurrency(item.remainingAmount, currency)}</span>
+      {items.length > 1 && <span className="money shrink-0">{formatCurrency(item.remainingAmount, currency)}</span>}
     </li>
   )
 
   return (
-    <section className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4" aria-labelledby="loan-due-title">
+    <section className="flex flex-col gap-3 self-start rounded-xl border border-border bg-card p-4 md:p-6" aria-labelledby="loan-due-title">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="loan-due-title" className="text-sm font-medium">Due {formatDateShort(deadline.dueDate)}</h2>
-        <span className={overdue ? 'text-xs font-medium text-expense' : 'text-xs text-muted-foreground'}>
+        <h2 id="loan-due-title" className="text-title font-medium">Due {formatDateShort(deadline.dueDate)}</h2>
+        <span className={overdue ? 'text-meta font-medium text-expense' : 'text-meta text-muted-foreground'}>
           {overdue ?? (days === 0 ? 'today' : `in ${days} day${days === 1 ? '' : 's'}`)}
         </span>
       </div>
-      <p className="money money-display text-figure font-medium">{formatCurrency(deadline.total, currency)}</p>
-      {children}
-      <div className="space-y-2 text-meta">
+      <p className="money money-display text-figure leading-9 font-medium">{formatCurrency(deadline.total, currency)}</p>
+      <div className="space-y-2 border-t border-border pt-3">
         {top.length > 0 && <ul className="space-y-1.5">{top.map(itemRow)}</ul>}
         {rest.length > 0 && (
           <>
@@ -90,7 +87,7 @@ export function LoanDueCard({ deadline, purchases, currency, state, onPay, compa
           </>
         )}
       </div>
-      <Button className="mt-auto w-full max-md:h-11" onClick={onPay}>Pay {formatCurrency(deadline.total, currency)}</Button>
+      <Button size="lg" className="mt-2 w-full" onClick={onPay}>Pay {formatCurrency(deadline.total, currency)}</Button>
     </section>
   )
 }

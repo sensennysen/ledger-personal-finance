@@ -13,6 +13,7 @@ export interface Preferences {
   quickLogAccountId: string | null
   quickLogIncomeAccountId: string | null
   quickLogIntroSeen: boolean
+  /** 'grouped' adds a line with each day's net. */
   txView: 'grouped' | 'flat'
   txDensity: 'comfortable' | 'compact'
   accView: 'grouped' | 'flat'
@@ -26,8 +27,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   quickLogAccountId: null,
   quickLogIncomeAccountId: null,
   quickLogIntroSeen: false,
-  txView: 'grouped',
-  txDensity: 'comfortable',
+  txView: 'flat',
+  txDensity: 'compact',
   accView: 'flat',
 }
 

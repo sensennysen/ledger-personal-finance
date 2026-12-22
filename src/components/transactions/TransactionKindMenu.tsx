@@ -1,5 +1,5 @@
 import { useState, type ReactElement } from 'react'
-import { Check, ChevronRight, ReceiptText, Zap } from 'lucide-react'
+import { Bookmark, Check, ChevronRight, ReceiptText, Zap } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,6 +23,8 @@ interface TransactionKindMenuProps {
   onSelect: (kind: TransactionKind) => void
   onQuickLog?: () => void
   onCaptureReceipt?: () => void
+  /** Opens the saved templates, where the page has them. */
+  onTemplates?: () => void
   align?: 'start' | 'center' | 'end'
   side?: 'top' | 'bottom' | 'left' | 'right' | 'inline-start' | 'inline-end'
   showLoanRepayment?: boolean
@@ -36,6 +38,7 @@ export function TransactionKindMenu({
   onSelect,
   onQuickLog,
   onCaptureReceipt,
+  onTemplates,
   align = 'end',
   side = 'bottom',
   showLoanRepayment = true,
@@ -53,6 +56,7 @@ export function TransactionKindMenu({
   const quickActions = [
     { label: 'Quick Log', run: onQuickLog, Icon: Zap },
     { label: 'Capture receipt', run: onCaptureReceipt, Icon: ReceiptText },
+    { label: 'Use a template', run: onTemplates, Icon: Bookmark },
   ]
 
   const renderItem = (item: (typeof items)[number]) => {

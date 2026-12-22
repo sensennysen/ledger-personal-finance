@@ -38,10 +38,9 @@ test('utilisation tone is a fill; it passes through --gold, so it is never text 
 
 // LED-163: the "Not synced yet" marker is a pending state, so it takes the
 // warning ink, not the accent (--primary). Checked as a marker block rather
-// than added to STATUS_FILES above: both files also use --primary elsewhere
+// than added to STATUS_FILES above: the file may also use --primary elsewhere
 // for real links/accents that a whole-file ban would wrongly flag.
 const PENDING_MARKER_FILES = [
-  'components/transactions/TransactionRow.tsx',
   'components/transactions/EntryTable.tsx',
 ]
 

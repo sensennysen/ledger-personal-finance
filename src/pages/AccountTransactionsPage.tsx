@@ -1,26 +1,26 @@
-import { lazy, Suspense, useState, useMemo, useRef, useCallback, useEffect } from 'react'
-import { Link, useParams, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom'
-import { ArrowLeftRight, ChevronDown, ChevronRight, Search, Plus, Upload, CreditCard, Wallet, Pencil } from 'lucide-react'
+import { lazy, Suspense, useState, useMemo, useCallback, useEffect } from 'react'
+import { useParams, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom'
+import { ArrowLeftRight, Download, Ellipsis, Pencil, Plus, Upload } from 'lucide-react'
 import { useAccounts } from '@/hooks/useAccounts'
 import { useTransactions } from '@/hooks/useTransactions'
 import { useLoanPurchases } from '@/hooks/useLoanPurchases'
 import { useCategories } from '@/hooks/useCategories'
 import { useAuth } from '@/contexts/AuthContext'
-import { useExchangeRates } from '@/contexts/exchangeRatesState'
 import { useCycle } from '@/contexts/cycleState'
 import { ACCOUNT_TYPE_LABELS } from '@/types'
-import { formatCurrency, getCurrentCycleMonthKey, getCustomMonthRange } from '@/lib/utils'
-import { getCreditCardSpending, getCreditUtilizationPct, daysUntilDayOfMonth, normalizeCreditCardBalanceForStorage } from '@/lib/creditCards'
+import { useOpenEntry } from '@/hooks/useOpenEntry'
+import { formatCurrency, formatDate, getCurrentCycleMonthKey, getCustomMonthRange, getLocalDateString } from '@/lib/utils'
+import { nextDayOfMonthDate, normalizeCreditCardBalanceForStorage } from '@/lib/creditCards'
 import { formatLoanDue, getLoanAmountOwed } from '@/lib/loans'
-import { debtFreeMonth, monthlyTotals, splitPurchases } from '@/lib/loanOverview'
+import { constantPayment, debtFreeMonth, monthlyTotals, splitPurchases } from '@/lib/loanOverview'
 import { getItemizationGap, labelPaymentSplits } from '@/lib/loanSummary'
 import { afterScheduledLabel, scheduledByAccount } from '@/lib/scheduledBalances'
 import { formatNet } from '@/lib/formatNet'
 import { supabase } from '@/lib/supabase'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Progress } from '@/components/ui/progress'
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { PageActions, PageNote, PageSwitch, PageTitle, PhoneActions } from '@/components/layout/PageActions'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -37,71 +37,40 @@ import { defaultCardPaymentDescription } from '@/lib/cardPayment'
 import { TransactionEditHeader, TransactionEntryHeader } from '@/components/transactions/TransactionEntryHeader'
 import { TransactionKindMenu } from '@/components/transactions/TransactionKindMenu'
 import { entryDialogWidthClass, type TransactionKind } from '@/components/transactions/transactionKinds'
-import { TransactionRow } from '@/components/transactions/TransactionRow'
-import { TransactionDayList, WindowFooter } from '@/components/transactions/TransactionDayList'
-import { ResultBar, ResultBarLayout } from '@/components/transactions/ResultBar'
-import { MonthJumpBar, MonthRail } from '@/components/transactions/MonthJump'
+import { EntryTable, EntryTableSkeleton, EntryWindowFooter } from '@/components/transactions/EntryTable'
+import { EntryToolbar, MonthMenu, SortItems, ViewMenu } from '@/components/transactions/EntryToolbar'
 import { usePreferences } from '@/hooks/usePreferences'
 import { useRenderWindow } from '@/hooks/useRenderWindow'
 import { useLocalDate } from '@/hooks/useLocalDate'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { effectiveDensity, groupByDay, sliceGroups, sortByDate, sumByCurrency, WINDOW_STEP, type TxSort } from '@/lib/transactionWindow'
+import { groupByDay, sortByDate, sumByCurrency, WINDOW_STEP, type TxSort } from '@/lib/transactionWindow'
+import { formatDateRange } from '@/lib/entryDate'
 import { buildRunningBalanceMap } from '@/lib/runningBalance'
 import { buildTransactionsCsv, downloadCsv } from '@/lib/transactionCsv'
-import { FilterTopCategories } from '@/components/transactions/FilterTopCategories'
-import { buildMonthNets, monthJumpTarget } from '@/lib/monthJump'
+import { buildMonthNets, monthName } from '@/lib/monthJump'
 import { cardAmountDue, loanProgress } from '@/lib/accountsOverview'
 import { buildCategoryBreakdown } from '@/lib/categoryBreakdown'
-import { TONED_PROGRESS_CLASS, utilizationToneStyle } from '@/lib/utilizationTone'
+import { AccountSummaryCard } from '@/components/accounts/AccountSummaryCard'
+import { PastPayments, PayCardButton } from '@/components/accounts/CardPayments'
+import { CycleCategories } from '@/components/accounts/CycleCategories'
 import { LoanDueCard } from '@/components/accounts/LoanDueCard'
 import { LoanSummaryBand } from '@/components/accounts/LoanSummaryBand'
 import { LoanPurchaseTracker } from '@/components/accounts/LoanPurchaseTracker'
 import { payNowDate, type LoanDeadline } from '@/lib/loanInstallments'
-import { ACCOUNT_ICONS } from '@/constants/accounts'
 import { AccountForm, type AccountFormValues } from '@/components/accounts/AccountForm'
 import type { CreditCardPayment, Transaction } from '@/types'
 import type { AppLayoutContext } from '@/components/layout/AppLayout'
-import { useCategoryInk } from '@/hooks/useCategoryInk'
 
 // Only loans draw it, so the chart library stays out of every other account's page.
 const LoanPaymentsChart = lazy(() => import('@/components/accounts/LoanPaymentsChart'))
 
-function bandCell(label: string, value: string, sub?: string, money = true, wrapValue = false, muted = false) {
-  return (
-    <div className="min-w-0">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className={`${money ? 'money ' : ''}mt-1 ${wrapValue ? 'break-words' : 'truncate'} text-lg font-medium${muted ? ' text-muted-foreground' : ''}`}>{value}</p>
-      {sub && <p className="truncate text-xs text-muted-foreground">{sub}</p>}
-    </div>
-  )
-}
-
-function formatDueIn(days: number | null) {
-  if (days === null) return ''
-  if (days === 0) return 'today'
-  return `in ${days} day${days === 1 ? '' : 's'}`
-}
-
-/** "Sep 16" for a day-of-month countdown. */
-function dayInDaysLabel(days: number | null) {
-  if (days === null) return 'Not set'
-  const date = new Date()
-  date.setDate(date.getDate() + days)
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-}
-
-// A month jump's ensure() can leave the render window's own auto-grow sentinel
-// in view, so it grows again right after the jump lands (LED-165). Re-scroll
-// on every further growth and only give up once none arrives for this long.
-const SETTLE_DEBOUNCE_MS = 500
+const SORTS: readonly TxSort[] = ['newest', 'oldest']
 
 export default function AccountTransactionsPage() {
   const layout = useOutletContext<AppLayoutContext | null>()
-  const ink = useCategoryInk()
   const { accountId } = useParams<{ accountId: string }>()
   const navigate = useNavigate()
   const { profile, user } = useAuth()
-  const { table: rateTable } = useExchangeRates()
   const { accounts, error: accountsError, refetch: refetchAccounts, updateAccountWithAdjustment } = useAccounts()
   const { categories } = useCategories()
   const { transactions, loading, error: txError, errorDetail: txErrorDetail, refetch: refetchTransactions, createTransaction, updateTransaction, deleteTransaction } = useTransactions()
@@ -109,6 +78,8 @@ export default function AccountTransactionsPage() {
   const loadState = resolveLoadState({ loading, error: txError, hasData: transactions.length > 0 })
   const [filterType, setFilterType] = useState<string>('all')
   const [search, setSearch] = useState('')
+  // Null is every month; kept with its account, so another account opens on its own latest month.
+  const [chosenMonth, setChosenMonth] = useState<{ accountId?: string; month: string | null } | null>(null)
   const [searchParams, setSearchParams] = useSearchParams()
   // Search handoff (LED-64): "See all" from the palette arrives as ?q=. Take it
   // while rendering, clear filters that would hide matches, then drop the param.
@@ -119,6 +90,7 @@ export default function AccountTransactionsPage() {
     if (handoffQuery !== null) {
       setSearch(handoffQuery)
       setFilterType('all')
+      setChosenMonth({ accountId, month: null })
     }
   }
   useEffect(() => {
@@ -139,6 +111,7 @@ export default function AccountTransactionsPage() {
   const [paymentHistory, setPaymentHistory] = useState<{ accountId: string; rows: CreditCardPayment[] } | null>(null)
   const [paymentsError, setPaymentsError] = useState<string | null>(null)
   const [loanSection, setLoanSection] = useState<'overview' | 'activity'>('overview')
+  const [phoneSection, setPhoneSection] = useState<'transactions' | 'categories' | 'payments'>('transactions')
 
   // Every card payment, from the header or the pane, saves the transfer, the payment record and the statement (LED-146).
   const { createWithStatement } = useCardPayment(createTransaction)
@@ -146,7 +119,6 @@ export default function AccountTransactionsPage() {
   const { announceDeleted, announceDeleteFailed } = useUndoDelete(createWithStatement, refetchAccounts)
 
   const account = accounts.find((a) => a.id === accountId)
-  const Icon = account ? ACCOUNT_ICONS[account.type] : Wallet
   const loanData = useLoanPurchases(account?.type === 'loan' ? accountId : undefined, account?.type === 'loan')
   const paymentSourceAccounts = useMemo(
     () => accounts.filter((a) => a.type !== 'credit_card' && a.type !== 'loan' && a.id !== accountId),
@@ -160,9 +132,9 @@ export default function AccountTransactionsPage() {
 
   const loanRepayment = loanProgress(loanData.purchases, loanData.allocations)
   const nextLoanDeadline = loanData.deadlines[0] ?? null
-  // One month left is what the Due card already says (LED-358).
   const loanMonths = useMemo(() => monthlyTotals(loanData.deadlines), [loanData.deadlines])
-  const showLoanMonths = loanMonths.length >= 2
+  // The same amount every month is one sentence; months that differ are drawn (LED-358, LED-368).
+  const loanMonthly = constantPayment(loanMonths)
   // Activity says which purchases each repayment paid (LED-361).
   const paymentSplits = useMemo(() => labelPaymentSplits(loanData.purchases, loanData.allocations), [loanData.purchases, loanData.allocations])
   // The purchases' own read: a failed one must not pass for "nothing repaid" (LED-356).
@@ -175,13 +147,30 @@ export default function AccountTransactionsPage() {
     )
   }, [transactions, accountId])
 
+  const { startDay, selectedMonth } = useCycle()
+  const months = useMemo(
+    () => buildMonthNets(accountTransactions, { startDay, currentKey: getCurrentCycleMonthKey(startDay), contextAccountId: accountId }),
+    [accountTransactions, startDay, accountId]
+  )
+  // Opens on the newest month with entries; the menu holds the others and all of them together (LED-368).
+  // A loan has about one payment a month, so it opens on all of them.
+  const latestMonth = account?.type === 'loan' ? null : months.find((entry) => entry.count > 0)?.key ?? null
+  const month = chosenMonth && chosenMonth.accountId === accountId ? chosenMonth.month : latestMonth
+  const setMonth = (next: string | null) => setChosenMonth({ accountId, month: next })
+
+  const monthTransactions = useMemo(() => {
+    if (!month) return accountTransactions
+    const range = getCustomMonthRange(month, startDay)
+    return accountTransactions.filter((t) => t.date >= range.start && t.date <= range.end)
+  }, [accountTransactions, month, startDay])
+
   const filtered = useMemo(() => {
-    let result = accountTransactions
+    let result = monthTransactions
     if (filterType !== 'all') result = result.filter((t) => t.type === filterType)
     // Same rule as the search palette, so its "See all" count matches (LED-64).
     if (search) result = result.filter(searchMatcher(search))
     return result
-  }, [accountTransactions, filterType, search])
+  }, [monthTransactions, filterType, search])
 
   const clearAccountFilters = useCallback(() => {
     setFilterType('all')
@@ -190,67 +179,26 @@ export default function AccountTransactionsPage() {
 
   const { prefs, set: setPref } = usePreferences()
   const [sort, setSort] = useState<TxSort>('newest')
-  const grouped = useMemo(() => groupByDay(filtered, accountId, sort), [filtered, accountId, sort])
+  const sorted = useMemo(() => sortByDate(filtered, sort), [filtered, sort])
+  // Nets are relative to this account.
+  const dayNets = useMemo(
+    () => prefs.txView === 'grouped' ? new Map(groupByDay(filtered, accountId).map((day) => [day.date, day.net])) : undefined,
+    [filtered, accountId, prefs.txView],
+  )
 
-  // Window the list (LED-60); nets in the day headers are relative to this account.
-  const compactList = useMediaQuery('(max-width: 767px)')
-  const density = effectiveDensity(prefs.txDensity, compactList)
-  const tableList = !compactList && density === 'compact'
-  // Export match (29a): exactly the rows the result bar counts, in the order on screen.
+  // Window the list (LED-60).
+  const phone = useMediaQuery('(max-width: 767px)')
+  // Export match (29a): exactly the rows the total counts, in the order on screen.
   const exportMatch = () =>
     downloadCsv(
-      buildTransactionsCsv(sortByDate(filtered, sort), buildRunningBalanceMap(accounts, transactions)),
+      buildTransactionsCsv(sorted, buildRunningBalanceMap(accounts, transactions)),
       `ledger-${(account?.name ?? 'account').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`,
     )
-  const windowKey = (type: string, query: string) => JSON.stringify([accountId, type, query, sort])
-  const { rendered, sentinelRef, ensure } = useRenderWindow(filtered.length, {
-    step: compactList ? WINDOW_STEP.mobile : WINDOW_STEP.desktop,
-    resetKey: windowKey(filterType, search),
+  const { rendered, sentinelRef } = useRenderWindow(filtered.length, {
+    step: phone ? WINDOW_STEP.mobile : WINDOW_STEP.desktop,
+    resetKey: JSON.stringify([accountId, month, filterType, search, sort]),
   })
 
-  // Month jump (LED-62). The account has no cycle, so a jump scrolls to the
-  // month's first day group, growing the window until that group is rendered.
-  const { startDay, selectedMonth } = useCycle()
-  const months = useMemo(
-    () => buildMonthNets(accountTransactions, { startDay, currentKey: getCurrentCycleMonthKey(startDay), contextAccountId: accountId }),
-    [accountTransactions, startDay, accountId]
-  )
-  const scrollTargetRef = useRef<string | null>(null)
-  const [jumpCount, setJumpCount] = useState(0)
-  const jumpToMonth = (key: string) => {
-    const range = getCustomMonthRange(key, startDay)
-    let target = monthJumpTarget(grouped, range)
-    let nextWindowKey: string | undefined
-    if (!target && (filterType !== 'all' || search !== '')) {
-      // The rail counts the whole history; if filters hide the month, clear them.
-      target = monthJumpTarget(groupByDay(accountTransactions, accountId, sort), range)
-      if (target) {
-        clearAccountFilters()
-        nextWindowKey = windowKey('all', '')
-      }
-    }
-    if (!target) return
-    ensure(target.rowsThrough, nextWindowKey)
-    scrollTargetRef.current = target.date
-    setJumpCount((n) => n + 1)
-  }
-  // Scrolls once the target day is rendered. `rendered` growing again (the
-  // window's own IntersectionObserver can fire right after the jump lands,
-  // LED-165) re-runs this and re-scrolls; only once no further growth arrives
-  // within SETTLE_DEBOUNCE_MS does the target get left alone.
-  useEffect(() => {
-    const day = scrollTargetRef.current
-    if (!day) return
-    const node = document.querySelector(`[data-day="${day}"]`)
-    if (!node) return
-    node.scrollIntoView({ block: 'start' })
-    const timer = window.setTimeout(() => {
-      scrollTargetRef.current = null
-    }, SETTLE_DEBOUNCE_MS)
-    return () => window.clearTimeout(timer)
-  }, [jumpCount, rendered, grouped])
-
-  // Result bar (LED-61): the sum is relative to this account, the range spans its history.
   const matchSum = useMemo(() => sumByCurrency(filtered, accountId), [filtered, accountId])
   const today = useLocalDate()
   const currency = account?.currency ?? profile?.default_currency ?? 'USD'
@@ -259,9 +207,6 @@ export default function AccountTransactionsPage() {
     () => (accountId ? scheduledByAccount(accounts, transactions, today).get(accountId) ?? 0 : 0),
     [accounts, transactions, today, accountId],
   )
-  const scheduledLabel = scheduledDelta
-    ? `${scheduledDelta < 0 ? '−' : '+'}${formatCurrency(Math.abs(scheduledDelta), currency)}`
-    : '—'
   // "Where it went" (LED-98): this cycle's spending from this account, by category.
   const cycleRange = getCustomMonthRange(selectedMonth, startDay)
   const cycleNet = sumByCurrency(
@@ -275,8 +220,6 @@ export default function AccountTransactionsPage() {
     categoryById,
     currency,
   )
-  const statementDays = account?.type === 'credit_card' ? daysUntilDayOfMonth(account.statement_day) : null
-  const dueDays = account?.type === 'credit_card' ? daysUntilDayOfMonth(account.due_day) : null
 
   const handleCreate = async (values: TransactionFormValues) => {
     const { error, errorDetail } = await createWithStatement(values as Parameters<typeof createTransaction>[0])
@@ -389,117 +332,79 @@ export default function AccountTransactionsPage() {
     refetchAccounts()
   }
 
-  const showMonthJump =
-    (account?.type !== 'loan' || loanSection === 'activity') &&
-    (loadState === 'ready' || loadState === 'stale-error') &&
-    months.length > 0
-
-  // "Where it went" and the account facts: a side column from lg, a disclosure below it (LED-146).
-  const accountFacts = account && account.type !== 'loan' ? (
-    <>
-      <section className="space-y-2 rounded-xl border border-border bg-card p-4">
-        <h2 className="text-sm font-medium">This cycle</h2>
-        {cycleBreakdown.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No spending this cycle.</p>
-        ) : (
-          <ul className="space-y-1.5">
-            {cycleBreakdown.slice(0, 4).map((slice) => (
-              <li key={slice.key} className="flex items-center gap-2 text-sm">
-                <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: ink(slice.color) }} aria-hidden />
-                <span className="min-w-0 flex-1 truncate">{slice.name}</span>
-                <span className="money shrink-0 font-medium">{formatCurrency(slice.amount, currency)}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-      <section className="rounded-xl border border-border bg-card p-4">
-        <h2 className="mb-2 text-sm font-medium">Account</h2>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
-          <dt className="text-muted-foreground">Type</dt><dd className="text-right">{ACCOUNT_TYPE_LABELS[account.type]}</dd>
-          {account.type === 'credit_card' && (
-            <>
-              <dt className="text-muted-foreground">Statement day</dt><dd className="text-right">{account.statement_day ?? 'Not set'}</dd>
-              <dt className="text-muted-foreground">Due day</dt><dd className="text-right">{account.due_day ?? 'Not set'}</dd>
-            </>
-          )}
-          <dt className="text-muted-foreground">Currency</dt><dd className="text-right">{account.currency}</dd>
-        </dl>
-      </section>
-    </>
-  ) : null
+  const openEntry = useOpenEntry({ onEdit: setEditingTx, onDelete: handleDelete })
 
   // A loan's line also carries its schedule, and its currency when that isn't the default (LED-356).
   const accountLine = account && [
     ACCOUNT_TYPE_LABELS[account.type],
     formatLoanDue(account),
-    account.type === 'loan' && account.currency !== (profile?.default_currency ?? 'USD') ? account.currency : null,
-  ].filter(Boolean).join(' · ')
+    account.type !== 'loan' || account.currency !== (profile?.default_currency ?? 'USD') ? account.currency : null,
+  ].filter(Boolean).join(', ')
+
+  const isLoan = account?.type === 'loan'
+  const showOverview = isLoan && loanSection === 'overview'
+  const showList = isLoan ? loanSection === 'activity' : !phone || phoneSection === 'transactions'
+  const canPayCard = paymentSourceAccounts.length > 0
+  const due = isCard && account ? cardAmountDue(account) : 0
+  const dueOn = isCard ? nextDayOfMonthDate(account?.due_day) : null
+  const startEntry = (kind: TransactionKind) => {
+    setFormError(null)
+    setTransactionKind(kind)
+    setCreateOpen(true)
+  }
+  const showLoanRepayment = Boolean(
+    account && !isCard && accounts.some((candidate) => candidate.type === 'loan' && candidate.currency === account.currency)
+  )
+  const switcher = (label: string, value: string, onChange: (value: string) => void, options: [string, string][]) => (
+    <Tabs value={value} onValueChange={onChange} className="max-md:w-full">
+      <TabsList className="max-md:w-full" aria-label={label}>
+        {options.map(([key, text]) => <TabsTrigger key={key} value={key}>{text}</TabsTrigger>)}
+      </TabsList>
+    </Tabs>
+  )
+  const count = `${filtered.length.toLocaleString()} ${filtered.length === 1 ? 'entry' : 'entries'}`
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl gap-6 p-4 md:p-6">
-      <div className="min-w-0 flex-1 space-y-4">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-muted-foreground">
-          <Link to="/accounts" className="rounded-sm hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring">Accounts</Link>
-          <ChevronRight className="w-3.5 h-3.5" aria-hidden />
-          <span aria-current="page" className="truncate text-foreground">{account?.name ?? 'Account'}</span>
-        </nav>
-        {/* Header */}
-        <div className="flex flex-wrap items-center gap-3">
-          {account ? (
-            <div className={`flex items-center gap-3 flex-1 min-w-0 ${account.type === 'loan' ? '' : 'max-sm:basis-full'}`}>
-              <div
-                className="p-2.5 rounded-xl shrink-0"
-                style={{ backgroundColor: ink(account.color) + '20', color: ink(account.color) }}
-              >
-                <Icon className="w-5 h-5" />
-              </div>
-              <div className="min-w-0">
-                <h1 className="text-xl font-medium truncate">{account.name}</h1>
-                <p className="text-sm text-muted-foreground">{accountLine}</p>
-              </div>
-            </div>
-          ) : (
-            <h1 className="text-xl font-medium flex-1">Account transactions</h1>
-          )}
-          {account && (
-            <Button variant="outline" size="sm" className="gap-2 shrink-0 max-sm:size-9 max-sm:px-0" aria-label="Edit account" onClick={() => setEditAccountOpen(true)}>
-              <Pencil className="w-4 h-4" /><span className="max-sm:hidden">Edit account</span>
-            </Button>
-          )}
-          {account?.type !== 'loan' && (
-            <div className="flex shrink-0 items-center gap-2">
-            {account?.type === 'credit_card' && (
-              <Button
-                variant="outline"
-                size="sm"
-                className="gap-2 shrink-0"
-                onClick={openCardPayment}
-              >
-                <CreditCard className="w-4 h-4" />Pay card
-              </Button>
-            )}
+    <div className="page-shell space-y-4 py-4 md:space-y-5 md:pt-0 md:pb-8">
+      <PageTitle><h1 className="truncate text-xl font-medium">{account?.name ?? 'Account'}</h1></PageTitle>
+      {accountLine && <PageNote>{accountLine}</PageNote>}
+      {isLoan && (
+        <PageSwitch>
+          {switcher('Loan sections', loanSection, (value) => setLoanSection(value as typeof loanSection), [['overview', 'Overview'], ['activity', 'Activity']])}
+        </PageSwitch>
+      )}
+      {account && (
+        <PageActions desktopOnly>
+          <Button variant="outline" onClick={() => setEditAccountOpen(true)}><Pencil />Edit account</Button>
+          {!isLoan && (
             <TransactionKindMenu
-              onCaptureReceipt={layout ? () => layout.openReceiptCapture(account?.is_active && account.type !== 'loan' ? account.id : undefined) : undefined}
-              showCardPayment={account?.type !== 'credit_card'}
-              showLoanRepayment={Boolean(
-                account &&
-                account.type !== 'credit_card' &&
-                accounts.some((candidate) => candidate.type === 'loan' && candidate.currency === account.currency)
-              )}
-              onSelect={(kind) => {
-                setFormError(null)
-                setTransactionKind(kind)
-                setCreateOpen(true)
-              }}
-              trigger={
-                <Button size="sm" className="gap-2 shrink-0">
-                  <Plus className="w-4 h-4" />Add transaction
-                </Button>
-              }
+              onCaptureReceipt={layout ? () => layout.openReceiptCapture(account.is_active ? account.id : undefined) : undefined}
+              showCardPayment={!isCard}
+              showLoanRepayment={showLoanRepayment}
+              onSelect={startEntry}
+              trigger={<Button><Plus />Add transaction</Button>}
             />
-            </div>
           )}
+        </PageActions>
+      )}
+      {account && (
+        <PhoneActions>
+          {showList && (
+            <DropdownMenu>
+              <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="size-11 [&_svg]:size-5" aria-label="More list actions" />}>
+                <Ellipsis />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-52">
+                <SortItems sort={sort} options={SORTS} onSort={(next) => setSort(next as TxSort)} />
+                <DropdownMenuSeparator />
+                <DropdownMenuCheckboxItem checked={prefs.txView === 'grouped'} onCheckedChange={(on) => setPref('txView', on ? 'grouped' : 'flat')} closeOnClick>Daily totals</DropdownMenuCheckboxItem>
+                <DropdownMenuItem onClick={exportMatch} disabled={filtered.length === 0}><Download />Export</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+          <Button variant="ghost" size="icon" className="size-11 [&_svg]:size-5" aria-label="Edit account" onClick={() => setEditAccountOpen(true)}><Pencil /></Button>
+        </PhoneActions>
+      )}
           <Dialog open={createOpen} onOpenChange={(open) => { setCreateOpen(open); if (!open) setRepaymentPrefill(null) }}>
               <DialogContent className={`max-h-[calc(var(--vv-height,100dvh)-0.75rem)] ${entryDialogWidthClass(account?.type === 'loan' ? 'loan-repayment' : transactionKind)} grid-cols-[minmax(0,1fr)] overflow-y-auto p-3 sm:max-h-[90vh] sm:p-4`}>
               <TransactionEntryHeader
@@ -507,11 +412,7 @@ export default function AccountTransactionsPage() {
                 title={account?.type === 'loan' ? `Pay ${account.name}` : undefined}
                 onChangeKind={setTransactionKind}
                 showCardPayment={account?.type !== 'credit_card'}
-                showLoanRepayment={Boolean(
-                  account &&
-                  account.type !== 'credit_card' &&
-                  accounts.some((candidate) => candidate.type === 'loan' && candidate.currency === account.currency)
-                )}
+                showLoanRepayment={showLoanRepayment}
               />
               <FormError error={formError} />
               <TransactionForm
@@ -552,160 +453,34 @@ export default function AccountTransactionsPage() {
               )}
             </DialogContent>
           </Dialog>
-        </div>
-
-        {account?.type === 'loan' && (
-          <Tabs value={loanSection} onValueChange={(value) => setLoanSection(value as typeof loanSection)}>
-            <TabsList className="grid w-full grid-cols-2 sm:w-72" aria-label="Loan sections">
-              <TabsTrigger value="overview">Overview</TabsTrigger>
-              <TabsTrigger value="activity">Activity</TabsTrigger>
-            </TabsList>
-          </Tabs>
-        )}
 
         {accountsError && !account && (
           <InlineLoadError message="Couldn't load this account's details." onRetry={() => void refetchAccounts()} />
         )}
 
-        {/* Key figures (LED-98): one ruled band instead of stacked cards */}
-        {account?.type === 'loan' && loanSection === 'overview' && (
-          <LoanSummaryBand
-            owed={getLoanAmountOwed(account)}
-            currency={currency}
-            state={loanLoadState}
-            activeCount={splitPurchases(loanData.purchases).active.length}
-            repayment={loanRepayment}
-            debtFree={debtFreeMonth(loanData.deadlines)}
-            unitemized={getItemizationGap(getLoanAmountOwed(account), loanData.purchases).gap > 0}
-            scheduled={afterScheduledLabel(-scheduledDelta, currency, formatCurrency)}
-            compact={compactList}
-          />
-        )}
-        {account && account.type !== 'loan' && (
-          <div className="overflow-hidden rounded-xl border border-border bg-card">
-            <div className="grid grid-cols-2 gap-px bg-border/60 lg:grid-flow-col lg:grid-cols-none lg:auto-cols-fr [&>div]:bg-card [&>div]:p-4 [&>div:last-child:nth-child(odd)]:col-span-2 lg:[&>div:last-child:nth-child(odd)]:col-span-1">
-              {account.type === 'credit_card' ? (
-                <>
-                  {bandCell('Current balance', formatCurrency(getCreditCardSpending(account), currency))}
-                  {bandCell('Scheduled', scheduledLabel, undefined, true, false, true)}
-                  {bandCell(
-                    'Credit limit',
-                    account.credit_limit != null ? formatCurrency(account.credit_limit, currency) : 'Not set',
-                    account.credit_limit ? `${getCreditUtilizationPct(account).toFixed(0)}% used` : undefined,
-                  )}
-                  {bandCell('Statement closes', account.statement_day ? dayInDaysLabel(statementDays) : 'Not set', account.statement_day ? formatDueIn(statementDays) : undefined, false)}
-                  {bandCell('Payment due', account.due_day ? dayInDaysLabel(dueDays) : 'Not set', account.due_day ? formatDueIn(dueDays) : undefined, false)}
-                </>
-              ) : (
-                <>
-                  {bandCell('Balance', formatCurrency(account.balance, currency))}
-                  {bandCell('Scheduled', scheduledLabel, undefined, true, false, true)}
-                  {bandCell('This cycle', formatNet(cycleNet))}
-                </>
-              )}
-            </div>
-            {account.type === 'credit_card' && account.credit_limit ? (
-              <div className="space-y-1.5 border-t border-border/60 px-4 py-3">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground">Utilisation</span>
-                  <span className="money">
-                    {formatCurrency(getCreditCardSpending(account), currency)} of {formatCurrency(account.credit_limit, currency)} · target {account.utilization_target_pct ?? 30}%
-                  </span>
-                </div>
-                <Progress
-                  value={Math.min(getCreditUtilizationPct(account), 100)}
-                  aria-label="Credit utilisation"
-                  className={TONED_PROGRESS_CLASS}
-                  style={utilizationToneStyle(getCreditUtilizationPct(account), account.utilization_target_pct ?? 30) as React.CSSProperties}
-                />
-              </div>
-            ) : null}
-          </div>
-        )}
-
-        {/* Side column from xl: at lg the month rail is already beside the page, and a third column left the list 344px wide at 1024 (LED-231). */}
-        <div className={`grid items-start gap-6 ${account?.type === 'loan' ? '' : 'xl:grid-cols-[minmax(0,1fr)_20rem]'}`}>
-        {account && account.type !== 'loan' && (
-          <aside
-            className="space-y-4 xl:col-start-2 xl:row-start-1"
-            aria-label="Account summary"
-          >
-            {account.type === 'credit_card' && (
-              <section className="space-y-3 rounded-xl border border-border bg-card p-4">
-                <h2 className="text-sm font-medium">Pay this card</h2>
-                <div className="flex items-baseline justify-between">
-                  <span className="text-xs text-muted-foreground">Amount to pay</span>
-                  <span className="money text-lg font-medium">{formatCurrency(cardAmountDue(account), currency)}</span>
-                </div>
-                {account.statement_balance != null && (
-                  <p className="text-xs text-muted-foreground">
-                    Statement {formatCurrency(account.statement_balance, currency)}, paid {formatCurrency(account.statement_paid_amount ?? 0, currency)}
-                  </p>
-                )}
-                <Button className="w-full" onClick={openCardPayment} disabled={paymentSourceAccounts.length === 0}>
-                  <CreditCard className="w-4 h-4" />Pay card
-                </Button>
-                {paymentSourceAccounts.length === 0 && (
-                  <p className="text-xs text-muted-foreground">
-                    Add a cash, bank, or wallet account in {account.currency} to record credit card payments correctly.
-                  </p>
-                )}
-                {account.last_payment_date && account.last_payment_amount != null && (
-                  <p className="text-xs text-muted-foreground">
-                    Last payment: {formatCurrency(account.last_payment_amount, currency)} on {account.last_payment_date}
-                  </p>
-                )}
-                <div className="border-t border-border/60 pt-2">
-                  <p className="text-xs text-muted-foreground mb-1.5">Payment history</p>
-                  {historyState === 'loading' ? (
-                    <p className="text-xs text-muted-foreground">Loading payment history…</p>
-                  ) : historyState === 'error' ? (
-                    <p className="text-xs text-expense" role="alert">{paymentsError}</p>
-                  ) : historyState === 'empty' ? (
-                    <p className="text-xs text-muted-foreground">No logged payments yet.</p>
-                  ) : (
-                    <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
-                      {historyState === 'stale-error' && <p className="text-xs text-expense" role="alert">{paymentsError}</p>}
-                      {historyRows.map((p) => (
-                        <div key={p.id} className="flex items-center justify-between text-xs">
-                          <span className="text-muted-foreground">{p.payment_date}</span>
-                          <span className="money font-medium">{formatCurrency(p.amount, currency)}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </section>
-            )}
-            {/* Account facts: beside the list from xl, behind a disclosure below that so a phone or tablet can reach them (LED-146). */}
-            <div className="hidden space-y-4 xl:block">{accountFacts}</div>
-            <details className="group xl:hidden">
-              <summary className="flex cursor-pointer list-none items-center justify-between rounded-xl border border-border bg-card px-4 py-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-                Account details
-                <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
-              </summary>
-              <div className="mt-3 space-y-4">{accountFacts}</div>
-            </details>
-          </aside>
-        )}
-        <div className="min-w-0 space-y-4 xl:col-start-1 xl:row-start-1">
-        {account?.type === 'loan' && loanSection === 'overview' && (
-          <div className={showLoanMonths ? 'grid gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]' : undefined}>
-            <LoanDueCard deadline={nextLoanDeadline} purchases={loanData.purchases} currency={currency} state={loanLoadState} onPay={openLoanPayment} compact={compactList}>
-              {compactList && showLoanMonths && (
-                <Suspense fallback={<Skeleton className="h-22 rounded-lg" />}>
-                  <LoanPaymentsChart months={loanMonths} currency={currency} compact />
+        {account && showOverview && (
+          <div className="grid items-start gap-4 md:gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,3.6fr)]">
+            <LoanSummaryBand
+              owed={getLoanAmountOwed(account)}
+              currency={currency}
+              state={loanLoadState}
+              activeCount={splitPurchases(loanData.purchases).active.length}
+              repayment={loanRepayment}
+              debtFree={debtFreeMonth(loanData.deadlines)}
+              unitemized={getItemizationGap(getLoanAmountOwed(account), loanData.purchases).gap > 0}
+              scheduled={afterScheduledLabel(-scheduledDelta, currency, formatCurrency)}
+              monthly={loanMonthly}
+            >
+              {loanMonthly === null && (
+                <Suspense fallback={<Skeleton className="h-44 rounded-lg" />}>
+                  <LoanPaymentsChart months={loanMonths} currency={currency} compact={phone} />
                 </Suspense>
               )}
-            </LoanDueCard>
-            {!compactList && showLoanMonths && (
-              <Suspense fallback={<Skeleton className="min-h-52 rounded-xl" />}>
-                <LoanPaymentsChart months={loanMonths} currency={currency} />
-              </Suspense>
-            )}
+            </LoanSummaryBand>
+            <LoanDueCard deadline={nextLoanDeadline} purchases={loanData.purchases} currency={currency} state={loanLoadState} onPay={openLoanPayment} compact={phone} />
           </div>
         )}
-        {account?.type === 'loan' && loanSection === 'overview' && (
+        {account && showOverview && (
           <LoanPurchaseTracker
             account={account}
             onAccountChanged={refetchAccounts}
@@ -713,6 +488,48 @@ export default function AccountTransactionsPage() {
             onSetLoanAmount={handleSetLoanAmount}
           />
         )}
+        {account && !isLoan && (
+          <AccountSummaryCard account={account} scheduled={scheduledDelta} cycleNet={cycleNet} cycleLabel={formatDateRange(cycleRange.start, cycleRange.end)}>
+            {isCard && phone && (
+              <div className="border-t border-border pt-4"><PayCardButton account={account} due={due} onPay={openCardPayment} canPay={canPayCard} /></div>
+            )}
+          </AccountSummaryCard>
+        )}
+        {account && !isLoan && phone && switcher('Account sections', phoneSection, (value) => setPhoneSection(value as typeof phoneSection), [
+          ['transactions', 'Transactions'], ['categories', 'Categories'], ...(isCard ? [['payments', 'Payments'] as [string, string]] : []),
+        ])}
+
+        <div className={account && !isLoan ? 'grid items-start gap-4 md:gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : undefined}>
+        {account && !isLoan && (!phone || phoneSection !== 'transactions') && (
+          <aside className="grid gap-4 md:max-xl:grid-cols-2 md:gap-5 xl:col-start-2 xl:row-start-1" aria-label="Payments and spending">
+            {isCard && (!phone || phoneSection === 'payments') && (
+              <section className="rounded-xl border border-border bg-card p-4 md:p-6">
+                {!phone && (
+                  <>
+                    <h2 className="text-title font-medium">Pay this card</h2>
+                    <p className="money money-display mt-4 text-figure leading-9 font-medium">{formatCurrency(due, currency)}</p>
+                    <p className="mt-1 mb-4 text-meta text-ink-2">
+                      {account.statement_balance != null
+                        ? `Statement ${formatCurrency(account.statement_balance, currency)}, paid ${formatCurrency(account.statement_paid_amount ?? 0, currency)}`
+                        : 'Current balance'}
+                      {dueOn && `, due ${formatDate(getLocalDateString(dueOn))}`}
+                    </p>
+                    <PayCardButton account={account} due={due} onPay={openCardPayment} canPay={canPayCard} />
+                  </>
+                )}
+                <h3 className="mb-1 text-meta font-medium md:mt-5">Past payments</h3>
+                <PastPayments rows={historyRows} state={historyState} error={paymentsError} currency={currency} />
+              </section>
+            )}
+            {(!phone || phoneSection === 'categories') && (
+              <section className="rounded-xl border border-border bg-card p-4 md:p-6">
+                <h2 className="mb-4 text-title font-medium">This cycle by category</h2>
+                <CycleCategories rows={cycleBreakdown} currency={currency} />
+              </section>
+            )}
+          </aside>
+        )}
+        <div className="min-w-0 space-y-3 empty:hidden xl:col-start-1 xl:row-start-1">
 
         <Dialog open={editAccountOpen} onOpenChange={setEditAccountOpen}>
           <DialogContent className="max-h-[90vh] overflow-y-auto">
@@ -728,102 +545,75 @@ export default function AccountTransactionsPage() {
           </DialogContent>
         </Dialog>
 
-        {/* Filters */}
-        {(account?.type !== 'loan' || loanSection === 'activity') && <div className="flex flex-col sm:flex-row gap-2">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input
-              placeholder="Search transactions"
-              aria-label="Search transactions"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-9"
-            />
-          </div>
-          <Tabs value={filterType} onValueChange={setFilterType} className="w-full sm:w-auto">
-            <TabsList className="w-full sm:w-auto" aria-label="Transaction type">
-              <TabsTrigger value="all" className="flex-1 sm:flex-none">All</TabsTrigger>
-              <TabsTrigger value="income" className="flex-1 sm:flex-none">Income</TabsTrigger>
-              <TabsTrigger value="expense" className="flex-1 sm:flex-none">Expense</TabsTrigger>
-              <TabsTrigger value="transfer" className="flex-1 sm:flex-none">Transfer</TabsTrigger>
-            </TabsList>
-          </Tabs>
-        </div>}
+        {showList && !(loadState === 'empty' || (loadState === 'ready' && accountTransactions.length === 0)) && (
+          <EntryToolbar
+            search={search}
+            onSearch={setSearch}
+            type={filterType}
+            onType={setFilterType}
+            phone={phone}
+            end={
+              <>
+                <ViewMenu
+                  density={prefs.txDensity}
+                  onDensity={(next) => setPref('txDensity', next)}
+                  dayTotals={prefs.txView === 'grouped'}
+                  onDayTotals={(on) => setPref('txView', on ? 'grouped' : 'flat')}
+                >
+                  <SortItems sort={sort} options={SORTS} onSort={(next) => setSort(next as TxSort)} />
+                </ViewMenu>
+                <Button variant="ghost" onClick={exportMatch} disabled={filtered.length === 0} aria-label={`Export ${count} as CSV`}><Download />Export</Button>
+              </>
+            }
+          >
+            <MonthMenu months={months} value={month} onPick={setMonth} phone={phone} />
+          </EntryToolbar>
+        )}
 
         {/* Transaction list */}
-        {(account?.type !== 'loan' || loanSection === 'activity') && loadState === 'stale-error' && (
+        {showList && loadState === 'stale-error' && (
           <InlineLoadError message="Couldn't refresh your transactions. Showing what was last loaded." onRetry={() => void refetchTransactions()} />
         )}
-        {(account?.type !== 'loan' || loanSection === 'activity') && (loadState === 'error' ? (
+        {showList && (loadState === 'error' ? (
           <ErrorState title="Couldn't load your transactions" description={txError} detail={txErrorDetail} onRetry={() => void refetchTransactions()} />
         ) : loadState === 'loading' ? (
-          <div className="space-y-2">{[...Array(5)].map((_, i) => <Skeleton key={i} className="h-16 bg-skeleton-page" />)}</div>
+          <div className="overflow-hidden rounded-xl border border-border bg-card"><EntryTableSkeleton /></div>
         ) : accountTransactions.length === 0 ? (
           <EmptyState
             icon={ArrowLeftRight}
             title="Nothing recorded yet"
             action={
               <>
-                <Button variant="outline" size="sm" className="gap-2" onClick={() => navigate('/transactions?import=1')}>
-                  <Upload className="w-3.5 h-3.5" />Import CSV
-                </Button>
-                <Button
-                  size="sm"
-                  className="gap-2"
-                  onClick={() => { setFormError(null); setTransactionKind('expense'); setCreateOpen(true) }}
-                >
-                  <Plus className="w-3.5 h-3.5" />Add transaction
-                </Button>
+                <Button variant="outline" size="sm" onClick={() => navigate('/transactions?import=1')}><Upload />Import CSV</Button>
+                <Button size="sm" onClick={() => startEntry('expense')}><Plus />Add transaction</Button>
               </>
             }
           />
         ) : filtered.length === 0 ? (
           <EmptyState
             icon={ArrowLeftRight}
-            title={`No ${filterType === 'all' ? 'transactions' : filterType} matching your filters`}
+            title={`Nothing matches${month ? ` in ${monthName(month)}` : ''}`}
             action={
-              <Button variant="outline" size="sm" onClick={clearAccountFilters}>
-                Show all {accountTransactions.length}
-              </Button>
+              <>
+                {month && <Button variant="outline" size="sm" onClick={() => setMonth(null)}>Look in all months</Button>}
+                <Button variant="outline" size="sm" onClick={clearAccountFilters}>Clear filters</Button>
+              </>
             }
           />
         ) : (
-          <ResultBarLayout
-            bar={
-              <ResultBar
-                matchCount={filtered.length}
-                total={accountTransactions.length}
-                totalLabel=""
-                sum={matchSum}
-                sort={sort}
-                onSortChange={(next) => setSort(next as TxSort)}
-                density={density}
-                onDensityChange={(next) => setPref('txDensity', next)}
-                onExport={exportMatch}
-                compact={compactList}
-              />
-            }
-          >
-            <TransactionDayList
-              groups={sliceGroups(grouped, rendered)}
-              compact={compactList}
-              table={tableList}
-              renderRow={(tx) => (
-                <TransactionRow
-                  key={tx.id}
-                  tx={tx}
-                  onEdit={setEditingTx}
-                  onDelete={handleDelete}
-                  contextAccountId={accountId}
-                  dense={density === 'compact'}
-                  variant={compactList ? 'list' : tableList ? 'table' : 'card'}
-                  baseCurrency={currency}
-                  covers={paymentSplits.get(tx.id)}
-                />
-              )}
-            />
-            <WindowFooter rendered={rendered} total={filtered.length} compact={compactList || tableList} sentinelRef={sentinelRef} />
-          </ResultBarLayout>
+          <EntryTable
+            label={`${account?.name ?? 'Account'} transactions`}
+            className="overflow-hidden rounded-xl border border-border bg-card"
+            entries={sorted.slice(0, rendered)}
+            onOpen={openEntry}
+            accountId={accountId}
+            density={prefs.txDensity}
+            days
+            dayNets={dayNets}
+            covers={paymentSplits}
+            footer={{ label: month ? monthName(month).slice(0, 3) : 'Total', count, net: formatNet(matchSum) }}
+            more={<EntryWindowFooter rendered={rendered} total={filtered.length} sentinelRef={sentinelRef} />}
+          />
         ))}
         </div>
         </div>
@@ -861,10 +651,6 @@ export default function AccountTransactionsPage() {
           </DialogContent>
         </Dialog>
 
-
-        {showMonthJump && <MonthJumpBar months={months} activeKey={null} onPick={jumpToMonth} />}
-      </div>
-      {showMonthJump && <MonthRail months={months} activeKey={null} onPick={jumpToMonth} footer={<FilterTopCategories transactions={filtered} baseCurrency={currency} rateTable={rateTable} />} />}
     </div>
   )
 }

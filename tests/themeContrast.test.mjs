@@ -120,9 +120,7 @@ for (const [theme, map] of Object.entries(themes)) {
 
 test('cards on the page hover to the solid surface, not a see-through accent', () => {
   const sites = [
-    ['../src/components/transactions/TransactionRow.tsx', 'rounded-lg bg-card border'],
     ['../src/pages/BudgetsPage.tsx', 'as={Card}'],
-    ['../src/pages/TransactionsPage.tsx', 'rounded-lg border border-border/60 bg-card'],
   ]
   for (const [file, anchor] of sites) {
     const src = readFileSync(new URL(file, import.meta.url), 'utf8')

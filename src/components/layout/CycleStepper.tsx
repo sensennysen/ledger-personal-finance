@@ -11,7 +11,7 @@ export function CycleStepper({
 }: {
   className?: string
   variant: 'bar' | 'line'
-  /** line: tapping the dates opens the month sheet (M-04). */
+  /** The dates open the list of months (M-04, LED-367). */
   onOpenMonths?: () => void
 }) {
   const { selectedMonth, setSelectedMonth, startDay } = useCycle()
@@ -35,14 +35,16 @@ export function CycleStepper({
       <Button variant="ghost" size="icon" aria-label="Previous cycle" onClick={() => move(-1)}>
         <ChevronLeft />
       </Button>
-      {line ? (
-        <Button variant="ghost" className="gap-1 px-1 text-foreground" onClick={onOpenMonths} aria-haspopup="dialog">
-          {label}
-          <ChevronDown className="text-muted-foreground" />
-        </Button>
-      ) : (
-        <span className="px-1 text-center text-sm font-medium whitespace-nowrap">{label}</span>
-      )}
+      <Button
+        variant="ghost"
+        className={line ? 'gap-1 px-1 text-foreground' : 'px-2 text-foreground'}
+        onClick={onOpenMonths}
+        aria-haspopup="dialog"
+        aria-label={`${label}, choose a month`}
+      >
+        {label}
+        {line && <ChevronDown className="text-muted-foreground" />}
+      </Button>
       <Button
         variant="ghost"
         size="icon"

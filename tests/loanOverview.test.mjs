@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { addMonthsClamped, enrichLoanPurchase, getLoanDeadlines } from '../src/lib/loanInstallments.ts'
-import { debtFreeMonth, describePayments, fillMonths, isPaidOff, matchPurchases, monthlyTotals, paidInstallments, purchaseEndDate, sortPurchases, splitDueItems, splitPurchases } from '../src/lib/loanOverview.ts'
+import { constantPayment, debtFreeMonth, describePayments, fillMonths, isPaidOff, matchPurchases, monthlyTotals, paidInstallments, purchaseEndDate, sortPurchases, splitDueItems, splitPurchases } from '../src/lib/loanOverview.ts'
 
 const purchase = (over) => ({
   id: over.name ?? 'p1', account_id: 'loan', name: 'Purchase', term_months: 3, monthly_installment: 100,
@@ -128,4 +128,14 @@ test('search finds a purchase by name or category (LED-359)', () => {
   assert.deepEqual(names(matchPurchases(list, 'HOUSING')), ['Sofa'])
   assert.deepEqual(names(matchPurchases(list, '')), ['Sofa', 'Tablet'])
   assert.deepEqual(matchPurchases(list, 'boat'), [])
+})
+
+test('one amount every month is said, not drawn; months that differ or are skipped are drawn (LED-368)', () => {
+  const of = (...totals) => totals.map((total, index) => ({ month: `2026-${String(index + 1).padStart(2, '0')}`, total }))
+  assert.equal(constantPayment(of(456, 456, 456)), 456)
+  assert.equal(constantPayment(of(456, 456, 455.98)), 456, 'a rounding remainder in the last month')
+  assert.equal(constantPayment(of(456, 456, 300)), null)
+  assert.equal(constantPayment(of(300, 456, 456)), null, 'a part-paid first month')
+  assert.equal(constantPayment([{ month: '2026-01', total: 90 }, { month: '2026-04', total: 90 }]), null, 'quarterly')
+  assert.equal(constantPayment([]), 0)
 })

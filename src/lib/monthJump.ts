@@ -1,7 +1,7 @@
 // Month jump (spec §7 V3): a list of cycle months, each with its net, that
 // jumps straight to a month instead of stepping one cycle at a time.
-import { monthCycleRange, type DateRange } from './cycleRange.ts'
-import { netByCurrency, type DayGroup } from './transactionWindow.ts'
+import { monthCycleRange } from './cycleRange.ts'
+import { netByCurrency } from './transactionWindow.ts'
 
 interface MonthTx {
   date: string
@@ -22,6 +22,12 @@ export interface MonthNet {
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')
+
+/** "Dec 2026" for a cycle key. */
+export function monthName(key: string): string {
+  const [year, month] = key.split('-').map(Number)
+  return new Date(year, month - 1, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
+}
 
 /** "2026-01", -1 -> "2025-12". */
 export function shiftMonthKey(key: string, delta: number): string {
@@ -80,20 +86,3 @@ export function buildMonthNets(
   return months
 }
 
-/**
- * The first day group (in list order) inside `range`, and how many rows must
- * render to reach the end of it. Null when no group falls in the range.
- */
-export function monthJumpTarget<T>(
-  groups: DayGroup<T>[],
-  range: DateRange,
-): { date: string; rowsThrough: number } | null {
-  let rows = 0
-  for (const group of groups) {
-    rows += group.items.length
-    if (group.date >= range.start && group.date <= range.end) {
-      return { date: group.date, rowsThrough: rows }
-    }
-  }
-  return null
-}

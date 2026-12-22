@@ -92,8 +92,8 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
     <section className="space-y-4" aria-labelledby="financed-purchases-title">
       {loadState !== 'ready' && loadState !== 'stale-error' && (
         <div className="flex items-center justify-between gap-3">
-          <h2 id="financed-purchases-title" className="text-sm font-medium">Purchases</h2>
-          {loadState === 'empty' && <Button variant="secondary" className="max-md:h-11" disabled={!isOnline} onClick={openAdd}><Plus className="size-3.5" />Add purchase</Button>}
+          <h2 id="financed-purchases-title" className="text-title font-medium">Purchases</h2>
+          {loadState === 'empty' && <Button variant="outline" disabled={!isOnline} onClick={openAdd}><Plus />Add purchase</Button>}
         </div>
       )}
 

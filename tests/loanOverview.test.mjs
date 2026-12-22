@@ -94,6 +94,7 @@ test('the Due card shows the four largest items and hides the rest only when the
   assert.equal(rest.length, 8)
   assert.deepEqual(splitDueItems(next.items.slice(0, 5)).rest, [])
   assert.deepEqual(splitDueItems([]), { top: [], rest: [] })
+  assert.equal(splitDueItems(next.items, 0).rest.length, 12, 'a phone folds them all (LED-362)')
 })
 
 test('the chart keeps a bar for a month with nothing due (LED-358)', () => {

@@ -95,10 +95,10 @@ export function formatMonthYear(month: string): string {
   return new Date(year, number - 1, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
 }
 
-/** The largest items of a deadline, and the rest behind "N more". A single leftover isn't worth hiding. */
+/** The largest items of a deadline, and the rest behind "N more". A single leftover isn't worth hiding; `shown` 0 folds them all. */
 export function splitDueItems<T extends Pick<LoanInstallment, 'remainingAmount'>>(items: T[], shown = 4): { top: T[]; rest: T[] } {
   const sorted = [...items].sort((left, right) => right.remainingAmount - left.remainingAmount)
-  const cut = sorted.length <= shown + 1 ? sorted.length : shown
+  const cut = shown > 0 && sorted.length <= shown + 1 ? sorted.length : shown
   return { top: sorted.slice(0, cut), rest: sorted.slice(cut) }
 }
 

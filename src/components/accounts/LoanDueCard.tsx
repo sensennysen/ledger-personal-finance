@@ -11,7 +11,7 @@ import { formatCurrency, formatDateShort } from '@/lib/utils'
 import type { LoanPurchase } from '@/types'
 
 /** The next deadline and the one way to pay it (LED-357). */
-export function LoanDueCard({ deadline, purchases, currency, state, onPay, children }: {
+export function LoanDueCard({ deadline, purchases, currency, state, onPay, compact = false, children }: {
   deadline: LoanDeadline | null
   purchases: Pick<LoanPurchase, 'id' | 'term_months'>[]
   currency: string
@@ -19,13 +19,17 @@ export function LoanDueCard({ deadline, purchases, currency, state, onPay, child
   state: LoadState
   /** Opens the repayment form, prefilled when there is a deadline. */
   onPay: () => void
+  /** Phones: every item starts folded (LED-362). */
+  compact?: boolean
+  /** The monthly chart, on phones. */
   children?: ReactNode
 }) {
   const [expanded, setExpanded] = useState(false)
   const terms = new Map(purchases.map((purchase) => [purchase.id, purchase.term_months]))
   const days = deadline ? daysUntilDate(deadline.dueDate, new Date()) : null
   const overdue = days === null ? null : formatOverdue(days)
-  const { top, rest } = splitDueItems(deadline?.items ?? [])
+  const items = deadline?.items ?? []
+  const { top, rest } = splitDueItems(items, compact && items.length > 1 ? 0 : undefined)
 
   if (state === 'loading') {
     return (
@@ -43,7 +47,7 @@ export function LoanDueCard({ deadline, purchases, currency, state, onPay, child
         <h2 id="loan-due-title" className="text-sm font-semibold">
           {state === 'error' ? "Couldn't load what's due next" : 'Nothing due'}
         </h2>
-        <Button variant="outline" onClick={onPay}>Make a payment</Button>
+        <Button variant="outline" className="max-md:h-11" onClick={onPay}>Make a payment</Button>
       </section>
     )
   }
@@ -69,7 +73,7 @@ export function LoanDueCard({ deadline, purchases, currency, state, onPay, child
       <p className="money money-display text-figure font-medium">{formatCurrency(deadline.total, currency)}</p>
       {children}
       <div className="space-y-2 text-meta">
-        <ul className="space-y-1.5">{top.map(itemRow)}</ul>
+        {top.length > 0 && <ul className="space-y-1.5">{top.map(itemRow)}</ul>}
         {rest.length > 0 && (
           <>
             <ul id="loan-due-rest" hidden={!expanded} className="space-y-1.5">{rest.map(itemRow)}</ul>
@@ -80,13 +84,13 @@ export function LoanDueCard({ deadline, purchases, currency, state, onPay, child
               onClick={() => setExpanded(!expanded)}
               className="-ml-1 flex min-h-8 items-center gap-1 rounded-md px-1 text-primary hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring max-md:min-h-11"
             >
-              {expanded ? 'Show fewer' : `${rest.length} more purchases`}
+              {expanded ? 'Show fewer' : top.length > 0 ? `${rest.length} more purchases` : `See the ${rest.length} purchases`}
               <ChevronDown className={`size-3.5 transition-transform ${expanded ? 'rotate-180' : ''}`} aria-hidden />
             </button>
           </>
         )}
       </div>
-      <Button className="mt-auto w-full" onClick={onPay}>Pay {formatCurrency(deadline.total, currency)}</Button>
+      <Button className="mt-auto w-full max-md:h-11" onClick={onPay}>Pay {formatCurrency(deadline.total, currency)}</Button>
     </section>
   )
 }

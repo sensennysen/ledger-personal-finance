@@ -19,7 +19,7 @@ function Figure({ label, value, muted = false, children }: { label: string; valu
 }
 
 /** What the loan owes, how much is repaid and when it ends (LED-356). */
-export function LoanSummaryBand({ owed, currency, state, activeCount, repayment, debtFree, unitemized, scheduled }: {
+export function LoanSummaryBand({ owed, currency, state, activeCount, repayment, debtFree, unitemized, scheduled, compact = false }: {
   owed: number
   currency: string
   /** The purchases' read: Outstanding comes from the account, the other two figures from the purchases. */
@@ -32,6 +32,8 @@ export function LoanSummaryBand({ owed, currency, state, activeCount, repayment,
   unitemized: boolean
   /** "after − $50.00 scheduled", when payments dated later are already in the balance (LED-251). */
   scheduled: string | null
+  /** Phones: one card instead of three cells (LED-362). */
+  compact?: boolean
 }) {
   const unread = state === 'error'
   const loading = state === 'loading'
@@ -39,16 +41,43 @@ export function LoanSummaryBand({ owed, currency, state, activeCount, repayment,
   const waiting = unread || loading
   const note = unread ? "Couldn't load your purchases" : null
 
+  const share = repayment ? `${repayment.pct < 100 ? Math.min(99, Math.round(repayment.pct)) : 100}%` : null
+  const standing = waiting
+    ? note
+    : activeCount > 0 ? `${activeCount} active purchase${activeCount === 1 ? '' : 's'}` : repayment ? 'Every purchase is paid off' : 'No financed purchases'
+
+  if (compact) {
+    const end = waiting ? null : debtFree ? `Debt-free ${formatMonthYear(debtFree)}` : repayment && !unitemized ? 'Debt-free' : null
+    return (
+      <section aria-label="Loan summary" className="rounded-xl border border-border bg-card p-4 text-xs text-muted-foreground">
+        <div className="flex items-baseline justify-between gap-3">
+          <p>Outstanding</p>
+          {end && <p>{end}</p>}
+        </div>
+        <p className="money money-display mt-2 text-figure font-medium break-words text-foreground">{formatCurrency(owed, currency)}</p>
+        {scheduled && <p className="mt-1">{scheduled}</p>}
+        {loading ? (
+          <p className="mt-3"><SkeletonText className="w-40" /></p>
+        ) : !waiting && repayment ? (
+          <>
+            <Progress value={repayment.pct} aria-label="Repaid" className="mt-3 mb-2" />
+            <p>{share} repaid · {repayment.paidInstallments} of {repayment.totalInstallments} installments</p>
+            {unitemized && debtFree && <p className="mt-1">The month doesn't count the unitemized balance</p>}
+          </>
+        ) : (
+          <p className="mt-2">{standing}</p>
+        )}
+      </section>
+    )
+  }
+
   return (
-    <section aria-label="Loan summary" className="grid gap-px overflow-hidden rounded-xl border border-border bg-border/60 sm:grid-cols-3">
+    <section aria-label="Loan summary" className={`grid gap-px overflow-hidden rounded-xl border border-border bg-border/60 ${waiting || repayment ? 'sm:grid-cols-3' : ''}`}>
       <Figure label="Outstanding" value={<span className="money">{formatCurrency(owed, currency)}</span>}>
-        {[
-          waiting ? note : activeCount > 0 ? `${activeCount} active purchase${activeCount === 1 ? '' : 's'}` : repayment ? 'Every purchase is paid off' : 'No financed purchases',
-          scheduled,
-        ].filter(Boolean).join(' · ')}
+        {[standing, scheduled].filter(Boolean).join(' · ')}
       </Figure>
       {(waiting || repayment) && (
-        <Figure label="Repaid" muted={unread} value={waiting ? placeholder : `${repayment!.pct < 100 ? Math.min(99, Math.round(repayment!.pct)) : 100}%`}>
+        <Figure label="Repaid" muted={unread} value={waiting ? placeholder : share}>
           {!waiting && repayment && (
             <>
               <Progress value={repayment.pct} aria-label="Repaid" className="mb-1.5" />

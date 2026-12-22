@@ -447,7 +447,7 @@ export default function AccountTransactionsPage() {
         {/* Header */}
         <div className="flex flex-wrap items-center gap-3">
           {account ? (
-            <div className="flex items-center gap-3 flex-1 min-w-0 max-sm:basis-full">
+            <div className={`flex items-center gap-3 flex-1 min-w-0 ${account.type === 'loan' ? '' : 'max-sm:basis-full'}`}>
               <div
                 className="p-2.5 rounded-xl shrink-0"
                 style={{ backgroundColor: ink(account.color) + '20', color: ink(account.color) }}
@@ -578,6 +578,7 @@ export default function AccountTransactionsPage() {
             debtFree={debtFreeMonth(loanData.deadlines)}
             unitemized={getItemizationGap(getLoanAmountOwed(account), loanData.purchases).gap > 0}
             scheduled={afterScheduledLabel(-scheduledDelta, currency, formatCurrency)}
+            compact={compactList}
           />
         )}
         {account && account.type !== 'loan' && (
@@ -690,8 +691,14 @@ export default function AccountTransactionsPage() {
         <div className="min-w-0 space-y-4 xl:col-start-1 xl:row-start-1">
         {account?.type === 'loan' && loanSection === 'overview' && (
           <div className={showLoanMonths ? 'grid gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]' : undefined}>
-            <LoanDueCard deadline={nextLoanDeadline} purchases={loanData.purchases} currency={currency} state={loanLoadState} onPay={openLoanPayment} />
-            {showLoanMonths && (
+            <LoanDueCard deadline={nextLoanDeadline} purchases={loanData.purchases} currency={currency} state={loanLoadState} onPay={openLoanPayment} compact={compactList}>
+              {compactList && showLoanMonths && (
+                <Suspense fallback={<Skeleton className="h-22 rounded-lg" />}>
+                  <LoanPaymentsChart months={loanMonths} currency={currency} compact />
+                </Suspense>
+              )}
+            </LoanDueCard>
+            {!compactList && showLoanMonths && (
               <Suspense fallback={<Skeleton className="min-h-52 rounded-xl" />}>
                 <LoanPaymentsChart months={loanMonths} currency={currency} />
               </Suspense>

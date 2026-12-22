@@ -93,7 +93,7 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
       {loadState !== 'ready' && loadState !== 'stale-error' && (
         <div className="flex items-center justify-between gap-3">
           <h2 id="financed-purchases-title" className="text-sm font-semibold">Purchases</h2>
-          {loadState === 'empty' && <Button variant="secondary" disabled={!isOnline} onClick={openAdd}><Plus className="size-3.5" />Add purchase</Button>}
+          {loadState === 'empty' && <Button variant="secondary" className="max-md:h-11" disabled={!isOnline} onClick={openAdd}><Plus className="size-3.5" />Add purchase</Button>}
         </div>
       )}
 
@@ -134,7 +134,7 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
               {gap > 0 && (
                 <Button
                   size="sm"
-                  className="h-7 text-xs"
+                  className="h-7 text-xs max-md:h-11"
                   disabled={!isOnline || reconciling}
                   onClick={() => { setFormError(null); setAddMode('unitemized'); setCreateOpen(true) }}
                 >
@@ -184,6 +184,7 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
           allocations={allocations}
           currency={account.currency}
           titleId="financed-purchases-title"
+          compact={phone}
           canAdd={isOnline}
           onAdd={openAdd}
           onSelect={(purchase) => setDetailId(purchase.id)}

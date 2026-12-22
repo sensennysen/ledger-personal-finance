@@ -376,13 +376,13 @@ export default function ThirteenthMonthPage() {
                             : <Square className="w-4 h-4" />
                         }
                       </button>
-                      <span className="font-semibold text-sm flex-1">{monthName}</span>
+                      <span className="font-medium text-sm flex-1">{monthName}</span>
                       <div className="flex items-center gap-2 shrink-0">
                         <Badge variant="outline" className="text-2xs h-4 px-1.5 py-0">
                           {txs.length} record{txs.length !== 1 ? 's' : ''}
                         </Badge>
                         <span
-                          className="text-sm font-semibold tabular-nums"
+                          className="text-sm font-medium tabular-nums"
                           style={{ color: inclTotal > 0 ? INCOME : undefined }}
                         >
                           {inclTotal > 0
@@ -432,7 +432,7 @@ export default function ThirteenthMonthPage() {
                                 </p>
                               </div>
                               <span className={cn(
-                                'text-sm font-semibold tabular-nums shrink-0',
+                                'text-sm font-medium tabular-nums shrink-0',
                                 isOn ? 'text-foreground' : 'line-through text-muted-foreground',
                               )}>
                                 {formatCurrency(txAmt(tx), currency)}

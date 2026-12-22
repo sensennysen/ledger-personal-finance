@@ -1,7 +1,7 @@
 import { useEntryDetail } from '@/contexts/EntryContext'
 import { memo, useEffect, useState } from 'react'
 import { Pencil, Trash2, RepeatIcon, ImageIcon, CloudUpload, Scissors, Bookmark, MoreHorizontal, Clock, Repeat, CalendarClock, Paperclip } from 'lucide-react'
-import { TRANSACTION_TYPE_ICON, TRANSACTION_TYPE_COLOR } from '@/constants/accounts'
+import { TRANSACTION_TYPE_ICON } from '@/constants/accounts'
 import { formatCurrency, formatDateShort, getLocalDateString } from '@/lib/utils'
 import { countsYet } from '@/lib/countsYet'
 import { isPendingReceiptReference, resolveReceiptUrl } from '@/lib/receiptUrls'
@@ -21,6 +21,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { CategoryIcon, IconTile } from '@/components/ui/category-icon'
+import { entryAmountClass } from '@/lib/entryAmount'
 import { amountDisplay } from '@/lib/transactionWindow'
 import { inferTransactionKind } from '@/components/transactions/transactionKinds'
 import type { Transaction } from '@/types'
@@ -112,13 +114,9 @@ function TransactionRowImpl({
     }
   }, [receiptOpen, tx.receipt_url])
 
-  const amountColorClass = contextAccountId
-    ? tx.type === 'income' || isIncoming
-      ? TRANSACTION_TYPE_COLOR.income
-      : tx.type === 'expense'
-        ? TRANSACTION_TYPE_COLOR.expense
-        : TRANSACTION_TYPE_COLOR.transfer
-    : TRANSACTION_TYPE_COLOR[tx.type]
+  // Green is for income only (LED-364): a payment or transfer into this account is ink, with its sign.
+  const amountColorClass =
+    tx.type === 'transfer' && contextAccountId !== undefined ? 'text-foreground' : entryAmountClass(tx.type)
 
   const { sign: amountPrefix, value: displayAmount, currency: displayCurrency } = amountDisplay(tx, contextAccountId)
 
@@ -188,9 +186,7 @@ function TransactionRowImpl({
           <time dateTime={tx.date} className="text-muted-foreground">{formatDateShort(tx.date)}</time>
         )}
         <span className="flex min-w-0 items-center gap-2">
-          <span className="flex w-[18px] shrink-0 justify-center text-base leading-none" aria-hidden>
-            {tx.category ? tx.category.icon : <Icon className={`size-3.5 ${TRANSACTION_TYPE_COLOR[tx.type]}`} />}
-          </span>
+          <CategoryIcon icon={tx.category?.icon} fallback={<Icon className="size-4" />} />
           <span className={covers ? 'shrink-0 font-medium' : 'truncate font-medium'}>{tx.description}</span>
           {covers && <span className="min-w-0 truncate text-xs text-muted-foreground" title={covers}>{covers}</span>}
           {needsReview && <span className="shrink-0 text-xs text-muted-foreground">Needs review</span>}
@@ -262,12 +258,9 @@ function TransactionRowImpl({
           </label>
         )}
         <div className="flex items-center pr-3">
-          <div
-            className="size-10 rounded-xl flex items-center justify-center text-lg"
-            style={{ background: `var(--${tx.type}-container)` }}
-          >
-            {tx.category ? tx.category.icon : <Icon className={`w-4 h-4 ${TRANSACTION_TYPE_COLOR[tx.type]}`} />}
-          </div>
+          <IconTile className="size-9">
+            <CategoryIcon icon={tx.category?.icon} fallback={<Icon className="size-4" />} />
+          </IconTile>
         </div>
         <div className={`flex min-h-[60px] min-w-0 flex-1 items-center gap-3 border-t border-border pr-4 group-first/row:border-t-0 ${covers ? 'py-2.5' : ''}`}>
           <div className="min-w-0 flex-1">
@@ -322,19 +315,16 @@ function TransactionRowImpl({
         />
       )}
       {/* Icon */}
-      <div
-        className={`${dense ? 'w-8 h-8' : 'w-10 h-10'} rounded-xl flex items-center justify-center shrink-0 text-base`}
-        style={{ backgroundColor: 'var(--'+tx.type+'-container)' }}
-      >
-        {tx.category ? tx.category.icon : <Icon className={`w-4 h-4 ${TRANSACTION_TYPE_COLOR[tx.type]}`} />}
-      </div>
+      <IconTile className={dense ? undefined : 'size-10'}>
+        <CategoryIcon icon={tx.category?.icon} fallback={<Icon className="size-4" />} />
+      </IconTile>
 
       {/* Two-row text block */}
       <div className="flex-1 min-w-0 space-y-0.5">
         {/* Row 1: description | amount */}
         <div className="flex items-baseline justify-between gap-2">
           <button type="button" className="text-sm font-medium truncate text-left py-1" onClick={open}>{tx.description}</button>
-          <p className={`money text-sm font-semibold shrink-0 ${amountColorClass}`}>
+          <p className={`money text-sm font-medium shrink-0 ${amountColorClass}`}>
             {amountPrefix}{formatCurrency(displayAmount, displayCurrency)}
           </p>
         </div>

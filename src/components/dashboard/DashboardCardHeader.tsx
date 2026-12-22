@@ -63,7 +63,7 @@ export function DashboardCardHeader({
         </span>
       )}
       <div className="min-w-0 flex-1">
-        <h2 className="font-semibold text-base">{title}</h2>
+        <h2 className="font-medium text-base">{title}</h2>
         {subtitle && (
           <p className={`text-xs text-muted-foreground mt-0.5 ${subtitleOnPhone ? '' : 'max-md:hidden'}`}>{subtitle}</p>
         )}

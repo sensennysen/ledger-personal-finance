@@ -67,7 +67,7 @@ export function DashboardCategoryPieCard({
   // a button inside a button is not valid.
   if (!loading && rollup.mode === 'ranked') {
     return (
-      <div className="w-full rounded-2xl border border-border p-4 md:p-5 bg-card" style={style}>
+      <div className="w-full rounded-xl border border-border p-4 md:p-5 bg-card" style={style}>
         <InteractiveRow
           as="button"
           aria-label={ariaLabel}
@@ -86,7 +86,7 @@ export function DashboardCategoryPieCard({
     <InteractiveRow
       as="button"
       aria-label={ariaLabel}
-      className="w-full text-left rounded-2xl border border-border p-4 md:p-5 bg-card cursor-pointer transition-colors duration-(--dur-base) hover:bg-elevated focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+      className="w-full text-left rounded-xl border border-border p-4 md:p-5 bg-card cursor-pointer transition-colors duration-(--dur-base) hover:bg-elevated focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
       style={style}
       onActivate={onClick}
     >

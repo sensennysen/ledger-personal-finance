@@ -24,7 +24,7 @@ export function DashboardCreditCardMonitor({
   style,
 }: DashboardCreditCardMonitorProps) {
   return (
-    <div className="rounded-2xl border border-border p-4 md:p-5 bg-card" style={style}>
+    <div className="rounded-xl border border-border p-4 md:p-5 bg-card" style={style}>
       <DashboardCardHeader
         title="Credit card monitor"
         subtitleOnPhone={false}
@@ -34,7 +34,7 @@ export function DashboardCreditCardMonitor({
       />
       {/* Phones (M-08): a short title and the count. */}
       <div className="mb-1 flex items-baseline justify-between gap-3 md:hidden">
-        <h3 className="text-base font-semibold">Credit cards</h3>
+        <h3 className="text-base font-medium">Credit cards</h3>
         <span className="text-xs text-muted-foreground">
           {creditCards.length} {creditCards.length === 1 ? 'card' : 'cards'}
         </span>
@@ -44,13 +44,13 @@ export function DashboardCreditCardMonitor({
           <li key={card.acc.id} className="space-y-2 py-3 last:pb-0 max-md:first:pt-2">
             <div className="flex items-baseline justify-between gap-3">
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold">{card.acc.name}</p>
+                <p className="truncate text-sm font-medium">{card.acc.name}</p>
                 <p className="text-xs text-muted-foreground">
                   Spent {formatCurrency(card.spending, card.acc.currency)} of{' '}
                   {formatCurrency(card.acc.credit_limit ?? 0, card.acc.currency)}
                 </p>
               </div>
-              <p className="shrink-0 text-xs font-semibold text-foreground">
+              <p className="shrink-0 text-xs font-medium text-foreground">
                 {card.utilizationPct.toFixed(1)}% used
               </p>
             </div>

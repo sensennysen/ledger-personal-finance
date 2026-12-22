@@ -1,3 +1,4 @@
+import { CategoryLabel } from '@/components/ui/category-icon'
 import { useState, useMemo, useRef, useCallback, useEffect } from 'react'
 import { useOutletContext, useSearchParams } from 'react-router-dom'
 import { Plus, Search, ArrowLeftRight, ChevronDown, ChevronRight, Check, ListChecks, Upload, CheckSquare, Square, Tag, Trash2, Bookmark, X, Keyboard, LayoutList, AlignJustify, SlidersHorizontal } from 'lucide-react'
@@ -593,7 +594,7 @@ export default function TransactionsPage() {
         <Button
           type="button"
           variant={needsReview ? 'default' : 'outline'}
-          className={`h-12 w-full justify-start gap-3 rounded-xl px-4 text-sm font-semibold md:hidden ${
+          className={`h-12 w-full justify-start gap-3 rounded-xl px-4 text-sm font-medium md:hidden ${
             needsReview ? '' : 'border-primary/35 bg-primary/10 text-foreground hover:bg-primary/15 dark:border-primary/35 dark:bg-primary/10 dark:hover:bg-primary/15'
           }`}
           aria-pressed={needsReview}
@@ -1027,7 +1028,7 @@ export default function TransactionsPage() {
                         ? 'Uncategorized'
                         : (() => {
                             const cat = categories.find((c) => c.id === recategorizeCategoryId)
-                            return cat ? `${cat.icon} ${cat.name}` : 'Select category'
+                            return cat ? <CategoryLabel icon={cat.icon} name={cat.name} /> : 'Select category'
                           })()}
                     </SelectValue>
                   </SelectTrigger>
@@ -1035,7 +1036,7 @@ export default function TransactionsPage() {
                     <SelectItem value={UNCATEGORIZED_VALUE}>Uncategorized</SelectItem>
                     {categories.map((c) => (
                       <SelectItem key={c.id} value={c.id}>
-                        {c.icon} {c.name}
+                        <CategoryLabel icon={c.icon} name={c.name} />
                       </SelectItem>
                     ))}
                   </SelectContent>

@@ -64,7 +64,7 @@ export class ErrorBoundary extends Component<Props, State> {
         <div
           role="alert"
           className={cn(
-            'flex items-center justify-center overflow-hidden rounded-2xl border border-border bg-card text-center',
+            'flex items-center justify-center overflow-hidden rounded-xl border border-border bg-card text-center',
             compact ? 'flex-row flex-wrap gap-x-3 gap-y-1 px-4 py-2' : 'flex-col gap-2 p-5',
           )}
           style={style}

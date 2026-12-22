@@ -92,12 +92,10 @@ test('the menu component renders the list and hard-codes no kind labels', () => 
   }
 })
 
-test('the loan tile uses the gold token, not the accent', () => {
-  const source = readFileSync(new URL('../src/components/transactions/kindVisuals.ts', import.meta.url), 'utf8')
-  assert.match(source, /'loan-repayment':[^\n]*bg-gold\/15[^\n]*text-gold/)
-  assert.ok(!/bg-primary|text-primary/.test(source))
-  const menu = readFileSync(new URL('../src/components/transactions/TransactionKindMenu.tsx', import.meta.url), 'utf8')
-  assert.ok(!/bg-primary|text-primary/.test(menu))
+test('every kind has the same neutral tile, so color never stands for a kind (LED-364)', () => {
+  const src = readFileSync(new URL('../src/components/transactions/kindVisuals.ts', import.meta.url), 'utf8')
+  assert.equal(src.match(/tile: 'bg-muted', color: 'text-ink-2'/g)?.length, 5)
+  assert.doesNotMatch(src, /--primary|bg-primary|text-primary|text-gold/)
 })
 
 test('below md the menu is a bottom sheet fed by the same list', () => {

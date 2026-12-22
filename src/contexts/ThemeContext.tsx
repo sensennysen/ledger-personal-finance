@@ -112,7 +112,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', theme === 'dark' ? '#131218' : '#DEDDE3')
+      ?.setAttribute('content', theme === 'dark' ? '#131218' : '#F4F3F6')
   }, [theme])
 
   useEffect(() => {

@@ -83,7 +83,7 @@ function LoanPaymentsChart({ months, currency, compact = false }: {
   return (
     <section className="flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-card p-4" aria-labelledby="loan-months-title">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 id="loan-months-title" className="text-sm font-semibold">What you pay each month</h2>
+        <h2 id="loan-months-title" className="text-sm font-medium">What you pay each month</h2>
         <p className="text-xs text-muted-foreground">{caption}</p>
       </div>
       <div className="mt-auto">{chart}</div>

@@ -43,7 +43,7 @@ export function OfflineBanner({
         {flaggedCount} change{flaggedCount !== 1 ? 's' : ''}{' '}
         {failedCount === flaggedCount ? "couldn't be saved and" : "didn't sync and"} need
         {flaggedCount === 1 ? 's' : ''} your review{' '}
-        <button type="button" onClick={onReview} className="underline underline-offset-2 font-semibold">
+        <button type="button" onClick={onReview} className="underline underline-offset-2 font-medium">
           Review
         </button>
       </div>
@@ -85,7 +85,7 @@ export function OfflineBanner({
           <button
             type="button"
             onClick={() => void syncNow()}
-            className="ml-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-semibold"
+            className="ml-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium"
             style={{ background: 'var(--warning)', color: 'var(--warning-container)' }}
           >
             <RefreshCw className="size-3.5" aria-hidden />

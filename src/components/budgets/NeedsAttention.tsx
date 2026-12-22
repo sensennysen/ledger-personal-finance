@@ -18,7 +18,7 @@ export function NeedsAttention({
       aria-labelledby="needs-attention-heading"
       className="rounded-xl border border-gold bg-warning-container p-4 text-foreground"
     >
-      <h2 id="needs-attention-heading" className="flex items-center gap-1.5 text-sm font-semibold">
+      <h2 id="needs-attention-heading" className="flex items-center gap-1.5 text-sm font-medium">
         <AlertTriangle className="size-4" aria-hidden />
         Needs attention
       </h2>

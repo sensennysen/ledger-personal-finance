@@ -70,7 +70,7 @@ function bandCell(label: string, value: string, sub?: string, money = true, wrap
   return (
     <div className="min-w-0">
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className={`${money ? 'money ' : ''}mt-1 ${wrapValue ? 'break-words' : 'truncate'} text-lg font-semibold${muted ? ' text-muted-foreground' : ''}`}>{value}</p>
+      <p className={`${money ? 'money ' : ''}mt-1 ${wrapValue ? 'break-words' : 'truncate'} text-lg font-medium${muted ? ' text-muted-foreground' : ''}`}>{value}</p>
       {sub && <p className="truncate text-xs text-muted-foreground">{sub}</p>}
     </div>
   )
@@ -398,7 +398,7 @@ export default function AccountTransactionsPage() {
   const accountFacts = account && account.type !== 'loan' ? (
     <>
       <section className="space-y-2 rounded-xl border border-border bg-card p-4">
-        <h2 className="text-sm font-semibold">This cycle</h2>
+        <h2 className="text-sm font-medium">This cycle</h2>
         {cycleBreakdown.length === 0 ? (
           <p className="text-sm text-muted-foreground">No spending this cycle.</p>
         ) : (
@@ -414,7 +414,7 @@ export default function AccountTransactionsPage() {
         )}
       </section>
       <section className="rounded-xl border border-border bg-card p-4">
-        <h2 className="mb-2 text-sm font-semibold">Account</h2>
+        <h2 className="mb-2 text-sm font-medium">Account</h2>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
           <dt className="text-muted-foreground">Type</dt><dd className="text-right">{ACCOUNT_TYPE_LABELS[account.type]}</dd>
           {account.type === 'credit_card' && (
@@ -455,12 +455,12 @@ export default function AccountTransactionsPage() {
                 <Icon className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <h1 className="text-xl font-semibold truncate">{account.name}</h1>
+                <h1 className="text-xl font-medium truncate">{account.name}</h1>
                 <p className="text-sm text-muted-foreground">{accountLine}</p>
               </div>
             </div>
           ) : (
-            <h1 className="text-xl font-semibold flex-1">Account transactions</h1>
+            <h1 className="text-xl font-medium flex-1">Account transactions</h1>
           )}
           {account && (
             <Button variant="outline" size="sm" className="gap-2 shrink-0 max-sm:size-9 max-sm:px-0" aria-label="Edit account" onClick={() => setEditAccountOpen(true)}>
@@ -632,7 +632,7 @@ export default function AccountTransactionsPage() {
           >
             {account.type === 'credit_card' && (
               <section className="space-y-3 rounded-xl border border-border bg-card p-4">
-                <h2 className="text-sm font-semibold">Pay this card</h2>
+                <h2 className="text-sm font-medium">Pay this card</h2>
                 <div className="flex items-baseline justify-between">
                   <span className="text-xs text-muted-foreground">Amount to pay</span>
                   <span className="money text-lg font-medium">{formatCurrency(cardAmountDue(account), currency)}</span>
@@ -669,7 +669,7 @@ export default function AccountTransactionsPage() {
                       {historyRows.map((p) => (
                         <div key={p.id} className="flex items-center justify-between text-xs">
                           <span className="text-muted-foreground">{p.payment_date}</span>
-                          <span className="money font-semibold">{formatCurrency(p.amount, currency)}</span>
+                          <span className="money font-medium">{formatCurrency(p.amount, currency)}</span>
                         </div>
                       ))}
                     </div>
@@ -680,7 +680,7 @@ export default function AccountTransactionsPage() {
             {/* Account facts: beside the list from xl, behind a disclosure below that so a phone or tablet can reach them (LED-146). */}
             <div className="hidden space-y-4 xl:block">{accountFacts}</div>
             <details className="group xl:hidden">
-              <summary className="flex cursor-pointer list-none items-center justify-between rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between rounded-xl border border-border bg-card px-4 py-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
                 Account details
                 <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
               </summary>

@@ -1,3 +1,4 @@
+import { CategoryIcon } from '@/components/ui/category-icon'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -559,7 +560,7 @@ function SearchBody({
                 value={`category:${category.id}`}
                 onSelect={() => go('/categories')}
               >
-                <Tile>{category.icon || <Tag className="size-4 text-muted-foreground" />}</Tile>
+                <Tile><CategoryIcon icon={category.icon} /></Tile>
                 <div className="min-w-0 flex-1">
                   <p className="truncate">
                     <Highlight text={category.name} query={trimmed} />
@@ -703,7 +704,7 @@ function TransactionRow({ transaction, query }: { transaction: Transaction; quer
     .join(' · ')
   return (
     <>
-      <Tile>{transaction.category?.icon || <Receipt className="size-4 text-muted-foreground" />}</Tile>
+      <Tile><CategoryIcon icon={transaction.category?.icon} fallback={<Receipt className="size-4" />} /></Tile>
       <div className="min-w-0 flex-1">
         <p className="truncate">
           <Highlight text={transaction.description || 'Untitled'} query={query} />
@@ -715,7 +716,7 @@ function TransactionRow({ transaction, query }: { transaction: Transaction; quer
       <span
         className={cn(
           'shrink-0 tabular-nums',
-          transaction.type === 'expense' && 'text-expense',
+          transaction.type === 'transfer' && 'text-muted-foreground',
           transaction.type === 'income' && 'text-income',
         )}
       >

@@ -30,7 +30,7 @@ export default function CookiesStoragePage() {
     >
       <div className="space-y-10">
         <section id="what-ledger-keeps" className="scroll-mt-8">
-          <h2 className="mb-4 text-base font-semibold text-foreground">What Ledger keeps in your browser</h2>
+          <h2 className="mb-4 text-base font-medium text-foreground">What Ledger keeps in your browser</h2>
           <dl className="divide-y divide-border/60 border-y border-border/60">
             {STORAGE_ROWS.map((row) => (
               <div key={row.what} className="space-y-1 py-3 text-sm">
@@ -60,7 +60,7 @@ export default function CookiesStoragePage() {
         </section>
 
         <section id="removing-them" className="scroll-mt-8">
-          <h2 className="mb-3 text-base font-semibold text-foreground">Removing them</h2>
+          <h2 className="mb-3 text-base font-medium text-foreground">Removing them</h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
             Your preferences, including Quick Log defaults and walkthrough progress, are kept in your account along
             with your Home layout, setup checklist, saved templates, card reminder history and 13th month picks.
@@ -76,7 +76,7 @@ export default function CookiesStoragePage() {
         </section>
 
         <section id="notifications" className="scroll-mt-8">
-          <h2 className="mb-3 text-base font-semibold text-foreground">Notifications</h2>
+          <h2 className="mb-3 text-base font-medium text-foreground">Notifications</h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
             Card reminders, if you turn them on in Settings, are shown by your browser. Your account records each
             reminder once it is shown, so it appears on one of your devices, not on each. No notification service is

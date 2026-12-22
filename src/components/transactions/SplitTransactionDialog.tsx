@@ -1,3 +1,4 @@
+import { CategoryLabel } from '@/components/ui/category-icon'
 import { useState } from 'react'
 import { Plus, Trash2, Scissors } from 'lucide-react'
 import { useCategories } from '@/hooks/useCategories'
@@ -120,7 +121,7 @@ export function SplitTransactionDialog({ tx, open, onOpenChange, onConfirm }: Pr
                 {formatDate(tx.date)} · {tx.account?.name}
               </p>
             </div>
-            <p className="font-semibold shrink-0 ml-2">{formatCurrency(total, tx.currency)}</p>
+            <p className="font-medium shrink-0 ml-2">{formatCurrency(total, tx.currency)}</p>
           </div>
 
           {/* Split lines: one row each; below sm the description takes its own line */}
@@ -161,7 +162,7 @@ export function SplitTransactionDialog({ tx, open, onOpenChange, onConfirm }: Pr
                         {line.category_id
                           ? (() => {
                               const cat = categories.find((c) => c.id === line.category_id)
-                              return cat ? `${cat.icon} ${cat.name}` : 'Category'
+                              return cat ? <CategoryLabel icon={cat.icon} name={cat.name} /> : 'Category'
                             })()
                           : 'Uncategorized'}
                       </span>
@@ -171,7 +172,7 @@ export function SplitTransactionDialog({ tx, open, onOpenChange, onConfirm }: Pr
                     <SelectItem value={UNCATEGORIZED_VALUE}>Uncategorized</SelectItem>
                     {filteredCats.map((c) => (
                       <SelectItem key={c.id} value={c.id}>
-                        {c.icon} {c.name}
+                        <CategoryLabel icon={c.icon} name={c.name} />
                       </SelectItem>
                     ))}
                   </SelectContent>

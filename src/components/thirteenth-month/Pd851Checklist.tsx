@@ -6,7 +6,7 @@ import type { Pd851Row } from '@/lib/thirteenthMonth'
 export function Pd851Checklist({ rows }: { rows: Pd851Row[] }) {
   return (
     <section aria-labelledby="pd851-heading" className="rounded-xl border border-border bg-card p-4">
-      <h2 id="pd851-heading" className="text-sm font-semibold">What counts under PD 851</h2>
+      <h2 id="pd851-heading" className="text-sm font-medium">What counts under PD 851</h2>
       <ul className="mt-3 space-y-2 text-sm">
         {rows.map((row) => (
           <li key={row.id} className="flex items-start gap-2">

@@ -110,7 +110,7 @@ function DateOrderToggle({ order, onChange }: { order: DateOrder; onChange: (ord
           aria-pressed={order === option}
           onClick={() => onChange(option)}
           className={cn(
-            'rounded-full px-3 py-1 text-xs font-semibold transition-colors',
+            'rounded-full px-3 py-1 text-xs font-medium transition-colors',
             order === option ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
           )}
         >
@@ -492,7 +492,7 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
               <FileText className="w-7 h-7 text-income" />
             </div>
             <div>
-              <p className="font-semibold text-lg">
+              <p className="font-medium text-lg">
                 {importResult.imported} transaction{importResult.imported !== 1 ? 's' : ''} imported
               </p>
               <p className="text-sm text-muted-foreground mt-1">

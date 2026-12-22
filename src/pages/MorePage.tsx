@@ -29,7 +29,7 @@ const DESTINATIONS: (NavDestination & { Icon: LucideIcon })[] = [
   { to: '/settings', label: 'Settings', icon: 'settings', Icon: Settings },
 ]
 
-const card = 'rounded-2xl border border-border bg-card'
+const card = 'rounded-xl border border-border bg-card'
 const row =
   'flex h-14 w-full items-center gap-4 px-4 text-base press-scale hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring'
 const divider = <div aria-hidden className="ml-[52px] h-px bg-border" />

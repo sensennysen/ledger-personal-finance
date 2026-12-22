@@ -1,6 +1,9 @@
 import { parseCustomRange } from './reportCycle.ts'
 
 export const PAGE_ACTIONS_ID = 'page-actions'
+/** Where a page that owns its heading (an account) puts it: the desktop header row and the phone bar. */
+export const PAGE_TITLE_ID = 'page-title'
+export const MOBILE_TITLE_ID = 'mobile-page-title'
 
 export interface HeaderMeta {
   title: string
@@ -18,7 +21,7 @@ const TITLES: Record<string, string> = {
   '/categories': 'Categories',
   '/budgets': 'Budgets',
   '/reports': 'Reports',
-  '/thirteenth-month': '13th month pay',
+  '/thirteenth-month': 'Reports',
   '/settings': 'Settings',
   '/more': 'More',
 }

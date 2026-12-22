@@ -141,7 +141,7 @@ export function DashboardDetailDialogs({
                       <p className="text-meta font-medium truncate">{account.name}</p>
                       <p className="text-2xs text-muted-foreground capitalize">{account.type.replace('_', ' ')}</p>
                     </div>
-                    <p className="money text-sm font-semibold shrink-0" style={{ color: contribution >= 0 ? INCOME : EXPENSE }}>
+                    <p className="money text-sm font-medium shrink-0" style={{ color: contribution >= 0 ? INCOME : EXPENSE }}>
                       {formatCurrency(contribution, account.currency)}
                     </p>
                   </div>
@@ -154,13 +154,13 @@ export function DashboardDetailDialogs({
             <div className="space-y-2 pt-2 border-t border-border/50">
               <DashboardSummaryValueRow
                 label="Assets"
-                value={<span className="money text-sm font-semibold">{formatCurrency(stats.totalAssets, currency)}</span>}
+                value={<span className="money text-sm font-medium">{formatCurrency(stats.totalAssets, currency)}</span>}
               />
               {stats.totalLiabilities > 0 && (
                 <DashboardSummaryValueRow
                   label="Liabilities"
                   value={
-                    <span className="money text-sm font-semibold" style={{ color: EXPENSE }}>
+                    <span className="money text-sm font-medium" style={{ color: EXPENSE }}>
                       {MINUS}{formatCurrency(stats.totalLiabilities, currency)}
                     </span>
                   }
@@ -219,7 +219,7 @@ export function DashboardDetailDialogs({
                     <div className="flex items-center gap-2">
                       <span className="text-lg">{categoryBreakdown.icon}</span>
                       <span className="flex-1 text-meta font-medium">{categoryBreakdown.name}</span>
-                      <span className="money text-meta font-semibold shrink-0" style={{ color: ink(categoryBreakdown.color) }}>
+                      <span className="money text-meta font-medium shrink-0" style={{ color: ink(categoryBreakdown.color) }}>
                         {formatCurrency(categoryBreakdown.amount, currency)}
                       </span>
                     </div>

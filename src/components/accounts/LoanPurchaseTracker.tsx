@@ -92,7 +92,7 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
     <section className="space-y-4" aria-labelledby="financed-purchases-title">
       {loadState !== 'ready' && loadState !== 'stale-error' && (
         <div className="flex items-center justify-between gap-3">
-          <h2 id="financed-purchases-title" className="text-sm font-semibold">Purchases</h2>
+          <h2 id="financed-purchases-title" className="text-sm font-medium">Purchases</h2>
           {loadState === 'empty' && <Button variant="secondary" className="max-md:h-11" disabled={!isOnline} onClick={openAdd}><Plus className="size-3.5" />Add purchase</Button>}
         </div>
       )}
@@ -115,7 +115,7 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
           <div className="min-w-0 space-y-2">
             {gap > 0 ? (
               <>
-                <p className="font-semibold">{purchases.length === 0 ? "None of this loan is itemized" : "Some of this loan isn't itemized"}</p>
+                <p className="font-medium">{purchases.length === 0 ? "None of this loan is itemized" : "Some of this loan isn't itemized"}</p>
                 <p>
                   The account carries {formatCurrency(owed, account.currency)} owed
                   {purchases.length > 0 && <>, but the purchases below account for {formatCurrency(itemized, account.currency)} of it</>}.
@@ -124,7 +124,7 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
               </>
             ) : (
               <>
-                <p className="font-semibold">The purchases add up to more than this loan owes</p>
+                <p className="font-medium">The purchases add up to more than this loan owes</p>
                 <p>
                   The purchases below have {formatCurrency(itemized, account.currency)} left to pay, but the account carries only {formatCurrency(owed, account.currency)} owed. The {formatCurrency(-gap, account.currency)} difference is scheduled but not counted in the loan's balance.
                 </p>

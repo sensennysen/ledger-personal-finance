@@ -365,7 +365,7 @@ export default function AccountsPage() {
           )}
         </div>
         <div className="text-right">
-          <p className="money text-sm font-semibold" style={{ color: account.balance < 0 ? 'var(--destructive)' : undefined }}>
+          <p className="money text-sm font-medium" style={{ color: account.balance < 0 ? 'var(--destructive)' : undefined }}>
             {formatCurrency(row.balance, account.currency)}
           </p>
           {row.converted !== null && (
@@ -401,7 +401,7 @@ export default function AccountsPage() {
             {rearrangeControls(account, flatRearrange, columnIds)}
             {accountIcon(account)}
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">{account.name}</p>
+              <p className="truncate text-sm font-medium">{account.name}</p>
               <p className="text-xs text-muted-foreground">{ACCOUNT_TYPE_LABELS[account.type]}</p>
             </div>
           </div>
@@ -686,7 +686,7 @@ export default function AccountsPage() {
     <div className={cn('grid items-baseline border-b border-border/60 bg-surface pt-3.5 pb-2', TABLE_COLS)}>
       <div className="col-span-5 flex min-w-0 items-center gap-2">
         {lead}
-        <p className="truncate text-sm font-semibold">
+        <p className="truncate text-sm font-medium">
           {title} <span className="font-normal text-muted-foreground">· {count}</span>
         </p>
       </div>
@@ -915,7 +915,7 @@ export default function AccountsPage() {
             {['Assets', 'Liabilities'].map((heading) => (
               <section key={heading} className="min-w-0 space-y-3">
                 <div className="flex items-baseline justify-between">
-                  <h2 className="text-sm font-semibold">{heading}</h2>
+                  <h2 className="text-sm font-medium">{heading}</h2>
                   <p className="text-sm"><SkeletonText className="w-20 bg-skeleton-page" /></p>
                 </div>
                 {heading === 'Liabilities' ? (
@@ -1033,8 +1033,8 @@ export default function AccountsPage() {
               {overview.assets.length > 0 && (
                 <section className="min-w-0 space-y-3">
                   <div className="flex items-baseline justify-between">
-                    <h2 className="text-sm font-semibold">Assets</h2>
-                    <p className="money text-sm font-semibold">{formatCurrency(overview.totals.assets, defaultCurrency)}</p>
+                    <h2 className="text-sm font-medium">Assets</h2>
+                    <p className="money text-sm font-medium">{formatCurrency(overview.totals.assets, defaultCurrency)}</p>
                   </div>
                   {prefs.accView === 'flat' && (
                     <div className="hidden grid-cols-[minmax(0,1.5fr)_3.5rem_minmax(0,1.2fr)_7.5rem_1.75rem] gap-x-3 2xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_3.5rem_minmax(0,1.2fr)_7.5rem_1.75rem] px-4 text-xs text-muted-foreground md:grid">
@@ -1048,8 +1048,8 @@ export default function AccountsPage() {
               {overview.liabilities.length > 0 && (
                 <section className="min-w-0 space-y-3">
                   <div className="flex items-baseline justify-between">
-                    <h2 className="text-sm font-semibold">Liabilities</h2>
-                    <p className="money text-sm font-semibold">
+                    <h2 className="text-sm font-medium">Liabilities</h2>
+                    <p className="money text-sm font-medium">
                       {overview.totals.liabilities > 0 ? '−' : ''}{formatCurrency(overview.totals.liabilities, defaultCurrency)}
                     </p>
                   </div>

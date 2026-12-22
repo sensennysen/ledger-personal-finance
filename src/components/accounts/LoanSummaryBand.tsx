@@ -12,7 +12,7 @@ function Figure({ label, value, muted = false, children }: { label: string; valu
   return (
     <div className="min-w-0 bg-card p-4">
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className={`mt-1 truncate text-xl font-semibold sm:text-2xl ${muted ? 'text-muted-foreground' : ''}`}>{value}</p>
+      <p className={`mt-1 truncate text-xl font-medium sm:text-2xl ${muted ? 'text-muted-foreground' : ''}`}>{value}</p>
       <div className="mt-1 text-xs text-muted-foreground">{children}</div>
     </div>
   )

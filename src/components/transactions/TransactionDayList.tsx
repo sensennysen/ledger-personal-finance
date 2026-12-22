@@ -26,7 +26,7 @@ export function WindowFooter({
 
 /** The phone list's card: one per day, or one around a flat list (M-06). */
 export function DayCard({ children }: { children: ReactNode }) {
-  return <div className="overflow-hidden rounded-2xl border border-border bg-card">{children}</div>
+  return <div className="overflow-hidden rounded-xl border border-border bg-card">{children}</div>
 }
 
 /** Desktop Compact (density pass 3a): one bordered surface around one-line ledger rows. */

@@ -111,7 +111,7 @@ export function LoanPurchaseTable({ purchases, allocations, currency, titleId, c
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card">
       <div className={`flex flex-wrap items-center gap-2 px-4 ${compact ? 'pt-2 pb-3' : 'py-3'}`}>
-        <h2 id={titleId} className="mr-auto text-sm font-semibold">Purchases</h2>
+        <h2 id={titleId} className="mr-auto text-sm font-medium">Purchases</h2>
         {compact && <>{sortMenu}{addButton}</>}
         {compact && (hasPaidOff || showTools) && <span className="basis-full" aria-hidden />}
         {hasPaidOff && (

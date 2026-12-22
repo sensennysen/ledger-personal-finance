@@ -51,7 +51,7 @@ function DevPasswordLogin() {
   return (
     <form
       onSubmit={(event) => void handleSubmit(event)}
-      className="mt-5 space-y-3 rounded-2xl border border-dashed border-border p-4"
+      className="mt-5 space-y-3 rounded-xl border border-dashed border-border p-4"
       aria-label="Development sign-in"
     >
       <p className="text-xs font-medium text-muted-foreground">
@@ -125,7 +125,7 @@ export default function LoginPage() {
           <div className="mb-10">
             <LedgerMark className="mb-7 size-13 text-foreground" />
             <h1
-              className="text-display font-semibold leading-none mb-3 tracking-tight"
+              className="text-display font-medium leading-none mb-3 tracking-tight"
               style={{ fontFamily: 'Roboto, system-ui, sans-serif' }}
             >
               Ledger
@@ -148,7 +148,7 @@ export default function LoginPage() {
             >
               {oauthError ? (
                 <>
-                  <p className="font-semibold" style={{ color: 'var(--expense)' }}>{oauthError.title}</p>
+                  <p className="font-medium" style={{ color: 'var(--expense)' }}>{oauthError.title}</p>
                   <p className="mt-0.5 text-foreground">{oauthError.body}</p>
                 </>
               ) : (
@@ -159,7 +159,7 @@ export default function LoginPage() {
 
           {/* ── Sign-in card ── */}
           <p
-            className="text-lg font-semibold mb-1 text-foreground"
+            className="text-lg font-medium mb-1 text-foreground"
             style={{ fontFamily: 'Roboto, system-ui, sans-serif' }}
           >
             Sign in to continue
@@ -208,12 +208,12 @@ export default function LoginPage() {
                 <span className="text-2xs text-muted-foreground">Returning here often?</span>
                 <span className="h-px flex-1 bg-border" />
               </div>
-              <div className="mt-4 flex items-start gap-3 rounded-2xl bg-muted px-4 py-3.5">
+              <div className="mt-4 flex items-start gap-3 rounded-xl bg-muted px-4 py-3.5">
                 <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-card text-muted-foreground">
                   <Download className="size-3.5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-meta font-semibold text-foreground">Install Ledger</p>
+                  <p className="text-meta font-medium text-foreground">Install Ledger</p>
                   <p className="mt-0.5 text-2xs leading-snug text-muted-foreground">
                     Works offline. Entries you make without a connection sync when you're back.
                   </p>
@@ -269,7 +269,7 @@ export default function LoginPage() {
                   <Icon className="w-4 h-4 text-foreground" aria-hidden="true" />
                 </span>
                 <div className="pt-1.5">
-                  <p className="text-sm font-semibold text-foreground">{title}</p>
+                  <p className="text-sm font-medium text-foreground">{title}</p>
                   <p className="hidden sm:block text-sm text-muted-foreground leading-relaxed mt-1">{body}</p>
                 </div>
               </li>

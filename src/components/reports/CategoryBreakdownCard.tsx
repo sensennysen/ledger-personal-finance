@@ -259,7 +259,7 @@ export function CategoryBreakdownCard({
     <Tabs
       value={view}
       onValueChange={(value) => setView(value as View)}
-      className="rounded-2xl border border-border bg-card p-4 flex flex-col gap-3"
+      className="rounded-xl border border-border bg-card p-4 flex flex-col gap-3"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex flex-col gap-0.5">

@@ -21,7 +21,7 @@
     if (dark) root.classList.add('dark')
     else root.classList.remove('dark')
     var meta = document.querySelector('meta[name="theme-color"]')
-    if (meta) meta.setAttribute('content', dark ? '#131218' : '#DEDDE3')
+    if (meta) meta.setAttribute('content', dark ? '#131218' : '#F4F3F6')
   } catch (e) {
     // Never block the page: ThemeContext applies the theme once React mounts.
   }

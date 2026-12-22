@@ -49,7 +49,7 @@ export function ExportDataCard() {
 
   return (
     <div className="rounded-xl border border-border/60 bg-card p-4">
-      <p className="text-sm font-semibold text-foreground">Rather export first?</p>
+      <p className="text-sm font-medium text-foreground">Rather export first?</p>
       <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
         Download the available CSV files before deleting your account.
       </p>

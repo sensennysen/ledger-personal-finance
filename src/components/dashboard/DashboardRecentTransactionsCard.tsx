@@ -47,7 +47,7 @@ export function DashboardRecentTransactionsCard({
   const today = getLocalDateString()
 
   return (
-    <div className="min-w-0 max-w-full rounded-2xl border border-border p-4 md:p-5 bg-card" style={style}>
+    <div className="min-w-0 max-w-full rounded-xl border border-border p-4 md:p-5 bg-card" style={style}>
       <DashboardCardHeader
         title="Recent transactions"
         subtitle={isCurrentMonth ? undefined : monthLabel}

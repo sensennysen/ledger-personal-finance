@@ -63,8 +63,9 @@ test('a prefix that is not a path segment does not match', () => {
   assert.equal(isDestinationActive('/accountsx', tab('Accounts')), false)
 })
 
-test('13th Month is a route, not a tab', () => {
-  assert.ok(NAV_TABS.every((t) => !isDestinationActive('/thirteenth-month', t)))
+test('13th month pay is a tab inside Reports, so Reports is active there (LED-369)', () => {
+  assert.ok(NAV_TABS.every((t) => t.to !== '/thirteenth-month'))
+  assert.deepEqual(NAV_TABS.filter((t) => isDestinationActive('/thirteenth-month', t)).map((t) => t.label), ['Reports'])
 })
 
 test('settings is reached from row 1, not the tab list', () => {
@@ -96,7 +97,7 @@ test('the active tab holds the one tab stop', () => {
 
 test('with no tab active the first tab takes the stop', () => {
   assert.equal(rovingTabStop(NAV_TABS, '/settings'), 0)
-  assert.equal(rovingTabStop(NAV_TABS, '/thirteenth-month'), 0)
+  assert.equal(rovingTabStop(NAV_TABS, '/settings'), 0)
 })
 
 test('arrow keys move between tabs and wrap at both ends', () => {

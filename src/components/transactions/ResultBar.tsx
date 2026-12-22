@@ -105,7 +105,7 @@ export function ResultBar({
   // One line on every width (density pass 2a): the count, "of N" only when narrowed, and the net.
   const summary = (
     <p className={`min-w-0 truncate text-muted-foreground ${compact ? 'text-meta' : 'text-sm'}`}>
-      <b className="money font-semibold text-foreground">{matchCount.toLocaleString()}</b>
+      <b className="money font-medium text-foreground">{matchCount.toLocaleString()}</b>
       {matchCount === total ? (totalLabel ? ` ${totalLabel}` : '') : ` of ${total.toLocaleString()}`} ·{' '}
       <span className={`money font-medium ${sumColor(sum)}`}>{formatNet(sum)}</span>
     </p>

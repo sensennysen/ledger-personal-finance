@@ -97,7 +97,7 @@ function StatCard({
       tabIndex={onClick ? 0 : undefined}
       aria-label={onClick ? `View ${title.toLowerCase()} details` : undefined}
       className={cn(
-        'relative overflow-hidden rounded-2xl border border-border p-5 2xl:px-4 2xl:py-3 transition-colors duration-(--dur-base) group bg-card press-scale focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring',
+        'relative overflow-hidden rounded-xl border border-border p-5 2xl:px-4 2xl:py-3 transition-colors duration-(--dur-base) group bg-card press-scale focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring',
         onClick && 'cursor-pointer select-none',
         className
       )}
@@ -368,7 +368,7 @@ export default function DashboardPage() {
 
       {!phone && visibleAlerts.length > 0 && (
         <div className="col-span-full" style={{ order: 1 }}>
-          <h2 className="text-sm font-semibold">Needs attention</h2>
+          <h2 className="text-sm font-medium">Needs attention</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">Warnings and commitments for {monthLabel}</p>
         </div>
       )}

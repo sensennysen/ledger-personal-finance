@@ -9,7 +9,7 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
 const vercel = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'))
 
 const DARK = '#131218'
-const LIGHT = '#DEDDE3'
+const LIGHT = '#F4F3F6'
 
 /** Run the script against a fake page and report what it set. */
 function run({ stored, systemDark, storageThrows = false, noMatchMedia = false, noMeta = false, startDark = false }) {

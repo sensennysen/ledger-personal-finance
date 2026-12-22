@@ -39,7 +39,7 @@ export function LoanPurchaseDetail({ purchase, allocations, currency, onEdit, on
 
   return (
     <div className="space-y-5">
-      <div className="rounded-2xl bg-card p-5 text-center">
+      <div className="rounded-xl bg-card p-5 text-center">
         <p className="text-lg font-medium break-words">{purchase.name}</p>
         <p className="money money-display mt-3 text-figure-lg break-words">{money(paidOff ? purchase.total_payable : purchase.remaining_balance ?? purchase.total_payable)}</p>
         <p className="mt-2 text-xs text-muted-foreground">{paidOff ? 'Paid in full' : `left of ${money(purchase.total_payable)}`}</p>
@@ -78,7 +78,7 @@ export function LoanPurchaseDetail({ purchase, allocations, currency, onEdit, on
       </dl>
 
       <section aria-labelledby="purchase-payments-title">
-        <h3 id="purchase-payments-title" className="text-sm font-semibold">Payments</h3>
+        <h3 id="purchase-payments-title" className="text-sm font-medium">Payments</h3>
         {payments.length === 0 ? (
           <p className="mt-2 text-sm text-muted-foreground">None through Ledger yet</p>
         ) : (

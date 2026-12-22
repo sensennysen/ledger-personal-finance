@@ -31,7 +31,7 @@ export function DashboardBudgetProgressCard({
   style,
 }: DashboardBudgetProgressCardProps) {
   return (
-    <div className="rounded-2xl border border-border p-4 md:p-5 bg-card" style={style}>
+    <div className="rounded-xl border border-border p-4 md:p-5 bg-card" style={style}>
       <DashboardCardHeader
         className="mb-2.5 md:mb-4"
         title="Budget progress"

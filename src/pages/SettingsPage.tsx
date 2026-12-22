@@ -683,7 +683,7 @@ export default function SettingsPage() {
                 account, category, and budget you have created.
               </span>
               <span className="block font-medium text-foreground">
-                Type <span className="font-semibold text-destructive">DELETE</span> to confirm.
+                Type <span className="font-medium text-destructive">DELETE</span> to confirm.
               </span>
               <Input
                 value={deleteConfirm}

@@ -1,3 +1,4 @@
+import { CategoryLabel } from '@/components/ui/category-icon'
 import type { Control } from 'react-hook-form'
 import type { SavingsGoal } from '@/types'
 import { FormControl, FormField, FormItem, FormLabel } from '@/components/ui/form'
@@ -29,7 +30,7 @@ export function TransactionGoalField({
               <FormControl>
                 <SelectTrigger>
                   <SelectValue>
-                    {selectedGoal ? `${selectedGoal.icon ?? 'Target'} ${selectedGoal.name}` : 'No goal'}
+                    {selectedGoal ? <CategoryLabel icon={selectedGoal.icon ?? '🎯'} name={selectedGoal.name} /> : 'No goal'}
                   </SelectValue>
                 </SelectTrigger>
               </FormControl>
@@ -37,7 +38,7 @@ export function TransactionGoalField({
                 <SelectItem value="none">No goal</SelectItem>
                 {goals.map((goal) => (
                   <SelectItem key={goal.id} value={goal.id}>
-                    {goal.icon ?? 'Target'} {goal.name}
+                    <CategoryLabel icon={goal.icon ?? '🎯'} name={goal.name} />
                   </SelectItem>
                 ))}
               </SelectContent>

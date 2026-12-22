@@ -31,8 +31,8 @@ export const TRANSACTION_TYPE_ICON: Record<TransactionType, React.ElementType> =
 
 export const TRANSACTION_TYPE_COLOR: Record<TransactionType, string> = {
   income: 'text-income',
-  expense: 'text-expense',
-  transfer: 'text-transfer',
+  expense: 'text-ink-2',
+  transfer: 'text-ink-2',
 }
 
 export const BALANCE_ADJUSTMENT_DESCRIPTION = 'Balance Adjustment'

@@ -33,7 +33,7 @@ export function DashboardCashFlowForecastCard({
   const netChange = forecast.projectedIncome - forecast.projectedExpenses
 
   return (
-    <div className="rounded-2xl border border-border p-4 md:p-5 bg-card" style={style}>
+    <div className="rounded-xl border border-border p-4 md:p-5 bg-card" style={style}>
       <DashboardCardHeader
         title="Cash flow forecast"
         subtitle={isCurrentMonth ? 'To end of cycle' : `Full cycle · ${monthLabel}`}
@@ -109,7 +109,7 @@ export function DashboardCashFlowForecastCard({
             <div className="h-px bg-border/40" />
             <div className="flex items-center justify-between text-xs">
               <span className="text-muted-foreground">Net change</span>
-              <span className="money font-semibold" style={{ color: netChange >= 0 ? INCOME : EXPENSE }}>
+              <span className="money font-medium" style={{ color: netChange >= 0 ? INCOME : EXPENSE }}>
                 {netChange >= 0 ? '+' : ''}
                 {formatCurrency(netChange, currency)}
               </span>

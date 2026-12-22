@@ -61,7 +61,7 @@ export function DashboardFirstRunChecklist({
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-4 md:p-5">
+    <div className="rounded-xl border border-border bg-card p-4 md:p-5">
       <div className="mb-4 flex items-center gap-3">
         <span className="text-xs font-medium text-muted-foreground">
           Setup
@@ -72,7 +72,7 @@ export function DashboardFirstRunChecklist({
             style={{ width: loading ? 0 : `${(doneCount / steps.length) * 100}%` }}
           />
         </div>
-        <span className="text-xs font-semibold tabular-nums text-muted-foreground">
+        <span className="text-xs font-medium tabular-nums text-muted-foreground">
           {loading ? <SkeletonText className="w-8" /> : `${doneCount} of ${steps.length}`}
         </span>
       </div>
@@ -86,7 +86,7 @@ export function DashboardFirstRunChecklist({
                 // gap-x/gap-y split (not gap-4): the transaction step's button
                 // group wraps below sm, and a 16px vertical gap there pushed
                 // the row past its height target (LED-158).
-                'flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border p-4',
+                'flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border p-4',
                 // The unfinished row's second pixel is an inset ring, not border-2, so a row is the
                 // same height finished, unfinished or loading and Home does not move (LED-199).
                 !loading && !step.done ? 'border-primary ring-1 ring-inset ring-primary' : 'border-border',
@@ -94,7 +94,7 @@ export function DashboardFirstRunChecklist({
             >
               <span
                 className={cn(
-                  'flex size-11 shrink-0 items-center justify-center rounded-2xl',
+                  'flex size-11 shrink-0 items-center justify-center rounded-xl',
                   loading || step.done
                     ? 'bg-muted text-muted-foreground'
                     : 'bg-primary/10 text-primary',
@@ -103,7 +103,7 @@ export function DashboardFirstRunChecklist({
                 {!loading && step.done ? <Check className="size-5" /> : <Icon className="size-5" />}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold">{step.title}</span>
+                <span className="block text-sm font-medium">{step.title}</span>
                 <span
                   className={cn(
                     'mt-0.5 block text-xs leading-relaxed text-muted-foreground',
@@ -162,11 +162,11 @@ export function DashboardFirstRunChecklist({
       <p className="mt-4 text-center text-xs text-muted-foreground">
         Or{' '}
         {loading ? (
-          <span className="font-semibold text-primary">skip setup</span>
+          <span className="font-medium text-primary">skip setup</span>
         ) : (
           <button
             type="button"
-            className="font-semibold text-primary hover:underline"
+            className="font-medium text-primary hover:underline"
             onClick={dismiss}
           >
             skip setup

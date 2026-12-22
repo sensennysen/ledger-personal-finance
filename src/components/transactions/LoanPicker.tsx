@@ -97,7 +97,7 @@ export function LoanPicker({ loans, selectedLoanId, onChoose, restoreFocus = fal
                     </span>
                   </span>
                   <span className="shrink-0 text-right">
-                    <span className="block font-semibold">{formatCurrency(choice.outstanding, currency)}</span>
+                    <span className="block font-medium">{formatCurrency(choice.outstanding, currency)}</span>
                     <span className="block text-xs text-muted-foreground">outstanding</span>
                   </span>
                 </button>

@@ -1,3 +1,4 @@
+import { CategoryIcon, CategoryLabel } from '@/components/ui/category-icon'
 import React, { useMemo, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -679,14 +680,14 @@ function MergeCategoryDialog({
               <SelectValue>
                 {(value: string | null) => {
                   const chosen = targets.find((category) => category.id === value)
-                  return chosen ? `${chosen.icon} ${chosen.name}` : 'Choose a category'
+                  return chosen ? <CategoryLabel icon={chosen.icon} name={chosen.name} /> : 'Choose a category'
                 }}
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
               {targets.map((category) => (
                 <SelectItem key={category.id} value={category.id}>
-                  {category.icon} {category.name}
+                  <CategoryLabel icon={category.icon} name={category.name} />
                 </SelectItem>
               ))}
             </SelectContent>
@@ -942,7 +943,7 @@ export default function CategoriesPage() {
               className="w-9 h-9 shrink-0 rounded-lg flex items-center justify-center text-lg"
               style={{ backgroundColor: ink(cat.color) + '20' }}
             >
-              {cat.icon}
+              <CategoryIcon icon={cat.icon} />
             </div>
             <div className="min-w-0 flex-1 flex flex-col items-start">
               <p className="font-medium text-sm truncate max-w-full">{cat.name}</p>
@@ -1181,10 +1182,10 @@ export default function CategoriesPage() {
                       className="w-10 h-10 shrink-0 rounded-lg flex items-center justify-center text-xl"
                       style={{ backgroundColor: ink(paneCategory.color) + '20' }}
                     >
-                      {paneCategory.icon}
+                      <CategoryIcon icon={paneCategory.icon} />
                     </div>
                     <div className="min-w-0">
-                      <p className="font-semibold truncate">{paneCategory.name}</p>
+                      <p className="font-medium truncate">{paneCategory.name}</p>
                       <p className="text-xs text-muted-foreground">
                         {paneCategory.type === 'both' ? 'Income & expense' : paneCategory.type === 'expense' ? 'Expense' : 'Income'}
                       </p>
@@ -1283,14 +1284,14 @@ export default function CategoriesPage() {
                   <SelectValue>
                     {(value: string | null) => {
                       const chosen = categories.find((category) => category.id === value)
-                      return chosen ? `${chosen.icon} ${chosen.name}` : 'Category'
+                      return chosen ? <CategoryLabel icon={chosen.icon} name={chosen.name} /> : 'Category'
                     }}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {categories.map((c) => (
                     <SelectItem key={c.id} value={c.id}>
-                      {c.icon} {c.name}
+                      <CategoryLabel icon={c.icon} name={c.name} />
                     </SelectItem>
                   ))}
                 </SelectContent>

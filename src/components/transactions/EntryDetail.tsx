@@ -82,7 +82,7 @@ export function EntryDetail({
 
   return (
     <div className="space-y-5">
-      <div className="text-center rounded-2xl bg-card p-5">
+      <div className="text-center rounded-xl bg-card p-5">
         <p className="text-lg font-medium">{transaction.description}</p>
         <p
           className="money money-display text-figure-lg mt-3 break-words"

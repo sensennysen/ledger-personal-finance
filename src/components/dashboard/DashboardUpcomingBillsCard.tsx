@@ -36,7 +36,7 @@ export function DashboardUpcomingBillsCard({
   return (
     <section
       aria-label="Upcoming bills"
-      className="col-span-full flex min-w-0 max-w-full flex-col gap-2 rounded-2xl border border-border bg-card px-4 py-2.5 md:py-3 md:flex-row md:items-center md:gap-5 md:px-5"
+      className="col-span-full flex min-w-0 max-w-full flex-col gap-2 rounded-xl border border-border bg-card px-4 py-2.5 md:py-3 md:flex-row md:items-center md:gap-5 md:px-5"
       style={style}
     >
       <DashboardCardHeader

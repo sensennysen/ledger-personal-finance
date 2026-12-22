@@ -178,7 +178,7 @@ export function RepaymentAssist({ loan, form, received, onPreset }: RepaymentAss
                   </span>
                 </span>
                 <span className="shrink-0 text-right">
-                  <span className="block font-semibold">{money(row.applied)}</span>
+                  <span className="block font-medium">{money(row.applied)}</span>
                   <span className="block text-xs text-muted-foreground">{money(row.remainingAfter)} left</span>
                 </span>
               </li>

@@ -322,7 +322,7 @@ function IncomeExpenseCard({
   excludedCurrencies?: string[]
 }) {
   return (
-    <div className="h-full rounded-2xl border border-border bg-card p-4 flex flex-col gap-3">
+    <div className="h-full rounded-xl border border-border bg-card p-4 flex flex-col gap-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex items-center gap-2">
           <FileBarChart2 className="w-3.5 h-3.5 text-muted-foreground" />
@@ -798,7 +798,7 @@ export default function ReportsPage() {
 
 
         {/* Account balances */}
-        <div className="order-3 lg:col-span-2 rounded-2xl border border-border bg-card p-4 flex flex-col gap-3">
+        <div className="order-3 lg:col-span-2 rounded-xl border border-border bg-card p-4 flex flex-col gap-3">
           <p className="text-xs font-medium text-muted-foreground">Account balances</p>
           {loading ? (
             <div className="flex flex-col gap-1" aria-hidden>
@@ -833,7 +833,7 @@ export default function ReportsPage() {
                     </Badge>
                   </div>
                   <span
-                    className="text-meta font-semibold tabular-nums shrink-0"
+                    className="text-meta font-medium tabular-nums shrink-0"
                     style={{ color: acc.balance < 0 ? EXPENSE : 'inherit' }}
                   >
                     {formatCurrency(acc.balance, acc.currency)}
@@ -864,7 +864,7 @@ export default function ReportsPage() {
       </div>
 
       {/* Transactions table */}
-      <div className="rounded-2xl border border-border bg-card overflow-hidden">
+      <div className="rounded-xl border border-border bg-card overflow-hidden">
         <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-border/60">
           <p className="text-xs font-medium text-muted-foreground">
             Transactions
@@ -990,7 +990,7 @@ export default function ReportsPage() {
                         )
                       case 'amount':
                         return (
-                          <td key={key} className="px-2 py-3 first:pl-4 last:pr-4 text-right font-semibold tabular-nums whitespace-nowrap" style={{ color: amountColor }}>
+                          <td key={key} className="px-2 py-3 first:pl-4 last:pr-4 text-right font-medium tabular-nums whitespace-nowrap" style={{ color: amountColor }}>
                             {sign} {formatCurrency(t.amount, t.currency)}
                           </td>
                         )
@@ -1026,7 +1026,7 @@ export default function ReportsPage() {
         <TabsContent value="analytics" className="mt-6 flex flex-col gap-6">
 
           {/* Net Worth Over Time */}
-          <div className="rounded-2xl border border-border bg-card p-4 flex flex-col gap-3">
+          <div className="rounded-xl border border-border bg-card p-4 flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <TrendingUp className="w-3.5 h-3.5" style={{ color: INCOME }} />
               <p className="text-xs font-medium text-muted-foreground">Net worth, last 13 months</p>
@@ -1090,7 +1090,7 @@ export default function ReportsPage() {
           />
 
           {/* Spending by Merchant */}
-          <div className="rounded-2xl border border-border bg-card p-4 flex flex-col gap-3">
+          <div className="rounded-xl border border-border bg-card p-4 flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Store className="w-3.5 h-3.5" style={{ color: EXPENSE }} />

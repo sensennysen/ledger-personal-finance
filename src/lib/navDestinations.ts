@@ -24,7 +24,7 @@ export const NAV_TABS: NavDestination[] = [
   { to: '/transactions', label: 'Activity', icon: 'activity' },
   { to: '/budgets', label: 'Budgets', icon: 'budgets' },
   { to: '/categories', label: 'Categories', icon: 'categories' },
-  { to: '/reports', label: 'Reports', icon: 'reports' },
+  { to: '/reports', label: 'Reports', icon: 'reports', also: ['/thirteenth-month'] },
 ]
 
 export const SETTINGS_DESTINATION: NavDestination = {

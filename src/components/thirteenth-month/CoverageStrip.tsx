@@ -52,7 +52,7 @@ export function CoverageStrip({ coverage, loading }: { coverage: MonthCoverage[]
   )
   return (
     <section aria-labelledby="coverage-heading" className="rounded-xl border border-border bg-card p-4">
-      <h2 id="coverage-heading" className="text-sm font-semibold">Included by month</h2>
+      <h2 id="coverage-heading" className="text-sm font-medium">Included by month</h2>
       {loading ? (
         <>
           <ol className="mt-3 flex h-16 items-end gap-1.5" aria-busy="true">

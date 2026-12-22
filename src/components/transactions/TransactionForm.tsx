@@ -1,3 +1,4 @@
+import { CategoryLabel } from '@/components/ui/category-icon'
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -935,7 +936,7 @@ export function TransactionForm({
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select category">
-                            {selectedCategory ? `${selectedCategory.icon} ${selectedCategory.name}` : 'Uncategorized'}
+                            {selectedCategory ? <CategoryLabel icon={selectedCategory.icon} name={selectedCategory.name} /> : 'Uncategorized'}
                           </SelectValue>
                         </SelectTrigger>
                       </FormControl>
@@ -943,7 +944,7 @@ export function TransactionForm({
                         <SelectItem value={UNCATEGORIZED_VALUE}>Uncategorized</SelectItem>
                         {filteredCategories.map((category) => (
                           <SelectItem key={category.id} value={category.id}>
-                            {category.icon} {category.name}
+                            <CategoryLabel icon={category.icon} name={category.name} />
                           </SelectItem>
                         ))}
                       </SelectContent>

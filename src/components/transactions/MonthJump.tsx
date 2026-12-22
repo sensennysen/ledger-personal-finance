@@ -79,7 +79,7 @@ export function MonthRail({
           <button
             type="button"
             onClick={() => setExpanded(true)}
-            className="w-full border-t border-border px-3 py-2 text-center text-xs font-semibold text-primary hover:bg-muted"
+            className="w-full border-t border-border px-3 py-2 text-center text-xs font-medium text-primary hover:bg-muted"
           >
             {hidden} earlier month{hidden === 1 ? '' : 's'}
           </button>
@@ -147,7 +147,7 @@ export function MonthJumpBar({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="flex items-center gap-2 text-xs font-semibold text-primary"
+          className="flex items-center gap-2 text-xs font-medium text-primary"
         >
           <CalendarRange className="size-4" />
           Jump to month

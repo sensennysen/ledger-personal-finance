@@ -128,12 +128,12 @@ export function DashboardAttentionCard({
     <section
       aria-label="Needs attention"
       aria-busy={showSkeleton || undefined}
-      className="col-span-full overflow-hidden rounded-2xl border border-border bg-card"
+      className="col-span-full overflow-hidden rounded-xl border border-border bg-card"
       style={style}
     >
       <div className="flex items-center justify-between gap-3 px-4 pt-3.5 pb-1.5">
         <div className="min-w-0">
-          <h2 className="text-base font-semibold">
+          <h2 className="text-base font-medium">
             Needs attention
             {!showSkeleton && <span className="font-medium text-muted-foreground"> · {count}</span>}
           </h2>

@@ -5,5 +5,5 @@ import { extendTailwindMerge } from 'tailwind-merge'
  * as `text-meta` reads as a text color, and merging drops the real color: small buttons lost their label color.
  */
 export const mergeClasses = extendTailwindMerge({
-  extend: { theme: { text: ['2xs', 'meta', 'figure', 'figure-lg', 'display'] } },
+  extend: { theme: { text: ['2xs', 'meta', 'title', 'figure', 'figure-lg', 'display'] } },
 })

@@ -21,7 +21,7 @@ const TOC = [
   { id: 'contact', label: 'Contact' },
 ]
 
-const heading = 'mb-3 text-base font-semibold text-foreground'
+const heading = 'mb-3 text-base font-medium text-foreground'
 const body = 'text-sm leading-relaxed text-muted-foreground'
 
 export default function LegalNoticesPage() {

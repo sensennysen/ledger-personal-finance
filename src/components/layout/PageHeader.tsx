@@ -1,8 +1,8 @@
 import { useLocation } from 'react-router-dom'
-import { PAGE_ACTIONS_ID, resolveHeaderMeta } from '@/lib/pageChrome'
+import { PAGE_ACTIONS_ID, PAGE_TITLE_ID, resolveHeaderMeta } from '@/lib/pageChrome'
 import { CycleStepper } from './CycleStepper'
 
-// Row 2 of the shell. Reads only the route and the cycle, never page data,
+// The page's title row. Reads only the route and the cycle, never page data,
 // so it is interactive from the first frame.
 export function PageHeader({ onOpenMonths }: { onOpenMonths: () => void }) {
   const { pathname, search } = useLocation()
@@ -12,19 +12,20 @@ export function PageHeader({ onOpenMonths }: { onOpenMonths: () => void }) {
     {showStepper && (
       <CycleStepper variant="line" className="md:hidden" onOpenMonths={onOpenMonths} />
     )}
-    <div className="hidden md:flex shrink-0 h-14 items-center justify-between gap-4 border-b border-border bg-background px-6 lg:px-8">
-      <div className="flex min-w-0 items-center gap-4">
-        {titleIsHeading ? (
-          <h1 className="text-xl font-semibold truncate">{title}</h1>
-        ) : (
-          <p className="text-xl font-semibold truncate">{title}</p>
-        )}
-        {showStepper && <CycleStepper variant="bar" />}
+    {/* md:pr-1 matches the 4px scrollbar the page below it keeps room for. */}
+    <div className="hidden md:block shrink-0 bg-background md:pr-1">
+      <div className="page-shell flex min-h-19 items-center justify-between gap-4 pt-5 pb-5">
+        <div className="flex min-w-0 items-center gap-3">
+          <div id={PAGE_TITLE_ID} className="min-w-0 empty:hidden">
+            {titleIsHeading ? <h1 className="truncate text-xl">{title}</h1> : null}
+          </div>
+          {showStepper && <CycleStepper variant="bar" />}
+        </div>
+        <div
+          id={PAGE_ACTIONS_ID}
+          className="flex shrink-0 items-center gap-2 empty:hidden"
+        />
       </div>
-      <div
-        id={PAGE_ACTIONS_ID}
-        className="flex shrink-0 items-center gap-1.5 empty:hidden"
-      />
     </div>
     </>
   )

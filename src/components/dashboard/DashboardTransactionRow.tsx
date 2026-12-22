@@ -36,7 +36,7 @@ export function DashboardTransactionRow({
         <div className="truncate text-2xs text-muted-foreground">{subtitle}</div>
       </div>
       <div className="min-w-0 text-right">
-        <div className="money whitespace-nowrap text-meta font-semibold">{amount}</div>
+        <div className="money whitespace-nowrap text-meta font-medium">{amount}</div>
         {rightDetail}
       </div>
     </>

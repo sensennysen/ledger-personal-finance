@@ -60,7 +60,7 @@ export function BudgetSummaryTiles({
         </p>
         {over && (
           <p className="mt-3 rounded-lg border border-gold px-3 py-2 text-sm">
-            <span className="font-semibold">
+            <span className="font-medium">
               {summary.overCount} {summary.overCount === 1 ? 'category' : 'categories'} over
             </span>{' '}
             — {overNames}

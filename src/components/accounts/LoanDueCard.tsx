@@ -44,7 +44,7 @@ export function LoanDueCard({ deadline, purchases, currency, state, onPay, compa
   if (!deadline) {
     return (
       <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4" aria-labelledby="loan-due-title">
-        <h2 id="loan-due-title" className="text-sm font-semibold">
+        <h2 id="loan-due-title" className="text-sm font-medium">
           {state === 'error' ? "Couldn't load what's due next" : 'Nothing due'}
         </h2>
         <Button variant="outline" className="max-md:h-11" onClick={onPay}>Make a payment</Button>
@@ -65,7 +65,7 @@ export function LoanDueCard({ deadline, purchases, currency, state, onPay, compa
   return (
     <section className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4" aria-labelledby="loan-due-title">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="loan-due-title" className="text-sm font-semibold">Due {formatDateShort(deadline.dueDate)}</h2>
+        <h2 id="loan-due-title" className="text-sm font-medium">Due {formatDateShort(deadline.dueDate)}</h2>
         <span className={overdue ? 'text-xs font-medium text-expense' : 'text-xs text-muted-foreground'}>
           {overdue ?? (days === 0 ? 'today' : `in ${days} day${days === 1 ? '' : 's'}`)}
         </span>

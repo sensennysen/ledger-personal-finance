@@ -1,6 +1,8 @@
 import { useCallback } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import { parsePreferences, type Preferences } from '@/lib/preferences'
+import { trueMinus } from '@/lib/entryAmount'
+import { formatEntryDate } from '@/lib/entryDate'
 
 export type { DateFormat, NumberLocale, Preferences } from '@/lib/preferences'
 
@@ -19,34 +21,21 @@ export function usePreferences() {
   const formatAmount = useCallback(
     (amount: number, currency: string) => {
       try {
-        return new Intl.NumberFormat(prefs.numberLocale, {
+        return trueMinus(new Intl.NumberFormat(prefs.numberLocale, {
           style: 'currency',
           currency,
           minimumFractionDigits: 2,
           maximumFractionDigits: 2,
-        }).format(amount)
+        }).format(amount))
       } catch {
-        return `${currency} ${amount.toFixed(2)}`
+        return trueMinus(`${currency} ${amount.toFixed(2)}`)
       }
     },
     [prefs.numberLocale],
   )
 
   const formatDatePref = useCallback(
-    (dateStr: string) => {
-      if (!dateStr) return ''
-      const [year, month, day] = dateStr.split('-')
-      if (!year || !month || !day) return dateStr
-      switch (prefs.dateFormat) {
-        case 'DMY':
-          return `${day}/${month}/${year}`
-        case 'YMD':
-          return `${year}-${month}-${day}`
-        case 'MDY':
-        default:
-          return `${month}/${day}/${year}`
-      }
-    },
+    (value: string) => (value ? formatEntryDate(value, { format: prefs.dateFormat }) : ''),
     [prefs.dateFormat],
   )
 

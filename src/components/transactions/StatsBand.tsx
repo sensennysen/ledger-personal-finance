@@ -27,7 +27,7 @@ export function StatsBand({ items }: { items: StatsBandItem[] }) {
               item.label
             )}
           </dt>
-          <dd className="font-semibold">{item.value}</dd>
+          <dd className="font-medium">{item.value}</dd>
           {item.note && <dd className="text-xs text-muted-foreground">{item.note}</dd>}
         </div>
       ))}

@@ -2,6 +2,8 @@ import { clsx, type ClassValue } from "clsx"
 import { CURRENCIES } from "@/types"
 import { monthCycleRange } from "./cycleRange"
 import { mergeClasses } from "./mergeClasses"
+import { formatEntryDate } from "./entryDate"
+import { trueMinus } from "./entryAmount"
 import { amountInCurrency, type RateTable } from "./exchangeRates"
 import type { Transaction, Category } from "@/types"
 
@@ -31,22 +33,18 @@ export function formatCurrency(
   options?: Intl.NumberFormatOptions,
   locale: string = 'en-US',
 ): string {
+  const format = (withLocale: string) =>
+    trueMinus(new Intl.NumberFormat(withLocale, {
+      style: 'currency',
+      currency: currencyCode,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+      ...options,
+    }).format(amount))
   try {
-    return new Intl.NumberFormat(locale, {
-      style: 'currency',
-      currency: currencyCode,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-      ...options,
-    }).format(amount)
+    return format(locale)
   } catch {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: currencyCode,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-      ...options,
-    }).format(amount)
+    return format('en-US')
   }
 }
 
@@ -55,12 +53,9 @@ export function getCurrencySymbol(currencyCode: string): string {
   return currency?.symbol ?? currencyCode
 }
 
+/** "Dec 22", with the year only when it is not the current one (LED-364). */
 export function formatDate(dateString: string): string {
-  return parseDateOnlyAsLocal(dateString).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  })
+  return formatEntryDate(dateString)
 }
 
 export function formatDateShort(dateString: string): string {

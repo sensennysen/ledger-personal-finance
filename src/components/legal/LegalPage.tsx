@@ -47,7 +47,7 @@ export function LegalPage({ current, title, intro, lastUpdated, toc, aside, read
     <div className="min-h-dvh bg-background">
       <header className="border-b border-border/60">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4 md:px-6">
-          <Link to="/" className="text-lg font-semibold text-foreground">
+          <Link to="/" className="text-lg font-medium text-foreground">
             Ledger<span style={{ color: 'var(--primary)' }}>.</span>
           </Link>
           <nav aria-label="Legal documents" className="flex flex-wrap items-center gap-1">
@@ -85,7 +85,7 @@ export function LegalPage({ current, title, intro, lastUpdated, toc, aside, read
         )}
       >
         <div ref={headRef} className="max-w-[58ch] [grid-area:head]">
-          <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">{title}</h1>
+          <h1 className="text-3xl font-medium tracking-tight md:text-4xl">{title}</h1>
           <p data-legal-meta className="mt-3 text-sm text-muted-foreground">
             Last updated <span className="font-medium text-foreground">{lastUpdated}</span>
             {minutes !== null && <> · {minutes} minute read</>}
@@ -171,7 +171,7 @@ export function LegalSections({ sections }: { sections: LegalSection[] }) {
     <div className="space-y-8">
       {sections.map((section) => (
         <section key={section.title} id={legalSectionId(section.title)} className="scroll-mt-8">
-          <h2 className="mb-3 text-base font-semibold text-foreground">{section.title}</h2>
+          <h2 className="mb-3 text-base font-medium text-foreground">{section.title}</h2>
           {Array.isArray(section.content) ? (
             <ul className="space-y-2">
               {section.content.map((item, i) => (

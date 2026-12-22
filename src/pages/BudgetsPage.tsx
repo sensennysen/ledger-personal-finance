@@ -68,7 +68,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { ScrollArea } from '@/components/ui/scroll-area'
 import type { Budget, SavingsGoal } from '@/types'
 import { useCategoryInk } from '@/hooks/useCategoryInk'
-import { CategoryIcon } from '@/components/ui/category-icon'
+import { CategoryIcon, CategoryLabel } from '@/components/ui/category-icon'
 
 // --- Budget form ---
 
@@ -217,7 +217,7 @@ function BudgetForm({
                     <SelectValue placeholder="Select category">
                       {(value: string) => {
                         const cat = categories.find((c) => c.id === value)
-                        return cat ? `${cat.icon} ${cat.name}` : 'Select category'
+                        return cat ? <CategoryLabel icon={cat.icon} name={cat.name} /> : 'Select category'
                       }}
                     </SelectValue>
                   </SelectTrigger>
@@ -225,7 +225,7 @@ function BudgetForm({
                 <SelectContent>
                   {categories.filter((c) => c.type === 'expense' || c.type === 'both').map((c) => (
                     <SelectItem key={c.id} value={c.id}>
-                      {c.icon} {c.name}
+                      <CategoryLabel icon={c.icon} name={c.name} />
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -411,7 +411,7 @@ function BudgetForm({
               </div>
               <div>
                 <p className="text-xs text-muted-foreground">Effective this period</p>
-                <p className="font-semibold tabular-nums">{formatCurrency(allowance.effective, watchedCurrency)}</p>
+                <p className="font-medium tabular-nums">{formatCurrency(allowance.effective, watchedCurrency)}</p>
               </div>
             </div>
             {allowanceStale && (
@@ -442,7 +442,7 @@ function BudgetForm({
                 ? <>Your setting is <strong className="text-foreground">{deficitSettingLabel(deficitBehaviour)}</strong>. </>
                 : <>Rollover is off, so nothing carries into next cycle. </>}
               The {formatCurrency(overBy, current.currency)} appears in Reports → Overspending.{' '}
-              <Link to="/settings" className="font-semibold text-primary hover:underline">Change this setting</Link>
+              <Link to="/settings" className="font-medium text-primary hover:underline">Change this setting</Link>
             </p>
           </div>
         )}
@@ -781,7 +781,7 @@ function ContributionDialog({
     <Form {...form}>
       <form onSubmit={form.handleSubmit((v) => onSubmit(v.amount))} className="space-y-4">
         <p className="text-sm text-muted-foreground">
-          Adding to <span className="font-medium text-foreground">{goal.icon} {goal.name}</span>
+          Adding to <span className="font-medium text-foreground">{goal.name}</span>
           <br />Current: {formatCurrency(goal.current_amount, goal.currency)} / {formatCurrency(goal.target_amount, goal.currency)}
         </p>
         <FormField
@@ -862,7 +862,7 @@ function BudgetHistoryCard({ budget }: { budget: Budget }) {
               <tr key={entry.period_start} className="border-b last:border-0">
                 <td className="py-2 pr-3 font-medium">{month}</td>
                 {showRollover && (
-                  <td className={`text-right py-2 px-3 text-xs ${entry.rollover_in >= 0 ? 'text-income dark:text-income' : 'text-destructive'}`}>
+                  <td className={`text-right py-2 px-3 text-xs ${entry.rollover_in >= 0 ? 'text-income' : 'text-destructive'}`}>
                     {entry.rollover_in >= 0 ? '+' : ''}{formatCurrency(entry.rollover_in, entry.currency)}
                   </td>
                 )}
@@ -889,7 +889,7 @@ function BudgetHistoryCard({ budget }: { budget: Budget }) {
                       ? <span className="text-xs text-destructive font-medium whitespace-nowrap">
                           +{formatCurrency(entry.spent_amount - effective, entry.currency)}
                         </span>
-                      : <span className="text-xs text-income dark:text-income whitespace-nowrap">
+                      : <span className="text-xs text-income whitespace-nowrap">
                           -{formatCurrency(effective - entry.spent_amount, entry.currency)}
                         </span>
                     }
@@ -958,15 +958,15 @@ function BudgetTransactionsDialog({
         <div className="mt-3 grid grid-cols-3 gap-2 text-sm">
           <div>
             <p className="text-xs text-muted-foreground">Spent</p>
-            <p className="font-semibold">{formatCurrency(total, budget.currency)}</p>
+            <p className="font-medium">{formatCurrency(total, budget.currency)}</p>
           </div>
           <div>
             <p className="text-xs text-muted-foreground">Budget</p>
-            <p className="font-semibold">{formatCurrency(effective, budget.currency)}</p>
+            <p className="font-medium">{formatCurrency(effective, budget.currency)}</p>
           </div>
           <div>
             <p className="text-xs text-muted-foreground">{remaining < 0 ? 'Over' : 'Left'}</p>
-            <p className={remaining < 0 ? 'font-semibold text-destructive' : 'font-semibold text-income dark:text-income'}>
+            <p className={remaining < 0 ? 'font-medium text-destructive' : 'font-medium text-income'}>
               {formatCurrency(Math.abs(remaining), budget.currency)}
             </p>
           </div>
@@ -1007,9 +1007,9 @@ function BudgetTransactionsDialog({
                     </div>
                     <div className="shrink-0 text-right">
                       {converted === null ? (
-                        <p className="text-sm font-semibold text-muted-foreground">No {tx.currency} rate</p>
+                        <p className="text-sm font-medium text-muted-foreground">No {tx.currency} rate</p>
                       ) : (
-                        <p className="text-sm font-semibold text-destructive">
+                        <p className="text-sm font-medium text-destructive">
                           -{formatCurrency(converted, budget.currency)}
                         </p>
                       )}
@@ -1548,7 +1548,7 @@ export default function BudgetsPage() {
                             <RefreshCw className="size-3.5" />
                             {rollover >= 0 ? 'Rollover surplus' : 'Rollover debt'}
                           </span>
-                          <span className={rollover >= 0 ? 'text-income dark:text-income' : 'text-destructive'}>
+                          <span className={rollover >= 0 ? 'text-income' : 'text-destructive'}>
                             {rollover >= 0 ? '+' : ''}{formatCurrency(rollover, budget.currency)}
                           </span>
                         </div>
@@ -1604,7 +1604,7 @@ export default function BudgetsPage() {
           {/* Budget history: shown once budgets are on screen; the list above owns the error and loading states */}
           {budgets.length > 0 && (
           <section className="space-y-4 pt-4" aria-labelledby="budget-history-heading">
-          <h2 id="budget-history-heading" className="flex items-center gap-1.5 text-base font-semibold">
+          <h2 id="budget-history-heading" className="flex items-center gap-1.5 text-base font-medium">
             <History className="w-4 h-4" />Budget history
           </h2>
           {monthlyBudgets.length === 0 ? (

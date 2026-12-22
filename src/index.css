@@ -17,13 +17,13 @@
 
 /* ── Light theme (M3 light scheme) ── */
 :root {
-  --background: #DEDDE3;          /* page                  */
+  --background: #F4F3F6;          /* page                  */
   --foreground: #2B2A30;          /* ink                   */
 
-  --card: #FAF9FB;                /* card                  */
+  --card: #FFFFFF;                /* card                  */
   --card-foreground: #2B2A30;
 
-  --popover: #FAF9FB;
+  --popover: #FFFFFF;
   --popover-foreground: #2B2A30;
 
   --primary: #55659A;
@@ -34,8 +34,9 @@
   --secondary: #EEF1FA;
   --secondary-foreground: #2E3A63;
 
-  --muted: #F1F0F4;               /* surface-container     */
-  --muted-foreground: #55545B;    /* design ink-2; ink-3 #6B6A72 is 3.96:1 on the page */
+  --muted: #ECEAF0;               /* raised: icon tiles, hovers, chips */
+  --ink-2: #55545B;               /* secondary text: links in the nav, table details */
+  --muted-foreground: #66656D;    /* captions, column heads: 4.5:1 on page, card and raised */
   --skeleton: #C5C3CB;            /* loading bars: 1.5:1 on card and frame (LED-275) */
   --skeleton-page: #B5B3BB;       /* loading bars on the grey page: 1.5:1 (LED-288) */
 
@@ -44,11 +45,13 @@
 
   --destructive: var(--expense);
 
-  --border: #D9D7DE;              /* divider               */
-  --input: #B6B4BD;               /* border                */
+  --border: #E2E0E7;              /* card outlines and row lines */
+  --input: #8D8B96;               /* outlines of buttons and fields: 3:1 on card */
+  --track: #E9E7EC;               /* empty part of a meter */
+  --quiet: #B6B4BD;               /* the comparison series in a chart */
   --ring: var(--primary);
 
-  --radius: 0.75rem;                            /* M3 shape scale, was 0.5 */
+  --radius: 0.625rem;             /* controls: 10px */
 
   /* Semantic money tokens — replace INCOME / EXPENSE / GOLD */
   --income: #2C5B37;
@@ -82,7 +85,7 @@
   --chart-5: var(--muted-foreground);
 
   /* Sidebar — M3 navigation drawer */
-  --sidebar: #EFEEF2;             /* frame                 */
+  --sidebar: #FAF9FB;             /* top bar, bottom nav   */
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
@@ -91,8 +94,8 @@
   --sidebar-border: var(--border);
   --sidebar-ring: var(--primary);
 
-  --surface: #F3F2F6;             /* header                */
-  --elevated: #E7E5EA;            /* surface-container-high */
+  --surface: #FAF9FB;
+  --elevated: #FFFFFF;            /* sheets and dialogs    */
 
   color-scheme: light;
   font-synthesis: none;
@@ -106,7 +109,7 @@
   --background: #131218;          /* page                  */
   --foreground: #E6E4EA;          /* ink                   */
 
-  --card: #26252E;                /* card                  */
+  --card: #1F1E25;                /* card                  */
   --card-foreground: #E6E4EA;
 
   --popover: #26252E;
@@ -119,8 +122,9 @@
   --secondary: #2E3552;
   --secondary-foreground: #DBE1F7;
 
-  --muted: #2C2B34;               /* surface-container     */
-  --muted-foreground: #A9A7B1;    /* muted ink             */
+  --muted: #2E2D36;               /* raised                */
+  --ink-2: #BDBBC5;
+  --muted-foreground: #A09EA9;
   --skeleton: var(--muted);
   --skeleton-page: var(--muted);
 
@@ -129,11 +133,11 @@
 
   --destructive: var(--expense);
 
-  --border: #38363F;              /* divider               */
-  --input: #4C4A55;               /* border                */
+  --border: #32313A;
+  --input: #777482;
+  --track: #34333D;
+  --quiet: #5A5866;
   --ring: var(--primary);
-
-  --radius: 0.75rem;
 
   --income: #A6D9B0;
   --income-container: #22362A;
@@ -157,7 +161,7 @@
   --chart-4: var(--transfer);
   --chart-5: var(--muted-foreground);
 
-  --sidebar: #1E1D23;             /* frame                 */
+  --sidebar: #1B1A20;
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
@@ -166,8 +170,8 @@
   --sidebar-border: var(--border);
   --sidebar-ring: var(--primary);
 
-  --surface: #22212A;             /* header                */
-  --elevated: #34333D;            /* surface-container-high */
+  --surface: #1B1A20;
+  --elevated: #26252E;
 
   color-scheme: dark;
 }
@@ -184,6 +188,8 @@
   --text-2xs--line-height: 1rem;
   --text-meta: 0.8125rem;         /* 13px: row text */
   --text-meta--line-height: 1.25rem;
+  --text-title: 0.9375rem;        /* 15px: card titles */
+  --text-title--line-height: 1.25rem;
   --text-figure: 1.75rem;         /* 28px: stat figures */
   --text-figure--line-height: 1;
   --text-figure-lg: 2rem;         /* 32px: phone net worth */
@@ -208,6 +214,9 @@
   --color-google-line: var(--google-line);
   --color-google-ink: var(--google-ink);
 
+  --color-ink-2: var(--ink-2);
+  --color-track: var(--track);
+  --color-quiet: var(--quiet);
   --color-surface: var(--surface);
   --color-elevated: var(--elevated);
   /* Solid hover for cards: a see-through bg-accent/N swaps out bg-card and lets the grey page through (LED-246) */
@@ -251,10 +260,11 @@
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
-  /* Radius steps on the 4px grid (LED-334): controls 8 to 12, cards 20, sheets 24 to 28. */
+  /* Radius steps (LED-364): inner pill of a 10px control 7, small controls 8, controls 10, cards 16, sheets 24 to 28. */
+  --radius-xs: 0.4375rem;
   --radius-sm: 0.5rem;
-  --radius-md: 0.625rem;
-  --radius-lg: var(--radius);
+  --radius-md: var(--radius);
+  --radius-lg: 0.75rem;
   --radius-xl: 1rem;
   --radius-2xl: 1.25rem;
   --radius-3xl: 1.5rem;
@@ -277,7 +287,7 @@
   }
   h1 {
     font-family: 'Roboto', system-ui, sans-serif;
-    font-weight: 600;
+    font-weight: 500;
   }
   /* Browsers default these to bold (700); emphasis here stops at medium. */
   strong, b, th {
@@ -335,6 +345,35 @@
 .money {
   font-family: 'DM Mono', monospace;
   font-variant-numeric: tabular-nums;
+}
+
+/* Final totals only: the double rule an accountant draws under a closed sum (LED-364). */
+@utility total-rule {
+  padding-bottom: 0.375rem;
+  border-bottom: 3px double currentColor;
+}
+
+/* One page width and gutter for every screen (LED-364): 1280px of content, 16px gutters on phones, 24px above. */
+@utility page-shell {
+  width: 100%;
+  max-width: 83rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (min-width: 768px) {
+    padding-inline: 1.5rem;
+  }
+}
+
+/* Control heights (LED-364): a 44px target on phones, a compact control from md up. */
+:root {
+  --control-h: 2.75rem;
+  --control-sm: 2.25rem;
+}
+@media (min-width: 768px) {
+  :root {
+    --control-h: 2.25rem;
+    --control-sm: 1.75rem;
+  }
 }
 
 /* Large figures only (28px and up): tight tracking reads as one number there and cramps small text.

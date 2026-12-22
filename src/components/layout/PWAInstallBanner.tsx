@@ -39,13 +39,13 @@ export function PWAInstallBanner({ hidden = false }: { hidden?: boolean }) {
   return (
     <div
       role="banner"
-      className="fixed bottom-[calc(184px+env(safe-area-inset-bottom))] md:bottom-4 left-4 right-4 md:left-auto md:max-w-md z-40 flex items-center gap-3 p-4 rounded-2xl border border-input bg-elevated"
+      className="fixed bottom-[calc(184px+env(safe-area-inset-bottom))] md:bottom-4 left-4 right-4 md:left-auto md:max-w-md z-40 flex items-center gap-3 p-4 rounded-xl border border-input bg-elevated"
     >
       <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-primary/10 shrink-0">
         <Download className="w-3.5 h-3.5 text-primary" />
       </div>
       <p className="text-xs flex-1 text-foreground/80">
-        Install <span className="font-semibold text-foreground">Ledger</span>{' '}
+        Install <span className="font-medium text-foreground">Ledger</span>{' '}
         for quick access and offline use.
       </p>
       <Button

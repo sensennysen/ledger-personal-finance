@@ -370,9 +370,9 @@ function LayoutShell() {
     .slice(0, 2)
     .toUpperCase()
   const avatar = (
-    <Avatar className="size-10">
+    <Avatar className="size-9">
       <AvatarImage src={profile?.avatar_url ?? undefined} />
-      <AvatarFallback className="bg-accent text-accent-foreground">
+      <AvatarFallback className="bg-muted text-meta font-medium text-ink-2">
         {initials}
       </AvatarFallback>
     </Avatar>
@@ -380,7 +380,7 @@ function LayoutShell() {
   const mobileAvatar = (
     <Avatar className="size-9">
       <AvatarImage src={profile?.avatar_url ?? undefined} />
-      <AvatarFallback className="bg-accent text-accent-foreground">
+      <AvatarFallback className="bg-muted text-meta font-medium text-ink-2">
         {initials}
       </AvatarFallback>
     </Avatar>
@@ -423,7 +423,7 @@ function LayoutShell() {
             event.preventDefault()
             mainRef.current?.focus()
           }}
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-60 focus:flex focus:h-10 focus:items-center focus:rounded-full focus:bg-popover focus:px-4 focus:text-sm focus:font-medium focus:text-popover-foreground focus:shadow-lg focus-visible:ring-3 focus-visible:ring-ring"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-60 focus:flex focus:h-10 focus:items-center focus:rounded-md focus:bg-popover focus:px-4 focus:text-sm focus:font-medium focus:text-popover-foreground focus:shadow-lg focus-visible:ring-3 focus-visible:ring-ring"
         >
           Skip to content
         </a>
@@ -493,7 +493,7 @@ function LayoutShell() {
             ref={mainRef}
             tabIndex={-1}
             onScroll={syncFab}
-            className="outline-none flex-1 min-w-0 overflow-x-hidden overflow-y-auto pb-[calc(80px+env(safe-area-inset-bottom))] md:pb-0"
+            className="outline-none flex-1 min-w-0 overflow-x-hidden overflow-y-auto pb-[calc(72px+env(safe-area-inset-bottom))] md:pb-0 md:[scrollbar-gutter:stable]"
           >
             <div
               key={location.pathname}
@@ -558,7 +558,7 @@ function LayoutShell() {
                 aria-hidden={fabHidden}
                 tabIndex={fabHidden ? -1 : 0}
                 className={cn(
-                  'fixed right-4 bottom-[calc(96px+env(safe-area-inset-bottom))] z-30 size-14 rounded-2xl bg-primary text-primary-foreground shadow-[0_2px_8px_rgb(0_0_0/0.16)] flex items-center justify-center transition-opacity duration-(--dur-base)',
+                  'fixed right-4 bottom-[calc(88px+env(safe-area-inset-bottom))] z-30 size-14 rounded-xl bg-primary text-primary-foreground shadow-[0_2px_8px_rgb(0_0_0/0.16)] flex items-center justify-center transition-opacity duration-(--dur-base)',
                   fabHidden && 'opacity-0 pointer-events-none',
                 )}
               >
@@ -756,9 +756,9 @@ function LayoutShell() {
                         setSheet(null)
                         navigate(to)
                       }}
-                      className="bg-card rounded-xl py-4 flex flex-col items-center gap-2 text-2xs"
+                      className="flex flex-col items-center gap-2 rounded-md border border-border bg-card py-4 text-xs hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
                     >
-                      <Icon className="size-5 text-transfer" />
+                      <Icon className="size-5 text-ink-2" />
                       {label}
                     </button>
                   ))}
@@ -767,7 +767,7 @@ function LayoutShell() {
                 <Button
                   variant="outline"
                   onClick={sheetSignOut.request}
-                  className="w-full text-expense"
+                  className="w-full"
                 >
                   <LogOut />
                   Sign out
@@ -786,10 +786,10 @@ function LayoutShell() {
 /** The page area while a page's code downloads: the page's own layout is not known yet, so plain cards. */
 function PageSkeleton() {
   return (
-    <div className="p-4 md:p-6 lg:px-8 space-y-6 max-w-[1600px] mx-auto" aria-busy="true" aria-label="Loading page">
-      <Skeleton className="h-32 rounded-2xl" />
-      <Skeleton className="h-64 rounded-2xl" />
-      <Skeleton className="h-48 rounded-2xl" />
+    <div className="page-shell space-y-5 py-4 md:pt-0" aria-busy="true" aria-label="Loading page">
+      <Skeleton className="h-32 rounded-xl" />
+      <Skeleton className="h-64 rounded-xl" />
+      <Skeleton className="h-48 rounded-xl" />
     </div>
   )
 }

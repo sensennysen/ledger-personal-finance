@@ -19,6 +19,7 @@ import {
 import { useTheme } from '@/contexts/ThemeContext'
 import { LedgerMark } from '@/components/brand/LedgerMark'
 import { Button } from '@/components/ui/button'
+import { MOBILE_TITLE_ID } from '@/lib/pageChrome'
 import { shortcutLabel } from '@/lib/shortcutLabel'
 import { cn } from '@/lib/utils'
 import {
@@ -80,9 +81,10 @@ export function TopBar({
   const SettingsIcon = ICONS[SETTINGS_DESTINATION.icon]
   return (
     <>
-    <header className="hidden md:flex shrink-0 h-16 items-center gap-6 border-b border-border bg-sidebar px-6 lg:px-8">
+    <header className="hidden md:flex shrink-0 h-14 border-b border-border bg-sidebar">
+      <div className="page-shell flex items-center gap-6">
       {/* Out of the tab order (LED-148): Home is the next stop and the tab group is the way in. */}
-      <NavLink to="/" tabIndex={-1} aria-label="Ledger home" className="flex items-center gap-2.5 shrink-0">
+      <NavLink to="/" tabIndex={-1} aria-label="Ledger home" className="-ml-1.5 flex shrink-0 items-center gap-1">
         <LedgerMark decorative className="size-8 text-foreground" />
         <span
           className="hidden xl:inline text-base font-medium"
@@ -112,12 +114,12 @@ export function TopBar({
               tabIndex={index === tabStop ? 0 : -1}
               title={locked ? `${tab.label} (finish setup to unlock)` : tab.label}
               className={cn(
-                'flex h-10 items-center gap-2 rounded-full px-3 xl:px-4 text-meta font-medium transition-colors press-scale focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring',
+                'flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring',
                 locked
-                  ? 'text-muted-foreground hover:text-foreground hover:bg-foreground/4'
+                  ? 'text-muted-foreground hover:text-foreground hover:bg-muted'
                   : active
-                    ? 'bg-sidebar-accent text-sidebar-accent-foreground font-semibold'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-foreground/4',
+                    ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+                    : 'text-ink-2 hover:text-foreground hover:bg-muted',
               )}
             >
               {/* Keep the destination's own icon: below xl the tabs are icon-only,
@@ -143,11 +145,11 @@ export function TopBar({
         type="button"
         onClick={onSearch}
         aria-label="Search"
-        className="flex h-10 w-10 xl:w-60 items-center justify-center xl:justify-start gap-2.5 rounded-full border border-border bg-background xl:px-3.5 text-meta text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+        className="flex h-9 w-9 xl:w-60 items-center justify-center xl:justify-start gap-2 rounded-md border border-input bg-card xl:pl-3 xl:pr-2 text-sm text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
       >
         <Search className="size-4" />
         <span className="hidden xl:block flex-1 text-left">Search</span>
-        <kbd className="hidden xl:block rounded-md bg-muted px-1.5 py-0.5 text-2xs font-semibold">
+        <kbd className="money hidden xl:block rounded-xs border border-border bg-background px-1.5 text-xs leading-5">
           {shortcutLabel('K')}
         </kbd>
       </button>
@@ -165,8 +167,8 @@ export function TopBar({
           aria-label={SETTINGS_DESTINATION.label}
           className={({ isActive }) =>
             cn(
-              'flex size-9 items-center justify-center rounded-full transition-colors hover:bg-foreground/4 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring',
-              isActive ? 'text-foreground' : 'text-muted-foreground',
+              'flex size-9 items-center justify-center rounded-md transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring',
+              isActive ? 'bg-sidebar-accent text-sidebar-accent-foreground' : 'text-ink-2',
             )
           }
         >
@@ -176,22 +178,21 @@ export function TopBar({
           type="button"
           aria-label="Open account menu"
           onClick={onAvatarClick}
-          className="rounded-full focus-visible:ring-3 focus-visible:ring-ring"
+          className="ml-1 rounded-full focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
         >
           {avatar}
         </button>
+      </div>
       </div>
     </header>
     {/* Phones: one title and two actions. Sections live in the bottom nav
         and More (M-01); OfflineBanner below carries sync status (M-03). */}
     <header className="md:hidden shrink-0 bg-background">
       <div className="flex items-center justify-between gap-3 h-14 pl-4 pr-2">
-        <div className="min-w-0">
+        <div id={MOBILE_TITLE_ID} className="min-w-0 flex-1">
           {titleIsHeading ? (
             <h1 className="text-xl font-medium truncate">{mobileTitle}</h1>
-          ) : (
-            <p className="text-xl font-medium truncate">{mobileTitle}</p>
-          )}
+          ) : null}
         </div>
         <div className="flex items-center">
           <div id="mobile-dashboard-tools" />
@@ -200,7 +201,7 @@ export function TopBar({
             size="icon"
             onClick={onSearch}
             aria-label="Search"
-            className="size-12 [&_svg]:size-5"
+            className="size-11 [&_svg]:size-5"
           >
             <Search />
           </Button>
@@ -208,7 +209,7 @@ export function TopBar({
             type="button"
             aria-label="Open account menu"
             onClick={onAvatarClick}
-            className="flex size-12 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+            className="flex size-11 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
           >
             {mobileAvatar}
           </button>

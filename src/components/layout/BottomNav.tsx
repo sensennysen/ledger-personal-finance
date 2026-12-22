@@ -3,7 +3,7 @@ import {
   LayoutDashboard,
   Wallet,
   ArrowLeftRight,
-  PieChart,
+  Target,
   Ellipsis,
   Lock,
   type LucideIcon,
@@ -20,7 +20,7 @@ const ICONS: Partial<Record<NavIconKey, LucideIcon>> = {
   home: LayoutDashboard,
   accounts: Wallet,
   activity: ArrowLeftRight,
-  budgets: PieChart,
+  budgets: Target,
   more: Ellipsis,
 }
 export default function BottomNav({
@@ -32,7 +32,7 @@ export default function BottomNav({
   return (
     <nav
       aria-label="Main navigation"
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 flex h-[calc(80px+env(safe-area-inset-bottom))] border-t border-sidebar-border bg-sidebar pt-3 pb-[env(safe-area-inset-bottom)]"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 flex h-[calc(72px+env(safe-area-inset-bottom))] border-t border-sidebar-border bg-sidebar pt-2 pb-[env(safe-area-inset-bottom)]"
     >
       {BOTTOM_NAV_TABS.map((tab) => {
         const { to, label, exact } = tab
@@ -45,20 +45,20 @@ export default function BottomNav({
           to={to}
           end={exact}
           aria-current={active ? 'page' : undefined}
-          className="flex-1 min-w-0 rounded-2xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          className="flex-1 min-w-0 rounded-xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
           title={locked ? `${label} (finish setup to unlock)` : undefined}
         >
           <span
             className={cn(
               'flex flex-col items-center gap-1 text-xs',
               !locked && active
-                ? 'font-semibold text-foreground'
-                : 'font-medium text-muted-foreground',
+                ? 'font-medium text-accent-foreground'
+                : 'font-medium text-ink-2',
             )}
           >
             <span
               className={cn(
-                'flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-(--dur-base)',
+                'flex h-7 w-12 items-center justify-center rounded-md transition-colors duration-(--dur-base)',
                 !locked &&
                   active &&
                   'bg-sidebar-accent text-sidebar-accent-foreground',

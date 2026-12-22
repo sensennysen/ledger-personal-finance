@@ -1,3 +1,4 @@
+import { CategoryIcon } from '@/components/ui/category-icon'
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { Info, TriangleAlert } from 'lucide-react'
@@ -89,7 +90,7 @@ export function OverspendingCard({ categories, month, report }: OverspendingCard
                     className="w-8 h-8 shrink-0 rounded-md flex items-center justify-center text-sm"
                     style={{ backgroundColor: category ? `${ink(category.color)}22` : undefined }}
                   >
-                    {category?.icon}
+                    <CategoryIcon icon={category?.icon} />
                   </span>
                   <span className="min-w-0">
                     <span className="block text-sm font-medium truncate">
@@ -107,7 +108,7 @@ export function OverspendingCard({ categories, month, report }: OverspendingCard
                 </span>
                 <span
                   className={cn(
-                    'hidden sm:block w-24 justify-self-end text-center rounded-full px-2.5 py-0.5 text-2xs font-semibold',
+                    'hidden sm:block w-24 justify-self-end text-center rounded-full px-2.5 py-0.5 text-2xs font-medium',
                     row.streak > 1 && !spendWindow ? 'bg-destructive/10 text-destructive' : 'bg-muted text-muted-foreground',
                   )}
                 >
@@ -125,7 +126,7 @@ export function OverspendingCard({ categories, month, report }: OverspendingCard
           {converted.uncarried > 0 && (
             <div className="flex items-baseline justify-between pt-2">
               <span className="text-sm text-muted-foreground">Not carried into {nextMonthLabel}</span>
-              <span className="text-sm font-semibold tabular-nums">
+              <span className="text-sm font-medium tabular-nums">
                 {formatCurrency(converted.uncarried, currency)}
               </span>
             </div>
@@ -144,7 +145,7 @@ export function OverspendingCard({ categories, month, report }: OverspendingCard
             {behaviour === 'reset'
               ? `, so ${nextMonthLabel} opens at the full budget. This is the record of what was overspent. `
               : `, so an overspend lowers ${nextMonthLabel}'s budget. `}
-            <Link to="/settings" className="font-semibold text-primary hover:underline">
+            <Link to="/settings" className="font-medium text-primary hover:underline">
               Change in Settings
             </Link>
           </span>

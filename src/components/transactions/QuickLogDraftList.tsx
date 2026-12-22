@@ -17,7 +17,7 @@ export function QuickLogDraftList({ drafts, canDiscard, onEdit }: {
   return (
     <section aria-labelledby="quick-log-drafts-title" className="overflow-hidden rounded-lg border bg-card">
       <div className="space-y-1 border-b px-4 py-3">
-        <h2 id="quick-log-drafts-title" className="text-sm font-semibold">Quick Log drafts</h2>
+        <h2 id="quick-log-drafts-title" className="text-sm font-medium">Quick Log drafts</h2>
         <p className="text-xs text-muted-foreground">These entries affect your balances once you finish them.</p>
       </div>
       <ul className="divide-y">

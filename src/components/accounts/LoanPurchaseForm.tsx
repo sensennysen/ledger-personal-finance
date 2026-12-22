@@ -1,3 +1,4 @@
+import { CategoryLabel } from '@/components/ui/category-icon'
 import { useEffect, useState, type ChangeEvent, type FormEvent, type Ref } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
@@ -141,7 +142,7 @@ export function LoanPurchaseForm({ accountId, currency, categories, initialValue
           <div className="flex items-center gap-2" aria-label={`Step ${step} of 2`}>
             {[1, 2].map((item) => (
               <div key={item} className="flex flex-1 items-center gap-2">
-                <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${step >= item ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>
+                <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-medium ${step >= item ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>
                   {item}
                 </span>
                 <span className={`text-xs ${step === item ? 'font-medium text-foreground' : 'text-muted-foreground'}`}>
@@ -157,7 +158,7 @@ export function LoanPurchaseForm({ accountId, currency, categories, initialValue
           <div className="min-w-0 space-y-4">
             {showPurchase && (
               <section className="space-y-3" aria-labelledby="loan-purchase-section">
-                <h3 id="loan-purchase-section" className="text-xs font-semibold text-muted-foreground">The purchase</h3>
+                <h3 id="loan-purchase-section" className="text-xs font-medium text-muted-foreground">The purchase</h3>
                 <FormField control={form.control} name="name" render={({ field }) => (
                   <FormItem>
                     <FormLabel>Purchase</FormLabel>
@@ -172,9 +173,9 @@ export function LoanPurchaseForm({ accountId, currency, categories, initialValue
                       <FormItem>
                         <FormLabel>Expense category</FormLabel>
                         <Select value={field.value} onValueChange={field.onChange}>
-                          <FormControl><SelectTrigger><SelectValue placeholder="Select expense category">{selected ? `${selected.icon} ${selected.name}` : 'Select expense category'}</SelectValue></SelectTrigger></FormControl>
+                          <FormControl><SelectTrigger><SelectValue placeholder="Select expense category">{selected ? <CategoryLabel icon={selected.icon} name={selected.name} /> : 'Select expense category'}</SelectValue></SelectTrigger></FormControl>
                           <SelectContent>
-                            {categories.map((category) => <SelectItem key={category.id} value={category.id}>{category.icon} {category.name}</SelectItem>)}
+                            {categories.map((category) => <SelectItem key={category.id} value={category.id}><CategoryLabel icon={category.icon} name={category.name} /></SelectItem>)}
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -195,7 +196,7 @@ export function LoanPurchaseForm({ accountId, currency, categories, initialValue
             {showFinancing && (
               <>
                 <section className="space-y-3" aria-labelledby="loan-financing-section">
-                  <h3 id="loan-financing-section" className="text-xs font-semibold text-muted-foreground">The financing</h3>
+                  <h3 id="loan-financing-section" className="text-xs font-medium text-muted-foreground">The financing</h3>
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                     <FormField control={form.control} name="term_months" render={({ field }) => (
                       <FormItem>
@@ -239,7 +240,7 @@ export function LoanPurchaseForm({ accountId, currency, categories, initialValue
                 </section>
 
                 <section className="space-y-3" aria-labelledby="loan-start-section">
-                  <h3 id="loan-start-section" className="text-xs font-semibold text-muted-foreground">Where it starts</h3>
+                  <h3 id="loan-start-section" className="text-xs font-medium text-muted-foreground">Where it starts</h3>
                   <div className="grid grid-cols-2 gap-3">
                     <FormField control={form.control} name="first_due_date" render={({ field }) => (
                       <FormItem>
@@ -273,7 +274,7 @@ export function LoanPurchaseForm({ accountId, currency, categories, initialValue
 
           {showFinancing && (
             <aside className="space-y-3 self-start rounded-lg border bg-muted/30 p-3 text-sm" aria-label="What this costs" aria-live="polite">
-              <h3 className="text-xs font-semibold text-muted-foreground">What this costs</h3>
+              <h3 className="text-xs font-medium text-muted-foreground">What this costs</h3>
               {!preview ? null : (
                 <>
                   <div>
@@ -281,7 +282,7 @@ export function LoanPurchaseForm({ accountId, currency, categories, initialValue
                     <p className="money text-lg font-medium">{formatCurrency(preview.totalPayable, currency)}</p>
                     <dl className="mt-1 space-y-0.5 text-xs">
                       <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Purchase</dt><dd className="money">{formatCurrency(Number(principal), currency)}</dd></div>
-                      <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Interest</dt><dd className="money font-semibold">{formatCurrency(preview.interest, currency)}</dd></div>
+                      <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Interest</dt><dd className="money font-medium">{formatCurrency(preview.interest, currency)}</dd></div>
                     </dl>
                     <p className="mt-1.5 text-xs">
                       {preview.interest > 0
@@ -292,7 +293,7 @@ export function LoanPurchaseForm({ accountId, currency, categories, initialValue
                     </p>
                   </div>
                   <div className="border-t pt-2.5">
-                    <p className="text-xs font-semibold">Schedule</p>
+                    <p className="text-xs font-medium">Schedule</p>
                     <dl className="mt-1 space-y-0.5 text-xs">
                       <div className="flex justify-between gap-3"><dt className="text-muted-foreground">First payment</dt><dd>{formatDate(preview.firstDate)}</dd></div>
                       <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Final payment</dt><dd>{formatDate(preview.finalDate)}</dd></div>
@@ -307,10 +308,10 @@ export function LoanPurchaseForm({ accountId, currency, categories, initialValue
                   </div>
                   {loanEffect && loanContext && (
                     <div className="border-t pt-2.5">
-                      <p className="text-xs font-semibold">{initialValues ? 'Effect on this loan' : 'Adds to this loan'}</p>
+                      <p className="text-xs font-medium">{initialValues ? 'Effect on this loan' : 'Adds to this loan'}</p>
                       <dl className="mt-1 space-y-0.5 text-xs">
                         <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Outstanding now</dt><dd className="money">{formatCurrency(loanContext.baseOwed + (initialValues?.remaining_balance ?? 0), currency)}</dd></div>
-                        <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{initialValues ? 'After saving' : 'After adding'}</dt><dd className="money font-semibold">{formatCurrency(loanEffect.owedAfter, currency)}</dd></div>
+                        <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{initialValues ? 'After saving' : 'After adding'}</dt><dd className="money font-medium">{formatCurrency(loanEffect.owedAfter, currency)}</dd></div>
                       </dl>
                       <p className="mt-1.5 text-xs text-muted-foreground">
                         Monthly obligation {initialValues ? 'becomes' : 'rises to'} {formatCurrency(loanEffect.monthlyAfter, currency)} across {loanEffect.countAfter} purchase{loanEffect.countAfter === 1 ? '' : 's'}.

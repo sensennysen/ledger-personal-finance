@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { addMonthsClamped, enrichLoanPurchase, getLoanDeadlines } from '../src/lib/loanInstallments.ts'
-import { debtFreeMonth, isPaidOff, monthlyTotals, purchaseEndDate, sortPurchases, splitDueItems, splitPurchases } from '../src/lib/loanOverview.ts'
+import { debtFreeMonth, describePayments, fillMonths, isPaidOff, monthlyTotals, purchaseEndDate, sortPurchases, splitDueItems, splitPurchases } from '../src/lib/loanOverview.ts'
 
 const purchase = (over) => ({
   id: over.name ?? 'p1', account_id: 'loan', name: 'Purchase', term_months: 3, monthly_installment: 100,
@@ -94,4 +94,22 @@ test('the Due card shows the four largest items and hides the rest only when the
   assert.equal(rest.length, 8)
   assert.deepEqual(splitDueItems(next.items.slice(0, 5)).rest, [])
   assert.deepEqual(splitDueItems([]), { top: [], rest: [] })
+})
+
+test('the chart keeps a bar for a month with nothing due (LED-358)', () => {
+  assert.deepEqual(fillMonths([{ month: '2027-11', total: 5 }, { month: '2028-01', total: 5 }]), [
+    { month: '2027-11', total: 5 }, { month: '2027-12', total: 0 }, { month: '2028-01', total: 5 },
+  ])
+  assert.deepEqual(fillMonths([]), [])
+})
+
+test('the caption names the amount the payments settle at (LED-358)', () => {
+  const dollars = (amount) => `$${amount}`
+  const of = (...totals) => totals.map((total, i) => ({ month: addMonthsClamped('2027-01-01', i).slice(0, 7), total }))
+  assert.equal(describePayments(monthlyTotals(getLoanDeadlines(payLater, [])), dollars), 'Drops to $232.08 in July')
+  assert.equal(describePayments(of(300, 200, 100), dollars), 'Drops to $200 in February', 'no repeats: the next drop')
+  assert.equal(describePayments(of(100, 100, 100), dollars), 'The same each month until Mar 2027')
+  assert.equal(describePayments(of(50, 100, 100), dollars), 'Ends in Mar 2027', 'a part-paid first month is no drop')
+  assert.equal(describePayments(of(...Array(12).fill(9), 4), dollars), 'Drops to $4 in January 2028')
+  assert.equal(describePayments([], dollars), '')
 })

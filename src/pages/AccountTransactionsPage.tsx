@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useCallback, useEffect } from 'react'
+import { lazy, Suspense, useState, useMemo, useRef, useCallback, useEffect } from 'react'
 import { Link, useParams, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom'
 import { ArrowLeftRight, ChevronDown, ChevronRight, Search, Plus, Upload, CreditCard, Wallet, Pencil } from 'lucide-react'
 import { useAccounts } from '@/hooks/useAccounts'
@@ -12,7 +12,7 @@ import { ACCOUNT_TYPE_LABELS } from '@/types'
 import { formatCurrency, getCurrentCycleMonthKey, getCustomMonthRange } from '@/lib/utils'
 import { getCreditCardSpending, getCreditUtilizationPct, daysUntilDayOfMonth, normalizeCreditCardBalanceForStorage } from '@/lib/creditCards'
 import { formatLoanDue, getLoanAmountOwed } from '@/lib/loans'
-import { debtFreeMonth, splitPurchases } from '@/lib/loanOverview'
+import { debtFreeMonth, monthlyTotals, splitPurchases } from '@/lib/loanOverview'
 import { getItemizationGap } from '@/lib/loanSummary'
 import { afterScheduledLabel, scheduledByAccount } from '@/lib/scheduledBalances'
 import { formatNet } from '@/lib/formatNet'
@@ -62,6 +62,9 @@ import { AccountForm, type AccountFormValues } from '@/components/accounts/Accou
 import type { CreditCardPayment, Transaction } from '@/types'
 import type { AppLayoutContext } from '@/components/layout/AppLayout'
 import { useCategoryInk } from '@/hooks/useCategoryInk'
+
+// Only loans draw it, so the chart library stays out of every other account's page.
+const LoanPaymentsChart = lazy(() => import('@/components/accounts/LoanPaymentsChart'))
 
 function bandCell(label: string, value: string, sub?: string, money = true, wrapValue = false, muted = false) {
   return (
@@ -157,6 +160,9 @@ export default function AccountTransactionsPage() {
 
   const loanRepayment = loanProgress(loanData.purchases, loanData.allocations)
   const nextLoanDeadline = loanData.deadlines[0] ?? null
+  // One month left is what the Due card already says (LED-358).
+  const loanMonths = useMemo(() => monthlyTotals(loanData.deadlines), [loanData.deadlines])
+  const showLoanMonths = loanMonths.length >= 2
   // The purchases' own read: a failed one must not pass for "nothing repaid" (LED-356).
   const loanLoadState = resolveLoadState({ loading: loanData.loading, error: loanData.error, hasData: loanData.purchases.length > 0 })
 
@@ -681,7 +687,14 @@ export default function AccountTransactionsPage() {
         )}
         <div className="min-w-0 space-y-4 xl:col-start-1 xl:row-start-1">
         {account?.type === 'loan' && loanSection === 'overview' && (
-          <LoanDueCard deadline={nextLoanDeadline} purchases={loanData.purchases} currency={currency} state={loanLoadState} onPay={openLoanPayment} />
+          <div className={showLoanMonths ? 'grid gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]' : undefined}>
+            <LoanDueCard deadline={nextLoanDeadline} purchases={loanData.purchases} currency={currency} state={loanLoadState} onPay={openLoanPayment} />
+            {showLoanMonths && (
+              <Suspense fallback={<Skeleton className="min-h-52 rounded-xl" />}>
+                <LoanPaymentsChart months={loanMonths} currency={currency} />
+              </Suspense>
+            )}
+          </div>
         )}
         {account?.type === 'loan' && loanSection === 'overview' && (
           <LoanPurchaseTracker

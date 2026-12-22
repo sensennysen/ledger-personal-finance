@@ -101,3 +101,49 @@ export function splitDueItems<T extends Pick<LoanInstallment, 'remainingAmount'>
   const cut = sorted.length <= shown + 1 ? sorted.length : shown
   return { top: sorted.slice(0, cut), rest: sorted.slice(cut) }
 }
+
+/** One entry per month from the first to the last, with zero where nothing is due, so a chart keeps time in proportion. */
+export function fillMonths(months: LoanMonthTotal[]): LoanMonthTotal[] {
+  if (months.length === 0) return []
+  const totals = new Map(months.map(({ month, total }) => [month, total]))
+  const last = months[months.length - 1].month
+  const filled: LoanMonthTotal[] = []
+  for (let month = months[0].month; month <= last; month = addMonthsClamped(`${month}-01`, 1).slice(0, 7)) {
+    filled.push({ month, total: totals.get(month) ?? 0 })
+  }
+  return filled
+}
+
+/**
+ * The lower amount the payments settle at: the start of the longest run of equal months below what is
+ * due first, or the next drop when no amount repeats. Null when they never go down.
+ */
+export function paymentDrop(months: LoanMonthTotal[]): LoanMonthTotal | null {
+  let best: LoanMonthTotal | null = null
+  let bestLength = 0
+  for (let start = 0; start < months.length;) {
+    let end = start + 1
+    while (end < months.length && months[end].total === months[start].total) end += 1
+    if (months[start].total < months[0].total && end - start > bestLength) {
+      best = months[start]
+      bestLength = end - start
+    }
+    start = end
+  }
+  return best
+}
+
+/** The chart's caption: "Drops to $232.08 in July", with the year once the month is a year or more out. */
+export function describePayments(months: LoanMonthTotal[], format: (amount: number) => string): string {
+  if (months.length === 0) return ''
+  const first = months[0].month
+  const drop = paymentDrop(months)
+  if (!drop) {
+    const last = formatMonthYear(months[months.length - 1].month)
+    return months.every(({ total }) => total === months[0].total) ? `The same each month until ${last}` : `Ends in ${last}`
+  }
+  const withYear = drop.month >= addMonthsClamped(`${first}-01`, 12).slice(0, 7)
+  const [year, number] = drop.month.split('-').map(Number)
+  const name = new Date(year, number - 1, 1).toLocaleDateString('en-US', { month: 'long', ...(withYear ? { year: 'numeric' } : {}) })
+  return `Drops to ${format(drop.total)} in ${name}`
+}

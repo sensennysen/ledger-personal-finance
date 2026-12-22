@@ -1,0 +1,88 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { addMonthsClamped, enrichLoanPurchase, getLoanDeadlines } from '../src/lib/loanInstallments.ts'
+import { debtFreeMonth, isPaidOff, monthlyTotals, purchaseEndDate, sortPurchases, splitPurchases } from '../src/lib/loanOverview.ts'
+
+const purchase = (over) => ({
+  id: over.name ?? 'p1', account_id: 'loan', name: 'Purchase', term_months: 3, monthly_installment: 100,
+  total_payable: 300, opening_paid_amount: 0, first_due_date: '2027-01-05',
+  ...over,
+})
+const names = (list) => list.map((item) => item.name)
+
+// The pay-later loan from the 2026-12-21 review: 18 purchases due on the 5th, seen in December 2026.
+// [name, monthly, term, months since it started]
+const payLater = [
+  ['Phone, 256 GB', 74.92, 12, 7], ['Laptop for work', 73.48, 24, 10], ['Refrigerator', 62.42, 12, 11],
+  ['Air conditioner', 103.33, 6, 2], ['Washing machine', 50.35, 12, 13], ['Sofa', 53.33, 9, 4],
+  ['Running shoes', 43, 3, 1], ['Headphones', 41.5, 6, 6], ['Dental implant', 120.35, 18, 5],
+  ['Flight to Tokyo', 123.33, 6, 3], ['Office chair', 51.67, 6, 7], ['Microwave', 46.33, 3, 4],
+  ['Tablet', 38.25, 12, 0], ['Gaming console', 41.58, 12, 14], ['Car tires', 93.33, 6, 8],
+  ['Mattress', 57.5, 12, 9], ['Eyeglasses', 70, 3, 2], ['Stand mixer', 63.17, 6, 0],
+].map(([name, monthly, term, monthsAgo]) => enrichLoanPurchase(purchase({
+  name, monthly_installment: monthly, term_months: term,
+  total_payable: Math.round(monthly * term * 100) / 100,
+  opening_paid_amount: Math.round(monthly * Math.min(monthsAgo, term) * 100) / 100,
+  first_due_date: addMonthsClamped('2027-01-05', -monthsAgo),
+}), []))
+
+test('due days in the same month add up, and a month with nothing due is absent (LED-355)', () => {
+  const deadlines = getLoanDeadlines([
+    purchase({ name: 'Fifth', term_months: 1, total_payable: 100, first_due_date: '2027-01-05' }),
+    purchase({ name: 'Twentieth', term_months: 1, monthly_installment: 50.1, total_payable: 50.1, first_due_date: '2027-01-20' }),
+    purchase({ name: 'Later', term_months: 1, total_payable: 100, first_due_date: '2027-03-05' }),
+  ], [])
+  assert.equal(deadlines.length, 3)
+  assert.deepEqual(monthlyTotals(deadlines), [{ month: '2027-01', total: 150.1 }, { month: '2027-03', total: 100 }])
+})
+
+test('the debt-free month is the last one with something to pay, or null (LED-355)', () => {
+  assert.equal(debtFreeMonth(getLoanDeadlines([purchase({})], [])), '2027-03')
+  assert.equal(debtFreeMonth(getLoanDeadlines([purchase({ opening_paid_amount: 300 })], [])), null)
+  assert.equal(debtFreeMonth([]), null)
+})
+
+test('a purchase ends on its last installment, clamped to the end of a short month (LED-355)', () => {
+  assert.equal(purchaseEndDate(purchase({})), '2027-03-05')
+  assert.equal(purchaseEndDate(purchase({ first_due_date: '2027-01-31', term_months: 2 })), '2027-02-28')
+  assert.equal(purchaseEndDate(purchase({ term_months: 1 })), '2027-01-05')
+})
+
+test('paid off means exactly nothing left; an unknown balance counts as unpaid (LED-355)', () => {
+  assert.equal(isPaidOff({ total_payable: 300, remaining_balance: 0 }), true)
+  assert.equal(isPaidOff({ total_payable: 300, remaining_balance: 0.01 }), false)
+  assert.equal(isPaidOff({ total_payable: 300 }), false)
+})
+
+test('sorts: ends soonest by default, most remaining, newest, with ties by name (LED-355)', () => {
+  const list = [
+    purchase({ name: 'Long', term_months: 12, remaining_balance: 200, first_due_date: '2026-06-05' }),
+    purchase({ name: 'Banana', term_months: 2, remaining_balance: 100, first_due_date: '2027-01-05' }),
+    purchase({ name: 'Apple', term_months: 2, remaining_balance: 100, first_due_date: '2027-01-05' }),
+  ]
+  assert.deepEqual(names(sortPurchases(list)), ['Apple', 'Banana', 'Long'])
+  assert.deepEqual(names(sortPurchases(list, 'remaining')), ['Long', 'Apple', 'Banana'])
+  assert.deepEqual(names(sortPurchases(list, 'newest')), ['Apple', 'Banana', 'Long'])
+  assert.deepEqual(names(list), ['Long', 'Banana', 'Apple'], 'the input is left alone')
+})
+
+test('the 18-purchase loan: 14 months of payments, debt-free in February 2028 (LED-355)', () => {
+  const deadlines = getLoanDeadlines(payLater, [])
+  const months = monthlyTotals(deadlines)
+  assert.equal(months.length, 14)
+  assert.deepEqual(months[0], { month: '2027-01', total: 883.08 })
+  assert.deepEqual(months[6], { month: '2027-07', total: 232.08 })
+  assert.deepEqual(months[13], { month: '2028-02', total: 73.48 })
+  assert.equal(debtFreeMonth(deadlines), '2028-02')
+})
+
+test('the 18-purchase loan: 12 active and 6 paid off, with their totals (LED-355)', () => {
+  const split = splitPurchases(payLater)
+  assert.equal(split.active.length, 12)
+  assert.equal(split.paidOff.length, 6)
+  assert.equal(split.monthlyTotal, 883.08)
+  assert.equal(split.remainingTotal, 5246.77)
+  assert.equal(split.paidOffTotal, 2361.15)
+  assert.deepEqual(names(sortPurchases(split.active)).slice(0, 3), ['Eyeglasses', 'Refrigerator', 'Running shoes'])
+  assert.equal(sortPurchases(split.active).at(-1).name, 'Laptop for work')
+})

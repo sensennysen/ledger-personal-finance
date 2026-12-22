@@ -1,11 +1,10 @@
-import { useState, type ReactElement } from 'react'
-import { Bookmark, Check, ChevronRight, ReceiptText, Zap } from 'lucide-react'
+import { useState, type ReactElement, type ReactNode } from 'react'
+import { Bookmark, ReceiptText, Zap } from 'lucide-react'
+import { IconTile } from '@/components/ui/category-icon'
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuTrigger,
@@ -16,7 +15,6 @@ import { KIND_VISUALS } from '@/components/transactions/kindVisuals'
 import { useKindMenuItems } from '@/hooks/useKindMenuItems'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { kindForShortcut } from '@/lib/kindMenu'
-import { cn } from '@/lib/utils'
 
 interface TransactionKindMenuProps {
   trigger: ReactElement
@@ -29,8 +27,15 @@ interface TransactionKindMenuProps {
   side?: 'top' | 'bottom' | 'left' | 'right' | 'inline-start' | 'inline-end'
   showLoanRepayment?: boolean
   showCardPayment?: boolean
-  /** The kind the caller is already on (Change kind); it is marked in the list. */
-  selectedKind?: TransactionKind
+}
+
+interface MenuRow {
+  key: string
+  label: string
+  note?: string
+  icon: ReactNode
+  shortcut?: string
+  run: () => void
 }
 
 export function TransactionKindMenu({
@@ -43,126 +48,76 @@ export function TransactionKindMenu({
   side = 'bottom',
   showLoanRepayment = true,
   showCardPayment = true,
-  selectedKind,
 }: TransactionKindMenuProps) {
-  // One item list feeds both surfaces: the dropdown from md up, a bottom sheet
+  // One list of groups feeds both surfaces: the dropdown from md up, a bottom sheet
   // below it (LED-109). Same breakpoint as AppLayout's `mobile`.
   const compact = useMediaQuery('(max-width: 767px)')
-  const [sheetOpen, setSheetOpen] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
-  const items = useKindMenuItems({ showLoanRepayment, showCardPayment })
-  const primary = items.filter((item) => item.group === 'primary')
-  const liabilities = items.filter((item) => item.group === 'liabilities')
-  const quickActions = [
-    { label: 'Quick Log', run: onQuickLog, Icon: Zap },
-    { label: 'Capture receipt', run: onCaptureReceipt, Icon: ReceiptText },
-    { label: 'Use a template', run: onTemplates, Icon: Bookmark },
-  ]
+  const [open, setOpen] = useState(false)
+  const items = useKindMenuItems({ showLoanRepayment, showCardPayment, open })
+  const kindRows = (group: 'primary' | 'liabilities'): MenuRow[] =>
+    items.filter((item) => item.group === group).map((item) => {
+      const { icon: Icon } = KIND_VISUALS[item.kind]
+      return { key: item.kind, label: item.label, note: item.description, icon: <Icon />, shortcut: item.shortcut, run: () => onSelect(item.kind) }
+    })
+  // The kinds most entries are, then the quicker ways in, then paying a debt (LED-377).
+  const groups: MenuRow[][] = [
+    kindRows('primary'),
+    [
+      ...(onQuickLog ? [{ key: 'quick-log', label: 'Quick Log', note: 'Type it as a sentence', icon: <Zap />, run: onQuickLog }] : []),
+      ...(onCaptureReceipt ? [{ key: 'receipt', label: 'Capture receipt', icon: <ReceiptText />, run: onCaptureReceipt }] : []),
+      ...(onTemplates ? [{ key: 'template', label: 'Use a template', icon: <Bookmark />, run: onTemplates }] : []),
+    ],
+    kindRows('liabilities'),
+  ].filter((group) => group.length > 0)
 
-  const renderItem = (item: (typeof items)[number]) => {
-    const { icon: Icon, tile, color } = KIND_VISUALS[item.kind]
-    const selected = item.kind === selectedKind
-    return (
-      <DropdownMenuItem
-        key={item.kind}
-        onClick={() => onSelect(item.kind)}
-        aria-current={selected || undefined}
-        className={cn('items-center gap-3 px-2 py-2', selected && 'bg-muted')}
-      >
-        <span className={`flex size-8 shrink-0 items-center justify-center rounded-md ${tile}`}>
-          <Icon className={color} />
-        </span>
-        <span className="min-w-0">
-          <span className="block font-medium leading-tight">{item.label}</span>
-          {item.description && (
-            <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">{item.description}</span>
-          )}
-        </span>
-        {selected && <Check className="ml-auto size-4 shrink-0 text-muted-foreground" aria-hidden />}
-        {item.shortcut && <DropdownMenuShortcut className="tracking-normal">{item.shortcut}</DropdownMenuShortcut>}
-      </DropdownMenuItem>
-    )
-  }
+  const content = (row: MenuRow) => (
+    <>
+      <IconTile>{row.icon}</IconTile>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate">{row.label}</span>
+        {row.note && <span className="block truncate text-meta text-muted-foreground">{row.note}</span>}
+      </span>
+    </>
+  )
 
   if (compact) {
-    const renderRow = (item: (typeof items)[number]) => {
-      const { icon: Icon, tile, color } = KIND_VISUALS[item.kind]
-      const selected = item.kind === selectedKind
-      return (
-        <button
-          key={item.kind}
-          type="button"
-          aria-current={selected || undefined}
-          onClick={() => {
-            setSheetOpen(false)
-            onSelect(item.kind)
-          }}
-          className={cn(
-            'flex min-h-16 w-full items-center gap-3 px-4 py-2 text-left outline-none focus-visible:bg-muted active:bg-muted',
-            selected && 'bg-muted',
-          )}
-        >
-          <span className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${tile}`}>
-            <Icon className={color} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-medium leading-tight">{item.label}</span>
-            {item.description && (
-              <span className="mt-0.5 block truncate text-xs text-muted-foreground">{item.description}</span>
-            )}
-          </span>
-          {selected ? (
-            <Check className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-          ) : (
-            <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-          )}
-        </button>
-      )
-    }
     return (
-      <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+      <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger render={trigger} />
         <SheetContent
           side="bottom"
-          showCloseButton={false}
-          className="max-h-[85dvh] gap-0 overflow-y-auto rounded-t-2xl pb-[env(safe-area-inset-bottom)]"
+          className="max-h-[85dvh] gap-0 overflow-y-auto rounded-t-2xl pb-[max(0.5rem,env(safe-area-inset-bottom))]"
         >
-          <div className="mx-auto mt-2 h-1 w-9 rounded-full bg-border" aria-hidden />
-          <SheetTitle className="px-4 pt-3 pb-2 text-lg">What would you like to record?</SheetTitle>
-          {quickActions.map(({ label, run, Icon }) => run && (
-            <button
-              key={label}
-              type="button"
-              className="flex min-h-16 w-full items-center gap-3 px-4 py-2 text-left outline-none focus-visible:bg-muted active:bg-muted"
-              onClick={() => { setSheetOpen(false); run() }}
-            >
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground"><Icon className="size-5" aria-hidden /></span>
-              <span className="min-w-0 flex-1 font-medium">{label}</span>
-              <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-            </button>
+          <SheetTitle className="px-4 pt-4 pb-2">Add transaction</SheetTitle>
+          {groups.map((group, index) => (
+            <div key={group[0].key} className={index > 0 ? 'mt-2 border-t border-border pt-2' : undefined}>
+              {group.map((row) => (
+                <button
+                  key={row.key}
+                  type="button"
+                  onClick={() => {
+                    setOpen(false)
+                    row.run()
+                  }}
+                  className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left outline-none focus-visible:bg-muted active:bg-muted"
+                >
+                  {content(row)}
+                </button>
+              ))}
+            </div>
           ))}
-          <div>{primary.map(renderRow)}</div>
-          {liabilities.length > 0 && (
-            <>
-              <div className="h-2 bg-background" aria-hidden />
-              <div className="px-4 pt-3 pb-1 text-xs font-medium text-muted-foreground">
-                Liabilities
-              </div>
-              <div>{liabilities.map(renderRow)}</div>
-            </>
-          )}
         </SheetContent>
       </Sheet>
     )
   }
 
   return (
-    <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
+    <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger render={trigger} />
       <DropdownMenuContent
         align={align}
         side={side}
-        className="w-80 p-1.5"
+        className="w-80 p-2"
         // The letter selects the item and opens the dialog; base-ui typeahead
         // alone would only move focus to a label that starts with it.
         onKeyDown={(event) => {
@@ -170,29 +125,19 @@ export function TransactionKindMenu({
           const kind = kindForShortcut(event.key)
           if (!kind || !items.some((item) => item.kind === kind)) return
           event.preventDefault()
-          setMenuOpen(false)
+          setOpen(false)
           onSelect(kind)
         }}
       >
-        <DropdownMenuGroup>
-          <DropdownMenuLabel className="px-2 py-1.5">What would you like to record?</DropdownMenuLabel>
-          {quickActions.map(({ label, run, Icon }) => run && (
-            <DropdownMenuItem key={label} onClick={run} className="items-center gap-3 px-2 py-2">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-muted text-foreground"><Icon aria-hidden /></span>
-              <span className="font-medium">{label}</span>
+        {groups.flatMap((group, index) => [
+          ...(index > 0 ? [<DropdownMenuSeparator key={`line-${group[0].key}`} className="mx-3 my-2" />] : []),
+          ...group.map((row) => (
+            <DropdownMenuItem key={row.key} onClick={row.run} className="min-h-12 gap-3 px-3">
+              {content(row)}
+              {row.shortcut && <DropdownMenuShortcut>{row.shortcut}</DropdownMenuShortcut>}
             </DropdownMenuItem>
-          ))}
-          {primary.map(renderItem)}
-        </DropdownMenuGroup>
-        {liabilities.length > 0 && (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-              <DropdownMenuLabel className="px-2 py-1.5">Liabilities</DropdownMenuLabel>
-              {liabilities.map(renderItem)}
-            </DropdownMenuGroup>
-          </>
-        )}
+          )),
+        ])}
       </DropdownMenuContent>
     </DropdownMenu>
   )

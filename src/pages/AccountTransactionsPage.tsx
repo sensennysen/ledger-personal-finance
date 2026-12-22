@@ -36,7 +36,7 @@ import { TransactionForm, type TransactionFormValues } from '@/components/transa
 import { defaultCardPaymentDescription } from '@/lib/cardPayment'
 import { TransactionEditHeader, TransactionEntryHeader } from '@/components/transactions/TransactionEntryHeader'
 import { TransactionKindMenu } from '@/components/transactions/TransactionKindMenu'
-import { entryDialogWidthClass, type TransactionKind } from '@/components/transactions/transactionKinds'
+import { ENTRY_DIALOG_CLASS, type TransactionKind } from '@/components/transactions/transactionKinds'
 import { EntryTable, EntryTableSkeleton, EntryWindowFooter } from '@/components/transactions/EntryTable'
 import { EntryToolbar, MonthMenu, SortItems, ViewMenu } from '@/components/transactions/EntryToolbar'
 import { usePreferences } from '@/hooks/usePreferences'
@@ -406,17 +406,16 @@ export default function AccountTransactionsPage() {
         </PhoneActions>
       )}
           <Dialog open={createOpen} onOpenChange={(open) => { setCreateOpen(open); if (!open) setRepaymentPrefill(null) }}>
-              <DialogContent className={`max-h-[calc(var(--vv-height,100dvh)-0.75rem)] ${entryDialogWidthClass(account?.type === 'loan' ? 'loan-repayment' : transactionKind)} grid-cols-[minmax(0,1fr)] overflow-y-auto p-3 sm:max-h-[90vh] sm:p-4`}>
+              <DialogContent className={ENTRY_DIALOG_CLASS}>
               <TransactionEntryHeader
                 kind={account?.type === 'loan' ? 'loan-repayment' : transactionKind}
                 title={account?.type === 'loan' ? `Pay ${account.name}` : undefined}
                 onChangeKind={setTransactionKind}
-                showCardPayment={account?.type !== 'credit_card'}
-                showLoanRepayment={showLoanRepayment}
               />
-              <FormError error={formError} />
+              <FormError error={formError} className="mt-0 shrink-0 px-4 pt-4 sm:px-6" />
               <TransactionForm
                 entryKind={account?.type === 'loan' ? 'loan-repayment' : transactionKind}
+                onKindChange={setTransactionKind}
                 onSubmit={handleCreate}
                 onClose={() => { setCreateOpen(false); setRepaymentPrefill(null); setFormError(null) }}
                 lockedAccountId={account?.type === 'loan' || transactionKind === 'card-payment' ? undefined : accountId}
@@ -424,7 +423,6 @@ export default function AccountTransactionsPage() {
                   account?.type === 'credit_card' && transactionKind === 'card-payment' ? account.id : undefined
                 }
                 lockedLoanAccountId={account?.type === 'loan' ? account.id : undefined}
-                submitLabel={account?.type === 'loan' ? 'Record payment' : 'Save transaction'}
                 defaultValues={account?.type === 'loan'
                   ? {
                       type: 'expense',
@@ -449,7 +447,7 @@ export default function AccountTransactionsPage() {
                       : { account_id: accountId }}
               />
               {account?.type === 'loan' && !loanPaymentSource && (
-                <p className="text-xs text-muted-foreground">Add a cash, wallet, checking, or savings account in {account.currency} to record this payment.</p>
+                <p className="shrink-0 px-4 pb-4 text-meta text-muted-foreground sm:px-6">Add a cash, wallet, checking, or savings account in {account.currency} to record this payment.</p>
               )}
             </DialogContent>
           </Dialog>
@@ -534,7 +532,7 @@ export default function AccountTransactionsPage() {
         <Dialog open={editAccountOpen} onOpenChange={setEditAccountOpen}>
           <DialogContent className="max-h-[90vh] overflow-y-auto">
             <DialogHeader><DialogTitle>Edit account</DialogTitle></DialogHeader>
-            <FormError error={formError} />
+            <FormError error={formError} className="mt-0 shrink-0 px-4 pt-4 sm:px-6" />
             {account && (
               <AccountForm
                 account={account}
@@ -620,9 +618,9 @@ export default function AccountTransactionsPage() {
 
         {/* Edit dialog */}
         <Dialog open={!!editingTx} onOpenChange={(open) => { if (!open) { setEditingTx(null); setFormError(null) } }}>
-          <DialogContent className="max-h-[calc(var(--vv-height,100dvh)-0.75rem)] max-w-md grid-cols-[minmax(0,1fr)] overflow-y-auto p-3 sm:max-h-[90vh] sm:p-4">
+          <DialogContent className={ENTRY_DIALOG_CLASS}>
             <TransactionEditHeader type={editingTx?.type ?? 'expense'} toAccountId={editingTx?.to_account_id ?? null} />
-            <FormError error={formError} />
+            <FormError error={formError} className="mt-0 shrink-0 px-4 pt-4 sm:px-6" />
             {editingTx && (
               <TransactionForm
                 isEditing

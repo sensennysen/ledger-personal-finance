@@ -19,14 +19,14 @@ test('the primary kinds carry no description, only label and key cap (density pa
   assert.deepEqual(items.map((i) => i.description), [undefined, undefined, undefined])
 })
 
-test('loan repayment shows the count and total owed, pluralised', () => {
+test('one loan is named with what it owes, several are counted', () => {
   const one = kindMenuItems([cash, acct({ name: 'Car', type: 'loan', balance: -8000 })], opts)
-  assert.equal(one.find((i) => i.kind === 'loan-repayment').description, '1 loan · $8000.00 owed')
+  assert.equal(one.find((i) => i.kind === 'loan-repayment').description, 'Car, $8000.00 owed')
   const two = kindMenuItems(
     [cash, acct({ name: 'Car', type: 'loan', balance: -8000 }), acct({ name: 'Phone', type: 'loan', balance: -500 })],
     opts,
   )
-  assert.equal(two.find((i) => i.kind === 'loan-repayment').description, '2 loans · $8500.00 owed')
+  assert.equal(two.find((i) => i.kind === 'loan-repayment').description, '2 loans, $8500.00 owed')
 })
 
 test('a repaid loan does not count, whether alone or alongside one still owed (LED-156)', () => {
@@ -34,7 +34,7 @@ test('a repaid loan does not count, whether alone or alongside one still owed (L
   const alone = kindMenuItems([cash, repaid], opts)
   assert.equal(alone.find((i) => i.kind === 'loan-repayment').description, undefined)
   const mixed = kindMenuItems([cash, repaid, acct({ name: 'Phone', type: 'loan', balance: -500 })], opts)
-  assert.equal(mixed.find((i) => i.kind === 'loan-repayment').description, '1 loan · $500.00 owed')
+  assert.equal(mixed.find((i) => i.kind === 'loan-repayment').description, 'Phone, $500.00 owed')
 })
 
 test('loan and card items sit in the liabilities group after the primary kinds', () => {
@@ -46,17 +46,17 @@ test('loan and card items sit in the liabilities group after the primary kinds',
     ['expense', 'primary'],
     ['income', 'primary'],
     ['transfer', 'primary'],
-    ['loan-repayment', 'liabilities'],
     ['card-payment', 'liabilities'],
+    ['loan-repayment', 'liabilities'],
   ])
 })
 
 test('one card is named, several are counted', () => {
   const visa = acct({ name: 'BPI Rewards Visa', type: 'credit_card', balance: -1240 })
   const one = kindMenuItems([cash, visa], opts)
-  assert.equal(one.find((i) => i.kind === 'card-payment').description, 'BPI Rewards Visa · $1240.00 due')
+  assert.equal(one.find((i) => i.kind === 'card-payment').description, 'BPI Rewards Visa, $1240.00 due')
   const two = kindMenuItems([cash, visa, acct({ name: 'Amex', type: 'credit_card', balance: -60 })], opts)
-  assert.equal(two.find((i) => i.kind === 'card-payment').description, '2 cards · $1300.00 due')
+  assert.equal(two.find((i) => i.kind === 'card-payment').description, '2 cards, $1300.00 due')
 })
 
 test('a card with a zero balance does not count and does not show the item alone', () => {
@@ -66,7 +66,15 @@ test('a card with a zero balance does not count and does not show the item alone
     [cash, acct({ name: 'Visa', type: 'credit_card', balance: 0 }), acct({ name: 'Amex', type: 'credit_card', balance: -60 })],
     opts,
   )
-  assert.equal(mixed.find((i) => i.kind === 'card-payment').description, 'Amex · $60.00 due')
+  assert.equal(mixed.find((i) => i.kind === 'card-payment').description, 'Amex, $60.00 due')
+})
+
+test('a single card or loan says what it asks for next and when (LED-377)', () => {
+  const accounts = [cash, acct({ name: 'Car', type: 'loan', balance: -8000 }), acct({ name: 'Visa', type: 'credit_card', balance: -1240 })]
+  const nextPayment = (id) => (id === 'Car' ? { amount: 456, due: 'due Apr 15' } : { amount: 985.92, due: 'due Jan 10' })
+  const items = kindMenuItems(accounts, { ...opts, nextPayment })
+  assert.equal(items.find((i) => i.kind === 'loan-repayment').description, 'Car, $456.00 due Apr 15')
+  assert.equal(items.find((i) => i.kind === 'card-payment').description, 'Visa, $985.92 due Jan 10')
 })
 
 test('visibility flags hide their own item', () => {
@@ -103,11 +111,9 @@ test('below md the menu is a bottom sheet fed by the same list', () => {
   assert.equal(source.match(/useKindMenuItems\(/g).length, 1, 'both surfaces must share one call')
   assert.match(source, /useMediaQuery\('\(max-width: 767px\)'\)/)
   assert.match(source, /<SheetContent\s+side="bottom"/)
-  assert.match(source, /min-h-16/)
-  assert.match(source, /ChevronRight/)
-  // Both surfaces read the same `primary` and `liabilities` arrays.
-  assert.equal(source.match(/primary\.map\(/g).length, 2)
-  assert.equal(source.match(/liabilities\.map\(/g).length, 2)
+  assert.match(source, /min-h-14/)
+  // Both surfaces read the same groups.
+  assert.equal(source.match(/groups\.(?:map|flatMap)\(/g).length, 2)
 })
 
 test('E / I / T map to the three primary kinds and nothing else', async () => {
@@ -130,7 +136,7 @@ test('only the primary kinds carry a key cap', () => {
 
 test('the dropdown renders key caps and the sheet does not', () => {
   const source = readFileSync(new URL('../src/components/transactions/TransactionKindMenu.tsx', import.meta.url), 'utf8')
-  const sheetPart = source.slice(source.indexOf('if (compact)'), source.indexOf('return (\n    <DropdownMenu'))
+  const sheetPart = source.slice(source.indexOf('if (compact)'), source.indexOf('<DropdownMenu open'))
   assert.ok(!sheetPart.includes('shortcut'), 'the sheet must not show key caps')
   assert.match(source, /<DropdownMenuShortcut/)
 })
@@ -144,7 +150,7 @@ test('the search palette reads the shared mapping instead of its own letters', (
 const loan = acct({ name: 'Car', type: 'loan', balance: -100 })
 const visa = acct({ name: 'Visa', type: 'credit_card', balance: -50 })
 
-test('Change kind is offered from the three primary kinds only', () => {
+test('the kind switch is offered on the three primary kinds only', () => {
   assert.equal(canChangeKind('expense'), true)
   assert.equal(canChangeKind('income'), true)
   assert.equal(canChangeKind('transfer'), true)
@@ -152,12 +158,12 @@ test('Change kind is offered from the three primary kinds only', () => {
   assert.equal(canChangeKind('card-payment'), false)
 })
 
-test('the entry header has no subtitle and sets Change kind beside the title', () => {
+test('the entry header has no subtitle and switches kind in place (LED-376)', () => {
   const source = readFileSync(new URL('../src/components/transactions/TransactionEntryHeader.tsx', import.meta.url), 'utf8')
   for (const text of ['Money spent from an account', 'Move money between accounts', 'type locked', 'kindDialogSubtitle']) {
     assert.ok(!source.includes(text), `${text} should be gone`)
   }
-  assert.match(source, /Change kind/)
+  assert.match(source, /<KindSwitch/)
 })
 
 test('every create dialog renders the entry header and swaps kind without remounting the form', () => {
@@ -177,6 +183,7 @@ test('both edit dialogs use the edit header, and the form offers only the three 
   }
   const form = readFileSync(new URL('../src/components/transactions/TransactionForm.tsx', import.meta.url), 'utf8')
   assert.match(form, /canChangeSavedKind\(editTarget\)/)
-  assert.match(form, /\['expense', 'income', 'transfer'\] as const/)
-  assert.match(form, /applyKindChange\(form\.getValues\(\), value as TransactionKind\)/)
+  assert.match(form, /applyKindChange\(form\.getValues\(\), kind\)/)
+  const kindSwitch = readFileSync(new URL('../src/components/transactions/KindSwitch.tsx', import.meta.url), 'utf8')
+  assert.match(kindSwitch, /\['expense', 'income', 'transfer'\] as const/)
 })

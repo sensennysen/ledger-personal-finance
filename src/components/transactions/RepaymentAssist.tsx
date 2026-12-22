@@ -102,7 +102,7 @@ export function RepaymentAssist({ loan, form, received, onPreset }: RepaymentAss
   const money = (value: number) => formatCurrency(value, loan.currency)
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
       {loadState === 'error' && error && (
         <InlineLoadError message={error} onRetry={() => void refetch()} />
       )}
@@ -110,10 +110,10 @@ export function RepaymentAssist({ loan, form, received, onPreset }: RepaymentAss
         items={[
           { label: 'Outstanding', value: money(summary.outstanding) },
           {
-            label: 'Installment due',
+            label: 'Next due',
             value: summary.installmentDue ? money(summary.installmentDue.amount) : '—',
             note: summary.installmentDue
-              ? `${formatDateShort(summary.installmentDue.date)} · ${dueInLabel(summary.installmentDue.inDays)}`
+              ? `${formatDateShort(summary.installmentDue.date)}, ${dueInLabel(summary.installmentDue.inDays)}`
               : loading
                 ? 'Loading…'
                 : deadlineKnown
@@ -121,12 +121,12 @@ export function RepaymentAssist({ loan, form, received, onPreset }: RepaymentAss
                   : 'Unavailable',
           },
           {
-            label: 'After this payment',
+            label: 'After payment',
             value: summary.after == null ? '—' : money(summary.after),
             note: summary.overpays ? (
-              <span className="text-destructive">Payment cannot exceed the outstanding loan amount</span>
+              <span className="text-destructive">More than the loan owes</span>
             ) : summary.installments ? (
-              `${summary.installments.paid} of ${summary.installments.total} → ${summary.installments.paidAfter} of ${summary.installments.total} paid`
+              `${summary.installments.paid} of ${summary.installments.total} paid${summary.installments.paidAfter > summary.installments.paid ? `, then ${summary.installments.paidAfter}` : ''}`
             ) : undefined,
           },
         ]}
@@ -136,7 +136,7 @@ export function RepaymentAssist({ loan, form, received, onPreset }: RepaymentAss
           <Button
             type="button"
             size="sm"
-            variant={active === 'installment' ? 'default' : 'outline'}
+            variant={active === 'installment' ? 'secondary' : 'outline'}
             aria-pressed={active === 'installment'}
             onClick={() => setAmount(presets.installment ?? 0)}
           >
@@ -146,7 +146,7 @@ export function RepaymentAssist({ loan, form, received, onPreset }: RepaymentAss
         <Button
           type="button"
           size="sm"
-          variant={active === 'full' ? 'default' : 'outline'}
+          variant={active === 'full' ? 'secondary' : 'outline'}
           aria-pressed={active === 'full'}
           disabled={presets.full <= 0}
           onClick={() => setAmount(presets.full)}
@@ -156,7 +156,7 @@ export function RepaymentAssist({ loan, form, received, onPreset }: RepaymentAss
         <Button
           type="button"
           size="sm"
-          variant={active === 'custom' ? 'default' : 'outline'}
+          variant={active === 'custom' ? 'secondary' : 'outline'}
           aria-pressed={active === 'custom'}
           onClick={() => form.setFocus(amountName)}
         >
@@ -164,11 +164,11 @@ export function RepaymentAssist({ loan, form, received, onPreset }: RepaymentAss
         </Button>
       </div>
       {preview && validDate && preview.rows.length > 0 && (
-        <div className="space-y-1.5 rounded-lg border border-border/70 p-3 text-sm" aria-label="How this payment is applied">
+        <div className="space-y-2 rounded-md border border-border p-3 text-sm" aria-label="How this payment is applied">
           <p className="text-xs text-muted-foreground">
             How this payment is applied, as paid on {formatDate(validDate)}
           </p>
-          <ul className="space-y-1.5">
+          <ul className="space-y-2">
             {preview.rows.map((row) => (
               <li key={row.purchaseId} className="flex items-start justify-between gap-3">
                 <span className="min-w-0">
@@ -178,7 +178,7 @@ export function RepaymentAssist({ loan, form, received, onPreset }: RepaymentAss
                   </span>
                 </span>
                 <span className="shrink-0 text-right">
-                  <span className="block font-medium">{money(row.applied)}</span>
+                  <span className="money block">{money(row.applied)}</span>
                   <span className="block text-xs text-muted-foreground">{money(row.remainingAfter)} left</span>
                 </span>
               </li>

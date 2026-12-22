@@ -11,9 +11,9 @@ export const TRANSACTION_KIND_LABELS: Record<TransactionKind, string> = {
 }
 
 export const TRANSACTION_KIND_DIALOG_TITLES: Record<TransactionKind, string> = {
-  expense: 'New expense',
-  income: 'New income',
-  transfer: 'New transfer',
+  expense: 'New transaction',
+  income: 'New transaction',
+  transfer: 'New transaction',
   'loan-repayment': 'Record loan repayment',
   'card-payment': 'Record card payment',
 }
@@ -32,11 +32,7 @@ export function inferTransactionKind(
   return type ?? 'expense'
 }
 
-// The card payment modal is drawn at 720px (12a), inset 24px where the viewport is narrower;
-// every other kind keeps the compact width. Below `sm` all dialogs are the phone sheet.
-const CARD_PAYMENT_DIALOG_WIDTH = 'sm:max-w-[min(720px,calc(100vw-3rem))]'
-const COMPACT_DIALOG_WIDTH = 'max-w-md'
-
-export function entryDialogWidthClass(kind: TransactionKind): string {
-  return kind === 'card-payment' ? `${COMPACT_DIALOG_WIDTH} ${CARD_PAYMENT_DIALOG_WIDTH}` : COMPACT_DIALOG_WIDTH
-}
+// The entry dialog: its title and foot stay put while the fields scroll, so Save is always in reach.
+// Phones give it the whole screen.
+export const ENTRY_DIALOG_CLASS =
+  'flex flex-col gap-0 overflow-hidden p-0 sm:p-0 sm:[&>[data-slot=dialog-close]]:top-3.5 max-w-120 max-h-[calc(var(--vv-height,100dvh)-2rem)] max-md:h-[var(--vv-height,100dvh)] max-md:max-h-none max-md:w-screen max-md:max-w-none max-md:rounded-none max-md:pt-[env(safe-area-inset-top)] max-md:ring-0'

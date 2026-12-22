@@ -102,12 +102,12 @@ export function QuickLogForm({
       <div className="space-y-2">
         <div className="flex items-baseline justify-between gap-2">
           <Label htmlFor="quick-log-phrase">Transaction</Label>
-          <span className="text-xs tabular-nums text-muted-foreground">Default currency · {profile?.default_currency ?? 'USD'}</span>
+          <span className="text-xs tabular-nums text-muted-foreground">Default currency {profile?.default_currency ?? 'USD'}</span>
         </div>
         <Textarea
           id="quick-log-phrase"
           aria-describedby="quick-log-privacy"
-          placeholder={'type here your transaction in short phrase e.g. "Jollibee 189"'}
+          placeholder="Jollibee 189"
           rows={3}
           maxLength={QUICK_LOG_PHRASE_LIMIT}
           value={phrase}

@@ -74,9 +74,10 @@ const FormItem = React.forwardRef<
 >(({ className, ...props }, ref) => {
   const id = React.useId()
 
+  // A select ends with a hidden input that takes no room, so the control before it leaves no gap for it.
   return (
     <FormItemContext.Provider value={{ id }}>
-      <div ref={ref} className={cn("min-w-0 space-y-2", className)} {...props} />
+      <div ref={ref} className={cn("min-w-0 space-y-2 [&>:has(+[aria-hidden=true]:last-child)]:mb-0", className)} {...props} />
     </FormItemContext.Provider>
   )
 })

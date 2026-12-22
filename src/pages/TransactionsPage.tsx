@@ -34,7 +34,7 @@ import { PageActions, PhoneActions } from '@/components/layout/PageActions'
 import { TransactionForm, type TransactionFormValues } from '@/components/transactions/TransactionForm'
 import { TransactionEditHeader, TransactionEntryHeader } from '@/components/transactions/TransactionEntryHeader'
 import { TransactionKindMenu } from '@/components/transactions/TransactionKindMenu'
-import { entryDialogWidthClass, inferTransactionKind, type TransactionKind } from '@/components/transactions/transactionKinds'
+import { ENTRY_DIALOG_CLASS, inferTransactionKind, type TransactionKind } from '@/components/transactions/transactionKinds'
 import { EntryTable, EntryTableSkeleton, EntryWindowFooter } from '@/components/transactions/EntryTable'
 import { EntryToolbar, SortItems, SortMenu, ViewMenu } from '@/components/transactions/EntryToolbar'
 import { ActiveFilters, ActivityFilters, type ActivityList } from '@/components/transactions/ActivityFilters'
@@ -581,11 +581,12 @@ export default function TransactionsPage() {
       </PhoneActions>
       <div ref={pageTopRef} className="min-w-0 space-y-4 md:space-y-5">
         <Dialog open={createOpen} onOpenChange={(open) => { setCreateOpen(open); if (!open) { setTemplateDefaults(undefined); setFormError(null) } }}>
-          <DialogContent className={`max-h-[calc(var(--vv-height,100dvh)-0.75rem)] ${entryDialogWidthClass(transactionKind)} grid-cols-[minmax(0,1fr)] overflow-y-auto p-3 sm:max-h-[90vh] sm:p-4`}>
+          <DialogContent className={ENTRY_DIALOG_CLASS}>
             <TransactionEntryHeader kind={transactionKind} onChangeKind={setTransactionKind} />
-            <FormError error={formError} />
+            <FormError error={formError} className="mt-0 shrink-0 px-4 pt-4 sm:px-6" />
             <TransactionForm
               entryKind={transactionKind}
+              onKindChange={setTransactionKind}
               defaultValues={templateDefaults}
               onSubmit={handleCreate}
               onClose={() => { setCreateOpen(false); setTemplateDefaults(undefined); setFormError(null) }}
@@ -742,9 +743,9 @@ export default function TransactionsPage() {
 
         {/* Edit dialog */}
         <Dialog open={!!editingTx} onOpenChange={(open) => { if (!open) { setEditingTx(null); setFormError(null) } }}>
-          <DialogContent className="max-h-[calc(var(--vv-height,100dvh)-0.75rem)] max-w-md grid-cols-[minmax(0,1fr)] overflow-y-auto p-3 sm:max-h-[90vh] sm:p-4">
+          <DialogContent className={ENTRY_DIALOG_CLASS}>
             <TransactionEditHeader type={editingTx?.type ?? 'expense'} toAccountId={editingTx?.to_account_id ?? null} />
-            <FormError error={formError} />
+            <FormError error={formError} className="mt-0 shrink-0 px-4 pt-4 sm:px-6" />
             {editingTx && (
               <TransactionForm
                 isEditing

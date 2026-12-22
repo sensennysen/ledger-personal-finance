@@ -1,4 +1,4 @@
-import { Tag, X } from 'lucide-react'
+import { X } from 'lucide-react'
 
 interface TransactionTagsFieldProps {
   tags: string[]
@@ -16,22 +16,22 @@ export function TransactionTagsField({
   removeTag,
 }: TransactionTagsFieldProps) {
   return (
-    <div className="space-y-1.5">
-      <label className="text-sm font-medium leading-none">Tags</label>
-      <div className="flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border bg-background px-2 py-1.5">
+    <div className="space-y-2">
+      <label htmlFor="transaction-tags" className="text-sm leading-none font-medium">Tags</label>
+      <div className="flex min-h-11 flex-wrap items-center gap-1.5 rounded-md border border-input bg-card px-2 py-1.5 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
         {tags.map((tag) => (
           <span
             key={tag}
-            className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary"
+            className="inline-flex items-center gap-1 rounded-sm bg-muted px-2 py-1 text-xs text-ink-2"
           >
-            <Tag className="size-3.5" />
             {tag}
-            <button type="button" className="ml-0.5 hover:text-destructive" onClick={() => removeTag(tag)}>
+            <button type="button" aria-label={`Remove ${tag}`} className="rounded-xs hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none" onClick={() => removeTag(tag)}>
               <X className="size-3.5" />
             </button>
           </span>
         ))}
         <input
+          id="transaction-tags"
           value={tagInput}
           onChange={(event) => setTagInput(event.target.value)}
           onKeyDown={(event) => {

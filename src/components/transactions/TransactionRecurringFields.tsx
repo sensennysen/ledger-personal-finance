@@ -1,75 +1,74 @@
-import type { Control } from 'react-hook-form'
+import type { UseFormReturn } from 'react-hook-form'
 import { RECURRING_INTERVALS, type RecurringInterval } from '@/lib/recurringTransactions'
-import { UNCATEGORIZED_VALUE } from '@/constants/accounts'
 import { FormControl, FormField, FormItem, FormLabel } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import type { TransactionFormInput } from '@/components/transactions/transactionFormSchema'
+import type { TransactionFormInput, TransactionFormValues } from '@/components/transactions/transactionFormSchema'
 
+const NEVER = 'never'
 const INTERVAL_LABELS: Record<RecurringInterval, string> = {
   daily: 'Daily',
   weekly: 'Weekly',
-  biweekly: 'Bi-weekly',
+  biweekly: 'Every two weeks',
   monthly: 'Monthly',
   quarterly: 'Quarterly',
   yearly: 'Yearly',
 }
 
-interface TransactionRecurringFieldsProps {
-  control: Control<TransactionFormInput>
+/** One choice for "does it repeat, and how often": it sets both saved fields. */
+export function TransactionRepeatsField({ form, isRecurring }: {
+  form: UseFormReturn<TransactionFormInput, unknown, TransactionFormValues>
+  isRecurring: boolean
+}) {
+  return (
+    <FormField
+      control={form.control}
+      name="recurrence_interval"
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel>Repeats</FormLabel>
+          <Select
+            modal={false}
+            value={isRecurring ? (field.value ?? '') : NEVER}
+            onValueChange={(value) => {
+              form.setValue('is_recurring', value !== NEVER)
+              field.onChange(value === NEVER ? null : value)
+              if (value === NEVER) form.setValue('recurrence_end_date', null)
+            }}
+          >
+            <FormControl>
+              <SelectTrigger>
+                <SelectValue>
+                  {!isRecurring ? 'Never' : field.value ? INTERVAL_LABELS[field.value] : 'Choose how often'}
+                </SelectValue>
+              </SelectTrigger>
+            </FormControl>
+            <SelectContent alignItemWithTrigger={false} align="start">
+              <SelectItem value={NEVER}>Never</SelectItem>
+              {RECURRING_INTERVALS.map((interval) => (
+                <SelectItem key={interval} value={interval}>{INTERVAL_LABELS[interval]}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FormItem>
+      )}
+    />
+  )
 }
 
-export function TransactionRecurringFields({
-  control,
-}: TransactionRecurringFieldsProps) {
+export function TransactionEndDateField({ form }: { form: UseFormReturn<TransactionFormInput, unknown, TransactionFormValues> }) {
   return (
-    <div className="grid grid-cols-2 gap-4">
-      <FormField
-        control={control}
-        name="recurrence_interval"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Interval</FormLabel>
-            <Select
-              modal={false}
-              onValueChange={(value) => field.onChange(value === UNCATEGORIZED_VALUE ? null : value)}
-              value={field.value ?? UNCATEGORIZED_VALUE}
-            >
-              <FormControl>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select interval">
-                    {field.value ? INTERVAL_LABELS[field.value] : 'Select interval'}
-                  </SelectValue>
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent alignItemWithTrigger={false} align="start">
-                {RECURRING_INTERVALS.map((interval) => (
-                  <SelectItem key={interval} value={interval}>
-                    {INTERVAL_LABELS[interval]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </FormItem>
-        )}
-      />
-
-      <FormField
-        control={control}
-        name="recurrence_end_date"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>End date</FormLabel>
-            <FormControl>
-              <Input
-                type="date"
-                value={field.value ?? ''}
-                onChange={(event) => field.onChange(event.target.value || null)}
-              />
-            </FormControl>
-          </FormItem>
-        )}
-      />
-    </div>
+    <FormField
+      control={form.control}
+      name="recurrence_end_date"
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel>Repeats until <span className="font-normal text-muted-foreground">(optional)</span></FormLabel>
+          <FormControl>
+            <Input type="date" value={field.value ?? ''} onChange={(event) => field.onChange(event.target.value || null)} />
+          </FormControl>
+        </FormItem>
+      )}
+    />
   )
 }

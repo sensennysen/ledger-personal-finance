@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ChevronsUpDown } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { ACCOUNT_ICONS } from '@/constants/accounts'
 import { ACCOUNT_TYPE_LABELS, type Account, type AccountType } from '@/types'
 import { useAuth } from '@/contexts/AuthContext'
@@ -14,8 +14,8 @@ import {
   CommandItem,
   CommandList,
 } from '@/components/ui/command'
+import { IconTile } from '@/components/ui/category-icon'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { useCategoryInk } from '@/hooks/useCategoryInk'
 
 interface AccountComboboxProps {
   accounts: Account[]
@@ -41,12 +41,11 @@ export function AccountCombobox({
   onValueChange,
   placeholder = 'Select account',
   searchPlaceholder = 'Search accounts…',
-  emptyMessage = 'No accounts found.',
+  emptyMessage = 'No accounts match',
   disabled = false,
   className,
   ...control
 }: AccountComboboxProps) {
-  const ink = useCategoryInk()
   const { profile } = useAuth()
   const [open, setOpen] = useState(false)
   const selectedAccount = accounts.find((account) => account.id === value)
@@ -64,7 +63,8 @@ export function AccountCombobox({
       .filter((group) => group.accounts.length > 0)
   }, [accounts, profile?.account_group_order])
 
-  const SelectedIcon = selectedAccount ? ACCOUNT_ICONS[selectedAccount.type] : null
+  // The currency tells accounts apart only when there is more than one.
+  const mixedCurrencies = new Set(accounts.map((account) => account.currency)).size > 1
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -82,22 +82,14 @@ export function AccountCombobox({
         }
       >
         <span className="flex min-w-0 items-center gap-2">
-          {SelectedIcon && (
-            <span
-              className="flex size-6 shrink-0 items-center justify-center rounded-md"
-              style={{ backgroundColor: `${ink(selectedAccount?.color ?? '')}18`, color: ink(selectedAccount?.color ?? '') }}
-            >
-              <SelectedIcon className="size-3.5" />
-            </span>
-          )}
           <span className="truncate">{selectedAccount?.name ?? placeholder}</span>
-          {selectedAccount && <span className="shrink-0 text-xs text-muted-foreground">{selectedAccount.currency}</span>}
+          {selectedAccount && mixedCurrencies && <span className="shrink-0 text-xs text-muted-foreground">{selectedAccount.currency}</span>}
         </span>
-        <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" />
+        <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
       </PopoverTrigger>
       <PopoverContent align="start" className="w-(--anchor-width) min-w-64 p-0">
         <Command>
-          <CommandInput placeholder={searchPlaceholder} autoFocus />
+          <CommandInput size="sm" placeholder={searchPlaceholder} autoFocus />
           <CommandList>
             <CommandEmpty>{emptyMessage}</CommandEmpty>
             {groupedAccounts.map((group) => (
@@ -117,15 +109,10 @@ export function AccountCombobox({
                       }}
                       className="py-2"
                     >
-                      <span
-                        className="flex size-7 shrink-0 items-center justify-center rounded-md"
-                        style={{ backgroundColor: `${ink(account.color)}18`, color: ink(account.color) }}
-                      >
-                        <Icon className="size-3.5" />
-                      </span>
+                      <IconTile><Icon className="size-4" /></IconTile>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate">{account.name}</span>
-                        <span className="block text-xs text-muted-foreground">{account.currency}</span>
+                        {mixedCurrencies && <span className="block text-xs text-muted-foreground">{account.currency}</span>}
                       </span>
                     </CommandItem>
                   )

@@ -53,7 +53,7 @@ export function TransactionDescriptionField({
             <div className="relative">
               <FormControl>
                 <Input
-                  placeholder={isOptional ? 'e.g. Move money to savings' : 'e.g. Grocery run'}
+                  placeholder={isOptional ? 'Move to savings' : 'Groceries'}
                   autoComplete="off"
                   role="combobox"
                   aria-autocomplete="list"

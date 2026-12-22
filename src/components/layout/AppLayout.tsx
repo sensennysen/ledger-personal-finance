@@ -7,8 +7,6 @@ import {
   Settings,
   Plus,
   LogOut,
-  ReceiptText,
-  Zap,
 } from 'lucide-react'
 import { TopBar } from './TopBar'
 import { PageHeader } from './PageHeader'
@@ -62,7 +60,7 @@ import {
 } from '@/components/transactions/TransactionForm'
 import { TransactionEntryHeader } from '@/components/transactions/TransactionEntryHeader'
 import { TransactionKindMenu } from '@/components/transactions/TransactionKindMenu'
-import { entryDialogWidthClass, type TransactionKind } from '@/components/transactions/transactionKinds'
+import { ENTRY_DIALOG_CLASS, type TransactionKind } from '@/components/transactions/transactionKinds'
 import { SearchPalette } from '@/components/search/SearchPalette'
 import { EntryDetail } from '@/components/transactions/EntryDetail'
 import { X } from 'lucide-react'
@@ -508,13 +506,6 @@ function LayoutShell() {
             </div>
           </main>
         </div>
-        <div
-          id="dashboard-detail-pane"
-          className={cn(
-            'hidden lg:flex shrink-0 empty:hidden',
-            wide && sheet === 'detail' && 'lg:hidden',
-          )}
-        />
         {wide && sheet === 'detail' && entry && (
           <aside
             aria-label="Entry detail"
@@ -615,10 +606,10 @@ function LayoutShell() {
         >
           <DialogContent
             finalFocus={triggerFocus}
-            // Add matches the Activity page's entry dialog; only the account sheet is a bottom sheet.
+            // The form is the Activity page's entry dialog; only the account sheet is a bottom sheet.
             className={cn(
               sheet === 'add'
-                ? `max-h-[calc(var(--vv-height,100dvh)-0.75rem)] ${entryDialogWidthClass(transactionKind)} grid-cols-[minmax(0,1fr)] overflow-y-auto p-3 sm:max-h-[90vh] sm:p-4`
+                ? quickLogStep === null ? ENTRY_DIALOG_CLASS : 'max-h-[calc(var(--vv-height,100dvh)-2rem)] max-w-120 grid-cols-[minmax(0,1fr)] overflow-y-auto'
                 : 'max-h-[calc(var(--vv-height,100dvh)*0.9)] max-w-md overflow-y-auto',
               // translate-*-0 drops the dialog's centering translate here: the production
               // minifier folds the CSS's `translate: none` into `transform`, so it can't.
@@ -647,10 +638,7 @@ function LayoutShell() {
             {sheet === 'add' && quickLogStep === 'intro' ? (
               <QuickLogIntro onContinue={finishQuickLogIntro} onSettings={openQuickLogSettings} />
             ) : sheet === 'add' && (quickLogStep === 'form' || quickLogStep === 'receipt') ? (
-              <DialogHeader className="flex-row items-center gap-3 pr-8">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  {quickLogStep === 'receipt' ? <ReceiptText className="size-5" aria-hidden /> : <Zap className="size-5" aria-hidden />}
-                </span>
+              <DialogHeader className="pr-8">
                 <DialogTitle>{quickLogStep === 'receipt' ? 'Capture receipt' : 'Quick Log'}</DialogTitle>
               </DialogHeader>
             ) : sheet === 'add' ? (
@@ -660,7 +648,7 @@ function LayoutShell() {
                 <DialogTitle>Your account</DialogTitle>
               </DialogHeader>
             )}
-            <FormError error={formError} className="px-0 mt-0" />
+            <FormError error={formError} className={cn('mt-0 shrink-0', sheet === 'add' && quickLogStep === null ? 'px-4 pt-4 sm:px-6' : 'px-0')} />
             {sheet === 'add' && quickLogStep === 'form' && (
               <QuickLogForm
                 online={isOnline}
@@ -681,14 +669,15 @@ function LayoutShell() {
               />
             )}
             {sheet === 'add' && quickLogDraft && (
-              <p className="break-words rounded-md border bg-muted/40 px-3 py-2 text-sm">
+              <p className="mx-4 mt-4 shrink-0 rounded-md bg-muted px-3 py-2 text-sm break-words sm:mx-6">
                 <span className="font-medium">{quickLogDraft.entry_source === 'ai_receipt' ? 'Captured receipt' : 'Quick Log phrase'}</span>
-                {' · '}{quickLogDraft.entry_source === 'ai_receipt' ? quickLogDraft.reason : quickLogDraft.phrase}
+                {': '}{quickLogDraft.entry_source === 'ai_receipt' ? quickLogDraft.reason : quickLogDraft.phrase}
               </p>
             )}
             {sheet === 'add' && quickLogStep === null && (
               <TransactionForm
                 entryKind={transactionKind}
+                onKindChange={setTransactionKind}
                 lockedCardAccountId={transactionKind === 'card-payment' ? targetAccountId : undefined}
                 lockedLoanAccountId={transactionKind === 'loan-repayment' ? targetAccountId : undefined}
                 defaultValues={quickLogDraft ? {

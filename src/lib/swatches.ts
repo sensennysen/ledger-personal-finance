@@ -3,7 +3,7 @@ export const DEFAULT_ACCENT = '#55659a'
 
 /**
  * The one swatch list for Categories, Accounts, Budgets and the Settings accent picker.
- * Every entry has a dark-theme tint in categoryTint.ts (guarded by a test).
+ * Shown as picked, in both themes.
  */
 export const SWATCHES = [
   '#6366f1', '#8b5cf6', '#ec4899', '#ef4444', '#f97316',

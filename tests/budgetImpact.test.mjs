@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { entryBudgetImpact } from '../src/lib/budgetImpact.ts'
+import { budgetForEntry, budgetLeft, entryBudgetImpact } from '../src/lib/budgetImpact.ts'
 
 const range = { start: '2026-09-01', end: '2026-09-30' }
 const tx = { type: 'expense', category_id: 'groceries', amount: 86.4, date: '2026-09-09', currency: 'USD', exchange_rate: null }
@@ -58,4 +58,19 @@ test('a subcategory budget shows only entries tagged with its subcategory', () =
   assert.equal(entryBudgetImpact({ ...tx, subcategory_id: 'produce' }, subBudget, range).entry, 86.4)
   assert.equal(entryBudgetImpact({ ...tx, subcategory_id: 'snacks' }, subBudget, range), null)
   assert.equal(entryBudgetImpact(tx, subBudget, range), null)
+})
+
+test('a subcategory budget wins over its category, and another subcategory falls back to the category (LED-376)', () => {
+  const whole = { id: 'whole', category_id: 'food', subcategory_id: null }
+  const coffee = { id: 'coffee', category_id: 'food', subcategory_id: 'coffee' }
+  assert.equal(budgetForEntry([whole, coffee], { category_id: 'food', subcategory_id: 'coffee' }), coffee)
+  assert.equal(budgetForEntry([whole, coffee], { category_id: 'food', subcategory_id: 'lunch' }), whole)
+  assert.equal(budgetForEntry([coffee], { category_id: 'food', subcategory_id: null }), undefined)
+  assert.equal(budgetForEntry([whole], { category_id: null }), undefined)
+})
+
+test('what a budget has left counts rollover and goes negative when overspent (LED-376)', () => {
+  assert.equal(budgetLeft({ amount: 600, spent: 445.05 }), 154.95)
+  assert.equal(budgetLeft({ amount: 600, effective_amount: 650, spent: 662 }), -12)
+  assert.equal(budgetLeft({ amount: 0, spent: 5 }), null)
 })

@@ -64,7 +64,7 @@ export function LoanPicker({ loans, selectedLoanId, onChoose, restoreFocus = fal
       )}
       {loadState === 'loading' ? (
         <div className="space-y-2">
-          {[0, 1].map((item) => <Skeleton key={item} className="h-20 rounded-lg" />)}
+          {[0, 1].map((item) => <Skeleton key={item} className="h-20 rounded-md" />)}
         </div>
       ) : (
         <ul className="space-y-2">
@@ -78,14 +78,14 @@ export function LoanPicker({ loans, selectedLoanId, onChoose, restoreFocus = fal
                   onClick={() => onChoose(choice.id)}
                   aria-current={selected ? 'true' : undefined}
                   className={cn(
-                    'flex w-full items-start justify-between gap-3 rounded-lg border p-3 text-left text-sm transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                    selected ? 'border-primary bg-primary/5' : 'border-border/70',
+                    'flex w-full items-start justify-between gap-3 rounded-md border p-3 text-left text-sm transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    selected ? 'border-primary bg-accent' : 'border-border',
                   )}
                 >
                   <span className="min-w-0">
                     <span className="flex items-center gap-1.5 font-medium">
                       <span className="truncate">{choice.name}</span>
-                      {selected && <Check className="h-3.5 w-3.5 shrink-0 text-primary" aria-label="Selected" />}
+                      {selected && <Check className="size-4 shrink-0 text-primary" aria-label="Selected" />}
                     </span>
                     {choice.schedule && <span className="block text-xs text-muted-foreground">{choice.schedule}</span>}
                     <span className="block text-xs text-muted-foreground">
@@ -97,8 +97,8 @@ export function LoanPicker({ loans, selectedLoanId, onChoose, restoreFocus = fal
                     </span>
                   </span>
                   <span className="shrink-0 text-right">
-                    <span className="block font-medium">{formatCurrency(choice.outstanding, currency)}</span>
-                    <span className="block text-xs text-muted-foreground">outstanding</span>
+                    <span className="money block">{formatCurrency(choice.outstanding, currency)}</span>
+                    <span className="block text-xs text-muted-foreground">owed</span>
                   </span>
                 </button>
               </li>

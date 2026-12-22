@@ -2,7 +2,7 @@ import { CategoryLabel } from '@/components/ui/category-icon'
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CreditCard, Loader2, Tag, X } from 'lucide-react'
+import { ChevronDown, Loader2, X } from 'lucide-react'
 import { useAccounts } from '@/hooks/useAccounts'
 import { useCategories } from '@/hooks/useCategories'
 import { useDescriptionSuggestions } from '@/hooks/useDescriptionSuggestions'
@@ -20,17 +20,19 @@ import { AccountCombobox } from '@/components/transactions/AccountCombobox'
 import { LoanPicker } from '@/components/transactions/LoanPicker'
 import { RepaymentAssist } from '@/components/transactions/RepaymentAssist'
 import { StatsBand } from '@/components/transactions/StatsBand'
-import { TRANSACTION_KIND_LABELS, type TransactionKind } from '@/components/transactions/transactionKinds'
+import { KindSwitch } from '@/components/transactions/KindSwitch'
+import { BudgetLeftNote } from '@/components/transactions/BudgetLeftNote'
+import type { TransactionKind } from '@/components/transactions/transactionKinds'
 import { TransactionTagsField } from '@/components/transactions/TransactionTagsField'
 import { TransactionGoalField } from '@/components/transactions/TransactionGoalField'
-import { TransactionRecurringFields } from '@/components/transactions/TransactionRecurringFields'
+import { TransactionEndDateField, TransactionRepeatsField } from '@/components/transactions/TransactionRecurringFields'
 import { TransactionReceiptField } from '@/components/transactions/TransactionReceiptField'
 import { DEFAULT_CURRENCY, UNCATEGORIZED_VALUE } from '@/constants/accounts'
 import { ACCOUNT_TYPE_LABELS, CURRENCIES, type Account, type AccountType } from '@/types'
 import { useAuth } from '@/contexts/AuthContext'
 import { readCache } from '@/lib/dataCache'
 import { pickerGroupOrder, pickOfflineDefaultAccount } from '@/lib/accountDefault'
-import { formatCurrency, getLocalDateString } from '@/lib/utils'
+import { cn, formatCurrency, getCurrencySymbol, getLocalDateString } from '@/lib/utils'
 import { destinationAmountFor, needsAmountReceived, paySourceAmounts } from '@/lib/transferCredit'
 import { amountInCurrency, ratesAsOfLabel } from '@/lib/exchangeRates'
 import { useOptionalExchangeRates } from '@/contexts/exchangeRatesState'
@@ -53,7 +55,6 @@ import { Button } from '@/components/ui/button'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 
 export type { TransactionFormValues } from '@/components/transactions/transactionFormSchema'
@@ -67,6 +68,8 @@ interface TransactionFormProps {
   lockedCardAccountId?: string
   submitLabel?: string
   entryKind?: TransactionKind
+  /** A category rule can say what kind an entry is; the dialog's switch has to follow it. */
+  onKindChange?: (kind: TransactionKind) => void
   quickLogReview?: { destinationCurrency: string | null }
   /** True when editing a saved transaction rather than creating one. */
   isEditing?: boolean
@@ -79,8 +82,9 @@ export function TransactionForm({
   lockedAccountId,
   lockedLoanAccountId,
   lockedCardAccountId,
-  submitLabel = 'Save transaction',
+  submitLabel,
   entryKind,
+  onKindChange,
   quickLogReview,
   isEditing = false,
 }: TransactionFormProps) {
@@ -96,7 +100,10 @@ export function TransactionForm({
   const [showSuggestions, setShowSuggestions] = useState(false)
   const [tagInput, setTagInput] = useState('')
   const [autoCatCategoryId, setAutoCatCategoryId] = useState<string | null>(null)
-  const [showMoreDetails, setShowMoreDetails] = useState(false)
+  // Open when the entry already has something in there, so nothing saved is hidden.
+  const [showMoreDetails, setShowMoreDetails] = useState(
+    () => !!(defaultValues?.notes?.trim() || defaultValues?.tags?.length || defaultValues?.goal_id || defaultValues?.receipt_url),
+  )
   // With 2+ loans the repayment form opens on the loan picker; a loan already supplied by the caller skips it.
   const [loanChosen, setLoanChosen] = useState(Boolean(defaultValues?.to_account_id))
   const [returnedToPicker, setReturnedToPicker] = useState(false)
@@ -198,8 +205,8 @@ export function TransactionForm({
   const selectedCategoryId = useWatch({ control: form.control, name: 'category_id' })
   const description = useWatch({ control: form.control, name: 'description' })
   const tags = useWatch({ control: form.control, name: 'tags' }) ?? []
-  const notes = useWatch({ control: form.control, name: 'notes' })
-  const goalId = useWatch({ control: form.control, name: 'goal_id' })
+  const selectedSubcategoryId = useWatch({ control: form.control, name: 'subcategory_id' })
+  const dateValue = useWatch({ control: form.control, name: 'date' })
   const amountValue = useWatch({ control: form.control, name: 'amount' })
   const currencyValue = useWatch({ control: form.control, name: 'currency' })
   const destinationValue = useWatch({ control: form.control, name: 'destination_amount' })
@@ -294,11 +301,12 @@ export function TransactionForm({
         setAutoCatCategoryId(rule.category_id)
       })
 
-      if (rule.type_hint && form.getValues('type') !== rule.type_hint) {
+      if (rule.type_hint && !isLiabilityPayment && form.getValues('type') !== rule.type_hint) {
         form.setValue('type', rule.type_hint)
+        onKindChange?.(rule.type_hint)
       }
     }
-  }, [autoCatCategoryId, description, form, matchRule])
+  }, [autoCatCategoryId, description, form, isLiabilityPayment, matchRule, onKindChange])
 
   const addTag = () => {
     const normalizedTag = tagInput.trim().toLowerCase().replace(/,/g, '')
@@ -483,31 +491,26 @@ export function TransactionForm({
     else form.setValue('amount', value, { shouldValidate: true })
   }
 
-  const hasExtraDetails =
-    Boolean(notes?.trim()) ||
-    tags.length > 0 ||
-    Boolean(goalId) ||
-    isRecurring ||
-    hasReceipt(receiptReference)
-  const effectiveSubmitLabel = isLiabilityPayment && submitLabel === 'Save transaction' ? 'Record payment' : submitLabel
+  const saveLabel = submitLabel ?? (isLiabilityPayment ? 'Record payment' : 'Save')
+  const amountCurrencyError = form.formState.errors.currency?.message
 
-  // Amount, currency and the card presets. A card payment reads them right after the band (12a);
-  // every other kind keeps them below account and category.
-  const amountFields = (
-    <>
-    <div className="grid grid-cols-2 gap-3 sm:gap-4">
-      <FormField
-        control={form.control}
-        name="amount"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Amount</FormLabel>
+  const amountField = (
+    <FormField
+      control={form.control}
+      name="amount"
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel>Amount</FormLabel>
+          {/* The underline is this field's border: it takes the ring color while the amount has focus. */}
+          <div className="flex items-center gap-3 border-b-2 border-input pb-1 has-[input:focus-visible]:border-ring has-[input[aria-invalid=true]]:border-destructive">
+            <span aria-hidden className="money money-display text-display leading-12 text-muted-foreground">{getCurrencySymbol(currencyValue)}</span>
             <FormControl>
-              <Input
+              <input
                 type="number"
                 inputMode="decimal"
                 step="0.01"
                 placeholder="0.00"
+                className="money money-display h-12 w-full min-w-0 flex-1 bg-transparent text-display leading-12 font-medium outline-none [appearance:textfield] placeholder:text-muted-foreground/60 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                 name={field.name}
                 ref={field.ref}
                 onBlur={field.onBlur}
@@ -521,507 +524,229 @@ export function TransactionForm({
                 }}
               />
             </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-
-      <FormField
-        control={form.control}
-        name="currency"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Currency</FormLabel>
-            <Select modal={false} onValueChange={field.onChange} value={field.value} disabled={isLiabilityPayment && !quickLogReview}>
-              <FormControl>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent alignItemWithTrigger={false} align="start">
+            <Select
+              modal={false}
+              value={currencyValue}
+              onValueChange={(value) => { if (value) form.setValue('currency', value, { shouldValidate: true }) }}
+              disabled={isLiabilityPayment && !quickLogReview}
+            >
+              <SelectTrigger size="sm" aria-label="Currency" aria-invalid={!!amountCurrencyError} className="w-auto shrink-0 max-md:data-[size=sm]:h-11 max-md:data-[size=sm]:rounded-md">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent alignItemWithTrigger={false} align="end">
                 {CURRENCIES.map((currency) => (
-                  <SelectItem key={currency.code} value={currency.code}>
-                    {currency.code}
-                  </SelectItem>
+                  <SelectItem key={currency.code} value={currency.code}>{currency.code}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-    </div>
-
-    {crossCurrency && toAccountCurrency && (
-      <FormField
-        control={form.control}
-        name="destination_amount"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Amount received ({toAccountCurrency})</FormLabel>
-            <FormControl>
-              <Input
-                type="number"
-                inputMode="decimal"
-                step="0.01"
-                min="0"
-                name={field.name}
-                ref={field.ref}
-                onBlur={field.onBlur}
-                value={typeof field.value === 'number' || typeof field.value === 'string' ? field.value : ''}
-                onChange={(event) => {
-                  setReceivedCurrencyEdited(toAccountCurrency)
-                  setDestinationTyped(true)
-                  setPresetReceived(null)
-                  field.onChange(event.target.value === '' ? null : event.target.value)
-                }}
-              />
-            </FormControl>
-            {destinationTyped ? null : suggestedDestination !== null ? (
-              ratesAsOfLabel(rateTable) && (
-                <p className="text-xs text-muted-foreground">Rate as of {ratesAsOfLabel(rateTable)}</p>
-              )
-            ) : (
-              <p className="text-xs text-muted-foreground">
-                {quickLogReview ? 'Enter the actual amount received.'
-                  : `No exchange rate for ${currencyValue} to ${toAccountCurrency}. Enter what the account received.`}
-              </p>
-            )}
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-    )}
-
-    {cardSummary && cardPresets && (
-      <div className="space-y-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            disabled={cardPresets.full <= 0}
-            onClick={() => setCardAmount(cardPresets.full)}
-          >
-            <span className="hidden sm:max-lg:inline">Full</span>
-            <span className="sm:max-lg:hidden">Full balance</span>
-          </Button>
-          {cardPresets.statement != null && cardPresets.statement > 0 && (
-            <Button type="button" size="sm" variant="outline" onClick={() => setCardAmount(cardPresets.statement ?? 0)}>
-              Statement balance
-            </Button>
-          )}
-        </div>
-        {selectedCard?.credit_limit ? (
-          <p className="text-xs text-muted-foreground">
-            Utilization{' '}
-            <span className="sm:hidden">
-              {cardSummary.utilisationBefore.toFixed(0)}% → {cardSummary.utilisationAfter.toFixed(0)}%
-            </span>
-            <span className="hidden sm:inline">
-              {cardSummary.utilisationBefore.toFixed(1)}% → {cardSummary.utilisationAfter.toFixed(1)}%
-            </span>
-          </p>
-        ) : null}
-        {cardSummary.overpayment > 0 && (
-          <div
-            role="status"
-            className="rounded-lg border border-warning/40 bg-warning-container p-3 text-xs leading-snug"
-          >
-            This is {formatCurrency(cardSummary.overpayment, cardCurrency)} more than the card owes. The extra
-            becomes a statement credit and the card&apos;s balance goes positive, which is allowed but shows as an
-            asset on the Accounts page.{' '}
-            {cardSummary.owed > 0 && (
-              <button
-                type="button"
-                className="font-medium underline underline-offset-2"
-                onClick={() => setCardAmount(cardSummary.owed)}
-              >
-                Pay {formatCurrency(cardSummary.owed, cardCurrency)} instead
-              </button>
-            )}
           </div>
-        )}
-      </div>
-    )}
-    </>
+          <FormMessage />
+          {amountCurrencyError && <p role="alert" className="text-sm font-medium text-destructive">{amountCurrencyError}</p>}
+        </FormItem>
+      )}
+    />
+  )
+
+  const receivedField = crossCurrency && toAccountCurrency && (
+    <FormField
+      control={form.control}
+      name="destination_amount"
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel>Amount received ({toAccountCurrency})</FormLabel>
+          <FormControl>
+            <Input
+              type="number"
+              inputMode="decimal"
+              step="0.01"
+              min="0"
+              name={field.name}
+              ref={field.ref}
+              onBlur={field.onBlur}
+              value={typeof field.value === 'number' || typeof field.value === 'string' ? field.value : ''}
+              onChange={(event) => {
+                setReceivedCurrencyEdited(toAccountCurrency)
+                setDestinationTyped(true)
+                setPresetReceived(null)
+                field.onChange(event.target.value === '' ? null : event.target.value)
+              }}
+            />
+          </FormControl>
+          {destinationTyped ? null : suggestedDestination !== null ? (
+            ratesAsOfLabel(rateTable) && (
+              <p className="text-xs text-muted-foreground">Rate as of {ratesAsOfLabel(rateTable)}</p>
+            )
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              {quickLogReview ? 'Enter the actual amount received'
+                : `No exchange rate for ${currencyValue} to ${toAccountCurrency}. Enter what the account received`}
+            </p>
+          )}
+          <FormMessage />
+        </FormItem>
+      )}
+    />
   )
 
   if (hasPickerStep && !loanChosen) {
     return (
-      <div className="space-y-4">
-        <LoanPicker
-          loans={loanAccountsOwed}
-          selectedLoanId={selectedLoanId}
-          restoreFocus={returnedToPicker}
-          onChoose={(loanId) => {
-            handleLoanChange(loanId)
-            setLoanChosen(true)
-          }}
-        />
-        <div className="flex justify-end">
-          <Button type="button" variant="outline" onClick={onClose}>
-            Cancel
-          </Button>
+      <>
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
+          <LoanPicker
+            loans={loanAccountsOwed}
+            selectedLoanId={selectedLoanId}
+            restoreFocus={returnedToPicker}
+            onChoose={(loanId) => {
+              handleLoanChange(loanId)
+              setLoanChosen(true)
+            }}
+          />
         </div>
-      </div>
+        <div className="flex shrink-0 justify-end border-t border-border px-4 py-4 sm:px-6 max-md:hidden">
+          <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
+        </div>
+      </>
     )
   }
 
   return (
     <Form {...form}>
-      <form ref={reviewForm} onSubmit={form.handleSubmit(handleSubmitWithUpload)} className="space-y-3 sm:space-y-4">
-        {canEditKind && (
-          <FormField
-            control={form.control}
-            name="type"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Kind</FormLabel>
-                <Select
-                  modal={false}
-                  value={field.value}
-                  onValueChange={(value) => {
-                    if (value === field.value) return
-                    // Keep the shared fields and clear those the new kind does not use, so the
-                    // schema never rejects something the user cannot see.
-                    form.reset(applyKindChange(form.getValues(), value as TransactionKind))
-                  }}
-                >
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue>{TRANSACTION_KIND_LABELS[field.value]}</SelectValue>
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent alignItemWithTrigger={false} align="start">
-                    {(['expense', 'income', 'transfer'] as const).map((kind) => (
-                      <SelectItem key={kind} value={kind}>
-                        {TRANSACTION_KIND_LABELS[kind]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </FormItem>
-            )}
-          />
-        )}
+      <form ref={reviewForm} onSubmit={form.handleSubmit(handleSubmitWithUpload)} className="flex min-h-0 flex-1 flex-col">
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
+          {canEditKind && (
+            <KindSwitch
+              value={type}
+              // Keep the shared fields and clear those the new kind does not use, so the
+              // schema never rejects something the user cannot see.
+              onChange={(kind) => form.reset(applyKindChange(form.getValues(), kind))}
+            />
+          )}
 
-        {editTargetMissing && (
-          <p className="text-xs text-muted-foreground" role="status">
-            The account this payment went to is not available, so it is shown as a plain expense. Its target is kept when you save.
-          </p>
-        )}
+          {editTargetMissing && (
+            <p className="text-meta text-muted-foreground" role="status">
+              The account this payment went to is not available, so it is shown as a plain expense. Its target is kept when you save.
+            </p>
+          )}
 
-        {isLoanRepayment && (
-          <FormField
-            control={form.control}
-            name="to_account_id"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Loan to repay</FormLabel>
-                <FormControl>
-                  <AccountCombobox
-                    accounts={loanAccounts}
-                    value={field.value}
-                    onValueChange={handleLoanChange}
-                    placeholder="Choose a loan"
-                    searchPlaceholder="Search loans…"
-                    emptyMessage="No loan accounts found."
-                    disabled={Boolean(lockedLoanAccountId)}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        )}
-
-        {isLoanRepayment && selectedLoan && !isEditing && (
-          <RepaymentAssist
-            key={selectedLoan.id}
-            loan={selectedLoan}
-            form={form}
-            received={crossCurrency ? { name: 'destination_amount', set: setReceived } : undefined}
-            onPreset={setPresetReceived}
-          />
-        )}
-
-        {isCardPayment && (
-          <FormField
-            control={form.control}
-            name="to_account_id"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Card to pay</FormLabel>
-                <FormControl>
-                  <AccountCombobox
-                    accounts={cardAccounts}
-                    value={field.value}
-                    onValueChange={handleCardChange}
-                    placeholder="Choose a card"
-                    searchPlaceholder="Search cards…"
-                    emptyMessage="No credit cards found."
-                    disabled={Boolean(lockedCardAccountId)}
-                  />
-                </FormControl>
-                {selectedCard && (cardStatementDate || cardDueDate) && (
-                  <p className="text-xs text-muted-foreground">
-                    {cardStatementDate ? `Statement closes ${cardStatementDate.label}` : ''}
-                    {cardStatementDate && cardDueDate ? ' · ' : ''}
-                    {cardDueDate ? `payment due ${cardDueDate.label}` : ''}
-                  </p>
-                )}
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        )}
-
-        {cardSummary && (
-          <>
-            {/* Phone (12a): two cells, the balance and the due date. */}
-            <div className="sm:hidden">
-              <StatsBand
-                items={[
-                  { label: 'Owed now', value: formatCurrency(cardSummary.owed, cardCurrency) },
-                  cardDueDate
-                    ? { label: `Due ${cardDueDate.label}`, value: `in ${cardDueDate.daysUntil}d` }
-                    : {
-                        label: 'Available',
-                        value: cardSummary.available == null ? '—' : formatCurrency(cardSummary.available, cardCurrency),
-                      },
-                ]}
-              />
-            </div>
-            <div className="hidden sm:block">
-              <StatsBand
-                items={[
-                  { label: 'Current balance', value: formatCurrency(cardSummary.owed, cardCurrency) },
-                  {
-                    label: 'Available credit',
-                    shortLabel: 'Available',
-                    value: cardSummary.available == null ? '—' : formatCurrency(cardSummary.available, cardCurrency),
-                    note:
-                      selectedCard?.credit_limit
-                        ? <span className="max-lg:hidden">of {formatCurrency(selectedCard.credit_limit, cardCurrency)} limit</span>
-                        : undefined,
-                  },
-                  {
-                    label: 'After this payment',
-                    shortLabel: 'After payment',
-                    value:
-                      cardSummary.afterBalance > 0
-                        ? `+${formatCurrency(cardSummary.afterBalance, cardCurrency)}`
-                        : formatCurrency(Math.abs(cardSummary.afterBalance), cardCurrency),
-                    note:
-                      cardSummary.afterBalance > 0
-                        ? 'statement credit'
-                        : cardSummary.afterBalance === 0
-                          ? 'paid in full'
-                          : undefined,
-                  },
-                ]}
-              />
-            </div>
-          </>
-        )}
-
-        {isCardPayment && amountFields}
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
-          <FormField
-            control={form.control}
-            name="account_id"
-            render={({ field }) => {
-              return (
-                  <FormItem data-quick-log-account>
-                  <FormLabel>{type === 'transfer' ? 'From account' : isLiabilityPayment ? 'Pay from' : 'Account'}</FormLabel>
+          {isLoanRepayment && (
+            <FormField
+              control={form.control}
+              name="to_account_id"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Loan to repay</FormLabel>
                   <FormControl>
                     <AccountCombobox
-                      accounts={isLiabilityPayment ? paymentSourceAccounts : accounts}
+                      accounts={loanAccounts}
                       value={field.value}
-                      onValueChange={handleAccountChange}
-                      placeholder={isLiabilityPayment ? 'Choose payment account' : 'Select account'}
-                      searchPlaceholder="Search accounts…"
-                      emptyMessage={isLiabilityPayment ? 'No compatible accounts found.' : 'No accounts found.'}
-                      disabled={Boolean(lockedAccountId) && type !== 'transfer'}
+                      onValueChange={handleLoanChange}
+                      placeholder="Choose a loan"
+                      searchPlaceholder="Search loans…"
+                      emptyMessage="No loan accounts found."
+                      disabled={Boolean(lockedLoanAccountId)}
                     />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
-              )
-            }}
-          />
+              )}
+            />
+          )}
 
-          {type === 'transfer' ? (
+          {isLoanRepayment && selectedLoan && !isEditing && (
+            <RepaymentAssist
+              key={selectedLoan.id}
+              loan={selectedLoan}
+              form={form}
+              received={crossCurrency ? { name: 'destination_amount', set: setReceived } : undefined}
+              onPreset={setPresetReceived}
+            />
+          )}
+
+          {isCardPayment && (
             <FormField
               control={form.control}
               name="to_account_id"
-              render={({ field }) => {
-                const selectedToAccount = accounts.find((account) => account.id === field.value)
-
-                return (
-                  <FormItem data-quick-log-destination>
-                    <FormLabel>To account</FormLabel>
-                    <FormControl>
-                      <AccountCombobox
-                        accounts={accounts.filter((account) => account.id !== selectedAccount)}
-                        value={selectedToAccount?.id ?? field.value}
-                        onValueChange={(id) => {
-                          if (quickLogReview && id !== field.value) {
-                            const currency = accounts.find((account) => account.id === id)?.currency
-                            if (currency !== (receivedCurrencyEdited ?? quickLogReview.destinationCurrency)) {
-                              form.setValue('destination_amount', null)
-                              setDestinationTyped(false)
-                            }
-                            setReceivedCurrencyEdited(undefined)
-                          }
-                          field.onChange(id)
-                        }}
-                        placeholder="Select account"
-                        searchPlaceholder="Search destination accounts…"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )
-              }}
-            />
-          ) : isCardPayment ? (
-            <div className="space-y-2">
-              <p className="text-sm leading-none font-medium">Category</p>
-              <div className="flex w-full items-center gap-2 rounded-xl border border-input bg-muted/40 py-2 pr-2 pl-2.5 text-sm">
-                <CreditCard className="size-4 text-muted-foreground" aria-hidden="true" />
-                <span className="font-medium">Card payments</span>
-              </div>
-            </div>
-          ) : (
-            <FormField
-              control={form.control}
-              name="category_id"
-              render={({ field }) => {
-                const selectedCategory = categories.find((category) => category.id === field.value)
-                const isAutoCategory = Boolean(autoCatCategoryId) && field.value === autoCatCategoryId
-
-                return (
-                  <FormItem>
-                    <FormLabel className="flex items-center gap-1.5">
-                      Category
-                      {isAutoCategory && (
-                        <span className="inline-flex items-center gap-0.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-2xs font-medium text-primary/80">
-                          <Tag className="size-3.5" />
-                          Auto
-                          <button
-                            type="button"
-                            className="ml-0.5 hover:text-destructive"
-                            onClick={() => {
-                              setAutoCatCategoryId(null)
-                              field.onChange(null)
-                            }}
-                          >
-                            <X className="h-2 w-2" />
-                          </button>
-                        </span>
-                      )}
-                    </FormLabel>
-                    <Select
-                      modal={false}
-                      onValueChange={(value) => {
-                        setAutoCatCategoryId(null)
-                        field.onChange(value === UNCATEGORIZED_VALUE ? null : value)
-                        form.setValue('subcategory_id', null)
-                      }}
-                      value={field.value ?? UNCATEGORIZED_VALUE}
-                    >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select category">
-                            {selectedCategory ? <CategoryLabel icon={selectedCategory.icon} name={selectedCategory.name} /> : 'Uncategorized'}
-                          </SelectValue>
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent alignItemWithTrigger={false} align="start">
-                        <SelectItem value={UNCATEGORIZED_VALUE}>Uncategorized</SelectItem>
-                        {filteredCategories.map((category) => (
-                          <SelectItem key={category.id} value={category.id}>
-                            <CategoryLabel icon={category.icon} name={category.name} />
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )
-              }}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Card to pay</FormLabel>
+                  <FormControl>
+                    <AccountCombobox
+                      accounts={cardAccounts}
+                      value={field.value}
+                      onValueChange={handleCardChange}
+                      placeholder="Choose a card"
+                      searchPlaceholder="Search cards…"
+                      emptyMessage="No credit cards found."
+                      disabled={Boolean(lockedCardAccountId)}
+                    />
+                  </FormControl>
+                  {selectedCard && (cardStatementDate || cardDueDate) && (
+                    <p className="text-xs text-muted-foreground">
+                      {[cardStatementDate && `Statement closes ${cardStatementDate.label}`, cardDueDate && `payment due ${cardDueDate.label}`].filter(Boolean).join(', ')}
+                    </p>
+                  )}
+                  <FormMessage />
+                </FormItem>
+              )}
             />
           )}
-        </div>
 
-        {type !== 'transfer' && subcategories.length > 0 && (
-          <FormField
-            control={form.control}
-            name="subcategory_id"
-            render={({ field }) => {
-              const selectedSubcategory = subcategories.find((subcategory) => subcategory.id === field.value)
+          {cardSummary && (
+            <StatsBand
+              items={[
+                { label: 'Owed now', value: formatCurrency(cardSummary.owed, cardCurrency) },
+                { label: 'Available', value: cardSummary.available == null ? '—' : formatCurrency(cardSummary.available, cardCurrency) },
+                {
+                  label: 'After payment',
+                  value: formatCurrency(Math.abs(cardSummary.afterBalance), cardCurrency),
+                  note: cardSummary.afterBalance > 0 ? 'statement credit' : cardSummary.afterBalance === 0 ? 'paid in full' : undefined,
+                },
+              ]}
+            />
+          )}
 
-              return (
-                <FormItem>
-                  <FormLabel>
-                    Subcategory <span className="font-normal text-muted-foreground">(optional)</span>
-                  </FormLabel>
-                  <Select
-                    modal={false}
-                    onValueChange={(value) => field.onChange(value === UNCATEGORIZED_VALUE ? null : value)}
-                    value={field.value ?? UNCATEGORIZED_VALUE}
-                  >
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select subcategory">
-                          {selectedSubcategory ? selectedSubcategory.name : 'None'}
-                        </SelectValue>
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent alignItemWithTrigger={false} align="start">
-                      <SelectItem value={UNCATEGORIZED_VALUE}>None</SelectItem>
-                      {subcategories.map((subcategory) => (
-                        <SelectItem key={subcategory.id} value={subcategory.id}>
-                          {subcategory.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </FormItem>
-              )
-            }}
-          />
-        )}
+          {amountField}
 
-        {!isCardPayment && amountFields}
+          {cardSummary && cardPresets && (
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <Button type="button" size="sm" variant="outline" disabled={cardPresets.full <= 0} onClick={() => setCardAmount(cardPresets.full)}>
+                  Full balance
+                </Button>
+                {cardPresets.statement != null && cardPresets.statement > 0 && (
+                  <Button type="button" size="sm" variant="outline" onClick={() => setCardAmount(cardPresets.statement ?? 0)}>
+                    Statement balance
+                  </Button>
+                )}
+              </div>
+              {selectedCard?.credit_limit ? (
+                <p className="text-meta text-muted-foreground">
+                  {cardSummary.utilisationBefore.toFixed(1)}% of the limit used now
+                  {cardSummary.utilisationAfter !== cardSummary.utilisationBefore && `, ${cardSummary.utilisationAfter.toFixed(1)}% after this`}
+                </p>
+              ) : null}
+              {cardSummary.overpayment > 0 && (
+                <p role="status" className="text-meta text-warning">
+                  {formatCurrency(cardSummary.overpayment, cardCurrency)} more than the card owes. The extra stays on the card as credit.
+                  {cardSummary.owed > 0 && (
+                    <>
+                      {' '}
+                      <button
+                        type="button"
+                        className="rounded-xs font-medium underline underline-offset-2 focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none"
+                        onClick={() => setCardAmount(cardSummary.owed)}
+                      >
+                        Pay {formatCurrency(cardSummary.owed, cardCurrency)} instead
+                      </button>
+                    </>
+                  )}
+                </p>
+              )}
+            </div>
+          )}
 
-        {type === 'transfer' && (
-          <FormField
-            control={form.control}
-            name="transfer_fee"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Transfer Fee (optional)</FormLabel>
-                <FormControl>
-                  <Input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    placeholder="0.00"
-                    value={typeof field.value === 'number' || typeof field.value === 'string' ? field.value : ''}
-                    onChange={(event) => field.onChange(event.target.value === '' ? null : event.target.value)}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        )}
+          {isLiabilityPayment && receivedField}
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_10.5rem] sm:items-start sm:gap-4">
           <TransactionDescriptionField
             control={form.control}
             isOptional={type === 'transfer'}
@@ -1030,121 +755,277 @@ export function TransactionForm({
             setShowSuggestions={setShowSuggestions}
           />
 
-          <FormField
-            control={form.control}
-            name="date"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Date</FormLabel>
-                <FormControl>
-                  <Input type="date" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-
-        <div className="rounded-lg border border-border/70 bg-muted/20">
-          <button
-            type="button"
-            className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left"
-            onClick={() => setShowMoreDetails((value) => !value)}
-            aria-expanded={showMoreDetails}
-          >
-            <p className="text-sm font-medium leading-none">More details</p>
-            <span className="text-xs font-medium text-muted-foreground">
-              {showMoreDetails ? 'Hide' : hasExtraDetails ? 'Review' : 'Add'}
-            </span>
-          </button>
-
-          {showMoreDetails && (
-            <div className="space-y-3 border-t border-border/70 px-3 py-3 sm:space-y-4">
-              <FormField
-                control={form.control}
-                name="notes"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Notes (optional)</FormLabel>
+          <div className={cn('grid grid-cols-1 gap-x-4 gap-y-5', !isCardPayment && 'sm:grid-cols-2')}>
+            <FormField
+              control={form.control}
+              name="account_id"
+              render={({ field }) => {
+                return (
+                    <FormItem data-quick-log-account>
+                    <FormLabel>{type === 'transfer' ? 'From account' : isLiabilityPayment ? 'Pay from' : 'Account'}</FormLabel>
                     <FormControl>
-                      <Textarea
-                        value={field.value ?? ''}
-                        onChange={(event) => field.onChange(event.target.value || null)}
-                        rows={2}
+                      <AccountCombobox
+                        accounts={isLiabilityPayment ? paymentSourceAccounts : accounts}
+                        value={field.value}
+                        onValueChange={handleAccountChange}
+                        placeholder={isLiabilityPayment ? 'Choose payment account' : 'Select account'}
+                        searchPlaceholder="Search accounts…"
+                        emptyMessage={isLiabilityPayment ? 'No compatible accounts found.' : 'No accounts found.'}
+                        disabled={Boolean(lockedAccountId) && type !== 'transfer'}
                       />
                     </FormControl>
+                    <FormMessage />
                   </FormItem>
-                )}
-              />
+                )
+              }}
+            />
 
-              <TransactionTagsField
-                tags={tags}
-                tagInput={tagInput}
-                setTagInput={setTagInput}
-                addTag={addTag}
-                removeTag={removeTag}
-              />
-
-              {type !== 'transfer' && goals.length > 0 && (
-                <TransactionGoalField control={form.control} goals={goals} />
-              )}
-
+            {type === 'transfer' ? (
               <FormField
                 control={form.control}
-                name="is_recurring"
-                render={({ field }) => (
-                  <FormItem className="flex items-center justify-between rounded-lg border p-3">
-                    <FormLabel className="text-sm font-medium">Recurring</FormLabel>
-                    <FormControl>
-                      <Switch checked={field.value} onCheckedChange={field.onChange} />
-                    </FormControl>
+                name="to_account_id"
+                render={({ field }) => {
+                  const selectedToAccount = accounts.find((account) => account.id === field.value)
+
+                  return (
+                    <FormItem data-quick-log-destination>
+                      <FormLabel>To account</FormLabel>
+                      <FormControl>
+                        <AccountCombobox
+                          accounts={accounts.filter((account) => account.id !== selectedAccount)}
+                          value={selectedToAccount?.id ?? field.value}
+                          onValueChange={(id) => {
+                            if (quickLogReview && id !== field.value) {
+                              const currency = accounts.find((account) => account.id === id)?.currency
+                              if (currency !== (receivedCurrencyEdited ?? quickLogReview.destinationCurrency)) {
+                                form.setValue('destination_amount', null)
+                                setDestinationTyped(false)
+                              }
+                              setReceivedCurrencyEdited(undefined)
+                            }
+                            field.onChange(id)
+                          }}
+                          placeholder="Select account"
+                          searchPlaceholder="Search destination accounts…"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )
+                }}
+              />
+            ) : !isCardPayment && (
+              <FormField
+                control={form.control}
+                name="category_id"
+                render={({ field }) => {
+                  const selectedCategory = categories.find((category) => category.id === field.value)
+                  const isAutoCategory = Boolean(autoCatCategoryId) && field.value === autoCatCategoryId
+
+                  return (
+                    <FormItem>
+                      <FormLabel className="flex items-center gap-1.5">
+                        Category
+                        {isAutoCategory && (
+                          <span className="inline-flex items-center gap-1 text-xs font-normal text-muted-foreground">
+                          from a rule
+                          <button
+                            type="button"
+                            aria-label="Clear the category the rule picked"
+                            className="rounded-xs hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none"
+                            onClick={() => {
+                              setAutoCatCategoryId(null)
+                              field.onChange(null)
+                            }}
+                          >
+                            <X className="size-3.5" />
+                          </button>
+                        </span>
+                        )}
+                      </FormLabel>
+                      <Select
+                        modal={false}
+                        onValueChange={(value) => {
+                          setAutoCatCategoryId(null)
+                          field.onChange(value === UNCATEGORIZED_VALUE ? null : value)
+                          form.setValue('subcategory_id', null)
+                        }}
+                        value={field.value ?? UNCATEGORIZED_VALUE}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select category">
+                              {selectedCategory ? <CategoryLabel icon={selectedCategory.icon} name={selectedCategory.name} /> : 'Uncategorized'}
+                            </SelectValue>
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent alignItemWithTrigger={false} align="start">
+                          <SelectItem value={UNCATEGORIZED_VALUE}>Uncategorized</SelectItem>
+                          {filteredCategories.map((category) => (
+                            <SelectItem key={category.id} value={category.id}>
+                              <CategoryLabel icon={category.icon} name={category.name} />
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )
+                }}
+              />
+            )}
+          </div>
+
+          {!isLiabilityPayment && receivedField}
+
+          {type !== 'transfer' && subcategories.length > 0 && (
+            <FormField
+              control={form.control}
+              name="subcategory_id"
+              render={({ field }) => {
+                const selectedSubcategory = subcategories.find((subcategory) => subcategory.id === field.value)
+
+                return (
+                  <FormItem>
+                    <FormLabel>
+                      Subcategory <span className="font-normal text-muted-foreground">(optional)</span>
+                    </FormLabel>
+                    <Select
+                      modal={false}
+                      onValueChange={(value) => field.onChange(value === UNCATEGORIZED_VALUE ? null : value)}
+                      value={field.value ?? UNCATEGORIZED_VALUE}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select subcategory">
+                            {selectedSubcategory ? selectedSubcategory.name : 'None'}
+                          </SelectValue>
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent alignItemWithTrigger={false} align="start">
+                        <SelectItem value={UNCATEGORIZED_VALUE}>None</SelectItem>
+                        {subcategories.map((subcategory) => (
+                          <SelectItem key={subcategory.id} value={subcategory.id}>
+                            {subcategory.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </FormItem>
-                )}
-              />
-
-              {isRecurring && <TransactionRecurringFields control={form.control} />}
-
-              <TransactionReceiptField
-                fileInputRef={fileInputRef}
-                previewUrl={previewUrl}
-                uploadError={uploadError}
-                receiptReference={receiptReference}
-                hasReceipt={hasReceipt}
-                handleFileChange={handleFileChange}
-                clearReceipt={clearReceipt}
-                onReceiptRemove={() => form.setValue('receipt_url', null)}
-              />
-            </div>
+                )
+              }}
+            />
           )}
-        </div>
 
-        <div className="sticky bottom-0 flex flex-col-reverse gap-2 border-t bg-popover/95 px-0 py-3 backdrop-blur supports-backdrop-filter:bg-popover/80 sm:static sm:flex-row sm:justify-end sm:border-0 sm:bg-transparent sm:p-0">
-          {hasPickerStep && (
+          {type === 'transfer' && (
+            <FormField
+              control={form.control}
+              name="transfer_fee"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Transfer fee <span className="font-normal text-muted-foreground">(optional)</span></FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      placeholder="0.00"
+                      value={typeof field.value === 'number' || typeof field.value === 'string' ? field.value : ''}
+                      onChange={(event) => field.onChange(event.target.value === '' ? null : event.target.value)}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          )}
+
+          <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-4">
+            <FormField
+              control={form.control}
+              name="date"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Date</FormLabel>
+                  <FormControl>
+                    <Input type="date" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <TransactionRepeatsField form={form} isRecurring={!!isRecurring} />
+            {isRecurring && <div className="col-span-2"><TransactionEndDateField form={form} /></div>}
+          </div>
+
+          <div className="space-y-5">
             <Button
               type="button"
               variant="ghost"
-              onClick={() => {
-                setReturnedToPicker(true)
-                setLoanChosen(false)
-              }}
+              className="-ml-3 px-3 max-md:h-11"
+              onClick={() => setShowMoreDetails((value) => !value)}
+              aria-expanded={showMoreDetails}
             >
-              Back
+              <ChevronDown className={cn('transition-transform', showMoreDetails && 'rotate-180')} />
+              {type !== 'transfer' && goals.length > 0 ? 'Notes, tags, goal and receipt' : 'Notes, tags and receipt'}
             </Button>
-          )}
-          <Button type="button" variant="outline" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button type="submit" disabled={form.formState.isSubmitting || uploading}>
-            {uploading ? (
+
+            {showMoreDetails && (
               <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin" /> Uploading…
+                <FormField
+                  control={form.control}
+                  name="notes"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Notes</FormLabel>
+                      <FormControl>
+                        <Textarea value={field.value ?? ''} onChange={(event) => field.onChange(event.target.value || null)} rows={2} />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+                <TransactionTagsField tags={tags} tagInput={tagInput} setTagInput={setTagInput} addTag={addTag} removeTag={removeTag} />
+                {type !== 'transfer' && goals.length > 0 && <TransactionGoalField control={form.control} goals={goals} />}
+                <TransactionReceiptField
+                  fileInputRef={fileInputRef}
+                  previewUrl={previewUrl}
+                  uploadError={uploadError}
+                  receiptReference={receiptReference}
+                  hasReceipt={hasReceipt}
+                  handleFileChange={handleFileChange}
+                  clearReceipt={clearReceipt}
+                  onReceiptRemove={() => form.setValue('receipt_url', null)}
+                />
               </>
-            ) : form.formState.isSubmitting ? (
-              'Saving…'
-            ) : (
-              effectiveSubmitLabel
             )}
-          </Button>
+          </div>
+        </div>
+
+        <div className="flex shrink-0 flex-col gap-2 border-t border-border px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] md:flex-row md:items-center md:justify-between md:gap-4 md:px-6 md:py-4">
+          <p className="text-meta text-muted-foreground empty:hidden">
+            {type === 'expense' && !isLiabilityPayment && selectedCategoryId && dateValue && (
+              <BudgetLeftNote categoryId={selectedCategoryId} subcategoryId={selectedSubcategoryId ?? null} date={dateValue} />
+            )}
+          </p>
+          <div className="flex gap-2 md:ml-auto">
+            {hasPickerStep && (
+              <Button
+                type="button"
+                variant="outline"
+                className="max-md:h-11"
+                onClick={() => {
+                  setReturnedToPicker(true)
+                  setLoanChosen(false)
+                }}
+              >
+                Back
+              </Button>
+            )}
+            <Button type="button" variant="outline" className="max-md:hidden" onClick={onClose}>Cancel</Button>
+            <Button type="submit" className="max-md:h-11 max-md:flex-1" disabled={form.formState.isSubmitting || uploading}>
+              {uploading ? <><Loader2 className="animate-spin" />Uploading…</> : form.formState.isSubmitting ? 'Saving…' : saveLabel}
+            </Button>
+          </div>
         </div>
       </form>
     </Form>

@@ -70,7 +70,7 @@ export const STORAGE_ROWS: StorageRow[] = [
   },
   {
     id: 'appearance',
-    what: 'Theme, text size and accent colour',
+    what: 'Theme, text size and accent color',
     keys: ['ledger-theme', 'ledger-font-size', 'ledger-accent-color'],
     where: 'local storage',
     why: 'Your appearance settings',
@@ -164,6 +164,32 @@ export const STORAGE_ROWS: StorageRow[] = [
     clear: 'none',
   },
 ]
+
+/** Rows Settings shows as one line, because one Clear covers them. */
+export interface StorageGroup {
+  id: string
+  what: string
+  why: string
+  rows: StorageRow[]
+}
+
+const rowsOf = (...ids: string[]) => ids.map((id) => STORAGE_ROWS.find((row) => row.id === id)!)
+
+/** The groups Settings always shows (LED-373). */
+export const STORAGE_GROUPS: StorageGroup[] = [
+  { id: 'cache', what: 'Offline copy of your data', why: 'Refreshed from the server, kept up to 24 hours', rows: rowsOf('cache') },
+  { id: 'waiting', what: 'Waiting to sync', why: 'Changes and receipts sent when you reconnect', rows: rowsOf('queue', 'receipts') },
+  { id: 'appearance', what: 'Theme, text size and accent color', why: 'Kept in this browser', rows: rowsOf('appearance') },
+]
+
+/** Every other row, shown on request, so Settings still offers all the notice lists. */
+export const STORAGE_REST: StorageRow[] = STORAGE_ROWS.filter((row) => !STORAGE_GROUPS.some((group) => group.rows.includes(row)))
+
+/** "3 changes waiting, 1 with a receipt" */
+export function waitingLabel(queued: number, withReceipt: number): string {
+  if (queued === 0) return 'No changes or receipts waiting'
+  return `${queued} change${queued === 1 ? '' : 's'} waiting${withReceipt > 0 ? `, ${withReceipt} with a receipt` : ''}`
+}
 
 // What sign-out removes as plain keys (LED-268): the data copy and every older copy of a group that now
 // lives in the account, whoever's they are, so the next person on this browser finds none of them.

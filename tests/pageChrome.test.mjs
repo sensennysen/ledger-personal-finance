@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { resolveHeaderMeta } from '../src/lib/pageChrome.ts'
+import { resolveHeaderMeta, resolvePhoneMeta } from '../src/lib/pageChrome.ts'
 
 test('cycle-driven screens show the stepper', () => {
   for (const path of ['/', '/transactions', '/budgets', '/reports']) {
@@ -29,9 +29,9 @@ test('titles match the destination labels', () => {
   assert.equal(resolveHeaderMeta('/accounts/abc').title, 'Account')
 })
 
-test('unknown paths fall back to the app name without a stepper', () => {
+test('unknown paths say the page was not found, without a stepper', () => {
   assert.deepEqual(resolveHeaderMeta('/nope'), {
-    title: 'Ledger',
+    title: 'Page not found',
     showStepper: false,
     titleIsHeading: true,
   })
@@ -52,4 +52,26 @@ test('the Budgets goals view hides the stepper; the budgets view keeps it', () =
 test('Reports on a custom range hides the stepper', () => {
   assert.equal(resolveHeaderMeta('/reports', '?from=2026-01-01&to=2026-03-31').showStepper, false)
   assert.equal(resolveHeaderMeta('/reports', '?from=2026-03-31&to=2026-01-01').showStepper, true)
+})
+
+test('Home is titled for setup until the first entry', () => {
+  assert.deepEqual(resolveHeaderMeta('/', '', { settingUp: true }), { title: 'Set up Ledger', showStepper: false, titleIsHeading: true })
+  assert.equal(resolveHeaderMeta('/budgets', '', { settingUp: true }).title, 'Budgets')
+})
+
+test('pages that phones open from More lead back to it, on phones only', () => {
+  for (const path of ['/categories', '/reports', '/thirteenth-month', '/settings']) {
+    assert.deepEqual(resolveHeaderMeta(path).back, { to: '/more', label: 'More', phoneOnly: true }, path)
+  }
+  assert.equal(resolveHeaderMeta('/budgets').back, undefined)
+  assert.equal(resolveHeaderMeta('/accounts/abc').back.phoneOnly, undefined)
+})
+
+test('on a phone a section of Settings is a page under Settings', () => {
+  const meta = resolvePhoneMeta('/settings', '', { hash: '#exchange-rates' })
+  assert.equal(meta.title, 'Exchange rates')
+  assert.equal(meta.back.to, '/settings')
+  assert.equal(resolvePhoneMeta('/settings', '', { hash: '#browser-storage' }).title, 'This device')
+  assert.equal(resolvePhoneMeta('/settings', '', { hash: '#nope' }).title, 'Settings')
+  assert.equal(resolvePhoneMeta('/reports', '', { hash: '#budgets' }).title, 'Reports')
 })

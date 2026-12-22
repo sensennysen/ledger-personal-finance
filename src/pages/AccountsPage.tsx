@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { Link, useOutletContext } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useOutletContext, useSearchParams } from 'react-router-dom'
 import { Check, GripVertical, LayoutList, List, Plus, SlidersHorizontal, Wallet } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { useNotify } from '@/contexts/notificationState'
@@ -46,7 +46,12 @@ export default function AccountsPage() {
   const { startDay } = useCycle()
   const notify = useNotify()
   const wide = useMediaQuery('(min-width: 768px)')
-  const [createOpen, setCreateOpen] = useState(false)
+  // The first setup step links here as ?add=1, straight to the form.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [createOpen, setCreateOpen] = useState(() => searchParams.get('add') === '1')
+  useEffect(() => {
+    if (searchParams.has('add')) setSearchParams((params) => { params.delete('add'); return params }, { replace: true })
+  }, [searchParams, setSearchParams])
   const [editAccount, setEditAccount] = useState<Account | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<Account | null>(null)
   const [formError, setFormError] = useState<FormErrorValue>(null)

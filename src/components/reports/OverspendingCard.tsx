@@ -53,7 +53,7 @@ export function OverspendingCard({ categories, month, report }: {
       <p className="mt-3 text-meta text-muted-foreground">
         {converted.uncarried > 0 && <><span className="money">{formatCurrency(converted.uncarried, currency)}</span> does not carry into {nextMonth}. </>}
         Your setting is {deficitSettingLabel(behaviour)}, so {behaviour === 'reset' ? `${nextMonth} opens at the full budget` : `an overspend lowers the budget for ${nextMonth}`}.{' '}
-        <Link to="/settings" className="font-medium text-primary hover:underline">Change in Settings</Link>
+        <Link to="/settings#budgets" className="font-medium text-primary hover:underline">Change in Settings</Link>
       </p>
     </section>
   )

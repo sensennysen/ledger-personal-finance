@@ -1,4 +1,5 @@
 import { parseCustomRange } from './reportCycle.ts'
+import { settingsSection } from './settingsSections.ts'
 
 export const PAGE_ACTIONS_ID = 'page-actions'
 /** Where a page that owns its heading (an account) puts it: the desktop header row and the phone bar. */
@@ -16,8 +17,8 @@ export interface HeaderMeta {
   showStepper: boolean
   // false when the page owns the visible heading (e.g. the account name)
   titleIsHeading: boolean
-  /** The page one level up, for a page inside a section. */
-  back?: { to: string; label: string }
+  /** The page one level up, for a page inside a section. `phoneOnly`: from md the tabs reach it directly. */
+  back?: { to: string; label: string; phoneOnly?: boolean }
 }
 
 const STEPPER_PATHS = ['/', '/transactions', '/budgets', '/reports']
@@ -43,13 +44,32 @@ function followsCycle(pathname: string, search: string): boolean {
   return !(pathname === '/budgets' && params.get('view') === 'goals')
 }
 
-export function resolveHeaderMeta(pathname: string, search = ''): HeaderMeta {
+const MORE = { to: '/more', label: 'More', phoneOnly: true }
+/** On a phone these open from More, so they lead back to it. */
+const UNDER_MORE = ['/categories', '/reports', '/thirteenth-month', '/settings']
+
+/** What the shell knows beyond the address: Home is the setup steps until the first entry. */
+interface HeaderState {
+  hash?: string
+  settingUp?: boolean
+}
+
+export function resolveHeaderMeta(pathname: string, search = '', { settingUp = false }: HeaderState = {}): HeaderMeta {
+  if (pathname === '/' && settingUp) return { title: 'Set up Ledger', showStepper: false, titleIsHeading: true }
   if (/^\/accounts\/[^/]+$/.test(pathname)) {
     return { title: 'Account', showStepper: false, titleIsHeading: false, back: { to: '/accounts', label: 'Accounts' } }
   }
   return {
-    title: TITLES[pathname] ?? 'Ledger',
+    title: TITLES[pathname] ?? 'Page not found',
     showStepper: followsCycle(pathname, search),
     titleIsHeading: true,
+    ...(UNDER_MORE.includes(pathname) && { back: MORE }),
   }
+}
+
+/** The phone bar: a section of Settings is a page of its own there, one level under Settings. */
+export function resolvePhoneMeta(pathname: string, search = '', state: HeaderState = {}): HeaderMeta {
+  const meta = resolveHeaderMeta(pathname, search, state)
+  const section = pathname === '/settings' ? settingsSection(state.hash ?? '') : null
+  return section ? { ...meta, title: section.label, back: { to: '/settings', label: 'Settings', phoneOnly: true } } : meta
 }

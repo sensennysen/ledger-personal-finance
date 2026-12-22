@@ -53,7 +53,7 @@ const CELL = 'lg:[grid-column:span_var(--span)]'
 const WIDE_CELL = `md:col-span-2 ${CELL}`
 
 export default function DashboardPage() {
-  const { openAddTransactionModal, openQuickLog, openReceiptCapture } = useOutletContext<AppLayoutContext>()
+  const { openAddTransactionModal, openQuickLog, openReceiptCapture, settingUp } = useOutletContext<AppLayoutContext>()
   const { profile } = useAuth()
   const currency = profile?.default_currency ?? 'USD'
   const { table: rateTable } = useExchangeRates()
@@ -173,6 +173,17 @@ export default function DashboardPage() {
     void lockStatementBalances()
   }, [creditCards, updateAccount])
 
+  if (settingUp) {
+    return (
+      <DashboardFirstRunChecklist
+        hasAccount={accounts.length > 0}
+        onAddTransaction={openAddTransactionModal}
+        onQuickLog={openQuickLog}
+        onCaptureReceipt={openReceiptCapture}
+      />
+    )
+  }
+
   const customize = (
     <DashboardWidgetSettingsSheet
       widgetOrder={widgetOrder}
@@ -209,19 +220,6 @@ export default function DashboardPage() {
           <InlineLoadError
             message="Some of your data didn't load, so totals below may be incomplete."
             onRetry={retryFailedSources}
-          />
-        </div>
-      )}
-
-      {(loading || !loadFailed) && (
-        <div className="col-span-full empty:hidden" style={{ order: 0 }}>
-          <DashboardFirstRunChecklist
-            accounts={accounts}
-            transactions={transactions}
-            onAddTransaction={openAddTransactionModal}
-            onQuickLog={openQuickLog}
-            onCaptureReceipt={openReceiptCapture}
-            loading={loading}
           />
         </div>
       )}

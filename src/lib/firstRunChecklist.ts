@@ -1,89 +1,37 @@
 export interface FirstRunStep {
-  id: 'account' | 'transaction' | 'cycle'
+  id: 'cycle' | 'account' | 'transaction'
   title: string
   description: string
 }
 
+/** The pay cycle comes first and is already set: it starts on the 1st until the user picks another day. */
 export const FIRST_RUN_STEPS: FirstRunStep[] = [
-  {
-    id: 'account',
-    title: 'Add your first account',
-    description:
-      'A bank account, cash, a card or a loan. Everything else measures against these.',
-  },
-  {
-    id: 'transaction',
-    title: 'Record something, or import a statement',
-    description: 'Or import a CSV',
-  },
-  {
-    id: 'cycle',
-    title: 'Set your pay cycle',
-    description:
-      'Budgets follow when you get paid, not the calendar month. Default is the 1st.',
-  },
+  { id: 'cycle', title: 'Pay cycle starts on the 1st', description: 'Budgets follow this, not the calendar month' },
+  { id: 'account', title: 'Add your first account', description: 'A bank account, cash, a card or a loan' },
+  { id: 'transaction', title: 'Record something', description: 'Type an entry or import a CSV from your bank' },
 ]
 
 export interface FirstRunProgress {
   hasAccount: boolean
   hasTransaction: boolean
-  cycleConfirmed: boolean
 }
 
 export interface FirstRunStepStatus extends FirstRunStep {
-  done: boolean
+  state: 'done' | 'next' | 'later'
 }
 
-export function getStepStatus(progress: FirstRunProgress): FirstRunStepStatus[] {
-  const done: Record<FirstRunStep['id'], boolean> = {
-    account: progress.hasAccount,
-    transaction: progress.hasTransaction,
-    cycle: progress.cycleConfirmed,
-  }
-  return FIRST_RUN_STEPS.map((step) => ({ ...step, done: done[step.id] }))
-}
-
-/**
- * `loading` means accounts/transactions are still being read. The shell must
- * not lock nav on a query that hasn't answered yet (LED-95), so an unknown
- * answer counts as complete — unless the locally stored cycle flag already
- * says setup isn't done.
- */
-export function isSetupComplete(
-  progress: FirstRunProgress,
-  { loading = false }: { loading?: boolean } = {},
-): boolean {
-  if (!progress.cycleConfirmed) return false
-  if (loading) return true
-  return progress.hasAccount && progress.hasTransaction
+/** Each step done, next or later. One step is next at a time, so the page never asks for two things. */
+export function getStepStatus({ hasAccount, hasTransaction }: FirstRunProgress): FirstRunStepStatus[] {
+  const done: Record<FirstRunStep['id'], boolean> = { cycle: true, account: hasAccount, transaction: hasTransaction }
+  const next = FIRST_RUN_STEPS.find((step) => !done[step.id])?.id
+  return FIRST_RUN_STEPS.map((step) => ({ ...step, state: done[step.id] ? 'done' : step.id === next ? 'next' : 'later' }))
 }
 
 /**
- * The nav's advisory locks. They lift when setup is complete or when the user
- * chose "skip setup": skipping says "let me explore", so keeping Activity,
- * Budgets, Categories and Reports locked would contradict it.
+ * Whether Home is still the setup steps (LED-374): until the first entry, or until the user skips.
+ * `known` is false while accounts and transactions load, and when either failed to: an answer that has
+ * not arrived must not lock the nav (LED-95) or hide a Home that has figures to show.
  */
-export function isNavUnlocked(
-  progress: FirstRunProgress & { dismissed: boolean },
-  options: { loading?: boolean } = {},
-): boolean {
-  return progress.dismissed || isSetupComplete(progress, options)
-}
-
-/**
- * While accounts and transactions load, Home reserves the checklist's space only when the card is
- * certain to show (LED-199). It shows unless setup is complete, and `isSetupComplete` is false for
- * every user whose pay cycle is not confirmed, a flag stored on the device and known before paint.
- * A user who confirmed the cycle may or may not see it until the reads answer, so nothing is
- * reserved: a card that then does not show would shift Home the other way.
- */
-export function shouldReserveChecklist({
-  dismissed,
-  cycleConfirmed,
-}: {
-  dismissed: boolean
-  cycleConfirmed: boolean
-}): boolean {
-  if (dismissed) return false
-  return !isSetupComplete({ hasAccount: false, hasTransaction: false, cycleConfirmed }, { loading: true })
+export function isSettingUp({ hasTransaction, dismissed, known }: { hasTransaction: boolean; dismissed: boolean; known: boolean }): boolean {
+  return known && !dismissed && !hasTransaction
 }

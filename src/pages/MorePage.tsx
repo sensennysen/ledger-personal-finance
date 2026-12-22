@@ -1,4 +1,3 @@
-import { Fragment } from 'react'
 import { NavLink, Navigate, useOutletContext } from 'react-router-dom'
 import {
   ChevronRight,
@@ -27,10 +26,9 @@ const DESTINATIONS: (NavDestination & { Icon: LucideIcon })[] = [
   { to: '/settings', label: 'Settings', icon: 'settings', Icon: Settings },
 ]
 
-const card = 'rounded-xl border border-border bg-card'
+const card = 'divide-y divide-border rounded-xl border border-border bg-card px-4'
 const row =
-  'flex h-14 w-full items-center gap-4 px-4 text-base press-scale hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring'
-const divider = <div aria-hidden className="ml-[52px] h-px bg-border" />
+  'flex min-h-14 w-full items-center gap-3 text-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring'
 
 // Phones only: everything the bottom nav has no room for (M-02). Desktop
 // reaches these from the top bar, so /more sends it home.
@@ -55,58 +53,43 @@ export default function MorePage() {
       ? `${pendingCount} ${pendingCount === 1 ? 'change' : 'changes'} pending`
       : 'All changes synced'
   return (
-    <div className="p-4 space-y-3">
-      <div className={`${card} flex items-center gap-3 p-4`}>
+    <div className="page-shell space-y-3 py-2">
+      <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-4">
         <Avatar className="size-11">
           <AvatarImage src={profile?.avatar_url ?? undefined} />
-          <AvatarFallback className="bg-accent text-accent-foreground">
-            {initials}
-          </AvatarFallback>
+          <AvatarFallback className="bg-muted text-sm font-medium text-ink-2">{initials}</AvatarFallback>
         </Avatar>
         <div className="min-w-0">
-          <p className="text-base font-medium truncate">{name}</p>
-          <p className="text-xs text-muted-foreground truncate">
-            {user?.email ? `${user.email} · ${status}` : status}
-          </p>
+          <p className="truncate text-sm font-medium">{name}</p>
+          <p className="truncate text-meta text-muted-foreground">{status}</p>
         </div>
       </div>
-      <nav aria-label="More destinations" className={`${card} overflow-hidden`}>
-        {DESTINATIONS.map((destination, index) => {
+      <nav aria-label="More destinations" className={card}>
+        {DESTINATIONS.map((destination) => {
           const locked = isLocked(destination, setupComplete)
           const Icon = locked ? Lock : destination.Icon
           return (
-            <Fragment key={destination.to}>
-              {index > 0 && divider}
-              <NavLink
-                to={destination.to}
-                title={locked ? `${destination.label} (finish setup to unlock)` : undefined}
-                className={row}
-              >
-                <Icon className="size-5 shrink-0 text-transfer" />
-                <span className="flex-1 min-w-0 truncate">{destination.label}</span>
-                <ChevronRight className="size-4 shrink-0 text-input" />
-              </NavLink>
-            </Fragment>
+            <NavLink
+              key={destination.to}
+              to={destination.to}
+              title={locked ? `${destination.label} (finish setup to unlock)` : undefined}
+              className={row}
+            >
+              <Icon className="size-5 shrink-0 text-ink-2" />
+              <span className="min-w-0 flex-1 truncate">{destination.label}</span>
+              <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+            </NavLink>
           )
         })}
       </nav>
-      <div className={`${card} overflow-hidden`}>
-        <div className="flex h-14 items-center gap-4 px-4 text-base">
-          <Moon className="size-5 shrink-0 text-transfer" />
-          <span id="more-dark-theme" className="flex-1 min-w-0 truncate">Dark theme</span>
-          <Switch
-            aria-labelledby="more-dark-theme"
-            checked={theme === 'dark'}
-            onCheckedChange={toggleTheme}
-          />
+      <div className={card}>
+        <div className={row}>
+          <Moon className="size-5 shrink-0 text-ink-2" />
+          <span id="more-dark-theme" className="min-w-0 flex-1 truncate">Dark theme</span>
+          <Switch aria-labelledby="more-dark-theme" checked={theme === 'dark'} onCheckedChange={toggleTheme} />
         </div>
-        {divider}
-        <button
-          type="button"
-          onClick={signOut.request}
-          className={`${row} font-medium text-expense`}
-        >
-          <LogOut className="size-5 shrink-0" />
+        <button type="button" onClick={signOut.request} className={row}>
+          <LogOut className="size-5 shrink-0 text-ink-2" />
           Sign out
         </button>
       </div>

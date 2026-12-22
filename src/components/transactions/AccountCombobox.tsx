@@ -77,7 +77,7 @@ export function AccountCombobox({
             role="combobox"
             aria-expanded={open}
             {...control}
-            className={cn('w-full justify-between px-3 font-normal', !selectedAccount && 'text-muted-foreground', className)}
+            className={cn('h-11 w-full justify-between px-3 font-normal', !selectedAccount && 'text-muted-foreground', className)}
           />
         }
       >

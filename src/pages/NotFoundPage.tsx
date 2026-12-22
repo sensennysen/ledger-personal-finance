@@ -1,21 +1,22 @@
-import { Link } from 'react-router-dom'
-import { Compass } from 'lucide-react'
-import { EmptyState } from '@/components/ui/empty-state'
+import { Search } from 'lucide-react'
+import { Link, useOutletContext } from 'react-router-dom'
+import type { AppLayoutContext } from '@/components/layout/AppLayout'
+import { Button } from '@/components/ui/button'
 import { buttonVariants } from '@/components/ui/button-variants'
 
 // An unknown signed-in route (a stale bookmark, a mistyped URL) gets a page with
-// a way back instead of a blank screen (QA-003).
+// a way back instead of a blank screen (QA-003). The shell shows the title.
 export default function NotFoundPage() {
+  const { openSearch } = useOutletContext<AppLayoutContext>()
   return (
-    <EmptyState
-      icon={Compass}
-      title="Page not found"
-      description="This page doesn't exist or has moved."
-      action={
-        <Link to="/" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
-          Go to Home
-        </Link>
-      }
-    />
+    <div className="page-shell space-y-4 py-2">
+      <p className="max-w-120 text-base text-ink-2">
+        This address does not match any page in Ledger. The page may have moved, or the link may be cut short.
+      </p>
+      <div className="flex gap-2">
+        <Link to="/" className={buttonVariants()}>Go to Home</Link>
+        <Button variant="outline" onClick={openSearch}><Search />Search</Button>
+      </div>
+    </div>
   )
 }

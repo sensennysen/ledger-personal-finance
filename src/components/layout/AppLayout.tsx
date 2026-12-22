@@ -7,7 +7,6 @@ import {
   Settings,
   Plus,
   LogOut,
-  CalendarDays,
   ReceiptText,
   Zap,
 } from 'lucide-react'
@@ -17,7 +16,7 @@ import BottomNav from './BottomNav'
 import { OfflineBanner } from './OfflineBanner'
 import { QueueReviewSheet } from './QueueReviewSheet'
 import { PWAInstallBanner } from './PWAInstallBanner'
-import { resolveHeaderMeta } from '@/lib/pageChrome'
+import { resolvePhoneMeta } from '@/lib/pageChrome'
 import { CycleProvider } from '@/contexts/CycleContext'
 import { SkeletonCard } from '@/components/ui/skeleton'
 import { useCycle } from '@/contexts/cycleState'
@@ -38,7 +37,7 @@ import { useTransactions } from '@/hooks/useTransactions'
 import { useCardPayment } from '@/hooks/useCardPayment'
 import { useAccounts } from '@/hooks/useAccounts'
 import { useFirstRunChecklist } from '@/hooks/useFirstRunChecklist'
-import { isNavUnlocked } from '@/lib/firstRunChecklist'
+import { isSettingUp } from '@/lib/firstRunChecklist'
 import { recurringRunNotice } from '@/lib/recurringTransactions'
 import { useNetworkStatus } from '@/hooks/useNetworkStatus'
 import { NetworkStatusProvider } from '@/contexts/NetworkStatusContext'
@@ -95,6 +94,9 @@ export type AppLayoutContext = {
   openQuickLogDraft: (draft: QuickLogDraft) => void
   /** Advisory locks (More's destinations follow the nav's). */
   setupComplete: boolean
+  /** Home is the setup steps: nothing has been entered yet, and the user has not skipped them. */
+  settingUp: boolean
+  openSearch: () => void
 }
 export default function AppLayout() {
   return (
@@ -121,26 +123,23 @@ function LayoutShell() {
   const { isOnline, pendingCount } = networkStatus
   useReceiptSweep()
   const exitGuard = useExitGuard()
-  const { transactions, loading: transactionsLoading, generateDueRecurring, createTransaction, deleteTransaction } = useTransactions()
+  const { transactions, loading: transactionsLoading, error: transactionsError, generateDueRecurring, createTransaction, deleteTransaction } = useTransactions()
   const { createWithStatement } = useCardPayment(createTransaction)
   const notify = useNotify()
   const { formatAmount, prefs, set: setPreference } = usePreferences()
-  const { accounts, loading: accountsLoading } = useAccounts()
+  const { accounts, loading: accountsLoading, error: accountsError } = useAccounts()
   // ⌘F in search scopes to the account page it opened over.
   const accountRouteId = useMatch('/accounts/:accountId')?.params.accountId
   const routeAccount = accounts.find((account) => account.id === accountRouteId)
   const currentAccount = routeAccount ? { id: routeAccount.id, name: routeAccount.name } : null
-  const { cycleConfirmed, dismissed } = useFirstRunChecklist()
-  // "Skip setup" unlocks the nav too; only the checklist cares about real completion.
-  const setupComplete = isNavUnlocked(
-    {
-      hasAccount: accounts.length > 0,
-      hasTransaction: transactions.length > 0,
-      cycleConfirmed,
-      dismissed,
-    },
-    { loading: accountsLoading || transactionsLoading },
-  )
+  const { dismissed } = useFirstRunChecklist()
+  const settingUp = isSettingUp({
+    hasTransaction: transactions.length > 0,
+    dismissed,
+    known: !accountsLoading && !transactionsLoading && !accountsError && !transactionsError,
+  })
+  // Skipping setup unlocks the nav too: it says "let me look around".
+  const setupComplete = !settingUp
   const hasGenerated = useRef(false)
   const [sheet, setSheet] = useState<'add' | 'account' | 'detail' | null>(null)
   const sheetSignOut = useSignOut((ok) => { if (!ok) setSheet(null) })
@@ -385,7 +384,7 @@ function LayoutShell() {
       </AvatarFallback>
     </Avatar>
   )
-  const headerMeta = resolveHeaderMeta(location.pathname, location.search)
+  const phoneMeta = resolvePhoneMeta(location.pathname, location.search, { hash: location.hash, settingUp })
   // Every action closes detail first, then hands off to the page that owns it.
   const closeThen = (action?: () => void) =>
     action
@@ -437,11 +436,11 @@ function LayoutShell() {
           onSearch={() => setSearchOpen(true)}
           setupComplete={setupComplete}
           // The page's name, not a greeting: Home is "Home" on a phone too (LED-337).
-          mobileTitle={headerMeta.title}
-          titleIsHeading={headerMeta.titleIsHeading}
-          back={headerMeta.back}
+          mobileTitle={phoneMeta.title}
+          titleIsHeading={phoneMeta.titleIsHeading}
+          back={phoneMeta.back}
         />
-        <PageHeader onOpenMonths={() => setMonthsOpen(true)} />
+        <PageHeader settingUp={settingUp} onOpenMonths={() => setMonthsOpen(true)} />
         <MonthJumpSheet
           open={monthsOpen}
           onOpenChange={setMonthsOpen}
@@ -503,7 +502,7 @@ function LayoutShell() {
               <ErrorBoundary>
                 {/* A page's code arrives on first open (LED-317); the shell stays and the page area waits. */}
                 <Suspense fallback={<PageSkeleton />}>
-                  <Outlet context={{ openAddTransactionModal, openQuickLog, openReceiptCapture, openQuickLogDraft, setupComplete } satisfies AppLayoutContext} />
+                  <Outlet context={{ openAddTransactionModal, openQuickLog, openReceiptCapture, openQuickLogDraft, setupComplete, settingUp, openSearch: () => setSearchOpen(true) } satisfies AppLayoutContext} />
                 </Suspense>
               </ErrorBoundary>
             </div>
@@ -540,7 +539,7 @@ function LayoutShell() {
         </div>
         {/* One size, one position (M-09). The FAB comes before the nav in the DOM, so Tab reaches the page's
             primary action before Home (27a). */}
-        {mobile && !sheet && location.pathname !== '/settings' && location.pathname !== '/more' && (
+        {mobile && !sheet && !settingUp && location.pathname !== '/settings' && location.pathname !== '/more' && (
           // Same action as the page's Add button: pick a kind, then the entry dialog.
           <TransactionKindMenu
             onQuickLog={() => { openQuickLog(); trigger.current = 'fab' }}
@@ -740,15 +739,10 @@ function LayoutShell() {
                     All settings
                   </Button>
                 ) : (
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-3 gap-2">
                   {[
                     { label: 'Reports', to: '/reports', icon: FileBarChart2 },
                     { label: 'Categories', to: '/categories', icon: Tag },
-                    {
-                      label: '13th month pay',
-                      to: '/thirteenth-month',
-                      icon: CalendarDays,
-                    },
                     { label: 'Settings', to: '/settings', icon: Settings },
                   ].map(({ label, to, icon: Icon }) => (
                     <button

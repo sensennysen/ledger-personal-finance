@@ -7,9 +7,9 @@ import { CycleStepper } from './CycleStepper'
 
 // The page's title row. Reads only the route and the cycle, never page data,
 // so it is interactive from the first frame.
-export function PageHeader({ onOpenMonths }: { onOpenMonths: () => void }) {
+export function PageHeader({ onOpenMonths, settingUp }: { onOpenMonths: () => void; settingUp: boolean }) {
   const { pathname, search } = useLocation()
-  const { title, showStepper, titleIsHeading, back } = resolveHeaderMeta(pathname, search)
+  const { title, showStepper, titleIsHeading, back } = resolveHeaderMeta(pathname, search, { settingUp })
   return (
     <>
     {showStepper && (
@@ -19,7 +19,7 @@ export function PageHeader({ onOpenMonths }: { onOpenMonths: () => void }) {
     <div className="hidden md:block shrink-0 bg-background md:pr-1">
       <div className="page-shell flex min-h-19 items-center justify-between gap-4 pt-5 pb-5">
         <div className="flex min-w-0 items-center gap-3">
-          {back && (
+          {back && !back.phoneOnly && (
             <Link to={back.to} aria-label={`Back to ${back.label}`} className={cn(buttonVariants({ variant: 'outline', size: 'icon' }))}>
               <ArrowLeft />
             </Link>

@@ -1,75 +1,25 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import {
-  FIRST_RUN_STEPS,
-  getStepStatus,
-  isSetupComplete,
-  isNavUnlocked,
-  shouldReserveChecklist,
-} from '../src/lib/firstRunChecklist.ts'
+import { FIRST_RUN_STEPS, getStepStatus, isSettingUp } from '../src/lib/firstRunChecklist.ts'
 
-const base = { hasAccount: false, hasTransaction: false, cycleConfirmed: false }
+const states = (progress) => Object.fromEntries(getStepStatus(progress).map((step) => [step.id, step.state]))
 
-test('steps follow the real dependency chain: account, transaction, cycle', () => {
-  assert.deepEqual(
-    FIRST_RUN_STEPS.map((s) => s.id),
-    ['account', 'transaction', 'cycle'],
-  )
+test('steps follow the real dependency chain: the cycle is set, then an account, then an entry', () => {
+  assert.deepEqual(FIRST_RUN_STEPS.map((step) => step.id), ['cycle', 'account', 'transaction'])
 })
 
-test('each step reflects its own condition independently', () => {
-  const status = getStepStatus({ ...base, hasAccount: true })
-  assert.equal(status.find((s) => s.id === 'account').done, true)
-  assert.equal(status.find((s) => s.id === 'transaction').done, false)
-  assert.equal(status.find((s) => s.id === 'cycle').done, false)
+test('one step is next at a time (LED-374)', () => {
+  assert.deepEqual(states({ hasAccount: false, hasTransaction: false }), { cycle: 'done', account: 'next', transaction: 'later' })
+  assert.deepEqual(states({ hasAccount: true, hasTransaction: false }), { cycle: 'done', account: 'done', transaction: 'next' })
+  assert.deepEqual(states({ hasAccount: true, hasTransaction: true }), { cycle: 'done', account: 'done', transaction: 'done' })
 })
 
-test('setup is not complete until all three are done', () => {
-  assert.equal(isSetupComplete(base), false)
-  assert.equal(isSetupComplete({ ...base, hasAccount: true }), false)
-  assert.equal(isSetupComplete({ ...base, hasAccount: true, hasTransaction: true }), false)
-  assert.equal(
-    isSetupComplete({ hasAccount: true, hasTransaction: true, cycleConfirmed: true }),
-    true,
-  )
+test('Home is the setup steps until the first entry or a skip', () => {
+  assert.equal(isSettingUp({ hasTransaction: false, dismissed: false, known: true }), true)
+  assert.equal(isSettingUp({ hasTransaction: true, dismissed: false, known: true }), false)
+  assert.equal(isSettingUp({ hasTransaction: false, dismissed: true, known: true }), false)
 })
 
-test('nav is not locked on a first frame whose reads have not answered yet', () => {
-  assert.equal(isSetupComplete({ ...base, cycleConfirmed: true }, { loading: true }), true)
-})
-
-test('a locally unconfirmed cycle still locks while reads load', () => {
-  assert.equal(isSetupComplete(base, { loading: true }), false)
-})
-
-test('cycle completion does not fall back to reading startDay === 1', () => {
-  // month_start_day defaults to 1 in the DB, which is indistinguishable from a
-  // deliberate choice — isSetupComplete must only trust the explicit flag.
-  const status = getStepStatus({ hasAccount: true, hasTransaction: true, cycleConfirmed: false })
-  assert.equal(status.find((s) => s.id === 'cycle').done, false)
-})
-
-test('Home reserves the checklist while loading only when it is certain to show (LED-199)', () => {
-  // Cycle not confirmed: setup cannot be complete, so the card shows whatever the reads say.
-  assert.equal(shouldReserveChecklist({ dismissed: false, cycleConfirmed: false }), true)
-  // Cycle confirmed: whether it shows depends on accounts and transactions, which are not known yet.
-  assert.equal(shouldReserveChecklist({ dismissed: false, cycleConfirmed: true }), false)
-  // Dismissed: never shown.
-  assert.equal(shouldReserveChecklist({ dismissed: true, cycleConfirmed: false }), false)
-  assert.equal(shouldReserveChecklist({ dismissed: true, cycleConfirmed: true }), false)
-})
-
-test('skipping setup unlocks the nav without marking setup complete', () => {
-  const skipped = { ...base, dismissed: true }
-  assert.equal(isNavUnlocked(skipped), true)
-  assert.equal(isNavUnlocked(skipped, { loading: true }), true)
-  assert.equal(isSetupComplete(skipped), false)
-})
-
-test('without a skip the nav follows setup completion', () => {
-  assert.equal(isNavUnlocked({ ...base, dismissed: false }), false)
-  assert.equal(
-    isNavUnlocked({ hasAccount: true, hasTransaction: true, cycleConfirmed: true, dismissed: false }),
-    true,
-  )
+test('a read that has not answered, or failed, never locks the nav or hides Home (LED-95)', () => {
+  assert.equal(isSettingUp({ hasTransaction: false, dismissed: false, known: false }), false)
 })

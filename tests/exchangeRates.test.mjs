@@ -216,12 +216,12 @@ test('with nothing needing a rate, the status never claims a fetch, even with a 
 })
 
 test('with a foreign account and no fetch yet, the status says so', () => {
-  assert.equal(rateStatusLabel(null, 1), 'No rates fetched yet.')
-  assert.equal(rateStatusLabel(table({ fetchedAt: null }), 1), 'No rates fetched yet.')
+  assert.equal(rateStatusLabel(null, 1), 'No rates fetched yet')
+  assert.equal(rateStatusLabel(table({ fetchedAt: null }), 1), 'No rates fetched yet')
 })
 
 test('with a foreign account and a fetch, the status names the as-of date and fetched time', () => {
   const label = rateStatusLabel(table(), 1)
-  assert.match(label, /^Rates as of .+ · fetched .+$/)
+  assert.match(label, /^Rates as of .+, fetched .+$/)
   assert.doesNotMatch(label, /nothing to fetch|No rates fetched yet/)
 })

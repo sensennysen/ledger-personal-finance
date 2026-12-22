@@ -258,10 +258,10 @@ export function fetchedAtLabel(table: RateTable | null): string | null {
  */
 export function rateStatusLabel(table: RateTable | null, neededCount: number): string {
   if (neededCount === 0) return 'Rates · nothing to fetch'
-  if (!table?.fetchedAt) return 'No rates fetched yet.'
+  if (!table?.fetchedAt) return 'No rates fetched yet'
   const asOf = ratesAsOfLabel(table)
   const fetched = fetchedAtLabel(table)
-  return `Rates${asOf ? ` as of ${asOf}` : ''} · fetched ${fetched ?? 'earlier'}`
+  return `Rates${asOf ? ` as of ${asOf}` : ''}, fetched ${fetched ?? 'earlier'}`
 }
 
 /** The most useful rate to show for a currency against the base: 1 base = N currency. */

@@ -1,179 +1,79 @@
-import { useNavigate } from 'react-router-dom'
-import { ArrowLeftRight, Check, Target, Upload, Wallet, type LucideIcon } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Skeleton, SkeletonText } from '@/components/ui/skeleton'
+import { Check, Plus, Upload } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { PageNote } from '@/components/layout/PageActions'
 import { TransactionKindMenu } from '@/components/transactions/TransactionKindMenu'
-import { cn } from '@/lib/utils'
-import { useFirstRunChecklist } from '@/hooks/useFirstRunChecklist'
-import {
-  getStepStatus,
-  isSetupComplete,
-  shouldReserveChecklist,
-  type FirstRunStep,
-} from '@/lib/firstRunChecklist'
-import type { Account, Transaction } from '@/types'
 import type { TransactionKind } from '@/components/transactions/transactionKinds'
-
-const STEP_ICONS: Record<FirstRunStep['id'], LucideIcon> = {
-  account: Wallet,
-  transaction: ArrowLeftRight,
-  cycle: Target,
-}
+import { Button } from '@/components/ui/button'
+import { buttonVariants } from '@/components/ui/button-variants'
+import { useFirstRunChecklist } from '@/hooks/useFirstRunChecklist'
+import { useMonthCycle } from '@/hooks/useMonthCycle'
+import { ordinal } from '@/lib/accountFormHints'
+import { getStepStatus, type FirstRunStepStatus } from '@/lib/firstRunChecklist'
+import { cn } from '@/lib/utils'
 
 interface DashboardFirstRunChecklistProps {
-  accounts: Account[]
-  transactions: Transaction[]
+  hasAccount: boolean
   onAddTransaction: (kind: TransactionKind) => void
   onQuickLog: () => void
   onCaptureReceipt: () => void
-  /**
-   * Accounts and transactions are still being read. The card then keeps its rows, titles and
-   * descriptions (they do not depend on data) and greys out the counts and buttons, so Home does
-   * not jump when it appears (LED-199). It renders only when it is known to show.
-   */
-  loading?: boolean
 }
 
-export function DashboardFirstRunChecklist({
-  accounts,
-  transactions,
-  onAddTransaction,
-  onQuickLog,
-  onCaptureReceipt,
-  loading = false,
-}: DashboardFirstRunChecklistProps) {
-  const navigate = useNavigate()
-  const { dismissed, dismiss, cycleConfirmed } = useFirstRunChecklist()
+/** All of Home until the first entry (LED-374): three steps, with one lit at a time. */
+export function DashboardFirstRunChecklist({ hasAccount, onAddTransaction, onQuickLog, onCaptureReceipt }: DashboardFirstRunChecklistProps) {
+  const { dismiss } = useFirstRunChecklist()
+  const { startDay } = useMonthCycle()
+  const steps = getStepStatus({ hasAccount, hasTransaction: false })
 
-  const progress = {
-    hasAccount: accounts.length > 0,
-    hasTransaction: transactions.length > 0,
-    cycleConfirmed,
-  }
-  const steps = getStepStatus(progress)
-  const doneCount = steps.filter((step) => step.done).length
-  const complete = isSetupComplete(progress)
-
-  if (loading) {
-    if (!shouldReserveChecklist({ dismissed, cycleConfirmed })) return null
-  } else if (dismissed || complete) {
-    return null
+  const action = (step: FirstRunStepStatus) => {
+    if (step.id === 'cycle') return <Link to="/settings#month-cycle" className={cn(buttonVariants({ variant: 'outline' }))}>Change</Link>
+    if (step.id === 'account') {
+      return step.state === 'next' && <Link to="/accounts?add=1" className={buttonVariants()}><Plus />Add account</Link>
+    }
+    return (
+      <>
+        <Link to="/transactions?import=1" className={cn(buttonVariants({ variant: step.state === 'next' ? 'outline' : 'ghost' }))}><Upload />Import CSV</Link>
+        {step.state === 'next' && (
+          <TransactionKindMenu
+            onSelect={onAddTransaction}
+            onQuickLog={onQuickLog}
+            onCaptureReceipt={onCaptureReceipt}
+            trigger={<Button><Plus />Add entry</Button>}
+          />
+        )}
+      </>
+    )
   }
 
   return (
-    <div className="rounded-xl border border-border bg-card p-4 md:p-5">
-      <div className="mb-4 flex items-center gap-3">
-        <span className="text-xs font-medium text-muted-foreground">
-          Setup
-        </span>
-        <div className="h-1.5 flex-1 rounded-full bg-muted">
-          <div
-            className="h-full rounded-full bg-primary transition-[width] ease-(--ease-out)"
-            style={{ width: loading ? 0 : `${(doneCount / steps.length) * 100}%` }}
-          />
-        </div>
-        <span className="text-xs font-medium tabular-nums text-muted-foreground">
-          {loading ? <SkeletonText className="w-8" /> : `${doneCount} of ${steps.length}`}
-        </span>
-      </div>
-      <div className="flex flex-col gap-2.5">
-        {steps.map((step) => {
-          const Icon = STEP_ICONS[step.id]
-          return (
-            <div
-              key={step.id}
+    <div className="page-shell space-y-4 py-2 md:pt-0 md:pb-8">
+      <PageNote>Three steps. Home fills in after the first entry</PageNote>
+      <p className="text-meta text-muted-foreground md:hidden">Three steps. Home fills in after the first entry</p>
+      <ol className="max-w-190 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+        {steps.map((step, index) => (
+          <li
+            key={step.id}
+            aria-current={step.state === 'next' ? 'step' : undefined}
+            className={cn('flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-5 md:px-6', step.state === 'next' && 'bg-accent')}
+          >
+            <span
               className={cn(
-                // gap-x/gap-y split (not gap-4): the transaction step's button
-                // group wraps below sm, and a 16px vertical gap there pushed
-                // the row past its height target (LED-158).
-                'flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border p-4',
-                // The unfinished row's second pixel is an inset ring, not border-2, so a row is the
-                // same height finished, unfinished or loading and Home does not move (LED-199).
-                !loading && !step.done ? 'border-primary ring-1 ring-inset ring-primary' : 'border-border',
+                'flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-medium',
+                step.state === 'done' ? 'bg-primary text-primary-foreground' : step.state === 'next' ? 'bg-card text-ink-2' : 'bg-muted text-ink-2',
               )}
             >
-              <span
-                className={cn(
-                  'flex size-11 shrink-0 items-center justify-center rounded-xl',
-                  loading || step.done
-                    ? 'bg-muted text-muted-foreground'
-                    : 'bg-primary/10 text-primary',
-                )}
-              >
-                {!loading && step.done ? <Check className="size-5" /> : <Icon className="size-5" />}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-medium">{step.title}</span>
-                <span
-                  className={cn(
-                    'mt-0.5 block text-xs leading-relaxed text-muted-foreground',
-                    // One line below sm: with the wrapped button row, two
-                    // description lines pushed step 2 past ~130px (LED-158).
-                    step.id === 'transaction' && (loading || !step.done) && 'line-clamp-1 sm:line-clamp-none',
-                  )}
-                >
-                  {step.description}
-                </span>
-              </span>
-              {/* Widths are the real buttons' (94, 78 + 77, 98px): a wider block wraps the text column a line sooner. */}
-              {loading && step.id === 'account' && <Skeleton className="h-7 w-[94px] shrink-0 rounded-full" />}
-              {loading && step.id === 'transaction' && (
-                <span className="flex w-full basis-full shrink-0 items-center gap-2 sm:w-auto sm:basis-auto">
-                  <Skeleton className="h-7 w-[78px] rounded-full" />
-                  <Skeleton className="h-7 w-[77px] rounded-full" />
-                </span>
-              )}
-              {loading && step.id === 'cycle' && <Skeleton className="h-7 w-[98px] shrink-0 rounded-full" />}
-              {!loading && !step.done && step.id === 'account' && (
-                <Button size="sm" className="shrink-0" onClick={() => navigate('/accounts')}>
-                  Add account
-                </Button>
-              )}
-              {!loading && !step.done && step.id === 'transaction' && (
-                // Full-width below sm forces this onto its own line instead of
-                // squeezing the text column down to a few characters (LED-158).
-                <span className="flex w-full basis-full shrink-0 items-center gap-2 sm:w-auto sm:basis-auto">
-                  <Button variant="outline" size="sm" onClick={() => navigate('/transactions')}>
-                    <Upload className="size-3.5" />
-                    Import
-                  </Button>
-                  <TransactionKindMenu
-                    onSelect={onAddTransaction}
-                    onQuickLog={onQuickLog}
-                    onCaptureReceipt={onCaptureReceipt}
-                    trigger={<Button size="sm">Add entry</Button>}
-                  />
-                </span>
-              )}
-              {!loading && !step.done && step.id === 'cycle' && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="shrink-0"
-                  onClick={() => navigate('/settings')}
-                >
-                  Choose cycle
-                </Button>
-              )}
+              {step.state === 'done' ? <><Check className="size-4" aria-hidden /><span className="sr-only">Done</span></> : index + 1}
+            </span>
+            <div className="min-w-0 flex-1 basis-48">
+              <h2 className="text-title font-medium">
+                {step.id === 'cycle' ? `Pay cycle starts on the ${ordinal(startDay)}` : step.title}
+              </h2>
+              <p className="text-meta text-ink-2">{step.description}</p>
             </div>
-          )
-        })}
-      </div>
-      <p className="mt-4 text-center text-xs text-muted-foreground">
-        Or{' '}
-        {loading ? (
-          <span className="font-medium text-primary">skip setup</span>
-        ) : (
-          <button
-            type="button"
-            className="font-medium text-primary hover:underline"
-            onClick={dismiss}
-          >
-            skip setup
-          </button>
-        )}{' '}
-        and explore — nothing here is permanent.
-      </p>
+            <div className="flex flex-wrap items-center gap-2 max-sm:pl-12 empty:hidden">{action(step)}</div>
+          </li>
+        ))}
+      </ol>
+      <Button variant="ghost" onClick={dismiss}>Skip and look around</Button>
     </div>
   )
 }

@@ -1,12 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
-import { AlertTriangle, HardDrive } from 'lucide-react'
+import { useState } from 'react'
+import { AlertTriangle } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
-import { useSignOut } from '@/hooks/useSignOut'
-import { SignOutConfirm } from '@/components/layout/SignOutConfirm'
 import { useNotify } from '@/contexts/notificationState'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { SignOutConfirm } from '@/components/layout/SignOutConfirm'
+import { SettingRow, SettingsSection } from '@/components/settings/SettingsSection'
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -16,7 +14,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
-import { STORAGE_ROWS, keysInGroup, unsyncedWarning, type StorageRow } from '@/lib/browserStorage'
+import { Button } from '@/components/ui/button'
+import { useNetworkStatus } from '@/hooks/useNetworkStatus'
+import { useSignOut } from '@/hooks/useSignOut'
+import { STORAGE_GROUPS, STORAGE_REST, keysInGroup, unsyncedWarning, waitingLabel, type StorageGroup, type StorageRow } from '@/lib/browserStorage'
 import { clearOfflineQueue, listQueue } from '@/lib/offlineQueue'
 import { clearPendingReceipts, PENDING_RECEIPT_PREFIX } from '@/lib/receiptStore'
 
@@ -29,96 +30,89 @@ function localStorageKeys(): string[] {
   return keys
 }
 
+const asGroup = (row: StorageRow): StorageGroup => ({ id: row.id, what: row.what, why: row.why, rows: [row] })
+
 /**
- * Settings → Browser storage (LED-245): each group the Cookies and storage notice lists, what it is
- * for, and a way to clear it on this device. The session is cleared by signing out; the offline
- * queue and pending receipts say what would be lost before they go.
+ * Settings → This device (LED-245): what the Cookies and storage notice lists, and a way to clear it
+ * here. Three groups matter day to day; the rest open on request. The session is cleared by signing
+ * out; changes and receipts waiting to sync say what would be lost before they go.
  */
 export function BrowserStorageCard() {
   const { user } = useAuth()
   const signOut = useSignOut()
   const notify = useNotify()
-  const [confirming, setConfirming] = useState<StorageRow | null>(null)
+  // Read for its updates: the queue below is a snapshot, and this changes whenever it does.
+  useNetworkStatus()
+  const [showRest, setShowRest] = useState(false)
+  const [confirming, setConfirming] = useState<StorageGroup | null>(null)
   const [clearing, setClearing] = useState(false)
-  const cardRef = useRef<HTMLDivElement>(null)
-  const { hash } = useLocation()
 
-  // The Cookies and storage notice links here as /settings#browser-storage.
-  useEffect(() => {
-    if (hash === '#browser-storage') cardRef.current?.scrollIntoView({ block: 'start' })
-  }, [hash])
-
-  const queue = confirming ? listQueue() : []
+  const queue = listQueue()
   const withReceipt = queue.filter(
     (item) => typeof item.payload.receipt_url === 'string' && item.payload.receipt_url.startsWith(PENDING_RECEIPT_PREFIX),
   ).length
-  const warning = confirming ? unsyncedWarning(confirming, queue.length, withReceipt) : null
+  const warning = confirming?.rows.map((row) => unsyncedWarning(row, queue.length, withReceipt)).find(Boolean) ?? null
+  const reloads = confirming?.rows.some((row) => row.reload) ?? false
 
-  const clear = async (row: StorageRow) => {
+  const clear = async (group: StorageGroup) => {
     setClearing(true)
     try {
-      if (row.clear === 'queue') await clearOfflineQueue()
-      else if (row.clear === 'receipts') await clearPendingReceipts()
-      else for (const key of keysInGroup(row, localStorageKeys(), user?.id ?? null)) localStorage.removeItem(key)
+      for (const row of group.rows) {
+        if (row.clear === 'queue') await clearOfflineQueue()
+        else if (row.clear === 'receipts') await clearPendingReceipts()
+        else for (const key of keysInGroup(row, localStorageKeys(), user?.id ?? null)) localStorage.removeItem(key)
+      }
     } catch (err) {
       setClearing(false)
       setConfirming(null)
       notify({
         severity: 'failure',
-        title: `Couldn't clear ${row.what.toLowerCase()}`,
+        title: `Couldn't clear ${group.what.toLowerCase()}`,
         body: err instanceof Error ? err.message : 'Try again.',
-        action: { label: 'Retry', run: () => void clear(row) },
+        action: { label: 'Retry', run: () => void clear(group) },
       })
       return
     }
-    if (row.reload) {
+    if (group.rows.some((row) => row.reload)) {
       // These are held in memory too; reload so the app reads the defaults back.
       window.location.reload()
       return
     }
     setClearing(false)
     setConfirming(null)
-    notify({ severity: 'success', title: `${row.what} cleared on this device` })
+    notify({ severity: 'success', title: `${group.what} cleared on this device` })
+  }
+
+  const line = (group: StorageGroup) => {
+    const kind = group.rows[0].clear
+    return (
+      <SettingRow key={group.id} title={group.what} note={kind === 'queue' ? waitingLabel(queue.length, withReceipt) : group.why}>
+        {kind === 'signOut' ? (
+          <Button variant="outline" size="sm" onClick={signOut.request}>Sign out</Button>
+        ) : kind === 'none' ? (
+          <p className="text-meta text-muted-foreground md:max-w-48 md:text-right">{group.rows[0].removed}</p>
+        ) : (
+          <Button variant="outline" size="sm" onClick={() => setConfirming(group)} aria-label={`Clear ${group.what.toLowerCase()} on this device`}>
+            Clear
+          </Button>
+        )}
+      </SettingRow>
+    )
   }
 
   return (
-    <Card ref={cardRef} id="browser-storage" className="scroll-mt-20">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2"><HardDrive className="w-4 h-4" /> Browser storage</CardTitle>
-        <CardDescription>
-          What Ledger keeps on this device, and why. See the{' '}
-          <Link to="/cookies" className="text-primary underline-offset-4 hover:underline">Cookies and storage notice</Link>.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="p-0">
-        <ul className="divide-y divide-border border-t border-border">
-          {STORAGE_ROWS.map((row) => (
-            <li key={row.id} className="flex flex-col gap-2 px-6 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-              <div className="min-w-0 space-y-0.5">
-                <p className="text-sm font-medium">{row.what}</p>
-                <p className="text-xs text-muted-foreground">{row.why}.</p>
-              </div>
-              {row.clear === 'signOut' ? (
-                <Button variant="outline" size="sm" className="shrink-0 self-start sm:self-auto" onClick={signOut.request}>
-                  Sign out
-                </Button>
-              ) : row.clear === 'none' ? (
-                <p className="shrink-0 text-xs text-muted-foreground sm:max-w-48 sm:text-right">{row.removed}</p>
-              ) : (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="shrink-0 self-start sm:self-auto"
-                  onClick={() => setConfirming(row)}
-                  aria-label={`Clear ${row.what.toLowerCase()} on this device`}
-                >
-                  Clear on this device
-                </Button>
-              )}
-            </li>
-          ))}
-        </ul>
-      </CardContent>
+    <SettingsSection
+      id="browser-storage"
+      note={<>What Ledger keeps in this browser. See <Link to="/cookies" className="font-medium text-primary hover:underline">Cookies and storage</Link></>}
+    >
+      <ul>
+        {STORAGE_GROUPS.map(line)}
+        {showRest ? STORAGE_REST.map((row) => line(asGroup(row))) : (
+          <SettingRow title="Everything else" note="Sign-in session, app files and older copies of your settings">
+            <Button variant="outline" size="sm" onClick={() => setShowRest(true)}>Show all</Button>
+          </SettingRow>
+        )}
+      </ul>
 
       <AlertDialog open={confirming !== null} onOpenChange={(open) => { if (!open && !clearing) setConfirming(null) }}>
         <AlertDialogContent>
@@ -127,11 +121,11 @@ export function BrowserStorageCard() {
             <AlertDialogDescription className="space-y-2">
               <span className="block">
                 Only this browser is affected.
-                {confirming?.reload ? ' Ledger reloads to use the defaults.' : ''}
+                {reloads ? ' Ledger reloads to use the defaults.' : ''}
               </span>
               {warning && (
                 <span className="flex items-start gap-2 font-medium text-foreground">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
+                  <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" />
                   {warning}
                 </span>
               )}
@@ -150,6 +144,6 @@ export function BrowserStorageCard() {
         </AlertDialogContent>
       </AlertDialog>
       <SignOutConfirm {...signOut.confirm} />
-    </Card>
+    </SettingsSection>
   )
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { ArrowLeftRight, Loader2, RefreshCw } from 'lucide-react'
+import { Loader2, RefreshCw } from 'lucide-react'
+import { SettingsSection } from '@/components/settings/SettingsSection'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { InlineLoadError } from '@/components/ui/error-state'
 import { FormError } from '@/components/ui/form-error'
 import { Input } from '@/components/ui/input'
@@ -44,79 +44,74 @@ export function ExchangeRatesCard() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <ArrowLeftRight className="w-4 h-4" /> Exchange rates
-        </CardTitle>
-        <CardDescription>
-          Accounts in another currency are converted into {base} using rates from a public feed (frankfurter.dev, from central-bank data).
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {rates.error && <InlineLoadError message={rates.error} onRetry={() => void rates.reload()} />}
+    <SettingsSection
+      id="exchange-rates"
+      note={needed.length > 0 ? `Accounts in another currency are converted into ${base} with central-bank rates from frankfurter.dev` : undefined}
+    >
+      {rates.error && <InlineLoadError message={rates.error} onRetry={() => void rates.reload()} />}
 
-        <div className="space-y-1.5">
-          <Label htmlFor="exchange-rate-refresh">Refresh rates</Label>
-          <Select value={frequency} onValueChange={onFrequency}>
-            <SelectTrigger id="exchange-rate-refresh">
-              <SelectValue>{(value: string | null) => REFRESH_FREQUENCIES.find((option) => option.value === value)?.label ?? 'Choose how often'}</SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {REFRESH_FREQUENCIES.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <FormError error={frequencyError} className="mt-1 px-0" />
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm text-muted-foreground" aria-live="polite">
-            {statusLabel}
-          </p>
-          <Button type="button" variant="outline" size="sm" onClick={() => void onRefresh()} disabled={rates.refreshing}>
-            {rates.refreshing ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <RefreshCw className="w-4 h-4 mr-2" />}
-            {rates.refreshing ? 'Refreshing…' : 'Refresh now'}
-          </Button>
-        </div>
-        {rates.refreshError && (
-          <div role="alert" className="text-sm text-destructive space-y-1">
-            <p>{rates.refreshError}</p>
-            {rates.refreshErrorDetail && <TechnicalDetail detail={rates.refreshErrorDetail} />}
-          </div>
-        )}
-        <FormError error={refreshResult && !rates.refreshError ? refreshResult : null} className="mt-0 px-0" />
-
-        {table && table.base !== base && (
-          <p className="text-xs text-muted-foreground">
-            These rates were fetched against {table.base}. Refresh to get them against {base}.
-          </p>
-        )}
-
-        {needed.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Every account is in {base}, so no rates are needed.</p>
-        ) : (
-          <ul className="divide-y divide-border rounded-lg border border-border" aria-label="Rates in use">
-            {needed.map((code) => (
-              <RateRow
-                key={code}
-                code={code}
-                base={base}
-                table={table}
-                missing={missing.includes(code)}
-                onSet={(rate) => rates.setOverride(code, rate)}
-              />
+      <div className="space-y-2">
+        <Label htmlFor="exchange-rate-refresh">Refresh rates</Label>
+        <Select value={frequency} onValueChange={onFrequency}>
+          <SelectTrigger id="exchange-rate-refresh">
+            <SelectValue>{(value: string | null) => REFRESH_FREQUENCIES.find((option) => option.value === value)?.label ?? 'Choose how often'}</SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {REFRESH_FREQUENCIES.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
             ))}
-          </ul>
-        )}
+          </SelectContent>
+        </Select>
+        <FormError error={frequencyError} className="mt-1 px-0" />
+      </div>
+
+      {needed.length > 0 && <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-meta text-ink-2" aria-live="polite">
+          {statusLabel}
+        </p>
+        <Button type="button" variant="outline" size="sm" onClick={() => void onRefresh()} disabled={rates.refreshing}>
+          {rates.refreshing ? <Loader2 className="animate-spin" /> : <RefreshCw />}
+          {rates.refreshing ? 'Refreshing…' : 'Refresh now'}
+        </Button>
+      </div>}
+      {rates.refreshError && (
+        <div role="alert" className="text-sm text-destructive space-y-1">
+          <p>{rates.refreshError}</p>
+          {rates.refreshErrorDetail && <TechnicalDetail detail={rates.refreshErrorDetail} />}
+        </div>
+      )}
+      <FormError error={refreshResult && !rates.refreshError ? refreshResult : null} className="mt-0 px-0" />
+
+      {table && table.base !== base && (
         <p className="text-xs text-muted-foreground">
+          These rates were fetched against {table.base}. Refresh to get them against {base}.
+        </p>
+      )}
+
+      {needed.length === 0 ? (
+        <p className="text-meta text-ink-2">Every account is in {base}, so no rates are needed</p>
+      ) : (
+        <ul className="divide-y divide-border rounded-md border border-border" aria-label="Rates in use">
+          {needed.map((code) => (
+            <RateRow
+              key={code}
+              code={code}
+              base={base}
+              table={table}
+              missing={missing.includes(code)}
+              onSet={(rate) => rates.setOverride(code, rate)}
+            />
+          ))}
+        </ul>
+      )}
+      {needed.length > 0 && (
+        <p className="text-meta text-muted-foreground">
           A rate you type is kept until you clear it; a refresh never replaces it. Totals leave out a currency that has no rate.
         </p>
-      </CardContent>
-    </Card>
+      )}
+    </SettingsSection>
   )
 }
 
@@ -161,12 +156,12 @@ function RateRow({
   }
 
   return (
-    <li className="space-y-2 px-3 py-2">
+    <li className="space-y-2 px-4 py-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <span className="text-sm font-medium">{code}</span>
-        <span className="text-sm text-muted-foreground tabular-nums">
+        <span className="money text-sm text-ink-2">
           {shown
-            ? `1 ${base} = ${formatRate(shown.rate)} ${code}${shown.source === 'override' ? ' · your rate' : ''}`
+            ? `1 ${base} = ${formatRate(shown.rate)} ${code}${shown.source === 'override' ? ', your rate' : ''}`
             : missing
               ? 'No rate: left out of totals'
               : '…'}
@@ -193,11 +188,11 @@ function RateRow({
             setError(null)
           }}
         />
-        <Button type="submit" size="sm" variant="secondary" disabled={saving || !draft.trim()}>
+        <Button type="submit" size="lg" variant="outline" disabled={saving || !draft.trim()}>
           Use my rate
         </Button>
         {shown?.source === 'override' && (
-          <Button type="button" size="sm" variant="ghost" disabled={saving} onClick={() => void save(null)}>
+          <Button type="button" size="lg" variant="ghost" disabled={saving} onClick={() => void save(null)}>
             Clear
           </Button>
         )}

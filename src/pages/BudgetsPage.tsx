@@ -428,7 +428,7 @@ function BudgetForm({
                 ? <>Your setting is <strong className="text-foreground">{deficitSettingLabel(deficitBehaviour)}</strong>. </>
                 : <>Rollover is off, so nothing carries into next cycle. </>}
               The {formatCurrency(overBy, current.currency)} appears in Reports → Overspending.{' '}
-              <Link to="/settings" className="font-medium text-primary hover:underline">Change this setting</Link>
+              <Link to="/settings#budgets" className="font-medium text-primary hover:underline">Change this setting</Link>
             </p>
           </div>
         )}

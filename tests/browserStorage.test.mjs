@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { STORAGE_ROWS, isPersonalKey, keysInGroup, unsyncedWarning } from '../src/lib/browserStorage.ts'
+import { STORAGE_GROUPS, STORAGE_REST, STORAGE_ROWS, isPersonalKey, keysInGroup, unsyncedWarning, waitingLabel } from '../src/lib/browserStorage.ts'
 
 const me = 'u-1'
 const other = 'u-2'
@@ -113,4 +113,17 @@ test('signOutWarnings lists what would be lost, and nothing when all is synced (
   assert.deepEqual(signOutWarnings({ pending: 1, flagged: 0, withReceipt: 0, pendingSettings: false }), [
     '1 change not yet synced will be lost.',
   ])
+})
+
+test('Settings shows three groups first and still offers every other row (LED-373)', () => {
+  const grouped = STORAGE_GROUPS.flatMap((group) => group.rows)
+  assert.deepEqual(STORAGE_GROUPS.map((group) => group.id), ['cache', 'waiting', 'appearance'])
+  assert.deepEqual(new Set([...grouped, ...STORAGE_REST]), new Set(STORAGE_ROWS))
+  assert.equal(grouped.length + STORAGE_REST.length, STORAGE_ROWS.length)
+})
+
+test('what waits to sync is counted, receipts included', () => {
+  assert.equal(waitingLabel(0, 0), 'No changes or receipts waiting')
+  assert.equal(waitingLabel(1, 0), '1 change waiting')
+  assert.equal(waitingLabel(3, 1), '3 changes waiting, 1 with a receipt')
 })

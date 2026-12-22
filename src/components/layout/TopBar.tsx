@@ -1,3 +1,4 @@
+import { Keycap } from '@/components/ui/keycap'
 import { type KeyboardEvent, type ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import {
@@ -151,9 +152,7 @@ export function TopBar({
       >
         <Search className="size-4" />
         <span className="hidden xl:block flex-1 text-left">Search</span>
-        <kbd className="money hidden xl:block rounded-xs border border-border bg-background px-1.5 text-xs leading-5">
-          {shortcutLabel('K')}
-        </kbd>
+        <Keycap className="hidden xl:inline-flex">{shortcutLabel('K')}</Keycap>
       </button>
       <div className="flex items-center gap-1">
         <Button

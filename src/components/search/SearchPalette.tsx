@@ -1,18 +1,21 @@
+import { EntryAmount } from '@/components/ui/entry-amount'
+import { IconTile } from '@/components/ui/category-icon'
+import { Keycap } from '@/components/ui/keycap'
+import { formatDateRange } from '@/lib/entryDate'
 import { CategoryIcon } from '@/components/ui/category-icon'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Activity,
   ArrowDownLeft,
   ArrowLeftRight,
   ArrowUpRight,
   ArrowLeft,
   ArrowRight,
-  BarChart3,
+  FileBarChart2,
   Bookmark,
   CalendarClock,
-  Landmark,
-  PiggyBank,
+  HandCoins,
+  Target,
   Receipt,
   Settings,
   Upload,
@@ -61,10 +64,10 @@ const ACTIONS: (SearchAction & { kind: TransactionKind; icon: typeof ArrowUpRigh
 
 const DESTINATION_ICONS: Record<string, LucideIcon> = {
   accounts: Wallet,
-  activity: Activity,
-  budgets: PiggyBank,
+  activity: ArrowLeftRight,
+  budgets: Target,
   categories: Tag,
-  reports: BarChart3,
+  reports: FileBarChart2,
   settings: Settings,
   'import-csv': Upload,
 }
@@ -102,7 +105,7 @@ export function SearchPalette({
       className={cn(
         mobile
           ? 'inset-0 h-dvh max-h-none w-screen max-w-none translate-x-0 rounded-none! pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] ring-0 sm:w-screen sm:max-w-none'
-          : 'sm:max-w-xl',
+          : 'top-[min(20%,8rem)] sm:max-w-150',
       )}
     >
       {open && (
@@ -267,12 +270,12 @@ function SearchBody({
       }}
     >
       {mobile ? (
-        <div className="flex h-16 shrink-0 items-center gap-2 border-b px-2">
+        <div className="flex h-14 shrink-0 items-center gap-1 border-b border-border px-1">
           <button
             type="button"
             aria-label="Close search"
             onClick={close}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-muted"
+            className="flex size-11 shrink-0 items-center justify-center rounded-md hover:bg-muted"
           >
             <ArrowLeft className="size-5" />
           </button>
@@ -292,7 +295,7 @@ function SearchBody({
               aria-label="Clear search"
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => setQuery('')}
-              className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
+              className="flex size-11 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted"
             >
               <X className="size-4" />
             </button>
@@ -310,7 +313,7 @@ function SearchBody({
         />
       )}
       {!isEmptyQuery && (
-        <div className="flex items-center gap-2 px-2 py-1.5 text-xs text-muted-foreground">
+        <div className="flex items-center gap-2 px-5 pt-3 text-meta text-muted-foreground">
           <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
             {showResults && (
               <span className="font-medium text-foreground tabular-nums">
@@ -319,7 +322,7 @@ function SearchBody({
             )}
             <span>
               {scope === 'cycle'
-                ? `This cycle · ${formatDateShort(range.start)} – ${formatDateShort(range.end)}`
+                ? formatDateRange(range.start, range.end)
                 : 'Searching all time'}
             </span>
             {currentAccount && (
@@ -329,7 +332,7 @@ function SearchBody({
                 aria-label={accountScoped ? `Stop filtering to ${currentAccount.name}` : `Only search ${currentAccount.name}`}
                 onClick={() => setAccountScoped((current) => !current)}
                 className={cn(
-                  'inline-flex min-h-7 items-center gap-1 rounded-md px-1.5 py-0.5 font-medium hover:bg-muted',
+                  'inline-flex min-h-7 items-center gap-1 rounded-sm px-2 font-medium hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none',
                   accountScoped ? 'bg-muted text-foreground' : 'border border-border text-foreground',
                 )}
               >
@@ -347,7 +350,7 @@ function SearchBody({
         </div>
       )}
       {!isEmptyQuery && (
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-2 pb-1.5">
+        <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3">
           <div className="flex min-w-0 flex-wrap items-center gap-1.5" role="group" aria-label="Filter results">
             {chips.map((option) => (
               <button
@@ -356,10 +359,10 @@ function SearchBody({
                 aria-pressed={chip === option.id}
                 onClick={() => setActiveChip(option.id)}
                 className={cn(
-                  'inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full border px-2.5 text-xs font-medium',
+                  'inline-flex h-7 shrink-0 items-center gap-1.5 rounded-sm border px-2.5 text-meta font-medium focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none max-md:h-9',
                   chip === option.id
-                    ? 'border-transparent bg-foreground text-background'
-                    : 'border-border text-foreground hover:bg-muted',
+                    ? 'border-transparent bg-accent text-accent-foreground'
+                    : 'border-input text-ink-2 hover:bg-muted',
                 )}
               >
                 {option.label}
@@ -371,26 +374,26 @@ function SearchBody({
             type="button"
             aria-pressed={scope === 'all'}
             onClick={() => setScope((current) => (current === 'cycle' ? 'all' : 'cycle'))}
-            className="ml-auto min-h-8 shrink-0 rounded-md px-2 text-xs font-medium text-foreground hover:bg-muted"
+            className="ml-auto h-7 shrink-0 rounded-sm px-2 text-meta font-medium text-ink-2 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none max-md:h-9"
           >
             {scope === 'cycle' ? 'Search all time' : 'Limit to this cycle'}
           </button>
         </div>
       )}
       {error && loadState !== 'loading' && (
-        <div className="px-1 pb-1">
+        <div className="px-4 pt-3">
           <InlineLoadError message={`Search data failed to load. ${error}`} onRetry={refetch} />
         </div>
       )}
       {savedFilters.error && !savedFilters.loading && (
-        <div className="px-1 pb-1">
+        <div className="px-4 pt-3">
           <InlineLoadError
             message={`Saved filters failed to load. ${savedFilters.error}`}
             onRetry={() => void savedFilters.refetch()}
           />
         </div>
       )}
-      <CommandList className={mobile ? 'max-h-none min-h-0 flex-1' : 'max-h-96'}>
+      <CommandList className={mobile ? 'max-h-none min-h-0 flex-1' : 'max-h-[min(34rem,60dvh)]'}>
         {loadState === 'loading' && (
           <p className="px-3 py-6 text-center text-sm text-muted-foreground">Loading…</p>
         )}
@@ -412,13 +415,10 @@ function SearchBody({
                 )
               })}
               <CommandItem value="action:loan-repayment" onSelect={() => runAction('loan-repayment')}>
-                <Landmark className="size-4 text-muted-foreground" />
+                <HandCoins className="size-4 text-muted-foreground" />
                 <span>Loan repayment</span>
                 {loanSummary.count > 0 && (
-                  <span className="ml-auto text-xs text-muted-foreground">
-                    {loanSummary.count} {loanSummary.count === 1 ? 'loan' : 'loans'},{' '}
-                    {formatCurrency(loanSummary.owed)} owed
-                  </span>
+                  <span className="ml-auto text-meta text-muted-foreground"><span className="money">{formatCurrency(loanSummary.owed)}</span> owed</span>
                 )}
               </CommandItem>
             </CommandGroup>
@@ -434,25 +434,25 @@ function SearchBody({
                     <div className="min-w-0 flex-1">
                       <p className="truncate">{row.label}</p>
                       <p className="truncate text-xs text-muted-foreground">
-                        {formatDateShort(row.dueDate)} ·{' '}
+                        {formatDateShort(row.dueDate)},{' '}
                         {row.daysAway === 0
                           ? 'today'
                           : `in ${row.daysAway} ${row.daysAway === 1 ? 'day' : 'days'}`}
                       </p>
                     </div>
-                    <span className="shrink-0 tabular-nums">{formatCurrency(row.amount)}</span>
+                    <span className="money shrink-0">{formatCurrency(row.amount)}</span>
                   </CommandItem>
                 ))}
               </CommandGroup>
             )}
             {savedMatches.length > 0 && (
-              <CommandGroup heading={`Saved filters · ${savedMatches.length}`}>
+              <CommandGroup heading="Saved filters">
                 {savedMatches.map((saved) => (
                   <SavedFilterItem key={saved.id} saved={saved} query="" onSelect={() => go(activityFilterPath(saved.filter))} />
                 ))}
               </CommandGroup>
             )}
-            <CommandGroup heading="Jump to">
+            <CommandGroup heading="Go to">
               {DESTINATIONS.map((destination) => {
                 const Icon = DESTINATION_ICONS[destination.id] ?? ArrowRight
                 return (
@@ -472,7 +472,7 @@ function SearchBody({
         {showResults && trimmed && !anyResult && (
           <p className="px-3 py-6 text-center text-sm text-muted-foreground">
             No results for “{trimmed}”{scopedAccount ? ` in ${scopedAccount.name}` : ''}
-            {scope === 'cycle' ? ' in this cycle' : ''}.
+            {scope === 'cycle' ? ' in this cycle' : ''}
           </p>
         )}
         {showResults &&
@@ -484,7 +484,7 @@ function SearchBody({
                 heading={
                   <span className="flex items-center justify-between gap-2">
                     <span>
-                      {heading} · {group.total}
+                      {heading} <span className="tabular-nums">{group.total}</span>
                     </span>
                     {id === firstTransactionGroup && canHandOff && (
                       <button
@@ -493,7 +493,7 @@ function SearchBody({
                         onClick={() => go(handoff.path)}
                         className="font-medium text-foreground hover:underline"
                       >
-                        {handoff.label} →
+                        {handoff.label}
                       </button>
                     )}
                   </span>
@@ -527,16 +527,16 @@ function SearchBody({
             ),
           )}
         {showResults && chipShows(chip, 'accounts') && results.accounts.total > 0 && (
-          <CommandGroup heading={`Accounts · ${results.accounts.total}`}>
+          <CommandGroup heading="Accounts">
             {results.accounts.items.map((account) => (
               <CommandItem
                 key={account.id}
                 value={`account:${account.id}`}
                 onSelect={() => go(`/accounts/${account.id}`)}
               >
-                <Tile>
+                <IconTile>
                   <Wallet className="size-4 text-muted-foreground" />
-                </Tile>
+                </IconTile>
                 <span className="truncate">
                   <Highlight text={account.name} query={trimmed} />
                 </span>
@@ -553,14 +553,14 @@ function SearchBody({
           </CommandGroup>
         )}
         {showResults && chipShows(chip, 'categories') && results.categories.total > 0 && (
-          <CommandGroup heading={`Categories · ${results.categories.total}`}>
+          <CommandGroup heading="Categories">
             {results.categories.items.map((category) => (
               <CommandItem
                 key={category.id}
                 value={`category:${category.id}`}
                 onSelect={() => go('/categories')}
               >
-                <Tile><CategoryIcon icon={category.icon} /></Tile>
+                <IconTile><CategoryIcon icon={category.icon} /></IconTile>
                 <div className="min-w-0 flex-1">
                   <p className="truncate">
                     <Highlight text={category.name} query={trimmed} />
@@ -573,10 +573,10 @@ function SearchBody({
                   )}
                 </div>
                 {category.matchCount > 0 && (
-                  <span className="shrink-0 tabular-nums">
+                  <span className="money shrink-0">
                     {Object.entries(category.matchSum)
                       .map(([currency, sum]) => formatCurrency(sum, currency))
-                      .join(' · ')}
+                      .join(', ')}
                   </span>
                 )}
               </CommandItem>
@@ -592,14 +592,14 @@ function SearchBody({
           </CommandGroup>
         )}
         {showResults && !isEmptyQuery && chipShows(chip, 'saved') && savedMatches.length > 0 && (
-          <CommandGroup heading={`Saved filters · ${savedMatches.length}`}>
+          <CommandGroup heading="Saved filters">
             {savedMatches.map((saved) => (
               <SavedFilterItem key={saved.id} saved={saved} query={trimmed} onSelect={() => go(activityFilterPath(saved.filter))} />
             ))}
           </CommandGroup>
         )}
         {!isEmptyQuery && chipShows(chip, 'actions') && actionTotal > 0 && (
-          <CommandGroup heading={`Actions · ${actionTotal}`}>
+          <CommandGroup heading="Actions">
             {categoryActionRows.map((row) => (
               <CommandItem
                 key={row.value}
@@ -609,7 +609,7 @@ function SearchBody({
                 {row.id === 'new' ? (
                   <ArrowUpRight className="size-4 text-muted-foreground" />
                 ) : (
-                  <PiggyBank className="size-4 text-muted-foreground" />
+                  <Target className="size-4 text-muted-foreground" />
                 )}
                 <span className="truncate">{row.label}</span>
                 {row.id === 'new' && !mobile && <CommandShortcut>{KIND_SHORTCUTS[row.kind]}</CommandShortcut>}
@@ -634,22 +634,21 @@ function SearchBody({
       </CommandList>
       <div
         className={cn(
-          'flex flex-wrap items-center gap-x-3 border-t px-3 py-2 text-xs text-muted-foreground',
+          'flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-t border-border px-5 py-3 text-meta text-muted-foreground',
           mobile && !isAmountQuery && 'hidden',
         )}
       >
         {!mobile && (
           <>
-            <span>↑↓ move</span>
-            <span>↵ open</span>
-            {canHandOff && <span>{shortcutLabel('↵')} open in {scopedAccount ? scopedAccount.name : 'Activity'}</span>}
+            <span><Keycap>↑↓</Keycap> move</span>
+            <span><Keycap>Enter</Keycap> open</span>
+            {canHandOff && <span><Keycap>{shortcutLabel('Enter')}</Keycap> open in {scopedAccount ? scopedAccount.name : 'Activity'}</span>}
             {currentAccount && (
-              <span>{shortcutLabel('F')} {accountScoped ? 'search everything' : 'filter this account only'}</span>
+              <span><Keycap>{shortcutLabel('F')}</Keycap> {accountScoped ? 'search everything' : 'filter this account only'}</span>
             )}
-            <span>esc close</span>
           </>
         )}
-        {isAmountQuery && <span className="basis-full sm:basis-auto">Numbers match amounts within ±5%.</span>}
+        {isAmountQuery && <span className="basis-full sm:basis-auto">Numbers match amounts within ±5%</span>}
       </div>
     </Command>
   )
@@ -658,25 +657,14 @@ function SearchBody({
 function SavedFilterItem({ saved, query, onSelect }: { saved: SavedFilter; query: string; onSelect: () => void }) {
   return (
     <CommandItem value={`saved-filter:${saved.id}`} onSelect={onSelect}>
-      <Tile>
+      <IconTile>
         <Bookmark className="size-4 text-muted-foreground" />
-      </Tile>
+      </IconTile>
       <span className="min-w-0 flex-1 truncate">
         <Highlight text={saved.name} query={query} />
       </span>
       <span className="max-w-[50%] shrink-0 truncate text-xs text-muted-foreground">{describeFilter(saved.filter)}</span>
     </CommandItem>
-  )
-}
-
-function Tile({ children }: { children: React.ReactNode }) {
-  return (
-    <span
-      aria-hidden
-      className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-muted text-base leading-none"
-    >
-      {children}
-    </span>
   )
 }
 
@@ -698,13 +686,12 @@ function Highlight({ text, query }: { text: string; query: string }) {
 }
 
 function TransactionRow({ transaction, query }: { transaction: Transaction; query: string }) {
-  const signed = transaction.type === 'expense' ? -transaction.amount : transaction.amount
   const meta = [formatDateShort(transaction.date), transaction.category?.name, transaction.account?.name]
     .filter(Boolean)
-    .join(' · ')
+    .join(', ')
   return (
     <>
-      <Tile><CategoryIcon icon={transaction.category?.icon} fallback={<Receipt className="size-4" />} /></Tile>
+      <IconTile><CategoryIcon icon={transaction.category?.icon} fallback={<Receipt className="size-4" />} /></IconTile>
       <div className="min-w-0 flex-1">
         <p className="truncate">
           <Highlight text={transaction.description || 'Untitled'} query={query} />
@@ -713,15 +700,7 @@ function TransactionRow({ transaction, query }: { transaction: Transaction; quer
           <Highlight text={meta} query={query} />
         </p>
       </div>
-      <span
-        className={cn(
-          'shrink-0 tabular-nums',
-          transaction.type === 'transfer' && 'text-muted-foreground',
-          transaction.type === 'income' && 'text-income',
-        )}
-      >
-        {formatCurrency(signed, transaction.currency)}
-      </span>
+      <EntryAmount type={transaction.type} amount={transaction.amount} currency={transaction.currency} className="shrink-0" />
     </>
   )
 }

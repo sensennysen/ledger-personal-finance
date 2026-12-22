@@ -66,6 +66,8 @@ test('dialog titles are sentence case (LED-352)', () => {
   // Ledger and Quick Log are names, so they keep their capitals.
   const names = /\b(?:Exit Ledger|Quick Log)\b/
   assert.deepEqual(scan(/<(?:Alert)?DialogTitle[^>]*>[^<{]*\b[A-Z][a-z]+ [A-Z][a-z]+/).filter((hit) => !names.test(hit)), [])
+  // A title picked in an expression, like {editing ? 'Edit …' : 'Add …'}, counts too (LED-363).
+  assert.deepEqual(scan(/<(?:Alert)?DialogTitle[^>]*>\{.*['"`][^'"`]*\b[A-Z][a-z]+ [A-Z][a-z]+/).filter((hit) => !names.test(hit)), [])
 })
 
 test('a figure that is 20px on phones takes display tracking only from sm: up (LED-353)', () => {

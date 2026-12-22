@@ -391,7 +391,7 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
       <Dialog open={createOpen} onOpenChange={(open) => { setCreateOpen(open); if (!open) setFormError(null) }}>
         <DialogContent className="max-h-[calc(var(--vv-height,100dvh)-0.75rem)] max-w-lg overflow-y-auto p-3 sm:max-h-[90vh] sm:p-4 lg:max-w-3xl">
           <DialogHeader>
-            <DialogTitle>{addMode === 'unitemized' ? 'Add Unitemized Balance as a Purchase' : 'Add financed purchase'}</DialogTitle>
+            <DialogTitle>{addMode === 'unitemized' ? 'Add the unitemized balance as a purchase' : 'Add financed purchase'}</DialogTitle>
           </DialogHeader>
           <FormError error={formError} />
           {addMode === 'unitemized' ? (

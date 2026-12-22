@@ -96,6 +96,32 @@ export function labelAllocationInstallments(
   return labels
 }
 
+/**
+ * What each repayment paid, by transaction: "Sofa · installment 5, Tablet · installment 1", the largest
+ * share first, and "and N more" past three (LED-361).
+ */
+export function labelPaymentSplits(
+  purchases: (Parameters<typeof labelAllocationInstallments>[0][number] & Pick<LoanPurchase, 'name'>)[],
+  allocations: (Parameters<typeof labelAllocationInstallments>[1][number] & Pick<LoanPaymentAllocation, 'transaction_id'>)[],
+  shown = 3,
+): Map<string, string> {
+  const names = new Map(purchases.map((purchase) => [purchase.id, purchase.name]))
+  const installments = labelAllocationInstallments(purchases, allocations)
+  const parts = new Map<string, string[]>()
+  for (const allocation of [...allocations].sort((left, right) => right.amount - left.amount)) {
+    const name = names.get(allocation.loan_purchase_id)
+    if (!name) continue
+    const installment = installments.get(allocation.id)?.toLowerCase()
+    const list = parts.get(allocation.transaction_id) ?? []
+    list.push(installment ? `${name} · ${installment}` : name)
+    parts.set(allocation.transaction_id, list)
+  }
+  return new Map([...parts].map(([id, list]) => [
+    id,
+    list.slice(0, shown).join(', ') + (list.length > shown ? ` and ${list.length - shown} more` : ''),
+  ]))
+}
+
 export interface PurchaseCostInput {
   principal: number
   installment: number

@@ -57,3 +57,8 @@ test('the imported share lives in the purchase sheet, not the list (LED-360)', (
   assert.doesNotMatch(read('components/accounts/LoanPurchaseTable.tsx'), /splitPurchaseProgress/)
   assert.doesNotMatch(read('components/accounts/LoanPurchaseTracker.tsx'), /Imported as already paid/)
 })
+
+test('payment splits sit on the Activity rows; the old schedule and splits cards are gone (LED-361)', () => {
+  assert.match(page, /covers=\{paymentSplits\.get\(tx\.id\)\}/)
+  assert.doesNotMatch(read('components/accounts/LoanPurchaseTracker.tsx'), /Payment schedule|Recent payment splits/)
+})

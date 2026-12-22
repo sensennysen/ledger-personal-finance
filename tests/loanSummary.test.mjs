@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { getItemizationGap, getLoanEffect, getPurchaseCostPreview, labelAllocationInstallments, splitPurchaseProgress, unitemisedLoanContext, unitemisedPrefill } from '../src/lib/loanSummary.ts'
+import { getItemizationGap, getLoanEffect, getPurchaseCostPreview, labelAllocationInstallments, labelPaymentSplits, splitPurchaseProgress, unitemisedLoanContext, unitemisedPrefill } from '../src/lib/loanSummary.ts'
 
 test('purchases that cover the loan leave no gap', () => {
   const r = getItemizationGap(8540, [{ total_payable: 23040, remaining_balance: 6720 }, { total_payable: 3120, remaining_balance: 1820 }])
@@ -135,4 +135,18 @@ test('the form preview matches what add_unitemised_purchase leaves owed', () => 
   const at = (installment, months) => getLoanEffect(context, getPurchaseCostPreview({ principal: 400, installment, termMonths: months, firstDueDate: '2026-10-01', installmentsPaid: 0 }), installment).owedAfter
   assert.equal(at(100, 4), 8940) // interest-free: the loan still owes 8,940
   assert.equal(at(110, 4), 8980) // 40 of interest: 8,540 + 440
+})
+
+test('a repayment names what it paid, largest first, with a count past three (LED-361)', () => {
+  const buy = (id, name, over) => ({ id, name, term_months: 12, monthly_installment: 50, total_payable: 600, opening_paid_amount: 0, ...over })
+  const paid = (id, purchase, tx, amount) => ({ id, loan_purchase_id: purchase, transaction_id: tx, amount, created_at: id, transaction: { id: tx, date: '2027-01-05' } })
+  const purchases = [buy('a', 'Sofa', { opening_paid_amount: 200 }), buy('b', 'Tablet', { monthly_installment: 20, total_payable: 240 }), buy('c', 'Phone', { monthly_installment: 30, total_payable: 360 }), buy('d', 'Desk', { monthly_installment: 10, total_payable: 120 })]
+  const labels = labelPaymentSplits(purchases, [
+    paid('1', 'b', 'one', 20), paid('2', 'a', 'one', 50),
+    paid('3', 'a', 'four', 50), paid('4', 'b', 'four', 20), paid('5', 'c', 'four', 30), paid('6', 'd', 'four', 10),
+    paid('7', 'gone', 'lost', 10),
+  ])
+  assert.equal(labels.get('one'), 'Sofa · installment 5, Tablet · installment 1')
+  assert.equal(labels.get('four'), 'Sofa · installment 6, Phone · installment 1, Tablet · installment 2 and 1 more')
+  assert.equal(labels.has('lost'), false)
 })

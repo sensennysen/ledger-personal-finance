@@ -13,7 +13,7 @@ import { formatCurrency, getCurrentCycleMonthKey, getCustomMonthRange } from '@/
 import { getCreditCardSpending, getCreditUtilizationPct, daysUntilDayOfMonth, normalizeCreditCardBalanceForStorage } from '@/lib/creditCards'
 import { formatLoanDue, getLoanAmountOwed } from '@/lib/loans'
 import { debtFreeMonth, monthlyTotals, splitPurchases } from '@/lib/loanOverview'
-import { getItemizationGap } from '@/lib/loanSummary'
+import { getItemizationGap, labelPaymentSplits } from '@/lib/loanSummary'
 import { afterScheduledLabel, scheduledByAccount } from '@/lib/scheduledBalances'
 import { formatNet } from '@/lib/formatNet'
 import { supabase } from '@/lib/supabase'
@@ -163,6 +163,8 @@ export default function AccountTransactionsPage() {
   // One month left is what the Due card already says (LED-358).
   const loanMonths = useMemo(() => monthlyTotals(loanData.deadlines), [loanData.deadlines])
   const showLoanMonths = loanMonths.length >= 2
+  // Activity says which purchases each repayment paid (LED-361).
+  const paymentSplits = useMemo(() => labelPaymentSplits(loanData.purchases, loanData.allocations), [loanData.purchases, loanData.allocations])
   // The purchases' own read: a failed one must not pass for "nothing repaid" (LED-356).
   const loanLoadState = resolveLoadState({ loading: loanData.loading, error: loanData.error, hasData: loanData.purchases.length > 0 })
 
@@ -809,6 +811,7 @@ export default function AccountTransactionsPage() {
                   dense={density === 'compact'}
                   variant={compactList ? 'list' : tableList ? 'table' : 'card'}
                   baseCurrency={currency}
+                  covers={paymentSplits.get(tx.id)}
                 />
               )}
             />

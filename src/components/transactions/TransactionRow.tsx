@@ -57,6 +57,8 @@ interface TransactionRowProps {
   variant?: 'card' | 'list' | 'table'
   /** The profile's currency; the list variant names a row's currency only when it differs. */
   baseCurrency?: string
+  /** What a loan repayment paid, purchase by purchase; only a loan's own page passes it (LED-361). */
+  covers?: string
 }
 
 // Memoised (LED-164): a load step in the windowed list only mounts new rows,
@@ -77,6 +79,7 @@ function TransactionRowImpl({
   showDate,
   variant = 'card',
   baseCurrency,
+  covers,
 }: TransactionRowProps) {
   const openDetail = useEntryDetail()
   const [receiptOpen, setReceiptOpen] = useState(false)
@@ -188,7 +191,8 @@ function TransactionRowImpl({
           <span className="flex w-[18px] shrink-0 justify-center text-base leading-none" aria-hidden>
             {tx.category ? tx.category.icon : <Icon className={`size-3.5 ${TRANSACTION_TYPE_COLOR[tx.type]}`} />}
           </span>
-          <span className="truncate font-medium">{tx.description}</span>
+          <span className={covers ? 'shrink-0 font-medium' : 'truncate font-medium'}>{tx.description}</span>
+          {covers && <span className="min-w-0 truncate text-xs text-muted-foreground" title={covers}>{covers}</span>}
           {needsReview && <span className="shrink-0 text-xs text-muted-foreground">Needs review</span>}
           {tx.is_recurring && (
             <Repeat role="img" aria-label={`Repeats ${tx.recurrence_interval ?? ''}`.trim()} className={flag} />
@@ -265,7 +269,7 @@ function TransactionRowImpl({
             {tx.category ? tx.category.icon : <Icon className={`w-4 h-4 ${TRANSACTION_TYPE_COLOR[tx.type]}`} />}
           </div>
         </div>
-        <div className="flex min-h-[60px] min-w-0 flex-1 items-center gap-3 border-t border-border pr-4 group-first/row:border-t-0">
+        <div className={`flex min-h-[60px] min-w-0 flex-1 items-center gap-3 border-t border-border pr-4 group-first/row:border-t-0 ${covers ? 'py-2.5' : ''}`}>
           <div className="min-w-0 flex-1">
             <p className="flex items-center gap-1.5 text-sm font-medium">
               <span className="truncate">{tx.description}</span>
@@ -289,6 +293,7 @@ function TransactionRowImpl({
                 )}
               </span>
             </div>
+            {covers && <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{covers}</p>}
           </div>
           <div className="shrink-0 text-right">
             <p className={`money text-sm font-medium ${amountColorClass}`}>
@@ -409,6 +414,7 @@ function TransactionRowImpl({
           </div>
           <p className="text-xs text-muted-foreground shrink-0">{displayCurrency}</p>
         </div>
+        {covers && <p className="text-xs text-muted-foreground">{covers}</p>}
       </div>
 
       {/* Action buttons — inline on sm+, dropdown on mobile */}

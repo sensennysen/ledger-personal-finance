@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { AlertTriangle, CalendarDays, ChevronDown, CloudOff, Layers3, Plus, ReceiptText } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { AlertTriangle, CloudOff, Layers3, Plus } from 'lucide-react'
 import { LoanPurchaseDetail } from '@/components/accounts/LoanPurchaseDetail'
 import { LoanPurchaseForm } from '@/components/accounts/LoanPurchaseForm'
 import { LoanPurchaseTable } from '@/components/accounts/LoanPurchaseTable'
@@ -15,10 +15,9 @@ import { SkeletonText } from '@/components/ui/skeleton'
 import { useCategories } from '@/hooks/useCategories'
 import { useLoanPurchases } from '@/hooks/useLoanPurchases'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { formatCurrency, formatDate } from '@/lib/utils'
+import { formatCurrency } from '@/lib/utils'
 import { getLoanAmountOwed } from '@/lib/loans'
-import { getItemizationGap, labelAllocationInstallments, unitemisedLoanContext, unitemisedPrefill, type LoanContext } from '@/lib/loanSummary'
-import { daysUntilDate } from '@/lib/accountsOverview'
+import { getItemizationGap, unitemisedLoanContext, unitemisedPrefill, type LoanContext } from '@/lib/loanSummary'
 import type { Account, LoanPurchase } from '@/types'
 
 /**
@@ -49,12 +48,6 @@ interface LoanPurchaseTrackerProps {
   onSetLoanAmount?: (owed: number) => Promise<MutationResult>
 }
 
-function formatDueIn(days: number) {
-  if (days < 0) return `${-days} day${days === -1 ? '' : 's'} overdue`
-  if (days === 0) return 'due today'
-  return `in ${days} day${days === 1 ? '' : 's'}`
-}
-
 export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSetLoanAmount }: LoanPurchaseTrackerProps) {
   const [createOpen, setCreateOpen] = useState(false)
   const [editPurchase, setEditPurchase] = useState<LoanPurchase | null>(null)
@@ -63,7 +56,6 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
   const phone = useMediaQuery('(max-width: 767px)')
   const [deleteTarget, setDeleteTarget] = useState<LoanPurchase | null>(null)
   const [formError, setFormError] = useState<FormErrorValue>(null)
-  const [expandedDeadline, setExpandedDeadline] = useState<string | null>(null)
   const [reconciling, setReconciling] = useState(false)
   // Which purchase the Add dialog is for: a fresh one, or the loan's unitemized balance.
   const [addMode, setAddMode] = useState<'purchase' | 'unitemized'>('purchase')
@@ -72,7 +64,7 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
   const { categories } = useCategories()
   const isOnline = useIsOnline()
   const internalLoanData = useLoanPurchases(account.id, !loanData)
-  const { purchases, allocations, deadlines, loading, error, errorDetail, refetch, createPurchase, createUnitemizedPurchase, updatePurchase, deletePurchase } = loanData ?? internalLoanData
+  const { purchases, allocations, loading, error, errorDetail, refetch, createPurchase, createUnitemizedPurchase, updatePurchase, deletePurchase } = loanData ?? internalLoanData
   const loadState = resolveLoadState({ loading, error, hasData: purchases.length > 0 })
   const owed = getLoanAmountOwed(account)
   const { itemized, gap } = getItemizationGap(owed, purchases)
@@ -81,15 +73,6 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
   const showReconciliation = !loading && !settling && (loadState === 'ready' || loadState === 'empty') && gap !== 0
   const expenseCategories = categories.filter((category) => category.type === 'expense' || category.type === 'both')
   const detail = purchases.find((purchase) => purchase.id === detailId) ?? null
-  const purchaseById = useMemo(() => new Map(purchases.map((purchase) => [purchase.id, purchase])), [purchases])
-  const recentAllocations = useMemo(
-    () => [...allocations]
-      .sort((left, right) => (right.transaction?.date ?? '').localeCompare(left.transaction?.date ?? '') || right.created_at.localeCompare(left.created_at))
-      .slice(0, 8),
-    [allocations],
-  )
-  const installmentLabels = labelAllocationInstallments(purchases, allocations)
-  const [nextDeadline, ...laterDeadlines] = deadlines
   // The loan as it stands without `excluded`, so the form can show what saving it does.
   const loanContextWithout = (excluded: LoanPurchase | null): LoanContext => {
     const others = purchases.filter((purchase) => purchase.id !== excluded?.id && (purchase.remaining_balance ?? purchase.total_payable) > 0)
@@ -196,121 +179,17 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
           <p className="mt-2 text-sm font-medium">No financed purchases yet</p>
         </div>
       ) : (
-        <>
-          <LoanPurchaseTable
-            purchases={purchases}
-            allocations={allocations}
-            currency={account.currency}
-            titleId="financed-purchases-title"
-            canAdd={isOnline}
-            onAdd={openAdd}
-            onSelect={(purchase) => setDetailId(purchase.id)}
-            onEdit={openEdit}
-            onRemove={openRemove}
-          />
-
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <div className="rounded-xl border bg-card p-3.5">
-              <div className="mb-3 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <CalendarDays className="h-4 w-4 text-muted-foreground" />
-                  <h3 className="text-sm font-semibold">Payment schedule</h3>
-                </div>
-                {deadlines.length > 0 && <span className="text-xs text-muted-foreground">{deadlines.length} remaining</span>}
-              </div>
-              {!nextDeadline ? (
-                <p className="text-xs text-muted-foreground">No upcoming payment deadlines.</p>
-              ) : (
-                <>
-                  <div className="rounded-lg border bg-muted/40 p-3" aria-labelledby="next-loan-payment">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p id="next-loan-payment" className="text-xs font-medium text-muted-foreground">Next payment</p>
-                        <p className="text-sm font-semibold">
-                          {formatDate(nextDeadline.dueDate)}
-                          <span className="font-normal text-muted-foreground"> · {formatDueIn(daysUntilDate(nextDeadline.dueDate, new Date()))}</span>
-                        </p>
-                      </div>
-                      <span className="money shrink-0 text-base font-medium">{formatCurrency(nextDeadline.total, account.currency)}</span>
-                    </div>
-                    <div className="mt-2 space-y-0.5">
-                      {nextDeadline.items.map((item) => (
-                        <div key={`${item.purchaseId}-${item.installmentNumber}`} className="flex justify-between gap-3 text-2xs text-muted-foreground">
-                          <span className="truncate">{item.purchaseName} · installment {item.installmentNumber}</span>
-                          <span className="money">{formatCurrency(item.remainingAmount, account.currency)}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                  {laterDeadlines.length > 0 && (
-                    <div className="mt-3 max-h-72 space-y-1 overflow-y-auto pr-1" role="region" aria-label="Later payments" tabIndex={0}>
-                      {laterDeadlines.map((deadline) => {
-                        const isExpanded = expandedDeadline === deadline.dueDate
-                        const breakdownId = `deadline-breakdown-${deadline.dueDate}`
-                        return (
-                          <div key={deadline.dueDate} className="border-b pb-1 last:border-0 last:pb-0">
-                            <button
-                              type="button"
-                              className="flex w-full items-center justify-between gap-3 rounded-md py-1 text-left outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring"
-                              aria-expanded={isExpanded}
-                              aria-controls={breakdownId}
-                              aria-label={`${isExpanded ? 'Hide' : 'Show'} payment breakdown for ${formatDate(deadline.dueDate)}`}
-                              onClick={() => setExpandedDeadline(isExpanded ? null : deadline.dueDate)}
-                            >
-                              <span className="text-xs">
-                                <span className="font-medium">{formatDate(deadline.dueDate)}</span>
-                                <span className="text-muted-foreground"> · {deadline.items.length} purchase{deadline.items.length === 1 ? '' : 's'}</span>
-                              </span>
-                              <span className="flex items-center gap-1.5">
-                                <span className="money text-sm font-semibold">{formatCurrency(deadline.total, account.currency)}</span>
-                                <ChevronDown className={`h-3.5 w-3.5 text-muted-foreground transition-transform ${isExpanded ? 'rotate-180' : ''}`} aria-hidden />
-                              </span>
-                            </button>
-                            {isExpanded && (
-                              <div id={breakdownId} className="mt-1 space-y-0.5 pl-2">
-                                {deadline.items.map((item) => (
-                                  <div key={`${item.purchaseId}-${item.installmentNumber}`} className="flex justify-between gap-3 text-2xs text-muted-foreground">
-                                    <span className="truncate">{item.purchaseName} · installment {item.installmentNumber}</span>
-                                    <span>{formatCurrency(item.remainingAmount, account.currency)}</span>
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                        )
-                      })}
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-
-            <div className="rounded-xl border bg-card p-3.5">
-              <div className="mb-3 flex items-center gap-2">
-                <ReceiptText className="h-4 w-4 text-muted-foreground" />
-                <h3 className="text-sm font-semibold">Recent payment splits</h3>
-              </div>
-              {recentAllocations.length === 0 ? (
-                <p className="text-xs text-muted-foreground">None yet</p>
-              ) : (
-                <div className="space-y-2.5">
-                  {recentAllocations.map((allocation) => (
-                    <div key={allocation.id} className="flex items-start justify-between gap-3 text-xs">
-                      <div className="min-w-0">
-                        <p className="truncate font-medium">{purchaseById.get(allocation.loan_purchase_id)?.name ?? 'Purchase'}</p>
-                        <p className="text-2xs text-muted-foreground">
-                          {installmentLabels.get(allocation.id) ?? 'Payment'}
-                          {allocation.transaction?.date && <> · {formatDate(allocation.transaction.date)}</>}
-                        </p>
-                      </div>
-                      <span className="money shrink-0 font-semibold">{formatCurrency(allocation.amount, account.currency)}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </>
+        <LoanPurchaseTable
+          purchases={purchases}
+          allocations={allocations}
+          currency={account.currency}
+          titleId="financed-purchases-title"
+          canAdd={isOnline}
+          onAdd={openAdd}
+          onSelect={(purchase) => setDetailId(purchase.id)}
+          onEdit={openEdit}
+          onRemove={openRemove}
+        />
       )}
 
       <Sheet open={detail !== null} onOpenChange={(open) => { if (!open) setDetailId(null) }}>

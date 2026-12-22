@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, CalendarDays, ChevronDown, CloudOff, Layers3, Plus, ReceiptText } from 'lucide-react'
+import { LoanPurchaseDetail } from '@/components/accounts/LoanPurchaseDetail'
 import { LoanPurchaseForm } from '@/components/accounts/LoanPurchaseForm'
 import { LoanPurchaseTable } from '@/components/accounts/LoanPurchaseTable'
 import { Button } from '@/components/ui/button'
@@ -9,9 +10,11 @@ import { withDetail, type FormErrorValue, type MutationResult } from '@/lib/data
 import { resolveLoadState } from '@/lib/loadState'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { SkeletonText } from '@/components/ui/skeleton'
 import { useCategories } from '@/hooks/useCategories'
 import { useLoanPurchases } from '@/hooks/useLoanPurchases'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import { getLoanAmountOwed } from '@/lib/loans'
 import { getItemizationGap, labelAllocationInstallments, unitemisedLoanContext, unitemisedPrefill, type LoanContext } from '@/lib/loanSummary'
@@ -55,6 +58,9 @@ function formatDueIn(days: number) {
 export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSetLoanAmount }: LoanPurchaseTrackerProps) {
   const [createOpen, setCreateOpen] = useState(false)
   const [editPurchase, setEditPurchase] = useState<LoanPurchase | null>(null)
+  /** By id, so a refetch while the sheet is open shows the new figures. */
+  const [detailId, setDetailId] = useState<string | null>(null)
+  const phone = useMediaQuery('(max-width: 767px)')
   const [deleteTarget, setDeleteTarget] = useState<LoanPurchase | null>(null)
   const [formError, setFormError] = useState<FormErrorValue>(null)
   const [expandedDeadline, setExpandedDeadline] = useState<string | null>(null)
@@ -74,6 +80,7 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
   // While a new purchase is settling, the two reads land at different times; wait for both.
   const showReconciliation = !loading && !settling && (loadState === 'ready' || loadState === 'empty') && gap !== 0
   const expenseCategories = categories.filter((category) => category.type === 'expense' || category.type === 'both')
+  const detail = purchases.find((purchase) => purchase.id === detailId) ?? null
   const purchaseById = useMemo(() => new Map(purchases.map((purchase) => [purchase.id, purchase])), [purchases])
   const recentAllocations = useMemo(
     () => [...allocations]
@@ -94,6 +101,8 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
     }
   }
 
+  const openEdit = (purchase: LoanPurchase) => { setFormError(null); setDetailId(null); setEditPurchase(purchase) }
+  const openRemove = (purchase: LoanPurchase) => { setFormError(null); setDetailId(null); setDeleteTarget(purchase) }
   const openAdd = () => { setFormError(null); setAddMode('purchase'); setCreateOpen(true) }
 
   return (
@@ -195,8 +204,9 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
             titleId="financed-purchases-title"
             canAdd={isOnline}
             onAdd={openAdd}
-            onEdit={(purchase) => { setFormError(null); setEditPurchase(purchase) }}
-            onRemove={(purchase) => { setFormError(null); setDeleteTarget(purchase) }}
+            onSelect={(purchase) => setDetailId(purchase.id)}
+            onEdit={openEdit}
+            onRemove={openRemove}
           />
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -302,6 +312,26 @@ export function LoanPurchaseTracker({ account, onAccountChanged, loanData, onSet
           </div>
         </>
       )}
+
+      <Sheet open={detail !== null} onOpenChange={(open) => { if (!open) setDetailId(null) }}>
+        <SheetContent
+          side={phone ? 'bottom' : 'right'}
+          className={phone ? 'max-h-[85dvh] overflow-y-auto rounded-t-4xl pb-[env(safe-area-inset-bottom)]' : 'w-[380px] overflow-y-auto sm:max-w-[380px]'}
+        >
+          <SheetHeader className="pb-0"><SheetTitle>Purchase detail</SheetTitle></SheetHeader>
+          {detail && (
+            <div className="px-4 pb-4">
+              <LoanPurchaseDetail
+                purchase={detail}
+                allocations={allocations}
+                currency={account.currency}
+                onEdit={() => openEdit(detail)}
+                onRemove={() => openRemove(detail)}
+              />
+            </div>
+          )}
+        </SheetContent>
+      </Sheet>
 
       <Dialog open={createOpen} onOpenChange={(open) => { setCreateOpen(open); if (!open) setFormError(null) }}>
         <DialogContent className="max-h-[calc(var(--vv-height,100dvh)-0.75rem)] max-w-lg overflow-y-auto p-3 sm:max-h-[90vh] sm:p-4 lg:max-w-3xl">

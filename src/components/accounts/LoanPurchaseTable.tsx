@@ -43,7 +43,7 @@ function purchaseMeta(purchase: LoanPurchase) {
 }
 
 /** A loan's purchases, one row each: what is still being paid first, paid-off ones folded away (LED-359). */
-export function LoanPurchaseTable({ purchases, allocations, currency, titleId, canAdd, onAdd, onEdit, onRemove }: {
+export function LoanPurchaseTable({ purchases, allocations, currency, titleId, canAdd, onAdd, onSelect, onEdit, onRemove }: {
   /** At least one purchase; the tracker draws the empty state. */
   purchases: LoanPurchase[]
   allocations: LoanPaymentAllocation[]
@@ -51,6 +51,8 @@ export function LoanPurchaseTable({ purchases, allocations, currency, titleId, c
   titleId: string
   canAdd: boolean
   onAdd: () => void
+  /** Opens the purchase's detail sheet. */
+  onSelect: (purchase: LoanPurchase) => void
   onEdit: (purchase: LoanPurchase) => void
   onRemove: (purchase: LoanPurchase) => void
 }) {
@@ -156,9 +158,21 @@ export function LoanPurchaseTable({ purchases, allocations, currency, titleId, c
                 const paid = paidInstallments(purchase, allocations)
                 const meta = purchaseMeta(purchase)
                 return (
-                  <tr key={purchase.id} className="border-b border-border last:border-b-0 hover:bg-surface-hover">
+                  <tr
+                    key={purchase.id}
+                    // The name is the row's button; a click elsewhere goes through it, so the sheet hands focus back there.
+                    onClick={(event) => event.currentTarget.querySelector('button')?.click()}
+                    className="cursor-pointer border-b border-border last:border-b-0 hover:bg-surface-hover"
+                  >
                     <th scope="row" className="max-w-64 px-4 py-2.5 text-left font-medium">
-                      <span className="block truncate">{purchase.name}</span>
+                      <button
+                        type="button"
+                        aria-haspopup="dialog"
+                        onClick={(event) => { event.stopPropagation(); event.currentTarget.focus(); onSelect(purchase) }}
+                        className="block max-w-full truncate rounded-sm text-left font-medium hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                      >
+                        {purchase.name}
+                      </button>
                       {meta && <span className="block truncate text-xs font-normal text-muted-foreground">{meta}</span>}
                     </th>
                     <td className="px-4 py-2.5">
@@ -173,7 +187,8 @@ export function LoanPurchaseTable({ purchases, allocations, currency, titleId, c
                       {formatMonthYear(purchaseEndDate(purchase))}
                       {view === 'active' && paid === purchase.term_months - 1 && <span className="block text-xs text-primary">Last payment next</span>}
                     </td>
-                    <td className="px-2 py-2.5 text-right">{actions(purchase)}</td>
+                    {/* The menu is a portal, but its clicks still bubble here in React: keep them from opening the sheet. */}
+                    <td className="px-2 py-2.5 text-right" onClick={(event) => event.stopPropagation()}>{actions(purchase)}</td>
                   </tr>
                 )
               })}

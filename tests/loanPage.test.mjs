@@ -51,3 +51,9 @@ test('purchases are a table: no 0% rate, named row actions, its own search-empty
   assert.match(table, /purchase matches “/)
   assert.doesNotMatch(read('components/accounts/LoanPurchaseTracker.tsx'), /% monthly|imported paid/)
 })
+
+test('the imported share lives in the purchase sheet, not the list (LED-360)', () => {
+  assert.match(read('components/accounts/LoanPurchaseDetail.tsx'), /Imported as already paid/)
+  assert.doesNotMatch(read('components/accounts/LoanPurchaseTable.tsx'), /splitPurchaseProgress/)
+  assert.doesNotMatch(read('components/accounts/LoanPurchaseTracker.tsx'), /Imported as already paid/)
+})

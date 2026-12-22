@@ -16,7 +16,6 @@ const TOC = [
 export default function CookiesStoragePage() {
   return (
     <LegalPage
-      current="cookies"
       title="Cookies and browser storage"
       lastUpdated={LAST_UPDATED}
       intro={
@@ -30,7 +29,7 @@ export default function CookiesStoragePage() {
     >
       <div className="space-y-10">
         <section id="what-ledger-keeps" className="scroll-mt-8">
-          <h2 className="mb-4 text-base font-medium text-foreground">What Ledger keeps in your browser</h2>
+          <h2 className="mb-4 text-lg font-medium text-foreground">What Ledger keeps in your browser</h2>
           <dl className="divide-y divide-border/60 border-y border-border/60">
             {STORAGE_ROWS.map((row) => (
               <div key={row.what} className="space-y-1 py-3 text-sm">
@@ -53,31 +52,31 @@ export default function CookiesStoragePage() {
               </div>
             ))}
           </dl>
-          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-4 text-base text-ink-2">
             When you open Needs review in Activity, the copy of your data can include Quick Log drafts,
             including the phrases you entered, receipt references and the details awaiting review.
           </p>
         </section>
 
         <section id="removing-them" className="scroll-mt-8">
-          <h2 className="mb-3 text-base font-medium text-foreground">Removing them</h2>
-          <p className="text-sm leading-relaxed text-muted-foreground">
+          <h2 className="mb-3 text-lg font-medium text-foreground">Removing them</h2>
+          <p className="text-base text-ink-2">
             Your preferences, including Quick Log defaults and walkthrough progress, are kept in your account along
             with your Home layout, setup checklist, saved templates, card reminder history and 13th month picks.
             Signing out removes your session, your data copy, changes waiting to sync, pending receipts and any
             older copy of those settings this browser still
-            holds. Your theme, text size, accent colour and the install banner choice stay on this device; to remove
+            holds. Your theme, text size, accent color and the install banner choice stay on this device; to remove
             them, clear this site’s data in your browser settings. You can also see and clear each group in{' '}
-            <Link to="/settings#browser-storage" className="underline underline-offset-2 hover:text-foreground transition-colors">
-              Settings → Browser storage
+            <Link to="/settings#browser-storage" className="text-primary underline underline-offset-2 transition-colors hover:text-foreground">
+              Settings, This device
             </Link>
             .
           </p>
         </section>
 
         <section id="notifications" className="scroll-mt-8">
-          <h2 className="mb-3 text-base font-medium text-foreground">Notifications</h2>
-          <p className="text-sm leading-relaxed text-muted-foreground">
+          <h2 className="mb-3 text-lg font-medium text-foreground">Notifications</h2>
+          <p className="text-base text-ink-2">
             Card reminders, if you turn them on in Settings, are shown by your browser. Your account records each
             reminder once it is shown, so it appears on one of your devices, not on each. No notification service is
             involved.

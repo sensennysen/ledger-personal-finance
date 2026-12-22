@@ -34,6 +34,7 @@ import { resolveLoadState, type LoadState } from '@/lib/loadState'
 import { getLocalDateString } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { buttonVariants } from '@/components/ui/button-variants'
+import { cn } from '@/lib/utils'
 import { InlineLoadError } from '@/components/ui/error-state'
 
 // "Rather export first?" beside the deletion instructions (LED-89, LED-143, LED-180). The page
@@ -65,7 +66,7 @@ export function ExportDataCard() {
             <SignedInExport />
           </NotificationProvider>
         ) : (
-          <Link to="/login" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+          <Link to="/login" className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}>
             Sign in to export
           </Link>
         )}

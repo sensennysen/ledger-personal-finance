@@ -58,7 +58,7 @@ const routeMeta: RouteMetaEntry[] = [
   {
     test: (pathname) => pathname === '/categories',
     title: 'Categories',
-    description: 'Categories, subcategories and auto-assign rules.',
+    description: 'Categories, subcategories and rules that pick a category.',
   },
   {
     test: (pathname) => pathname === '/budgets',
@@ -113,7 +113,7 @@ const routeMeta: RouteMetaEntry[] = [
   {
     test: (pathname) => pathname === '/notices',
     title: 'Notices',
-    description: 'Not financial advice, running your own copy, the MIT licence and how to get in touch.',
+    description: 'Not financial advice, running your own copy, the MIT license and how to get in touch.',
   },
 ]
 
@@ -155,7 +155,7 @@ function RouteMeta() {
     const matched = routeMeta.find((entry) => entry.test(pathname))
 
     const baseTitle = 'Ledger'
-    const pageTitle = matched ? `${matched.title} | ${baseTitle}` : baseTitle
+    const pageTitle = `${matched?.title ?? 'Page not found'} | ${baseTitle}`
     const description = matched
       ? matched.description
       : 'A self-hostable personal finance app: accounts, spending, budgets and net worth.'

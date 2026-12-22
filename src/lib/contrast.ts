@@ -20,8 +20,8 @@ export function contrastRatio(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05)
 }
 
-/** Label inks for text drawn on an arbitrary category colour. */
-/** Black and white, not the design ink: their better contrast is at least 4.58:1 on any colour. */
+/** Label inks for text drawn on an arbitrary category color. */
+/** Black and white, not the design ink: their better contrast is at least 4.58:1 on any color. */
 export const INK_ON_LIGHT = '#000000'
 export const INK_ON_DARK = '#FFFFFF'
 

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
+import { LedgerMark } from '@/components/brand/LedgerMark'
+import { useActiveSection } from '@/hooks/useActiveSection'
 import { cn } from '@/lib/utils'
 import { readingMinutes } from '@/lib/readingTime'
 import { legalSectionId, type LegalSection, type LegalTocItem } from '@/lib/legalSections'
@@ -9,7 +10,7 @@ import { legalSectionId, type LegalSection, type LegalTocItem } from '@/lib/lega
 // A tab row cross-links them; the article keeps a reading measure, and at
 // xl the freed width carries an "On this page" rail plus an optional aside.
 
-export type LegalDoc = 'privacy' | 'terms' | 'data-deletion' | 'cookies' | 'notices'
+type LegalDoc = 'privacy' | 'terms' | 'data-deletion' | 'cookies' | 'notices'
 
 const DOCS: { id: LegalDoc; label: string; to: string }[] = [
   { id: 'privacy', label: 'Privacy', to: '/privacy' },
@@ -20,7 +21,6 @@ const DOCS: { id: LegalDoc; label: string; to: string }[] = [
 ]
 
 interface LegalPageProps {
-  current: LegalDoc
   title: string
   intro?: ReactNode
   lastUpdated: string
@@ -32,7 +32,7 @@ interface LegalPageProps {
   children: ReactNode
 }
 
-export function LegalPage({ current, title, intro, lastUpdated, toc, aside, readingTime = false, children }: LegalPageProps) {
+export function LegalPage({ title, intro, lastUpdated, toc, aside, readingTime = false, children }: LegalPageProps) {
   const headRef = useRef<HTMLDivElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
   const [minutes, setMinutes] = useState<number | null>(null)
@@ -43,114 +43,103 @@ export function LegalPage({ current, title, intro, lastUpdated, toc, aside, read
     head?.querySelectorAll('nav, [data-legal-meta]').forEach((node) => node.remove())
     setMinutes(readingMinutes(`${head?.textContent ?? ''} ${bodyRef.current?.textContent ?? ''}`))
   }, [readingTime, title, intro, children])
+  const { active, pin } = useActiveSection(toc.map((item) => item.id))
+  const list = (
+    <ul>
+      {toc.map((item) => (
+        <li key={item.id}>
+          <a
+            href={`#${item.id}`}
+            onClick={() => pin(item.id)}
+            aria-current={active === item.id ? 'true' : undefined}
+            className={cn(
+              'block py-1.5 text-sm transition-colors',
+              active === item.id ? 'lg:font-medium lg:text-accent-foreground' : 'hover:text-foreground',
+              'text-ink-2',
+            )}
+          >
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
   return (
-    <div className="min-h-dvh bg-background">
-      <header className="border-b border-border/60">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4 md:px-6">
-          <Link to="/" className="text-lg font-medium text-foreground">
-            Ledger<span style={{ color: 'var(--primary)' }}>.</span>
+    <div className="min-h-dvh bg-card">
+      <header className="border-b border-border">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 md:px-6">
+          <Link to="/" aria-label="Open Ledger" className="-ml-1.5 flex h-10 items-center gap-1 rounded-md text-base font-medium text-foreground">
+            <LedgerMark decorative className="size-8" />
+            Ledger
           </Link>
-          <nav aria-label="Legal documents" className="flex flex-wrap items-center gap-1">
+          <nav aria-label="Legal documents" className="scrollbar-none flex min-w-0 items-center gap-1 overflow-x-auto max-md:-mx-4 max-md:w-dvw max-md:px-4">
             {DOCS.map((doc) => (
               <NavLink
                 key={doc.id}
                 to={doc.to}
                 className={({ isActive }) => cn(
-                  'rounded-full px-3 py-1.5 text-sm transition-colors',
-                  isActive
-                    ? 'bg-muted font-medium text-foreground'
-                    : 'text-muted-foreground hover:text-foreground',
+                  'flex h-9 shrink-0 items-center rounded-md px-3 text-sm font-medium transition-colors',
+                  isActive ? 'bg-accent text-accent-foreground' : 'text-ink-2 hover:bg-muted hover:text-foreground',
                 )}
               >
                 {doc.label}
               </NavLink>
             ))}
           </nav>
-          <Link
-            to="/"
-            className="group ml-auto inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
-            Back to Ledger
-          </Link>
         </div>
       </header>
 
       <div
         className={cn(
-          'mx-auto grid max-w-6xl gap-8 px-4 py-10 md:px-6 md:py-14',
+          'mx-auto grid max-w-5xl gap-8 px-4 py-8 md:px-6 md:py-12',
           '[grid-template-areas:"head"_"rail"_"body"]',
-          'xl:grid-cols-[minmax(0,58ch)_16rem] xl:justify-center xl:gap-x-16',
-          'xl:[grid-template-areas:"head_rail"_"body_rail"]',
+          'lg:grid-cols-[minmax(0,40rem)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-16',
+          'lg:[grid-template-areas:"head_rail"_"body_rail"]',
         )}
       >
-        <div ref={headRef} className="max-w-[58ch] [grid-area:head]">
-          <h1 className="text-3xl font-medium tracking-tight md:text-4xl">{title}</h1>
-          <p data-legal-meta className="mt-3 text-sm text-muted-foreground">
-            Last updated <span className="font-medium text-foreground">{lastUpdated}</span>
-            {minutes !== null && <> · {minutes} minute read</>}
+        <div ref={headRef} className="[grid-area:head]">
+          <h1 className="text-3xl leading-10 font-medium tracking-tight">{title}</h1>
+          <p data-legal-meta className="mt-2 text-sm text-muted-foreground">
+            Last updated {lastUpdated}{minutes !== null && `, ${minutes} minute read`}
           </p>
-          {intro && <div className="mt-4 leading-relaxed text-muted-foreground">{intro}</div>}
+          {intro && <div className="mt-6 text-base text-ink-2">{intro}</div>}
           {toc.length > 0 && (
-            <nav aria-label="On this page" className="mt-5 flex flex-wrap gap-2 xl:hidden">
-              {toc.map((item) => (
-                <a
-                  key={item.id}
-                  href={`#${item.id}`}
-                  className="rounded-full border border-border/60 px-3 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  {item.label}
-                </a>
-              ))}
+            <nav aria-label="On this page" className="mt-6 lg:hidden">
+              <details className="rounded-md border border-border px-4 py-2">
+                <summary className="cursor-pointer py-1 text-sm font-medium">On this page</summary>
+                {list}
+              </details>
             </nav>
           )}
         </div>
 
         {(toc.length > 0 || aside) && (
-          <aside className="space-y-6 [grid-area:rail] xl:sticky xl:top-8 xl:self-start">
+          <aside className="space-y-8 [grid-area:rail] empty:hidden lg:sticky lg:top-8 lg:self-start">
             {toc.length > 0 && (
-              <nav aria-label="On this page" className="hidden xl:block">
-                <p className="mb-3 text-xs font-medium text-muted-foreground">
-                  On this page
-                </p>
-                <ul className="space-y-2 border-l border-border/60">
-                  {toc.map((item) => (
-                    <li key={item.id}>
-                      <a
-                        href={`#${item.id}`}
-                        className="-ml-px block border-l border-transparent pl-3 text-sm text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
-                      >
-                        {item.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+              <nav aria-label="On this page" className="hidden lg:block">
+                <p className="mb-2 text-meta font-medium">On this page</p>
+                {list}
               </nav>
             )}
             {aside}
           </aside>
         )}
 
-        <article ref={bodyRef} className="max-w-[58ch] [grid-area:body]">
+        <article ref={bodyRef} className="[grid-area:body]">
           {children}
-          <footer className="mt-14 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border/60 pt-6 text-xs text-muted-foreground">
-            <span>© {new Date().getFullYear()} Ledger</span>
-            {DOCS.filter((doc) => doc.id !== current).map((doc) => (
-              <Link key={doc.id} to={doc.to} className="underline underline-offset-2 transition-colors hover:text-foreground">
-                {doc.label}
-              </Link>
-            ))}
-          </footer>
+          <footer className="mt-12 border-t border-border pt-6 text-meta text-muted-foreground">© {new Date().getFullYear()} Ledger</footer>
         </article>
       </div>
     </div>
   )
 }
 
+const LINK = 'text-primary underline underline-offset-2 transition-colors hover:text-foreground'
+
 /** An outside link in legal text. */
 export function LegalLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <a href={href} target="_blank" rel="noreferrer" className="underline underline-offset-2 transition-colors hover:text-foreground">
+    <a href={href} target="_blank" rel="noreferrer" className={LINK}>
       {children}
     </a>
   )
@@ -159,7 +148,7 @@ export function LegalLink({ href, children }: { href: string; children: ReactNod
 /** A link to another page of the app in legal text. */
 export function LegalPageLink({ to, children }: { to: string; children: ReactNode }) {
   return (
-    <Link to={to} className="underline underline-offset-2 transition-colors hover:text-foreground">
+    <Link to={to} className={LINK}>
       {children}
     </Link>
   )
@@ -171,19 +160,13 @@ export function LegalSections({ sections }: { sections: LegalSection[] }) {
     <div className="space-y-8">
       {sections.map((section) => (
         <section key={section.title} id={legalSectionId(section.title)} className="scroll-mt-8">
-          <h2 className="mb-3 text-base font-medium text-foreground">{section.title}</h2>
+          <h2 className="mb-3 text-lg font-medium text-foreground">{section.title}</h2>
           {Array.isArray(section.content) ? (
-            <ul className="space-y-2">
-              {section.content.map((item, i) => (
-                <li key={i} className="flex gap-3 text-sm leading-relaxed text-muted-foreground">
-                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground/40" />
-                  {/* One flex item: a bullet with links or bold text would otherwise split into columns. */}
-                  <span className="min-w-0">{item}</span>
-                </li>
-              ))}
+            <ul className="list-disc space-y-4 pl-5 text-base text-ink-2">
+              {section.content.map((item, i) => <li key={i}>{item}</li>)}
             </ul>
           ) : (
-            <p className="text-sm leading-relaxed text-muted-foreground">{section.content}</p>
+            <p className="text-base text-ink-2">{section.content}</p>
           )}
         </section>
       ))}

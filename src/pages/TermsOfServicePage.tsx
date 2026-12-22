@@ -21,7 +21,7 @@ const sections: LegalSection[] = [
     title: '3. Open-source software and operators',
     content: [
       <>
-        Ledger’s source code is published under the MIT licence at{' '}
+        Ledger’s source code is published under the MIT license at{' '}
         <LegalLink href={LEDGER_REPO_URL}>{LEDGER_REPO_URL.replace('https://', '')}</LegalLink>.
       </>,
       'Anyone may run a copy. Each copy has an operator who is responsible for hosting it, keeping it updated and secure, backing it up, and meeting the law where they run it.',
@@ -55,7 +55,7 @@ const sections: LegalSection[] = [
   {
     title: '8. No warranty',
     content:
-      'Ledger is provided “as is”, without warranty of any kind, as the MIT licence says. It may contain mistakes; check figures that matter against your bank’s records.',
+      'Ledger is provided “as is”, without warranty of any kind, as the MIT license says. It may contain mistakes; check figures that matter against your bank’s records.',
   },
   {
     title: '9. Limitation of liability',
@@ -90,7 +90,6 @@ const sections: LegalSection[] = [
 export default function TermsOfServicePage() {
   return (
     <LegalPage
-      current="terms"
       title="Terms of Service"
       lastUpdated={LAST_UPDATED}
       toc={legalToc(sections)}

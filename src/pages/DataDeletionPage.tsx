@@ -57,7 +57,6 @@ const TOC = [
 export default function DataDeletionPage() {
   return (
     <LegalPage
-      current="data-deletion"
       title="Data Deletion Instructions"
       lastUpdated={LAST_UPDATED}
       readingTime
@@ -74,20 +73,15 @@ export default function DataDeletionPage() {
       <div className="space-y-10">
         {/* ── What we store ── */}
         <section id="what-we-hold" className="scroll-mt-8">
-          <h2 className="text-base font-medium text-foreground mb-4">Data we hold about you</h2>
-          <ul className="space-y-2">
-            {dataItems.map((item, i) => (
-              <li key={i} className="flex gap-3 text-sm text-muted-foreground leading-relaxed">
-                <span className="mt-2 shrink-0 w-1.5 h-1.5 rounded-full bg-muted-foreground/40" />
-                {item}
-              </li>
-            ))}
+          <h2 className="text-lg font-medium text-foreground mb-4">Data we hold about you</h2>
+          <ul className="list-disc space-y-2 pl-5 text-base text-ink-2">
+            {dataItems.map((item) => <li key={item}>{item}</li>)}
           </ul>
         </section>
 
         {/* ── How to delete ── */}
         <section id="how-to-delete" className="scroll-mt-8">
-          <h2 className="text-base font-medium text-foreground mb-6">How to delete it</h2>
+          <h2 className="text-lg font-medium text-foreground mb-6">How to delete it</h2>
           <ol className="space-y-6">
             {steps.map((step, i) => {
               // Red marks only the irreversible step (LED-88).
@@ -108,7 +102,7 @@ export default function DataDeletionPage() {
                   </div>
                   <div className="pt-1.5">
                     <p className="text-sm font-medium text-foreground mb-1">{step.heading}</p>
-                    <p className="text-sm text-muted-foreground leading-relaxed">{step.body}</p>
+                    <p className="text-base text-ink-2">{step.body}</p>
                   </div>
                 </li>
               )
@@ -133,7 +127,7 @@ export default function DataDeletionPage() {
           />
           <div className="space-y-1">
             <h2 className="text-sm font-medium text-foreground">There is no grace period</h2>
-            <p className="text-sm text-muted-foreground leading-relaxed">
+            <p className="text-base text-ink-2">
               Account deletion is permanent. Copies in the operator’s hosting backups follow the provider’s backup
               schedule. OpenAI handles any retained Quick Log request data under its own API data controls, described
               in the <LegalPageLink to="/privacy">Privacy Policy</LegalPageLink>.
@@ -143,10 +137,10 @@ export default function DataDeletionPage() {
 
         {/* ── On this device ── */}
         <section id="on-this-device" className="scroll-mt-8">
-          <h2 className="text-base font-medium text-foreground mb-3">On this device</h2>
-          <p className="text-sm text-muted-foreground leading-relaxed">
+          <h2 className="text-lg font-medium text-foreground mb-3">On this device</h2>
+          <p className="text-base text-ink-2">
             Deleting signs you out on this device and clears this browser’s copy of your data, any changes waiting
-            to sync and any receipt images waiting to upload. Your theme, text size and accent colour stay in this
+            to sync and any receipt images waiting to upload. Your theme, text size and accent color stay in this
             browser until you clear its site data. Other devices you signed in on keep their copies until
             you open Ledger there or clear them.
           </p>

@@ -13,9 +13,9 @@ const sections: LegalSection[] = [
     title: '1. What Ledger stores',
     content: [
       'Your name, email address and profile picture link, received from Google when you sign in.',
-      'The records you enter: accounts and their balances; transactions, with their notes, tags and receipt images; categories and subcategories; budgets; savings goals; loans and financed purchases; credit card payments; auto-categorisation rules; saved filters; saved transaction templates; and the exchange rates Ledger fetched or you typed.',
+      'The records you enter: accounts and their balances; transactions, with their notes, tags and receipt images; categories and subcategories; budgets; savings goals; loans and financed purchases; credit card payments; auto-categorization rules; saved filters; saved transaction templates; and the exchange rates Ledger fetched or you typed.',
       'Quick Log drafts contain the phrase or receipt photo you submitted, the details Ledger extracted and the reason the entry needs review. Posted Quick Log transactions include their source and review status. For captured receipts, Ledger also attaches the photo and may keep the detected payment method in the entry notes. Ledger stores your Quick Log default accounts, walkthrough progress and a request counter to enforce rate limits.',
-      'Your settings: default currency, pay cycle, budget deficit setting, rate refresh schedule, Home widget order and which widgets show, number and date format, list views, the large-transaction threshold, whether card reminders are on, and whether you finished or dismissed the setup checklist. Also the card reminders already shown to you, and the income records you picked for 13th month pay. Your theme, text size and accent colour stay in your browser.',
+      'Your settings: default currency, pay cycle, budget deficit setting, rate refresh schedule, Home widget order and which widgets show, number and date format, list views, the large-transaction threshold, whether card reminders are on, and whether you finished or dismissed the setup checklist. Also the card reminders already shown to you, and the income records you picked for 13th month pay. Your theme, text size and accent color stay in your browser.',
       'When something in the app fails while you are signed in, an error report: what failed, with numbers, quoted text and ids taken out; the page’s path; the app version; and your browser’s name and version. It never includes your amounts, names, descriptions or notes. Only the operator can read these reports.',
       'Ledger shows no ads and uses no tools to track app usage for audience measurement.',
     ],
@@ -130,13 +130,12 @@ const sections: LegalSection[] = [
 export default function PrivacyPolicyPage() {
   return (
     <LegalPage
-      current="privacy"
       title="Privacy Policy"
       lastUpdated={LAST_UPDATED}
       intro={
         <p>
           Ledger is open-source personal finance software. Anyone can run their own copy, so each copy has an operator:
-          the person or organisation that set it up. This policy explains what the Ledger software stores, which
+          the person or organization that set it up. This policy explains what the Ledger software stores, which
           services it uses, and how to take your data out or delete it. The operator of this copy is
           responsible for how they host it.
         </p>

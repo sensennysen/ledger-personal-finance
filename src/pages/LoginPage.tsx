@@ -1,34 +1,17 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { CalendarRange, Download, FileUp, KeyRound, Trash2, Wallet } from 'lucide-react'
+import { Download } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { useInstallPrompt } from '@/hooks/useInstallPrompt'
 import { LedgerMark } from '@/components/brand/LedgerMark'
+import { LoginPreview } from '@/components/login/LoginPreview'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { supabase } from '@/lib/supabase'
 import { oauthErrorFromSearch, type OAuthErrorMessage } from '@/lib/oauthErrors'
 import { describeOAuthStartFailure } from '@/lib/authErrors'
 
-// Design 11a: the page says what Ledger does. All three are true of the app as
-// built — multi-account net worth, pay-cycle budgets, bank CSV import.
-const CAPABILITIES = [
-  {
-    icon: Wallet,
-    title: 'Every account in one place',
-    body: 'Cash, cards, savings and loans, with net worth calculated across all of them.',
-  },
-  {
-    icon: CalendarRange,
-    title: 'Budgets that follow your pay cycle',
-    body: 'Not the calendar month — set the cycle to match when you actually get paid.',
-  },
-  {
-    icon: FileUp,
-    title: 'Import your bank statements',
-    body: 'BDO, BPI and Metrobank exports are recognised automatically.',
-  },
-]
+const link = 'text-primary underline underline-offset-2 hover:text-foreground'
 
 // Email/password sign-in for the local Supabase stack. Only rendered when
 // import.meta.env.DEV is true, so it is stripped from production builds.
@@ -51,11 +34,11 @@ function DevPasswordLogin() {
   return (
     <form
       onSubmit={(event) => void handleSubmit(event)}
-      className="mt-5 space-y-3 rounded-xl border border-dashed border-border p-4"
+      className="space-y-3 rounded-xl border border-dashed border-border p-4"
       aria-label="Development sign-in"
     >
       <p className="text-xs font-medium text-muted-foreground">
-        Dev only · seeded login
+        Development only, seeded login
       </p>
       <Input
         type="email"
@@ -115,67 +98,43 @@ export default function LoginPage() {
   const oauthError = startError ?? oauthErrorFromSearch(window.location.search)
 
   return (
-    <div className="min-h-dvh bg-card lg:grid lg:grid-cols-2">
+    <div className="flex min-h-dvh flex-col bg-background lg:grid lg:grid-cols-[minmax(0,17fr)_minmax(0,19fr)]">
+      <main className="flex flex-col justify-between gap-10 bg-card px-6 py-8 sm:px-10 lg:py-10 xl:px-22">
+        <div className="-ml-2 flex items-center gap-1 text-lg font-medium">
+          <LedgerMark decorative className="size-10 text-foreground" />
+          Ledger
+        </div>
 
-      {/* ── Sign-in panel ── */}
-      <div className="flex items-center justify-center px-6 py-12 lg:py-16">
-        <div className="w-full max-w-100">
-
-          {/* ── Brand mark ── */}
-          <div className="mb-10">
-            <LedgerMark className="mb-7 size-13 text-foreground" />
-            <h1
-              className="text-display font-medium leading-none mb-3 tracking-tight"
-              style={{ fontFamily: 'Roboto, system-ui, sans-serif' }}
-            >
-              Ledger
-              <span style={{ color: 'var(--primary)' }}>.</span>
+        <div className="max-w-110 space-y-6">
+          <div>
+            <h1 className="text-3xl leading-10 font-medium tracking-tight text-balance sm:text-display sm:leading-12">
+              Budget from payday to payday, across every account
             </h1>
-            <p className="text-muted-foreground text-base leading-relaxed">
-              Your finances, clearly organized.
+            <p className="mt-4 text-base text-ink-2">
+              Cash, cards, savings and loans in one ledger. Import statements from BDO, BPI and Metrobank, or type entries yourself.
             </p>
           </div>
 
-          {/* ── Auth error ── */}
           {(oauthError || sessionError) && (
-            <div
-              role="alert"
-              className="mb-5 rounded-xl border px-4 py-3 text-sm"
-              style={{
-                borderColor: 'var(--expense)',
-                background: 'var(--expense-container)',
-              }}
-            >
+            <div role="alert" className="rounded-md border border-expense bg-expense-container px-4 py-3 text-sm">
               {oauthError ? (
                 <>
-                  <p className="font-medium" style={{ color: 'var(--expense)' }}>{oauthError.title}</p>
+                  <p className="font-medium text-expense">{oauthError.title}</p>
                   <p className="mt-0.5 text-foreground">{oauthError.body}</p>
                 </>
               ) : (
-                <p style={{ color: 'var(--expense)' }}>{sessionError?.message}</p>
+                <p className="text-expense">{sessionError?.message}</p>
               )}
             </div>
           )}
 
-          {/* ── Sign-in card ── */}
-          <p
-            className="text-lg font-medium mb-1 text-foreground"
-            style={{ fontFamily: 'Roboto, system-ui, sans-serif' }}
-          >
-            Sign in to continue
-          </p>
-          <p className="text-meta text-muted-foreground mb-6 leading-relaxed">
-            Connect your Google account to access your personal ledger.
-          </p>
-
-          {/* Google button */}
           <button
             onClick={() => void handleSignIn()}
             disabled={loading || isSigningIn}
-            className="w-full flex items-center justify-center gap-3 px-5 h-12 rounded-full text-sm font-medium border border-google-line bg-google-surface text-google-ink transition-colors duration-(--dur-base) enabled:hover:bg-google-surface-hover disabled:cursor-not-allowed disabled:border-disabled disabled:bg-disabled disabled:text-disabled-foreground"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-md border border-google-line bg-google-surface px-5 text-sm font-medium text-google-ink transition-colors duration-(--dur-base) outline-none focus-visible:ring-3 focus-visible:ring-ring enabled:hover:bg-google-surface-hover disabled:cursor-not-allowed disabled:border-disabled disabled:bg-disabled disabled:text-disabled-foreground"
           >
             {/* Google logo */}
-            <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
               <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
               <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
@@ -184,98 +143,30 @@ export default function LoginPage() {
             {isSigningIn ? 'Signing in…' : 'Continue with Google'}
           </button>
 
+          {/* Each legal page once (LED-189): three where they matter, two beside them. */}
+          <p className="text-meta text-muted-foreground">
+            By signing in you agree to the <Link to="/terms" className={link}>Terms</Link> and{' '}
+            <Link to="/privacy" className={link}>Privacy Policy</Link>. You can{' '}
+            <Link to="/data-deletion" className={link}>delete your data</Link> at any time. See also{' '}
+            <Link to="/cookies" className={link}>cookies and storage</Link> and <Link to="/notices" className={link}>notices</Link>.
+          </p>
+
           {import.meta.env.DEV && <DevPasswordLogin />}
+        </div>
 
-          {/* ── Trust lines ── */}
-          <ul className="mt-5 space-y-2 text-meta text-muted-foreground">
-            <li className="flex items-center gap-2">
-              <KeyRound className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              Google sign-in only — no password to store
-            </li>
-            <li className="flex items-center gap-2">
-              <Trash2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <Link to="/data-deletion" className="underline underline-offset-2 hover:text-foreground transition-colors">
-                Delete your data any time
-              </Link>
-            </li>
-          </ul>
-
-          {/* 11a: offered only while the browser can install it, gone once it is installed. */}
+        {/* Offered only while the browser can install it, gone once it is installed. */}
+        <div className="flex min-h-9 flex-wrap items-center justify-between gap-3 text-meta text-ink-2">
           {canInstall && (
             <>
-              <div className="mt-7 flex items-center gap-3" aria-hidden="true">
-                <span className="h-px flex-1 bg-border" />
-                <span className="text-2xs text-muted-foreground">Returning here often?</span>
-                <span className="h-px flex-1 bg-border" />
-              </div>
-              <div className="mt-4 flex items-start gap-3 rounded-xl bg-muted px-4 py-3.5">
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-card text-muted-foreground">
-                  <Download className="size-3.5" aria-hidden="true" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-meta font-medium text-foreground">Install Ledger</p>
-                  <p className="mt-0.5 text-2xs leading-snug text-muted-foreground">
-                    Works offline. Entries you make without a connection sync when you're back.
-                  </p>
-                </div>
-                <Button size="sm" variant="outline" className="shrink-0" onClick={() => void install()}>
-                  Install
-                </Button>
-              </div>
+              <span>Works offline once installed</span>
+              <Button variant="ghost" onClick={() => void install()}><Download />Install Ledger</Button>
             </>
           )}
-
-          <p className="text-2xs text-muted-foreground mt-6 leading-relaxed">
-            By signing in, you agree to our{' '}
-            <Link to="/terms" className="underline underline-offset-2 hover:text-foreground transition-colors">
-              Terms of Service
-            </Link>
-            {' '}and{' '}
-            <Link to="/privacy" className="underline underline-offset-2 hover:text-foreground transition-colors">
-              Privacy Policy
-            </Link>.
-          </p>
-          {/* Every legal page from the login footer (LED-189). */}
-          <nav aria-label="Legal" className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-2xs text-muted-foreground">
-            {[
-              { to: '/data-deletion', label: 'Data deletion' },
-              { to: '/cookies', label: 'Cookies and storage' },
-              { to: '/notices', label: 'Notices' },
-            ].map((item) => (
-              <Link key={item.to} to={item.to} className="underline underline-offset-2 hover:text-foreground transition-colors">
-                {item.label}
-              </Link>
-            ))}
-          </nav>
         </div>
-      </div>
+      </main>
 
-      {/* ── What you get ── */}
-      <section
-        aria-labelledby="login-capabilities"
-        className="flex items-center justify-center bg-muted px-6 py-12 lg:py-16 border-t border-border/60 lg:border-t-0 lg:border-l dark:bg-background"
-      >
-        <div className="w-full max-w-100 lg:max-w-md">
-          <h2
-            id="login-capabilities"
-            className="text-xs font-medium text-muted-foreground mb-6"
-          >
-            What you get
-          </h2>
-          <ul className="space-y-4 sm:space-y-6">
-            {CAPABILITIES.map(({ icon: Icon, title, body }) => (
-              <li key={title} className="flex gap-4">
-                <span className="flex items-center justify-center w-9 h-9 rounded-xl bg-card border border-border/60 shrink-0">
-                  <Icon className="w-4 h-4 text-foreground" aria-hidden="true" />
-                </span>
-                <div className="pt-1.5">
-                  <p className="text-sm font-medium text-foreground">{title}</p>
-                  <p className="hidden sm:block text-sm text-muted-foreground leading-relaxed mt-1">{body}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <section aria-label="What Ledger looks like" className="flex items-center justify-center px-6 py-10 sm:px-10 xl:px-18">
+        <LoginPreview />
       </section>
     </div>
   )

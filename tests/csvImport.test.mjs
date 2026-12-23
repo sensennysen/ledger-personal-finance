@@ -431,6 +431,27 @@ test('an unreadable amount keeps its Type and its own problem (LED-381)', () => 
   assert.deepEqual(direction(file), [['Shop', 'expense', null, ['bad-amount']], ['Bus', 'expense', 2, []]])
 })
 
+test('bank headers beside a single Amount column are read by its sign, not refused (LED-382)', () => {
+  const rows = ['2026-12-01,Shop,-7', '2026-12-02,Pay,50']
+  for (const header of ['Transaction Date,Description,Amount', 'Post Date,Description,Amount']) {
+    const file = [header, ...rows].join('\n')
+    assert.equal(processFile(file).format, 'Generic')
+    assert.deepEqual(direction(file), [['Shop', 'expense', 7, []], ['Pay', 'income', 50, []]])
+  }
+  const reference = ['Date,Reference No,Description,Amount', '2026-12-01,A1,Shop,-7'].join('\n')
+  assert.deepEqual(direction(reference), [['Shop', 'expense', 7, []]])
+  // A Type column decides there as well.
+  const typed = ['Transaction Date,Description,Type,Amount', '2026-12-01,Shop,debit,7', '2026-12-02,Pay,credit,50'].join('\n')
+  assert.deepEqual(direction(typed), [['Shop', 'expense', 7, []], ['Pay', 'income', 50, []]])
+})
+
+test('split amount columns keep their bank format, whatever they are called (LED-382)', () => {
+  assert.equal(detectFormat(['Transaction Date', 'Description', 'Debit Amount', 'Credit Amount']), 'BDO')
+  assert.equal(detectFormat(['Post Date', 'Reference No', 'Particulars', 'Debit Amount', 'Credit Amount']), 'Metrobank')
+  const split = ['Transaction Date,Description,Debit Amount,Credit Amount', '2026-12-01,Shop,7,', '2026-12-02,Pay,,50'].join('\n')
+  assert.deepEqual(direction(split), [['Shop', 'expense', 7, []], ['Pay', 'income', 50, []]])
+})
+
 const exported = (over) => ({
   id: 't1',
   date: '2026-10-06',

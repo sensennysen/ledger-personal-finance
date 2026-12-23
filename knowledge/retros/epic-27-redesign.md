@@ -51,7 +51,8 @@ spec. No database change. Branch `feature/epic-27-redesign`.
 - The date format in Settings changes nothing outside Settings, and the number format only reaches entry
   amounts, not totals. Both were so before this epic.
 - Fixed after the epic, in LED-381: a CSV with a Type column but no Currency column was read by the sign of
-  Amount, so positive expenses came in as income.
+  Amount, so positive expenses came in as income. In LED-382: a file headed Transaction Date with a single
+  Amount column was refused as having no transactions.
 - Legal pages: spelling only was changed. The owner still has to approve the wording.
 - Not built from the mockup: a period control on net worth, and "Payroll still to come" on 13th month.
 - Not clicked: reordering by dragging (the arrows were), adding the budgets from "Add from last cycle", clearing

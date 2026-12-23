@@ -151,9 +151,14 @@ export function detectFormat(headers: string[]): BankFormat {
   const exact = (term: string) => normalized.includes(term)
   // Both exporters write Amount with Currency; Type is a column the user can leave out of Reports.
   if (exact('type') && exact('amount') && exact('currency')) return 'Ledger'
-  if (has('post date') || has('ref. no') || has('reference no')) return 'Metrobank'
+  // BDO and Metrobank split money out and in over two columns. The same date or reference headers beside
+  // a single Amount are some other bank's file, read by the amount's sign.
+  const oneAmount = has('amount') && !has('debit') && !has('credit')
+  const bankHeader = has('post date') || has('ref. no') || has('reference no')
+  if (oneAmount && (bankHeader || has('transaction date'))) return 'Generic'
+  if (bankHeader) return 'Metrobank'
   if (has('transaction date') || (has('date') && has('debit') && has('credit'))) return 'BDO'
-  if (has('date') && has('amount') && !has('debit') && !has('credit')) return 'BPI'
+  if (has('date') && oneAmount) return 'BPI'
   return 'Generic'
 }
 

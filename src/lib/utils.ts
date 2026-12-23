@@ -3,9 +3,10 @@ import { CURRENCIES } from "@/types"
 import { monthCycleRange } from "./cycleRange"
 import { mergeClasses } from "./mergeClasses"
 import { formatEntryDate } from "./entryDate"
-import { trueMinus } from "./entryAmount"
 import { amountInCurrency, type RateTable } from "./exchangeRates"
 import type { Transaction, Category } from "@/types"
+
+export { formatCurrency, formatNumber } from "./money"
 
 export function cn(...inputs: ClassValue[]) {
   return mergeClasses(clsx(inputs))
@@ -19,50 +20,19 @@ export function getLocalDateString(date: Date = new Date()): string {
   return `${y}-${m}-${d}`
 }
 
-function parseDateOnlyAsLocal(dateString: string): Date {
-  const match = dateString.match(/^(\d{4})-(\d{2})-(\d{2})$/)
-  if (!match) return new Date(dateString)
-
-  const [, year, month, day] = match
-  return new Date(Number(year), Number(month) - 1, Number(day))
-}
-
-export function formatCurrency(
-  amount: number,
-  currencyCode: string = 'USD',
-  options?: Intl.NumberFormatOptions,
-  locale: string = 'en-US',
-): string {
-  const format = (withLocale: string) =>
-    trueMinus(new Intl.NumberFormat(withLocale, {
-      style: 'currency',
-      currency: currencyCode,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-      ...options,
-    }).format(amount))
-  try {
-    return format(locale)
-  } catch {
-    return format('en-US')
-  }
-}
-
 export function getCurrencySymbol(currencyCode: string): string {
   const currency = CURRENCIES.find((c) => c.code === currencyCode)
   return currency?.symbol ?? currencyCode
 }
 
-/** "Dec 22", with the year only when it is not the current one (LED-364). */
+/** "Dec 22" in the date format chosen in Settings, with the year only when it is not the current one (LED-364). */
 export function formatDate(dateString: string): string {
   return formatEntryDate(dateString)
 }
 
+/** "Dec 22" with no year, whichever one it is in. The year-first format keeps it. */
 export function formatDateShort(dateString: string): string {
-  return parseDateOnlyAsLocal(dateString).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-  })
+  return formatEntryDate(dateString, { withYear: false })
 }
 
 export function getMonthRange(date: Date = new Date()): { start: string; end: string } {

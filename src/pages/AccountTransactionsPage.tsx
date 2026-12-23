@@ -9,7 +9,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useCycle } from '@/contexts/cycleState'
 import { ACCOUNT_TYPE_LABELS } from '@/types'
 import { useOpenEntry } from '@/hooks/useOpenEntry'
-import { formatCurrency, formatDate, getCurrentCycleMonthKey, getCustomMonthRange, getLocalDateString } from '@/lib/utils'
+import { formatCurrency, formatDate, formatNumber, getCurrentCycleMonthKey, getCustomMonthRange, getLocalDateString } from '@/lib/utils'
 import { nextDayOfMonthDate, normalizeCreditCardBalanceForStorage } from '@/lib/creditCards'
 import { formatLoanDue, getLoanAmountOwed } from '@/lib/loans'
 import { constantPayment, debtFreeMonth, monthlyTotals, splitPurchases } from '@/lib/loanOverview'
@@ -362,7 +362,7 @@ export default function AccountTransactionsPage() {
       </TabsList>
     </Tabs>
   )
-  const count = `${filtered.length.toLocaleString()} ${filtered.length === 1 ? 'entry' : 'entries'}`
+  const count = `${formatNumber(filtered.length)} ${filtered.length === 1 ? 'entry' : 'entries'}`
 
   return (
     <div className="page-shell space-y-4 py-4 md:space-y-5 md:pt-0 md:pb-8">

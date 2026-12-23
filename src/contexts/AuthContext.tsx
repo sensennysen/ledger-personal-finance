@@ -6,9 +6,11 @@ import { forgetQueries } from '@/lib/queryClient'
 import { forgetPersonalBrowserCopies } from '@/lib/browserStorage'
 import { readWithPolicy } from '@/lib/readRetry'
 import { clearOfflineQueue } from '@/lib/offlineQueue'
+import { setDisplayFormat } from '@/lib/displayFormat'
 import {
   forgetLegacyPreferences,
   legacyPreferencesUpload,
+  parsePreferences,
   preferencesNeverWritten,
   readLegacyPreferences,
   type Preferences,
@@ -66,6 +68,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(true)
   const [authError, setAuthError] = useState<AuthError | null>(null)
+
+  // Set while rendering, before any screen under it renders, so a changed format shows in the same pass.
+  // Signed out, it goes back to the defaults.
+  setDisplayFormat(parsePreferences(profile?.preferences))
 
   const clearAuthError = () => setAuthError(null)
 

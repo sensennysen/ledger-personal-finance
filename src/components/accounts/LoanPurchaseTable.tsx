@@ -22,6 +22,7 @@ import {
   sortPurchases,
   splitPurchases,
   type PurchaseSort,
+  monthlyRateLabel,
 } from '@/lib/loanOverview'
 import { formatCurrency } from '@/lib/utils'
 import type { LoanPaymentAllocation, LoanPurchase } from '@/types'
@@ -39,7 +40,7 @@ const TOOLS_FROM = 6
 function purchaseMeta(purchase: LoanPurchase) {
   return [
     purchase.category?.name,
-    purchase.monthly_interest_rate > 0 ? `${purchase.monthly_interest_rate}% a month` : null,
+    purchase.monthly_interest_rate > 0 ? monthlyRateLabel(purchase.monthly_interest_rate) : null,
   ].filter(Boolean).join(', ')
 }
 

@@ -17,7 +17,7 @@ import { useKeyboardShortcut } from '@/hooks/useKeyboardShortcut'
 import { useUndoDelete } from '@/hooks/useUndoDelete'
 import { usePreferences } from '@/hooks/usePreferences'
 import { useQuickLogDrafts } from '@/hooks/useQuickLogDrafts'
-import { formatCurrency, getCustomMonthRange, getLocalDateString } from '@/lib/utils'
+import { formatCurrency, formatNumber, getCustomMonthRange, getLocalDateString } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -538,7 +538,7 @@ export default function TransactionsPage() {
       .map(([currency, amount]) => formatCurrency(Math.abs(amount), currency)).join(' + ')
   const moneyIn = plainNet('income')
   const moneyOut = plainNet('expense')
-  const count = `${filtered.length.toLocaleString()} ${filtered.length === 1 ? 'entry' : 'entries'}`
+  const count = `${formatNumber(filtered.length)} ${filtered.length === 1 ? 'entry' : 'entries'}`
   const openCreate = (kind: TransactionKind) => {
     setTemplateDefaults(undefined)
     setFormError(null)

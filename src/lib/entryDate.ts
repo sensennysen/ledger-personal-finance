@@ -1,13 +1,16 @@
+import { displayFormat } from './displayFormat.ts'
+
 export type EntryDateFormat = 'MDY' | 'DMY' | 'YMD'
 
 /**
  * How a date reads in the app: "Dec 22", with the year only when the date alone could be mistaken: in another
  * year and more than half a year away. In December, a bill on "Jan 5" is next month's. The day-first
- * and ISO orders come from the Settings date preference. ISO always keeps its year: "12-22" is ambiguous.
+ * and ISO orders come from the Settings date preference, which applies unless a `format` is given. ISO always
+ * keeps its year: "12-22" is ambiguous.
  */
 export function formatEntryDate(
   value: string,
-  { format = 'MDY', today = new Date(), withYear }: { format?: EntryDateFormat; today?: Date; withYear?: boolean } = {},
+  { format = displayFormat().dateFormat, today = new Date(), withYear }: { format?: EntryDateFormat; today?: Date; withYear?: boolean } = {},
 ): string {
   const match = value.match(/^(\d{4})-(\d{2})-(\d{2})/)
   if (!match) return value
@@ -21,11 +24,24 @@ export function formatEntryDate(
   return `${name} ${dayNumber}${showYear ? `, ${year}` : ''}`
 }
 
-/** "Dec 1 – 31", "Dec 25 – Jan 24", with years only when the range leaves the current one. */
-export function formatDateRange(start: string, end: string, today: Date = new Date()): string {
+/**
+ * "Dec 1 – 31", "Dec 25 – Jan 24", with years only when the range leaves the current one. Day first reads
+ * "1 – 31 Dec". Year first shortens the end to what differs, as ISO 8601 does: "2026-12-01 – 31".
+ */
+export function formatDateRange(
+  start: string,
+  end: string,
+  today: Date = new Date(),
+  format: EntryDateFormat = displayFormat().dateFormat,
+): string {
   const sameYear = start.slice(0, 4) === end.slice(0, 4)
-  const current = Number(end.slice(0, 4)) === today.getFullYear()
-  const from = formatEntryDate(start, { today, withYear: !sameYear })
-  if (start.slice(0, 7) === end.slice(0, 7)) return `${from} – ${Number(end.slice(8, 10))}${current ? '' : `, ${end.slice(0, 4)}`}`
-  return `${from} – ${formatEntryDate(end, { today, withYear: !sameYear || !current })}`
+  const sameMonth = start.slice(0, 7) === end.slice(0, 7)
+  if (format === 'YMD') return `${start} – ${end.slice(sameMonth ? 8 : sameYear ? 5 : 0)}`
+  const withYear = !sameYear || Number(end.slice(0, 4)) !== today.getFullYear()
+  const from = formatEntryDate(start, { format, today, withYear: !sameYear })
+  const to = formatEntryDate(end, { format, today, withYear })
+  if (!sameMonth) return `${from} – ${to}`
+  return format === 'DMY'
+    ? `${Number(start.slice(8, 10))} – ${to}`
+    : `${from} – ${Number(end.slice(8, 10))}${withYear ? `, ${end.slice(0, 4)}` : ''}`
 }

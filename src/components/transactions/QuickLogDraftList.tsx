@@ -7,7 +7,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { useNotify } from '@/contexts/notificationState'
 import { discardQuickLogDraft, type QuickLogDraft } from '@/hooks/useQuickLogDrafts'
-import { formatCurrency } from '@/lib/utils'
+import { formatCurrency, formatNumber } from '@/lib/utils'
 
 export function QuickLogDraftList({ drafts, canDiscard, onEdit }: {
   drafts: QuickLogDraft[]
@@ -64,7 +64,7 @@ function QuickLogDraftRow({ draft, canDiscard, onEdit }: {
       {draft.amount !== null && (
         <span className="shrink-0 text-sm font-medium tabular-nums">
           {draft.currency && /^[A-Z]{3}$/.test(draft.currency)
-            ? formatCurrency(draft.amount, draft.currency) : new Intl.NumberFormat().format(draft.amount)}
+            ? formatCurrency(draft.amount, draft.currency) : formatNumber(draft.amount)}
         </span>
       )}
       <div className="ml-auto flex items-center gap-1">

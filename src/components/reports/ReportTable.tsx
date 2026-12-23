@@ -36,6 +36,8 @@ export function ReportTable({ transactions, balances, columns, onColumnsChange, 
 }) {
   const [limit, setLimit] = useState(FIRST_ROWS)
   const visible = REPORT_COLUMNS.filter((column) => columns.has(column.key))
+  // With only the phone's own columns, a long description shortens so a long date or amount never pushes the amount off screen.
+  const yields = visible.length <= 3
   const cell = (tx: Transaction, key: ReportColumn) => {
     switch (key) {
       case 'date':
@@ -76,7 +78,7 @@ export function ReportTable({ transactions, balances, columns, onColumnsChange, 
           <TableBody>
             {loading
               ? Array.from({ length: 6 }, (_, row) => <TableRow key={row}>{visible.map((column) => <TableCell key={column.key} className={cn(RIGHT.has(column.key) && 'text-right')}><SkeletonText className="w-20" /></TableCell>)}</TableRow>)
-              : transactions.slice(0, limit).map((tx) => <TableRow key={tx.id}>{visible.map((column) => <TableCell key={column.key} className={cn(RIGHT.has(column.key) && 'text-right')}>{cell(tx, column.key)}</TableCell>)}</TableRow>)}
+              : transactions.slice(0, limit).map((tx) => <TableRow key={tx.id}>{visible.map((column) => <TableCell key={column.key} className={cn(RIGHT.has(column.key) && 'text-right', column.key === 'description' && yields && 'max-md:w-full max-md:max-w-0')}>{cell(tx, column.key)}</TableCell>)}</TableRow>)}
           </TableBody>
         </Table>
       )}

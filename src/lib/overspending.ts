@@ -1,6 +1,7 @@
 import { nextRollover, canRollover, type DeficitBehaviour } from './budgetRollover.ts'
 import { sumBudgetSpend, type BudgetSpendTx } from './budgetSpend.ts'
 import { monthCycleRange, type DateRange as Range } from './cycleRange.ts'
+import { formatDateRange } from './entryDate.ts'
 import type { RateTable } from './exchangeRates.ts'
 import { countedEnd } from './countsYet.ts'
 import { sumConverted } from './convertedTotals.ts'
@@ -191,14 +192,9 @@ export function overspendingWindow(
   return { inline: 'weekly budget', chip: current ? 'This week' : weekLabel(window!) }
 }
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-
-/** "Sep 22 to 28", or "Sep 29 to Oct 5" when the week crosses a month. */
+/** "Sep 22 to 28", or "Sep 29 to Oct 5" when the week crosses a month. Only a week across New Year names its years. */
 function weekLabel({ start, end }: Range): string {
-  const [, startMonth, startDay] = start.split('-').map(Number)
-  const [, endMonth, endDay] = end.split('-').map(Number)
-  const from = `${MONTHS[startMonth - 1]} ${startDay}`
-  return startMonth === endMonth ? `${from} to ${endDay}` : `${from} to ${MONTHS[endMonth - 1]} ${endDay}`
+  return formatDateRange(start, end, new Date(Number(end.slice(0, 4)), 0, 1)).replace(' – ', ' to ')
 }
 
 export function streakLabel(streak: number): string {

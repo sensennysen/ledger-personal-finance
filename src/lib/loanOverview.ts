@@ -1,5 +1,6 @@
 import type { LoanPaymentAllocation, LoanPurchase } from '@/types'
 import { addMonthsClamped, getPurchaseInstallments, roundMoney, type LoanDeadline, type LoanInstallment } from './loanInstallments.ts'
+import { formatNumber } from './money.ts'
 
 /** The figures and the purchase order on a loan's Overview (LED-355). */
 
@@ -87,6 +88,11 @@ const COMPARE: Record<PurchaseSort, (left: Sortable, right: Sortable) => number>
 /** A sorted copy; ties go by name. */
 export function sortPurchases<T extends Sortable>(purchases: T[], sort: PurchaseSort = 'ends'): T[] {
   return [...purchases].sort((left, right) => COMPARE[sort](left, right) || left.name.localeCompare(right.name))
+}
+
+/** "1.25% a month", with every decimal the rate was saved with (four at most). */
+export function monthlyRateLabel(rate: number): string {
+  return `${formatNumber(rate, { maximumFractionDigits: 4 })}% a month`
 }
 
 /** "Feb 2028" for a "YYYY-MM" month or a "YYYY-MM-DD" date. */

@@ -1,5 +1,7 @@
 import type { Account } from '@/types'
 import { daysUntilDayOfMonth, nextDayOfMonthDate } from './creditCards.ts'
+import { dateStr } from './cycleRange.ts'
+import { formatEntryDate } from './entryDate.ts'
 import { transferCredit } from './transferCredit.ts'
 
 // Card balances are stored as liabilities: 0 = nothing owed, -1240 = owe 1,240,
@@ -69,7 +71,7 @@ export function isAutoCardPaymentDescription(description: string, previousCardNa
 }
 
 export interface CardDateInfo {
-  /** "Oct 1" - the design's month-and-day, no year. */
+  /** "Oct 1" - the design's month-and-day, no year, in the date format chosen in Settings. */
   label: string
   daysUntil: number
 }
@@ -79,7 +81,7 @@ export function getCardDateInfo(day: number | null | undefined, today: Date = ne
   const next = nextDayOfMonthDate(day, today)
   const daysUntil = daysUntilDayOfMonth(day, today)
   if (!next || daysUntil == null) return null
-  return { label: next.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), daysUntil }
+  return { label: formatEntryDate(dateStr(next), { withYear: false }), daysUntil }
 }
 
 /**

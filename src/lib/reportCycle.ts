@@ -1,4 +1,6 @@
 import { dateStr, monthCycleDates } from './cycleRange.ts'
+import { displayFormat, type DisplayFormat } from './displayFormat.ts'
+import { formatEntryDate } from './entryDate.ts'
 
 export interface ReportRange {
   start: string
@@ -7,15 +9,12 @@ export interface ReportRange {
   filenameLabel: string
 }
 
-function shortDate(date: Date): string {
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-}
-
 /**
  * The date range Reports shows for the globally selected cycle
- * ("YYYY-MM" key plus the user's month start day).
+ * ("YYYY-MM" key plus the user's month start day). Its label follows the date format chosen in
+ * Settings; the PDF passes a fixed one.
  */
-export function getReportRange(selectedMonth: string, startDay: number): ReportRange {
+export function getReportRange(selectedMonth: string, startDay: number, format: DisplayFormat['dateFormat'] = displayFormat().dateFormat): ReportRange {
   const { start, end } = monthCycleDates(selectedMonth, startDay)
   const startStr = dateStr(start)
   const endStr = dateStr(end)
@@ -23,7 +22,7 @@ export function getReportRange(selectedMonth: string, startDay: number): ReportR
   return {
     start: startStr,
     end: endStr,
-    label: `${shortDate(start)} – ${shortDate(end)}${sameYear ? '' : `, ${end.getFullYear()}`}`,
+    label: `${formatEntryDate(startStr, { format, withYear: false })} – ${formatEntryDate(endStr, { format, withYear: !sameYear })}`,
     filenameLabel: `${startStr}_to_${endStr}`,
   }
 }
@@ -54,19 +53,15 @@ export function parseCustomRange(search: string): { start: string; end: string }
 }
 
 /** A chosen range always names its year: it can lie anywhere, not just near the current cycle. */
-export function customRangeLabel(start: string, end: string): string {
-  const startDate = parseDay(start)
-  const endDate = parseDay(end)
-  const withYear = (date: Date) => date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-  if (start === end) return withYear(startDate)
-  return startDate.getFullYear() === endDate.getFullYear()
-    ? `${shortDate(startDate)} – ${withYear(endDate)}`
-    : `${withYear(startDate)} – ${withYear(endDate)}`
+export function customRangeLabel(start: string, end: string, format: DisplayFormat['dateFormat'] = displayFormat().dateFormat): string {
+  const last = formatEntryDate(end, { format, withYear: true })
+  if (start === end) return last
+  return `${formatEntryDate(start, { format, withYear: start.slice(0, 4) !== end.slice(0, 4) })} – ${last}`
 }
 
 /** The date range Reports shows for a range the user picked. */
-export function getCustomReportRange(start: string, end: string): ReportRange {
-  return { start, end, label: customRangeLabel(start, end), filenameLabel: `${start}_to_${end}` }
+export function getCustomReportRange(start: string, end: string, format: DisplayFormat['dateFormat'] = displayFormat().dateFormat): ReportRange {
+  return { start, end, label: customRangeLabel(start, end, format), filenameLabel: `${start}_to_${end}` }
 }
 
 /** The window of the same number of days that ends the day before `range` starts. */

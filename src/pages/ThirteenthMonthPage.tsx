@@ -285,7 +285,7 @@ export default function ThirteenthMonthPage() {
                       return (
                         <label key={tx.id} className={cn(rowClass, 'cursor-pointer transition-colors hover:bg-background')}>
                           <input type="checkbox" className={checkbox} checked={isOn} disabled={picksUnavailable} onChange={() => toggleTx(tx.id)} />
-                          <span className="money w-14 shrink-0 text-meta text-muted-foreground">{formatDate(tx.date)}</span>
+                          <span className="money min-w-14 shrink-0 text-meta whitespace-nowrap text-muted-foreground">{formatDate(tx.date)}</span>
                           <span className={cn('min-w-0 flex-1 truncate', !isOn && 'text-muted-foreground')}>{tx.description || 'No description'}</span>
                           <span className="w-24 shrink-0 truncate text-meta text-muted-foreground max-md:hidden">{tx.category?.name}</span>
                           <span className={cn('money shrink-0 text-right md:w-28', !isOn && 'text-muted-foreground')}>{formatCurrency(txAmt(tx), currency)}</span>

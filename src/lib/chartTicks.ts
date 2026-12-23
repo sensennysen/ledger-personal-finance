@@ -1,3 +1,5 @@
+import { formatNumber } from './money.ts'
+
 const UNITS: [number, string][] = [
   [1e9, 'B'],
   [1e6, 'M'],
@@ -7,7 +9,7 @@ const UNITS: [number, string][] = [
 const oneDecimal = (n: number) => Math.round(n * 10) / 10
 
 /**
- * Short y-axis tick label for a money chart: 8000 → "8k", 1200000 → "1.2M".
+ * Short y-axis tick label for a money chart: 8000 → "8k", 1200000 → "1.2M" ("1,2M" where the number format has a decimal comma).
  * No currency symbol; the tooltip carries the full formatted amount.
  */
 export function abbreviateTick(value: number): string {
@@ -20,10 +22,18 @@ export function abbreviateTick(value: number): string {
     if (whole < size) continue
     const scaled = oneDecimal(abs / size)
     // 999,960 rounds to "1000k"; say "1M" instead.
-    if (scaled >= 1000 && i > 0) return `${sign}${oneDecimal(abs / UNITS[i - 1][0])}${UNITS[i - 1][1]}`
-    return `${sign}${scaled}${suffix}`
+    if (scaled >= 1000 && i > 0) return `${sign}${formatNumber(oneDecimal(abs / UNITS[i - 1][0]))}${UNITS[i - 1][1]}`
+    return `${sign}${formatNumber(scaled)}${suffix}`
   }
   return `${sign}${whole}`
+}
+
+/**
+ * An x-axis label, which in the year-first date format leaves the year out: "2026-12-22" → "12-22". The chart's
+ * note and tooltip name it, and ten characters under a daily bar run off the edge. Other labels stay as they are.
+ */
+export function axisDateTick(label: string): string {
+  return label.replace(/^\d{4}-(\d{2}-\d{2})$/, '$1')
 }
 
 /**

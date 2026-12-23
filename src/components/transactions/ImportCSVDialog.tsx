@@ -40,7 +40,8 @@ import { amountInCurrency, lookupRate, ratesAsOfLabel } from '@/lib/exchangeRate
 import { importTransferAmounts, looksLikeTransfer, transferCandidates, transferLegs } from '@/lib/importTransfer'
 import { WINDOW_STEP } from '@/lib/transactionWindow'
 import { CURRENCIES } from '@/types'
-import { cn, formatCurrency, formatDate } from '@/lib/utils'
+import { formatEntryDate } from '@/lib/entryDate'
+import { cn, formatCurrency, formatDate, formatNumber } from '@/lib/utils'
 import { MINUS } from '@/lib/netSign'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -123,7 +124,7 @@ const flip = <T,>(set: ReadonlySet<T>, value: T): Set<T> => {
 // `to:<account id>`, or NO_CATEGORY.
 const NO_CATEGORY = 'none'
 
-const plural = (count: number, word: string) => `${count.toLocaleString()} ${word}${count !== 1 ? 's' : ''}`
+const plural = (count: number, word: string) => `${formatNumber(count)} ${word}${count !== 1 ? 's' : ''}`
 
 export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
   const { accounts } = useAccounts()
@@ -665,10 +666,10 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
 
                 <div className="grid grid-cols-2 gap-x-4 gap-y-3 border-y border-border py-3 sm:grid-cols-4">
                   {[
-                    { label: 'Ready', note: '', value: summary.ready.toLocaleString(), tone: '' },
-                    { label: 'Errors', note: 'Stop the import', value: summary.errors.toLocaleString(), tone: summary.errors > 0 ? 'text-destructive' : '' },
-                    { label: 'Warnings', note: 'Import anyway', value: summary.warnings.toLocaleString(), tone: '' },
-                    { label: 'Likely duplicates', note: 'Skipped unless ticked', value: dupeCheck.loading ? '…' : dupeCheck.error ? '—' : summary.duplicates.toLocaleString(), tone: '' },
+                    { label: 'Ready', note: '', value: formatNumber(summary.ready), tone: '' },
+                    { label: 'Errors', note: 'Stop the import', value: formatNumber(summary.errors), tone: summary.errors > 0 ? 'text-destructive' : '' },
+                    { label: 'Warnings', note: 'Import anyway', value: formatNumber(summary.warnings), tone: '' },
+                    { label: 'Likely duplicates', note: 'Skipped unless ticked', value: dupeCheck.loading ? '…' : dupeCheck.error ? '—' : formatNumber(summary.duplicates), tone: '' },
                   ].map((stat) => (
                     <div key={stat.label}>
                       <p className="text-meta text-muted-foreground">{stat.label}</p>
@@ -699,7 +700,7 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
                             <span className={cn('flex-1 truncate', skipped.has(item.id) && 'line-through text-muted-foreground')}>
                               {item.label}
                             </span>
-                            <span className="tabular-nums text-muted-foreground">{item.lines.length.toLocaleString()}</span>
+                            <span className="tabular-nums text-muted-foreground">{formatNumber(item.lines.length)}</span>
                           </button>
                         )
                       })}
@@ -709,7 +710,7 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
                       <p className="text-xs font-medium text-muted-foreground">
                         {cause.severity === 'duplicate'
                           ? `${plural(cause.lines.length, 'row')} already in Ledger`
-                          : cause.lines.length === 1 ? 'Fix this row' : `Fix all ${cause.lines.length.toLocaleString()} at once`}
+                          : cause.lines.length === 1 ? 'Fix this row' : `Fix all ${formatNumber(cause.lines.length)} at once`}
                       </p>
 
                       {cause.id === 'bad-date' && (
@@ -883,7 +884,7 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
                                     {row.rawDate || '(empty)'}
                                   </span>
                                 ) : (
-                                  <span className="text-muted-foreground">{row.date}</span>
+                                  <span className="text-muted-foreground">{row.date && formatEntryDate(row.date, { withYear: true })}</span>
                                 )}
                               </td>
                               <td className="px-3 py-2 max-w-72">
@@ -1017,7 +1018,7 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
                                       {row.type === null ? '' : row.type === 'expense' ? MINUS : '+'}
                                       {statementCurrency
                                         ? formatCurrency(row.amount ?? 0, statementCurrency)
-                                        : (row.amount ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                        : formatNumber(row.amount ?? 0, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                     </span>
                                     {conversion.kind === 'ok' && (
                                       <span className="block text-xs font-normal text-muted-foreground">
@@ -1037,12 +1038,12 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
                   <div className="flex items-center justify-between mt-1.5">
                     <p className="text-xs text-muted-foreground">
                       <span className="font-medium text-foreground">
-                        {summary.ready.toLocaleString()} of {rows.length.toLocaleString()} selected
+                        {formatNumber(summary.ready)} of {formatNumber(rows.length)} selected
                       </span>
                       {summary.excludedDuplicates > 0 && `, ${plural(summary.excludedDuplicates, 'duplicate')} skipped`}
                       {', '}
                       {causes.length > 0 ? 'problems first, ' : ''}
-                      showing {firstShown}–{rendered.toLocaleString()} of {listed.length.toLocaleString()}
+                      showing {firstShown}–{formatNumber(rendered)} of {formatNumber(listed.length)}
                     </p>
                     <Button
                       variant="ghost"

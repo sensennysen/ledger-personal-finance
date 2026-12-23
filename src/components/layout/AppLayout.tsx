@@ -19,7 +19,8 @@ import { CycleProvider } from '@/contexts/CycleContext'
 import { SkeletonCard } from '@/components/ui/skeleton'
 import { useCycle } from '@/contexts/cycleState'
 import { buildMonthNets } from '@/lib/monthJump'
-import { cn, getCurrentCycleMonthKey } from '@/lib/utils'
+import { displayFormatKey } from '@/lib/displayFormat'
+import { cn, formatCurrency, getCurrentCycleMonthKey } from '@/lib/utils'
 import { MonthJumpSheet } from '@/components/transactions/MonthJump'
 import { EntryContext, type EntryActions } from '@/contexts/EntryContext'
 import { NotificationProvider } from '@/contexts/NotificationContext'
@@ -124,7 +125,7 @@ function LayoutShell() {
   const { transactions, loading: transactionsLoading, error: transactionsError, generateDueRecurring, createTransaction, deleteTransaction } = useTransactions()
   const { createWithStatement } = useCardPayment(createTransaction)
   const notify = useNotify()
-  const { formatAmount, prefs, set: setPreference } = usePreferences()
+  const { prefs, set: setPreference } = usePreferences()
   const { accounts, loading: accountsLoading, error: accountsError } = useAccounts()
   // ⌘F in search scopes to the account page it opened over.
   const accountRouteId = useMatch('/accounts/:accountId')?.params.accountId
@@ -326,9 +327,9 @@ function LayoutShell() {
   const announceQuickLog = (values: TransactionFormValues, id: string, queued?: boolean) => {
     const source = accounts.find((account) => account.id === values.account_id)
     const destination = accounts.find((account) => account.id === values.to_account_id)
-    const amount = formatAmount(values.amount, values.currency)
+    const amount = formatCurrency(values.amount, values.currency)
     const body = values.type === 'transfer' && destination
-      ? `${source?.name ?? 'From account'} ${amount} → ${destination.name} ${formatAmount(values.destination_amount ?? values.amount, destination.currency)}`
+      ? `${source?.name ?? 'From account'} ${amount} → ${destination.name} ${formatCurrency(values.destination_amount ?? values.amount, destination.currency)}`
       : `${amount}, ${source?.name ?? values.description}`
     notify({
       severity: 'success', title: queued ? 'Transaction queued' : 'Transaction saved', body,
@@ -494,7 +495,9 @@ function LayoutShell() {
             className="outline-none flex-1 min-w-0 overflow-x-hidden overflow-y-auto pb-[calc(152px+env(safe-area-inset-bottom))] md:pb-0 md:[scrollbar-gutter:stable]"
           >
             <div
-              key={location.pathname}
+              // A format changed on another device redraws the open page, labels it keeps in memory included.
+              // Settings, where it changes here, keeps the focus on the control instead.
+              key={location.pathname === '/settings' ? location.pathname : `${location.pathname} ${displayFormatKey(prefs)}`}
               className="animate-page-in min-h-full min-w-0 w-full max-w-full"
             >
               <ErrorBoundary>

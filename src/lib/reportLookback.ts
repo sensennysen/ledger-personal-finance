@@ -1,3 +1,5 @@
+import { formatEntryDate } from './entryDate.ts'
+
 export type Lookback = '30d' | '90d' | 'ytd' | '12m'
 
 export const LOOKBACK_OPTIONS: { value: Lookback; label: string }[] = [
@@ -30,7 +32,7 @@ function dateStr(date: Date): string {
 }
 
 function shortDate(date: Date): string {
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  return formatEntryDate(dateStr(date), { withYear: false })
 }
 
 function monthBucket(monthStart: Date, today: Date): LookbackBucket {

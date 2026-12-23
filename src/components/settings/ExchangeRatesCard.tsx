@@ -17,9 +17,10 @@ import {
   rateStatusLabel,
   type RateTable,
 } from '@/lib/exchangeRates'
+import { formatNumber, parseTypedNumber } from '@/lib/money'
 
 function formatRate(rate: number): string {
-  return rate >= 100 ? rate.toFixed(2) : Number(rate.toPrecision(6)).toString()
+  return formatNumber(rate, rate >= 100 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumSignificantDigits: 6 })
 }
 
 /** Settings: how Ledger gets exchange rates, how often it refreshes them, and rates the user types. */
@@ -147,8 +148,8 @@ function RateRow({
   }
 
   const submit = () => {
-    const rate = Number(draft.replace(/,/g, '').trim())
-    if (!draft.trim() || !Number.isFinite(rate) || rate <= 0) {
+    const rate = parseTypedNumber(draft)
+    if (!rate) {
       setError('Enter a rate greater than zero.')
       return
     }

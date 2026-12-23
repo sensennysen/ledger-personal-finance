@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Pencil, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { isPaidOff, paidInstallments, purchaseEndDate } from '@/lib/loanOverview'
+import { isPaidOff, paidInstallments, purchaseEndDate, monthlyRateLabel } from '@/lib/loanOverview'
 import { labelAllocationInstallments, splitPurchaseProgress } from '@/lib/loanSummary'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import type { LoanPaymentAllocation, LoanPurchase } from '@/types'
@@ -27,7 +27,7 @@ export function LoanPurchaseDetail({ purchase, allocations, currency, onEdit, on
     ['Installments', `${paidInstallments(purchase, allocations)} of ${purchase.term_months} paid`],
     ['Monthly', <span className="money">{money(purchase.monthly_installment)}</span>],
     ['Price', <span className="money">{money(purchase.principal_amount)}</span>],
-    ['Rate', purchase.monthly_interest_rate > 0 ? `${purchase.monthly_interest_rate}% a month` : 'No interest'],
+    ['Rate', purchase.monthly_interest_rate > 0 ? monthlyRateLabel(purchase.monthly_interest_rate) : 'No interest'],
     ...(purchase.monthly_interest_rate > 0 && interest > 0
       ? [['Interest over the term', <span className="money">{money(interest)}</span>] as [string, ReactNode]]
       : []),

@@ -1,4 +1,6 @@
+import { formatEntryDate } from './entryDate.ts'
 import { amountInCurrency, type RateTable } from './exchangeRates.ts'
+import { formatNumber } from './money.ts'
 
 /** The subset of a transaction the period maths reads. */
 export interface PeriodTransaction {
@@ -148,12 +150,12 @@ export function compareToPrevious(current: number, previous: number): { pct: num
 export function formatComparison(cmp: { pct: number | null; direction: Direction }, against: string): string {
   if (cmp.direction === 'flat') return `The same as ${against}`
   if (cmp.pct === null) return `Nothing ${against} to compare`
-  return `${cmp.pct}% ${cmp.direction === 'up' ? 'more' : 'less'} than ${against}`
+  return `${formatNumber(cmp.pct)}% ${cmp.direction === 'up' ? 'more' : 'less'} than ${against}`
 }
 
 /** What a like-for-like comparison is against, as `formatComparison` reads it. */
 export function comparisonAgainst(previousKey: string | null, windows: { previous: Window; partial: boolean }): string {
   if (previousKey === null) return `in the ${Math.round((parseDay(windows.previous.end).getTime() - parseDay(windows.previous.start).getTime()) / 86400000) + 1} days before`
   if (!windows.partial) return `in ${cycleMonthLabel(previousKey)}`
-  return `by ${parseDay(windows.previous.end).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
+  return `by ${formatEntryDate(windows.previous.end, { withYear: false })}`
 }

@@ -5,6 +5,7 @@ import {
   getLocalDateString,
   groupExpensesByCategory,
 } from '@/lib/utils'
+import { cycleMonthLabel } from '@/lib/periodCompare'
 import { activeRecurringRows, addRecurringInterval, computeNextDueDate } from '@/lib/recurringTransactions'
 import { buildCycleSpending, paydaysInCycle } from '@/lib/cycleSpending'
 import {
@@ -115,9 +116,8 @@ function getCashFlowPeriods(chartPeriod: DashboardChartPeriod, selectedMonth: st
   return Array.from({ length: monthCount }, (_, index) => {
     const key = addMonthsToKey(selectedMonth, index - monthCount + 1)
     const range = getCustomMonthRange(key, startDay)
-    const [year, month] = key.split('-').map(Number)
     return {
-      label: new Date(year, month - 1, 1).toLocaleDateString(undefined, { month: 'short' }),
+      label: cycleMonthLabel(key),
       start: range.start,
       end: range.end,
     }

@@ -6,13 +6,12 @@ import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, Table
 import { TRANSACTION_TYPE_ICON } from '@/constants/accounts'
 import { inferTransactionKind } from '@/components/transactions/transactionKinds'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { usePreferences } from '@/hooks/usePreferences'
 import { transactionNeedsReview } from '@/hooks/useTransactions.helpers'
 import { countsYet } from '@/lib/countsYet'
 import { entryAmountClass } from '@/lib/entryAmount'
 import { formatNet } from '@/lib/formatNet'
 import { amountDisplay, dayLabel } from '@/lib/transactionWindow'
-import { cn, formatDate, getLocalDateString } from '@/lib/utils'
+import { cn, formatCurrency, formatDate, formatNumber, getLocalDateString } from '@/lib/utils'
 import type { Transaction } from '@/types'
 
 /** Money moving between two of the user's accounts: a transfer, or an expense that pays a card or a loan. */
@@ -52,11 +51,10 @@ function Queued() {
 }
 
 function Amount({ tx, accountId }: { tx: Transaction; accountId?: string }) {
-  const { formatAmount } = usePreferences()
   const { sign, value, currency } = amountDisplay(tx, accountId)
   // Green is for income only: money arriving from another of the user's accounts is ink, with its sign.
   const color = accountId && tx.type === 'transfer' ? 'text-foreground' : entryAmountClass(tx.type)
-  return <span className={cn('money whitespace-nowrap', color)}>{sign}{formatAmount(value, currency)}</span>
+  return <span className={cn('money whitespace-nowrap', color)}>{sign}{formatCurrency(value, currency)}</span>
 }
 
 const ROW_BUTTON =
@@ -267,6 +265,9 @@ export function EntryTable({
     )
   }
 
+  // Room for the longest date in the list, which is at one end of it: "Dec 22", "2026-12-22" or "Dec 22, 2025".
+  const longestDate = Math.max(0, ...[entries.at(0), entries.at(-1)].map((tx) => (tx ? formatDate(tx.date).length : 0)))
+  const dateWidth = longestDate > 10 ? 'w-32' : longestDate > 6 || !narrow ? 'w-28' : 'w-22'
   const columns = 4 + (selection ? 1 : 0) + (showAccount ? 1 : 0)
   return (
     <div className={className}>
@@ -277,7 +278,7 @@ export function EntryTable({
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             {selection && <TableHead className="w-14"><span className="sr-only">Selected</span></TableHead>}
-            <TableHead className={narrow ? 'w-22' : 'w-28'}>Date</TableHead>
+            <TableHead className={dateWidth}>Date</TableHead>
             <TableHead>Description</TableHead>
             <TableHead className={showAccount ? 'w-[30%] lg:w-[22%]' : narrow ? 'w-[25%]' : 'w-[32%]'}>Category</TableHead>
             {showAccount && <TableHead className="w-[25%] max-lg:hidden">Account</TableHead>}
@@ -336,7 +337,7 @@ export function EntryWindowFooter({ rendered, total, sentinelRef }: { rendered: 
   if (rendered >= total) return null
   return (
     <div ref={sentinelRef} className="border-t border-border py-3 text-center text-xs text-muted-foreground" aria-live="polite">
-      Showing {rendered.toLocaleString()} of {total.toLocaleString()}
+      Showing {formatNumber(rendered)} of {formatNumber(total)}
     </div>
   )
 }

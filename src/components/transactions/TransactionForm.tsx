@@ -33,7 +33,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { readCache } from '@/lib/dataCache'
 import { pickerGroupOrder, pickOfflineDefaultAccount } from '@/lib/accountDefault'
 import { amountInputText } from '@/lib/entryAmount'
-import { cn, formatCurrency, getCurrencySymbol, getLocalDateString } from '@/lib/utils'
+import { cn, formatCurrency, formatNumber, getCurrencySymbol, getLocalDateString } from '@/lib/utils'
 import { destinationAmountFor, needsAmountReceived, paySourceAmounts } from '@/lib/transferCredit'
 import { amountInCurrency, ratesAsOfLabel } from '@/lib/exchangeRates'
 import { useOptionalExchangeRates } from '@/contexts/exchangeRatesState'
@@ -59,6 +59,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea'
 
 export type { TransactionFormValues } from '@/components/transactions/transactionFormSchema'
+
+const percent = (value: number) => formatNumber(value, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
 interface TransactionFormProps {
   defaultValues?: Partial<TransactionFormInput>
@@ -722,8 +724,8 @@ export function TransactionForm({
               </div>
               {selectedCard?.credit_limit ? (
                 <p className="text-meta text-muted-foreground">
-                  {cardSummary.utilisationBefore.toFixed(1)}% of the limit used now
-                  {cardSummary.utilisationAfter !== cardSummary.utilisationBefore && `, ${cardSummary.utilisationAfter.toFixed(1)}% after this`}
+                  {percent(cardSummary.utilisationBefore)}% of the limit used now
+                  {cardSummary.utilisationAfter !== cardSummary.utilisationBefore && `, ${percent(cardSummary.utilisationAfter)}% after this`}
                 </p>
               ) : null}
               {cardSummary.overpayment > 0 && (

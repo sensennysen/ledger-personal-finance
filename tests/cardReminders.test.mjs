@@ -9,7 +9,7 @@ test('statement day and a payment coming due each call for a reminder with its o
   const reminders = dueCardReminders([{ ...card, statementDays: 0, dueDays: 2, remainingToPay: 1500 }], today)
   assert.deepEqual(reminders.map((r) => r.key), ['acc-1:statement:2026-10-06', 'acc-1:due:2026-10-06:2'])
   assert.match(reminders[1].title, /due soon/)
-  assert.match(reminders[1].body, /1500\.00 PHP/)
+  assert.match(reminders[1].body, /₱1,500\.00/)
 })
 
 test('nothing is due: no statement today, nothing owed, or the due day is further than the reminder window', () => {

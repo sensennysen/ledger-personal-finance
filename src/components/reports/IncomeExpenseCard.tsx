@@ -8,7 +8,7 @@ import { LegendKey } from '@/components/ui/legend-key'
 import { Skeleton } from '@/components/ui/skeleton'
 import { UnratedCurrencyNotice } from '@/components/UnratedCurrencyNotice'
 import { INCOME } from '@/constants/colors'
-import { abbreviateTick } from '@/lib/chartTicks'
+import { abbreviateTick, axisDateTick } from '@/lib/chartTicks'
 import { LOOKBACK_OPTIONS, type Lookback } from '@/lib/reportLookback'
 import { formatCurrency } from '@/lib/utils'
 
@@ -45,7 +45,7 @@ export function IncomeExpenseCard({ data, note, lookback, onLookbackChange, load
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data} margin={{ top: 8, right: 0, left: -12, bottom: 0 }} barGap={4} barCategoryGap="24%">
                 <CartesianGrid stroke="var(--border)" vertical={false} />
-                <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} />
+                <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} tickFormatter={axisDateTick} />
                 <YAxis tick={AXIS} tickLine={false} axisLine={false} tickCount={4} tickFormatter={(value) => abbreviateTick(value)} />
                 <Tooltip contentStyle={DASHBOARD_CHART_TOOLTIP_STYLE} cursor={{ fill: 'var(--background)' }} formatter={(value) => formatCurrency(value as number, currency)} />
                 <Bar dataKey="income" name="Income" fill={INCOME} radius={[4, 4, 0, 0]} maxBarSize={40} isAnimationActive={false} />

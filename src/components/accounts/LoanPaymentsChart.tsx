@@ -2,6 +2,7 @@ import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis
 import { DASHBOARD_CHART_TOOLTIP_STYLE } from '@/components/dashboard/chartTooltipStyle'
 import { abbreviateTick } from '@/lib/chartTicks'
 import { describePayments, fillMonths, formatMonthYear, type LoanMonthTotal } from '@/lib/loanOverview'
+import { withCurrencySymbol } from '@/lib/money'
 import { formatCurrency, getCurrencySymbol } from '@/lib/utils'
 
 const TICK = { fontSize: 11, fill: 'var(--muted-foreground)', fontFamily: "'DM Mono', monospace" }
@@ -47,7 +48,7 @@ function LoanPaymentsChart({ months, currency, compact = false }: {
             tick={<MonthTick first={first} long={long} />}
           />
           {!compact && (
-            <YAxis tick={TICK} axisLine={false} tickLine={false} tickFormatter={(value) => `${getCurrencySymbol(currency)}${abbreviateTick(value)}`} />
+            <YAxis tick={TICK} axisLine={false} tickLine={false} tickFormatter={(value) => withCurrencySymbol(abbreviateTick(value), currency, getCurrencySymbol(currency))} />
           )}
           <Tooltip
             labelFormatter={(month) => formatMonthYear(String(month))}

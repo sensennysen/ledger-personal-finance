@@ -76,7 +76,7 @@ export function DashboardComingUpCard({
                     index >= PHONE_LIMIT && 'max-md:hidden',
                   )}
                 >
-                  <span className="money w-13 shrink-0 text-meta whitespace-nowrap text-muted-foreground">{formatDate(getLocalDateString(bill.nextDue))}</span>
+                  <span className="money min-w-13 shrink-0 text-meta whitespace-nowrap text-muted-foreground">{formatDate(getLocalDateString(bill.nextDue))}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate">{bill.title}</span>
                     {overdue && <span className="block text-xs font-medium text-expense">{overdueLabel(bill.daysUntil!)}</span>}

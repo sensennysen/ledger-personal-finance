@@ -25,6 +25,7 @@ import { EntryTable } from '@/components/transactions/EntryTable'
 import { PageActions, PageSwitch, PhoneActions } from '@/components/layout/PageActions'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { formatDateRange } from '@/lib/entryDate'
+import { monthName } from '@/lib/monthJump'
 import { MINUS } from '@/lib/netSign'
 import { AddFromLastCycleDialog } from '@/components/budgets/AddFromLastCycleDialog'
 import { deficitSettingLabel } from '@/lib/overspending'
@@ -85,8 +86,6 @@ const BUDGET_PERIOD_LABELS: Record<BudgetFormValues['period'], string> = {
 
 const getCurrencyLabel = (value: string | null | undefined) => value ?? 'Select currency'
 const WHOLE_CATEGORY_VALUE = '__whole_category__'
-const formatCycleDay = (date: string) =>
-  new Date(date + 'T00:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
 
 const DEFAULT_GOAL_ICON = '\u{1F3AF}'
 const DEFAULT_EMOJI_PLACEHOLDER = '\u{1F600}'
@@ -326,7 +325,7 @@ function BudgetForm({
                 </SelectContent>
               </Select>
               <p className="text-xs text-muted-foreground">
-                Runs <span className="font-medium text-foreground">{formatCycleDay(cycle.start)} – {formatCycleDay(cycle.end)}</span>
+                Runs <span className="font-medium text-foreground">{formatDateRange(cycle.start, cycle.end)}</span>
                 {period === 'monthly' && startDay !== 1 && ', your pay cycle'}
               </p>
             </FormItem>
@@ -445,8 +444,7 @@ function BudgetForm({
 
 // --- Savings goal form ---
 
-const formatTargetMonth = (deadline: string) =>
-  new Date(deadline + 'T00:00:00').toLocaleDateString(undefined, { month: 'short', year: 'numeric' })
+const formatTargetMonth = (deadline: string) => monthName(deadline.slice(0, 7))
 
 
 const goalSchema = z.object({
@@ -1247,7 +1245,7 @@ export default function BudgetsPage() {
         onOpenChange={setAddFromLastOpen}
         rows={suggestions}
         currency={defaultCurrency}
-        cycleLabel={previousCycle ? `${formatCycleDay(previousCycle.start)} – ${formatCycleDay(previousCycle.end)}` : 'last cycle'}
+        cycleLabel={previousCycle ? formatDateRange(previousCycle.start, previousCycle.end) : 'last cycle'}
         unrated={suggestionUnrated}
         onConfirm={handleAddFromLast}
       />

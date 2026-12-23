@@ -4,6 +4,8 @@
 // buys (the feed's own direction: base USD, PHP 62.6 means 1 USD = 62.6 PHP). `overrides` uses
 // the same units and wins over `rates`, so a rate the user typed is never replaced by a fetch.
 // Nothing here guesses: a currency with no rate converts to null, and callers leave it out and say so.
+import { dateStr } from './cycleRange.ts'
+import { formatEntryDate } from './entryDate.ts'
 
 export type RefreshFrequency = 'open' | 'daily' | 'weekly' | 'manual'
 
@@ -240,7 +242,7 @@ export function ratesAsOfLabel(table: RateTable | null): string | null {
   if (!day) return null
   const [year, month, date] = day.split('-').map(Number)
   if (!year || !month || !date) return null
-  return new Date(year, month - 1, date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+  return formatEntryDate(day, { withYear: false })
 }
 
 /** "Sep 25, 3:14 PM" for when a table was last fetched, or null when it never has been. */
@@ -248,7 +250,8 @@ export function fetchedAtLabel(table: RateTable | null): string | null {
   if (!table?.fetchedAt) return null
   const at = new Date(table.fetchedAt)
   if (Number.isNaN(at.getTime())) return null
-  return at.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+  const time = at.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+  return `${formatEntryDate(dateStr(at), { withYear: false })}, ${time}`
 }
 
 /**

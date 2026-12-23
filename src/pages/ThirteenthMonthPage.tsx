@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button'
 import { CardHeading } from '@/components/ui/card-heading'
 import { EmptyState } from '@/components/ui/empty-state'
 import { InlineLoadError } from '@/components/ui/error-state'
+import { offlineNoCopyMessage } from '@/lib/readState'
 import { SkeletonText } from '@/components/ui/skeleton'
 import { RefreshingRegion } from '@/components/ui/refreshing-region'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -49,7 +50,7 @@ export default function ThirteenthMonthPage() {
   const startDate = `${year}-01-01`
   const endDate = `${year}-12-31`
 
-  const { transactions: fetched, loading, error, refetch } = useTransactions({ startDate, endDate, type: 'income' })
+  const { transactions: fetched, loading, error, offline, refetch } = useTransactions({ startDate, endDate, type: 'income' })
   // Switching year keeps the last year's records on screen until the new ones arrive (LED-150,
   // keep-previous-data-with-its-key). The hook does not tag its rows, but every row carries its
   // date, so the year the rows belong to is read from them. If the new year's read fails, the old
@@ -59,6 +60,8 @@ export default function ThirteenthMonthPage() {
   const failed = mismatch && !loading && !!error
   const refreshing = mismatch && !failed
   const transactions = useMemo(() => (failed ? [] : fetched), [failed, fetched])
+  // Nothing on screen because the read failed or there is no copy offline: never "no income" or a $0 estimate.
+  const unread = !!error && !loading && transactions.length === 0
   const shownYear = refreshing ? dataYear : year
   const { transactions: anyIncomeEver, loading: anyIncomeLoading } = useTransactions({ type: 'income', limit: 1 })
   // The categories the user marked as salary (LED-236), by id.
@@ -86,6 +89,7 @@ export default function ThirteenthMonthPage() {
     () => shownPicks.picks ?? (picksUnavailable ? new Set<string>() : salaryOnlySelection(transactions, salaryCategoryIds)),
     [shownPicks.picks, picksUnavailable, transactions, salaryCategoryIds]
   )
+  const noEstimate = picksUnavailable || unread
   const showSkeleton = (loading && !refreshing)
     || (shownPicks.picks === null && !picksFailed && (shownPicks.loading || categoriesLoading))
 
@@ -169,8 +173,13 @@ export default function ThirteenthMonthPage() {
         </Select>
       </PageActions>
 
-      {error && !loading && transactions.length === 0 && (
-        <InlineLoadError message="Couldn't load your income records, so this estimate is not final." onRetry={() => void refetch()} />
+      {unread && (
+        <InlineLoadError
+          message={offline
+            ? offlineNoCopyMessage(`your ${year} income records`)
+            : "Couldn't load your income records, so there is no estimate yet."}
+          onRetry={() => void refetch()}
+        />
       )}
       {shownPicks.error && !shownPicks.loading && (
         <InlineLoadError
@@ -197,13 +206,13 @@ export default function ThirteenthMonthPage() {
               <p className="mt-1 text-display leading-11 font-medium">
                 {showSkeleton
                   ? <SkeletonText className="w-40" />
-                  : picksUnavailable
+                  : noEstimate
                     ? <span className="text-muted-foreground" aria-label="No estimate">–</span>
                     : <span className="money money-display total-rule inline-block">{formatCurrency(thirteenthMonthPay, currency)}</span>}
               </p>
               {showSkeleton ? (
                 <p className="mt-3"><SkeletonText className="w-48" /></p>
-              ) : !picksUnavailable && (
+              ) : !noEstimate && (
                 <>
                   <p className="mt-3 text-ink-2"><span className="money">{formatCurrency(totalIncluded, currency)}</span> basic salary, divided by 12</p>
                   <p className="text-meta text-muted-foreground">
@@ -249,6 +258,10 @@ export default function ThirteenthMonthPage() {
                   <div key={i} className={rowClass}><SkeletonText className="w-40" /><span className="ml-auto"><SkeletonText className="w-20" /></span></div>
                 ))}
               </div>
+            ) : unread ? (
+              <p className="border-t border-border px-4 py-8 text-center text-sm text-muted-foreground md:px-6">
+                {offline ? 'Not available offline' : `Couldn't load your ${year} income`}
+              </p>
             ) : transactions.length === 0 && !anyIncomeLoading && anyIncomeEver.length === 0 ? (
               <EmptyState icon={TrendingUp} title="Nothing recorded yet" bare />
             ) : transactions.length === 0 ? (

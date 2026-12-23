@@ -68,7 +68,7 @@ export function useTransactions(filters: TransactionFilters = {}, { enabled = tr
   // Keyed by every filter, so rows, loading and errors always belong to the filters on screen: a slow
   // read for filters already left lands under its own key and never here (LED-304). AppLayout, the
   // page, palette hooks and dashboard cards mounting with the same filters share one read (LED-166).
-  const { data, loading, error, errorDetail, refetch: fetch, queryKey } = useEntityQuery<Transaction[]>({
+  const { data, loading, error, errorDetail, offline, refetch: fetch, queryKey } = useEntityQuery<Transaction[]>({
     entity: 'transactions',
     offlineLabel: 'these transactions',
     params: {
@@ -509,6 +509,8 @@ export function useTransactions(filters: TransactionFilters = {}, { enabled = tr
     loading,
     error,
     errorDetail,
+    /** Offline with no copy of these rows here; a page with its own error sentence says so (LED-307). */
+    offline,
     refetch: fetch,
     createTransaction,
     updateTransaction,

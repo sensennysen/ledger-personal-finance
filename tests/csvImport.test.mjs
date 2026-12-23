@@ -386,6 +386,51 @@ test('bank statements keep signed-amount and debit/credit direction', () => {
   assert.deepEqual(rowsOf(BDO).rows.map((row) => row.type), ['expense', 'income'])
 })
 
+const direction = (text) => rowsOf(text).rows.map((row) => [row.description, row.type, row.amount, row.issues])
+
+test('a Type column without a Currency column decides the direction (LED-381)', () => {
+  const file = ['Date,Description,Type,Amount', '2026-12-01,Coffee,expense,7', '2026-12-02,Pay,Income,50'].join('\n')
+  assert.deepEqual(direction(file), [['Coffee', 'expense', 7, []], ['Pay', 'income', 50, []]])
+  const bank = ['Date,Description,Transaction Type,Amount', '2026-12-01,Coffee,DEBIT,7', '2026-12-02,Pay,CREDIT,50', '2026-12-03,Bus,DR,2'].join('\n')
+  assert.deepEqual(direction(bank), [['Coffee', 'expense', 7, []], ['Pay', 'income', 50, []], ['Bus', 'expense', 2, []]])
+})
+
+test('a file that signs its expenses and names them reads the same (LED-381)', () => {
+  const file = ['Date,Description,Amount,Type', '2026-12-01,Coffee,-7,expense', '2026-12-02,Pay,50,income'].join('\n')
+  assert.deepEqual(direction(file), [['Coffee', 'expense', 7, []], ['Pay', 'income', 50, []]])
+})
+
+test('a sign that breaks the way the file writes its expenses is flagged, not guessed (LED-381)', () => {
+  const signed = ['Date,Description,Type,Amount', '2026-12-01,A,expense,-7', '2026-12-02,B,expense,-8', '2026-12-03,Refund,expense,3', '2026-12-04,Odd,income,-5'].join('\n')
+  assert.deepEqual(rowsOf(signed).rows.map((row) => row.issues), [[], [], ['sign-conflict'], ['sign-conflict']])
+  const unsigned = ['Date,Description,Type,Amount', '2026-12-01,A,expense,7', '2026-12-02,B,expense,8', '2026-12-03,Refund,expense,-3'].join('\n')
+  assert.deepEqual(rowsOf(unsigned).rows.map((row) => row.issues), [[], [], ['sign-conflict']])
+  // One of each: nothing says which way this file writes an expense.
+  const even = ['Date,Description,Type,Amount', '2026-12-01,A,expense,7', '2026-12-02,B,expense,-8'].join('\n')
+  assert.deepEqual(rowsOf(even).rows.map((row) => row.issues), [['sign-conflict'], ['sign-conflict']])
+})
+
+test('a Type with no direction falls back to the sign only where the file signs its amounts (LED-381)', () => {
+  const signed = ['Date,Description,Type,Amount', '2026-12-01,Shop,debit,-7', '2026-12-02,Cash,ATM,-20', '2026-12-03,Moved,transfer,-30', '2026-12-04,Interest,,1'].join('\n')
+  assert.deepEqual(direction(signed).map(([, type, , issues]) => [type, issues]), [['expense', []], ['expense', []], ['expense', []], ['income', []]])
+  const unsigned = ['Date,Description,Type,Amount', '2026-12-01,Shop,debit,7', '2026-12-02,Cash,ATM,20', '2026-12-03,Moved,transfer,30'].join('\n')
+  assert.deepEqual(direction(unsigned).map(([, type, , issues]) => [type, issues]), [['expense', []], [null, ['bad-type']], [null, ['transfer-row']]])
+  assert.deepEqual(groupProblems(rowsOf(unsigned).rows, new Set()).map((cause) => [cause.id, cause.sample]), [['bad-type', 'ATM'], ['transfer-row', 'transfer']])
+})
+
+test('a Type column that never names a direction leaves the sign rule alone (LED-381)', () => {
+  const file = ['Date,Description,Type,Amount', '2026-12-01,Shop,POS,-7', '2026-12-02,Refund,POS,3'].join('\n')
+  assert.deepEqual(direction(file), [['Shop', 'expense', 7, []], ['Refund', 'income', 3, []]])
+  // Debit and Credit columns already say the direction, whatever Type holds.
+  const columns = ['Date,Description,Type,Debit,Credit', '2026-12-01,Shop,credit,7,'].join('\n')
+  assert.deepEqual(direction(columns), [['Shop', 'expense', 7, []]])
+})
+
+test('an unreadable amount keeps its Type and its own problem (LED-381)', () => {
+  const file = ['Date,Description,Type,Amount', '2026-12-01,Shop,expense,"12,50"', '2026-12-02,Bus,expense,2'].join('\n')
+  assert.deepEqual(direction(file), [['Shop', 'expense', null, ['bad-amount']], ['Bus', 'expense', 2, []]])
+})
+
 const exported = (over) => ({
   id: 't1',
   date: '2026-10-06',

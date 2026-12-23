@@ -5,6 +5,8 @@
 // category match (LED-74) are a warning: they import uncategorized.
 // Ledger's own export (QA-001) carries an explicit Type next to a positive
 // Amount, so its direction comes from Type, never from the amount's sign.
+// Any other file with a Type column that says income or expense is read by it
+// too; the sign decides only where Type says nothing about direction.
 
 export type BankFormat = 'Ledger' | 'BDO' | 'BPI' | 'Metrobank' | 'Generic'
 export type DateOrder = 'MDY' | 'DMY'
@@ -30,7 +32,7 @@ export const CAUSES: Record<CauseId, { label: string; severity: Severity }> = {
   'bad-amount': { label: 'Amount not a number', severity: 'error' },
   'bad-type': { label: 'Type not income or expense', severity: 'error' },
   'transfer-row': { label: 'Transfer needs its other account', severity: 'error' },
-  'sign-conflict': { label: 'Negative amount with a Type', severity: 'error' },
+  'sign-conflict': { label: 'Amount and Type disagree', severity: 'error' },
   'other-currency': { label: 'Different currency from the statement', severity: 'error' },
   'empty-description': { label: 'Description empty', severity: 'warning' },
   'no-category': { label: 'No category match', severity: 'warning' },
@@ -59,7 +61,7 @@ export interface ImportRow {
   description: string
   amount: number | null
   type: 'income' | 'expense' | null
-  /** The Type cell of a Ledger export; '' for a bank statement. */
+  /** The Type cell; '' when the file has no Type column. */
   rawType: string
   /** The Currency cell of a Ledger export; null for a bank statement, which doesn't say. */
   currency: string | null
@@ -270,6 +272,47 @@ function isBalanceLine(description: string): boolean {
   )
 }
 
+// What a Type cell says about direction. Banks write debit and credit for money out and in.
+const TYPE_DIRECTION = new Map<string, 'income' | 'expense'>([
+  ['income', 'income'],
+  ['credit', 'income'],
+  ['cr', 'income'],
+  ['expense', 'expense'],
+  ['debit', 'expense'],
+  ['dr', 'expense'],
+])
+
+/**
+ * Rows already read by their amount's sign, corrected by the file's Type column. A column that never
+ * says a direction (POS, ATM) changes nothing. Files write expenses either way, "expense, 7" or
+ * "expense, -7", so the way most of a file's expenses are written is its own rule, and a row that
+ * breaks it is flagged, not guessed at.
+ */
+function withTypeDirection(rows: ImportRow[]): ImportRow[] {
+  const directionOf = (row: ImportRow) => TYPE_DIRECTION.get(row.rawType.toLowerCase()) ?? null
+  if (!rows.some((row) => directionOf(row) !== null)) return rows
+
+  const isNegative = (row: ImportRow) => row.type === 'expense'
+  const expenses = rows.filter((row) => directionOf(row) === 'expense' && row.amount !== null)
+  const negatives = expenses.filter(isNegative).length
+  const positives = expenses.length - negatives
+  const signed = expenses.length > 0 ? negatives > positives : rows.some(isNegative)
+
+  return rows.map((row) => {
+    const direction = directionOf(row)
+    if (direction === null) {
+      // "ATM, -20" still says which way it went; "ATM, 20" beside "expense, 7" does not.
+      if (signed) return row
+      const issue: CauseId = row.rawType.toLowerCase() === 'transfer' ? 'transfer-row' : 'bad-type'
+      return { ...row, type: null, issues: [issue, ...row.issues] }
+    }
+    const conflict =
+      row.amount !== null &&
+      (direction === 'income' ? isNegative(row) : negatives === positives || isNegative(row) !== signed)
+    return { ...row, type: direction, issues: conflict ? ['sign-conflict', ...row.issues] : row.issues }
+  })
+}
+
 /**
  * Every data row after the header, flagged rather than dropped. Only balance
  * lines and zero-amount lines are left out, and they're counted in `ignored`.
@@ -288,7 +331,7 @@ export function buildRows(
   const amountIdx = col(['amount'])
   const debitIdx = col(['debit amount', 'debit'])
   const creditIdx = col(['credit amount', 'credit'])
-  const typeIdx = headers.indexOf('type')
+  const typeIdx = headers.includes('type') ? headers.indexOf('type') : headers.indexOf('transaction type')
   const currencyIdx = headers.indexOf('currency')
   const ledger = format === 'Ledger'
   const signedAmount = format === 'BPI' || (format === 'Generic' && amountIdx >= 0)
@@ -311,7 +354,7 @@ export function buildRows(
     let amount: number | null
     let type: ImportRow['type'] = null
     let rawAmount: string
-    const rawType = ledger ? (row[typeIdx] ?? '').trim() : ''
+    const rawType = (row[typeIdx] ?? '').trim()
     const currency = ledger ? (row[currencyIdx] ?? '').trim().toUpperCase() || null : null
 
     if (ledger) {
@@ -362,7 +405,7 @@ export function buildRows(
     rows.push({ line: i - headerIdx, rawDate, rawAmount, date, description, amount, type, rawType, currency, issues })
   }
 
-  return { rows, ignored }
+  return { rows: signedAmount ? withTypeDirection(rows) : rows, ignored }
 }
 
 export function processFile(text: string): ParsedFile | { error: string } {

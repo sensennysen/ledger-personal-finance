@@ -762,9 +762,11 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
 
                       {cause.id === 'sign-conflict' && (
                         <p className="text-muted-foreground">
-                          Amounts in these rows read <code className="text-foreground">{cause.sample}</code>, but a
-                          Ledger export writes positive amounts and puts the direction in Type. Correct them in the
-                          file, or skip these rows.
+                          Amounts in these rows read <code className="text-foreground">{cause.sample}</code>,{' '}
+                          {file.format === 'Ledger'
+                            ? 'but a Ledger export writes positive amounts and puts the direction in Type.'
+                            : 'and that sign does not fit their Type.'}{' '}
+                          Correct them in the file, or skip these rows.
                         </p>
                       )}
 

@@ -1,7 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { contrastRatio } from '../src/lib/contrast.ts'
+import { contrastRatio, hexToRgb } from '../src/lib/contrast.ts'
+import { SWATCHES } from '../src/lib/swatches.ts'
 
 const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8')
 
@@ -184,3 +185,21 @@ test('skeletons draw with the skeleton token, not --muted', () => {
   assert.equal(src.match(/(?<![\w:-])bg-skeleton(?![\w/-])/g)?.length, 2)
   assert.doesNotMatch(src, /(?<![\w:-])bg-muted(?![\w/-])/)
 })
+
+// An account's icon keeps its owner's color. The icon is what tells accounts apart, so 3:1 applies.
+const accountTile = css.slice(css.indexOf('@utility account-tile {'))
+const share = (property) => Number(accountTile.match(new RegExp(`${property}: color-mix\\(in srgb, var\\(--account\\) (\\d+)%`))[1]) / 100
+const mix = (color, base, part) => {
+  const [a, b] = [hexToRgb(color), hexToRgb(base)]
+  return `#${a.map((v, i) => Math.round(v * part + b[i] * (1 - part)).toString(16).padStart(2, '0')).join('')}`
+}
+for (const [theme, map] of Object.entries(themes)) {
+  test(`${theme}: every account color holds 3:1 on its own tile`, () => {
+    for (const color of SWATCHES) {
+      const tile = mix(color, resolve(map, '--card'), share('background-color'))
+      const ink = mix(color, resolve(map, '--foreground'), share('\\n  color'))
+      const ratio = contrastRatio(ink, tile)
+      assert.ok(ratio >= 3, `${color} ${ratio.toFixed(2)}:1`)
+    }
+  })
+}

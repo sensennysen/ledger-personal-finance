@@ -1,5 +1,5 @@
 import { PieChart, TrendingDown, TrendingUp, Wallet } from 'lucide-react'
-import { ACCOUNT_ICONS } from '@/constants/accounts'
+import { AccountTile } from '@/components/accounts/AccountTile'
 import { getAccountNetWorthContribution } from '@/lib/creditCards'
 import { countedEnd } from '@/lib/countsYet'
 import type { DashboardComparisons } from '@/lib/dashboardComparison'
@@ -12,7 +12,7 @@ import { ACCOUNT_TYPE_LABELS, type Account, type Transaction } from '@/types'
 import { DashboardDetailPanel } from '@/components/dashboard/DashboardDetailPanel'
 import { EntryTable } from '@/components/transactions/EntryTable'
 import { EmptyState } from '@/components/ui/empty-state'
-import { CategoryIcon, IconTile } from '@/components/ui/category-icon'
+import { CategoryIcon } from '@/components/ui/category-icon'
 import { EntryAmount } from '@/components/ui/entry-amount'
 import { Meter } from '@/components/ui/meter'
 import { UnratedCurrencyNotice } from '@/components/UnratedCurrencyNotice'
@@ -68,10 +68,9 @@ export function DashboardDetailDialogs({
         </dl>
         <ul className="border-t border-border px-4 md:px-6">
           {accounts.map((account) => {
-            const AccountIcon = ACCOUNT_ICONS[account.type]
             return (
               <li key={account.id} className="flex min-h-14 items-center gap-3 border-b border-border last:border-b-0">
-                <IconTile><AccountIcon /></IconTile>
+                <AccountTile account={account} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate">{account.name}</p>
                   <p className="text-meta text-muted-foreground">{ACCOUNT_TYPE_LABELS[account.type]}</p>

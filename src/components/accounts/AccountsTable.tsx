@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowDown, ArrowUp, GripVertical, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
-import { ACCOUNT_ICONS } from '@/constants/accounts'
+import { AccountTile } from '@/components/accounts/AccountTile'
 import { formatShare, type AssetRow, type LiabilityRow, type NextPayment } from '@/lib/accountsOverview'
 import { MINUS } from '@/lib/netSign'
 import { afterScheduledLabel } from '@/lib/scheduledBalances'
@@ -9,7 +9,6 @@ import { utilizationMeterTone } from '@/lib/utilizationTone'
 import { cn, formatCurrency, formatDate } from '@/lib/utils'
 import { ACCOUNT_TYPE_LABELS, type Account, type AccountType } from '@/types'
 import { Button } from '@/components/ui/button'
-import { IconTile } from '@/components/ui/category-icon'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Meter, type MeterTone } from '@/components/ui/meter'
 import { SkeletonText } from '@/components/ui/skeleton'
@@ -198,14 +197,13 @@ export function AccountsTable({ title, liabilities, groups, total, currency, sch
                 )}
                 {group.rows.map((row) => {
                   const { account } = row
-                  const Icon = ACCOUNT_ICONS[account.type]
                   const progress = progressOf(row)
                   const byAccount = arrangeBy === 'account'
                   return (
                     <TableRow key={account.id} {...(byAccount ? dragProps(account.id) : {})} className={cn('relative', byAccount && dragClass(account.id))}>
                       <TableCell className="h-13">
                         <span className="flex min-w-0 items-center gap-3">
-                          <IconTile><Icon /></IconTile>
+                          <AccountTile account={account} />
                           <span className="min-w-0">
                             {nameButton(account)}
                             {foreign(account, row.excluded)}
@@ -268,10 +266,9 @@ export function AccountsTable({ title, liabilities, groups, total, currency, sch
             <ul className="divide-y divide-border">
               {group.rows.map((row) => {
                 const { account } = row
-                const Icon = ACCOUNT_ICONS[account.type]
                 return (
                   <li key={account.id} className="relative flex min-h-15 items-center gap-3 py-2">
-                    <IconTile><Icon /></IconTile>
+                    <AccountTile account={account} />
                     <div className="min-w-0 flex-1">
                       {nameButton(account)}
                       <p className={cn('truncate text-meta text-muted-foreground', isLiabilityRow(row) && (row.nextPayment?.days ?? 0) < 0 && 'text-expense')}>{phoneDetail(row)}</p>

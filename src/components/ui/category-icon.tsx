@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import {
   Briefcase,
   Building2,
@@ -65,10 +65,14 @@ export function CategoryLabel({ icon, name, className }: { icon?: string | null;
   )
 }
 
-/** The neutral 32px tile an icon sits in beside a row's name. */
-export function IconTile({ children, className }: { children: ReactNode; className?: string }) {
+/** The 32px tile an icon sits in beside a row's name: neutral, or an account's own `color`. */
+export function IconTile({ children, className, color }: { children: ReactNode; className?: string; color?: string }) {
   return (
-    <span aria-hidden="true" className={cn('inline-flex size-8 shrink-0 items-center justify-center rounded-sm bg-muted text-ink-2 [&_svg]:size-4', className)}>
+    <span
+      aria-hidden="true"
+      className={cn('inline-flex size-8 shrink-0 items-center justify-center rounded-sm [&_svg]:size-4', color ? 'account-tile' : 'bg-muted text-ink-2', className)}
+      style={color ? { '--account': color } as CSSProperties : undefined}
+    >
       {children}
     </span>
   )

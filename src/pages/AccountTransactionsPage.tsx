@@ -17,6 +17,7 @@ import { getItemizationGap, labelPaymentSplits } from '@/lib/loanSummary'
 import { afterScheduledLabel, scheduledByAccount } from '@/lib/scheduledBalances'
 import { formatNet } from '@/lib/formatNet'
 import { supabase } from '@/lib/supabase'
+import { AccountTile } from '@/components/accounts/AccountTile'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -366,7 +367,12 @@ export default function AccountTransactionsPage() {
 
   return (
     <div className="page-shell space-y-4 py-4 md:space-y-5 md:pt-0 md:pb-8">
-      <PageTitle><h1 className="truncate text-xl font-medium">{account?.name ?? 'Account'}</h1></PageTitle>
+      <PageTitle>
+        <div className="flex min-w-0 items-center gap-3">
+          {account && <AccountTile account={account} />}
+          <h1 className="truncate text-xl font-medium">{account?.name ?? 'Account'}</h1>
+        </div>
+      </PageTitle>
       {accountLine && <PageNote>{accountLine}</PageNote>}
       {isLoan && (
         <PageSwitch>

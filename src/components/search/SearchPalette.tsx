@@ -1,4 +1,5 @@
 import { EntryAmount } from '@/components/ui/entry-amount'
+import { AccountTile } from '@/components/accounts/AccountTile'
 import { IconTile } from '@/components/ui/category-icon'
 import { Keycap } from '@/components/ui/keycap'
 import { formatDateRange } from '@/lib/entryDate'
@@ -534,9 +535,7 @@ function SearchBody({
                 value={`account:${account.id}`}
                 onSelect={() => go(`/accounts/${account.id}`)}
               >
-                <IconTile>
-                  <Wallet className="size-4 text-muted-foreground" />
-                </IconTile>
+                <AccountTile account={account} />
                 <span className="truncate">
                   <Highlight text={account.name} query={trimmed} />
                 </span>

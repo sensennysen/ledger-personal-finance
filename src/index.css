@@ -353,6 +353,13 @@
   border-bottom: 3px double currentColor;
 }
 
+/* An account's own color (--account) on its icon. Mixed with the theme's ink so every swatch reads at 3:1 in
+   light and dark (themeContrast.test.mjs), and over the card so a selected row does not change it. */
+@utility account-tile {
+  background-color: color-mix(in srgb, var(--account) 20%, var(--card));
+  color: color-mix(in srgb, var(--account) 60%, var(--foreground));
+}
+
 /* A row that scrolls sideways on phones, without a bar under it. */
 @utility scrollbar-none {
   scrollbar-width: none;

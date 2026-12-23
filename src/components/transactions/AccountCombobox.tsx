@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
-import { ACCOUNT_ICONS } from '@/constants/accounts'
+import { AccountTile } from '@/components/accounts/AccountTile'
 import { ACCOUNT_TYPE_LABELS, type Account, type AccountType } from '@/types'
 import { useAuth } from '@/contexts/AuthContext'
 import { cn } from '@/lib/utils'
@@ -14,7 +14,6 @@ import {
   CommandItem,
   CommandList,
 } from '@/components/ui/command'
-import { IconTile } from '@/components/ui/category-icon'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 
 interface AccountComboboxProps {
@@ -82,6 +81,7 @@ export function AccountCombobox({
         }
       >
         <span className="flex min-w-0 items-center gap-2">
+          {selectedAccount && <AccountTile account={selectedAccount} className="size-6 [&_svg]:size-3.5" />}
           <span className="truncate">{selectedAccount?.name ?? placeholder}</span>
           {selectedAccount && mixedCurrencies && <span className="shrink-0 text-xs text-muted-foreground">{selectedAccount.currency}</span>}
         </span>
@@ -95,7 +95,6 @@ export function AccountCombobox({
             {groupedAccounts.map((group) => (
               <CommandGroup key={group.type} heading={ACCOUNT_TYPE_LABELS[group.type]}>
                 {group.accounts.map((account) => {
-                  const Icon = ACCOUNT_ICONS[account.type]
                   const isSelected = account.id === value
 
                   return (
@@ -109,7 +108,7 @@ export function AccountCombobox({
                       }}
                       className="py-2"
                     >
-                      <IconTile><Icon className="size-4" /></IconTile>
+                      <AccountTile account={account} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate">{account.name}</span>
                         {mixedCurrencies && <span className="block text-xs text-muted-foreground">{account.currency}</span>}

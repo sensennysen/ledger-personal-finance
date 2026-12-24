@@ -2,7 +2,7 @@ import { CategoryLabel } from '@/components/ui/category-icon'
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ChevronDown, Loader2, X } from 'lucide-react'
+import { ChevronDown, Loader2, Plus, X } from 'lucide-react'
 import { useAccounts } from '@/hooks/useAccounts'
 import { useCategories } from '@/hooks/useCategories'
 import { useDescriptionSuggestions } from '@/hooks/useDescriptionSuggestions'
@@ -15,6 +15,7 @@ import {
   type TransactionFormInput,
   type TransactionFormValues,
 } from '@/components/transactions/transactionFormSchema'
+import { AddCategoryDialog } from '@/components/categories/AddCategoryDialog'
 import { TransactionDescriptionField } from '@/components/transactions/TransactionDescriptionField'
 import { AccountCombobox } from '@/components/transactions/AccountCombobox'
 import { LoanPicker } from '@/components/transactions/LoanPicker'
@@ -56,8 +57,11 @@ import { Button } from '@/components/ui/button'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { AmountInput } from '@/components/ui/amount-input'
 import { Input } from '@/components/ui/input'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+
+/** Not a category: choosing it opens the form for a new one. */
+const NEW_CATEGORY_VALUE = '__new_category__'
 
 export type { TransactionFormValues } from '@/components/transactions/transactionFormSchema'
 
@@ -103,6 +107,8 @@ export function TransactionForm({
 
   const [showSuggestions, setShowSuggestions] = useState(false)
   const [tagInput, setTagInput] = useState('')
+  const [addingCategory, setAddingCategory] = useState(false)
+  const categoryTrigger = useRef<HTMLButtonElement>(null)
   const [autoCatCategoryId, setAutoCatCategoryId] = useState<string | null>(null)
   // Open when the entry already has something in there, so nothing saved is hidden.
   const [showMoreDetails, setShowMoreDetails] = useState(
@@ -844,6 +850,10 @@ export function TransactionForm({
                       <Select
                         modal={false}
                         onValueChange={(value) => {
+                          if (value === NEW_CATEGORY_VALUE) {
+                            setAddingCategory(true)
+                            return
+                          }
                           setAutoCatCategoryId(null)
                           field.onChange(value === UNCATEGORIZED_VALUE ? null : value)
                           form.setValue('subcategory_id', null)
@@ -851,19 +861,27 @@ export function TransactionForm({
                         value={field.value ?? UNCATEGORIZED_VALUE}
                       >
                         <FormControl>
-                          <SelectTrigger>
+                          <SelectTrigger ref={categoryTrigger}>
                             <SelectValue placeholder="Select category">
                               {selectedCategory ? <CategoryLabel icon={selectedCategory.icon} name={selectedCategory.name} /> : 'Uncategorized'}
                             </SelectValue>
                           </SelectTrigger>
                         </FormControl>
-                        <SelectContent alignItemWithTrigger={false} align="start">
+                        <SelectContent alignItemWithTrigger={false} align="start" className="scroll-pb-11">
                           <SelectItem value={UNCATEGORIZED_VALUE}>Uncategorized</SelectItem>
                           {filteredCategories.map((category) => (
                             <SelectItem key={category.id} value={category.id}>
                               <CategoryLabel icon={category.icon} name={category.name} />
                             </SelectItem>
                           ))}
+                          {/* Stays in view below a long list; the list's scroll padding keeps it off the last category. */}
+                          <div className="sticky bottom-0 bg-popover pb-1">
+                            <SelectSeparator className="mt-0" />
+                            <SelectItem value={NEW_CATEGORY_VALUE}>
+                              <span className="inline-flex size-5 items-center justify-center"><Plus /></span>
+                              New category
+                            </SelectItem>
+                          </div>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -1023,6 +1041,19 @@ export function TransactionForm({
           </div>
         </div>
       </form>
+      {type !== 'transfer' && (
+        <AddCategoryDialog
+          open={addingCategory}
+          onOpenChange={setAddingCategory}
+          entryType={type}
+          finalFocus={categoryTrigger}
+          onCreated={(id) => {
+            setAutoCatCategoryId(null)
+            form.setValue('category_id', id, { shouldDirty: true, shouldValidate: true })
+            form.setValue('subcategory_id', null)
+          }}
+        />
+      )}
     </Form>
   )
 }

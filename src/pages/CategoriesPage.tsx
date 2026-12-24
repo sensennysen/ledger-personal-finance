@@ -1,7 +1,4 @@
-import React, { useMemo, useState } from 'react'
-import { useForm, useWatch } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
+import { useMemo, useState } from 'react'
 import { Check, Ellipsis, GripVertical, Plus, Tag, Zap } from 'lucide-react'
 import { useNotify } from '@/contexts/notificationState'
 import { useCategories } from '@/hooks/useCategories'
@@ -10,7 +7,9 @@ import { useCategoryUsage } from '@/hooks/useCategoryUsage'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useAuth } from '@/contexts/AuthContext'
 import { useCycle } from '@/contexts/cycleState'
+import { AddCategoryDialog } from '@/components/categories/AddCategoryDialog'
 import { CategoryDetail } from '@/components/categories/CategoryDetail'
+import { CategoryForm } from '@/components/categories/CategoryForm'
 import { CategoryOrder, CategoryTable, UnusedCategories } from '@/components/categories/CategoryTable'
 import { RulesDialog } from '@/components/categories/RulesDialog'
 import { PageActions, PageSwitch, PhoneActions } from '@/components/layout/PageActions'
@@ -19,9 +18,6 @@ import { CategoryLabel } from '@/components/ui/category-icon'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { EmptyState } from '@/components/ui/empty-state'
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
-import { IconPicker } from '@/components/ui/icon-picker'
-import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -30,7 +26,6 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { SkeletonCard, SkeletonText } from '@/components/ui/skeleton'
-import { ColorPicker } from '@/components/ui/color-picker'
 import { getCurrentCycleMonthKey, getCustomMonthRange } from '@/lib/utils'
 import { buildCategoryUsage, deleteCostSentence, unusedCategoryIds, type CategoryUsageRow } from '@/lib/categoryUsage'
 import { ErrorState, InlineLoadError } from '@/components/ui/error-state'
@@ -38,150 +33,11 @@ import { FormError } from '@/components/ui/form-error'
 import type { FormErrorValue } from '@/lib/dataErrors'
 import { resolveLoadState } from '@/lib/loadState'
 import type { Category } from '@/types'
-import { SWATCHES } from '@/lib/swatches'
-import { Switch } from '@/components/ui/switch'
+import type { CategoryFormValues } from '@/lib/categorySchema'
 import { clashSentence, findNameClash } from '@/lib/categoryNames'
 import { mergeSubsetOrder } from '@/lib/reorder'
 import { budgetNote, mergedSentence, mergeSentence, mergeTargets, type MergePreview } from '@/lib/categoryMerge'
 import { useNetworkStatus } from '@/hooks/useNetworkStatus'
-
-const DEFAULT_CATEGORY_ICON = '\u{1F3F7}\uFE0F'
-const schema = z.object({
-  name: z.string().trim().min(1, 'Name is required').max(40),
-  type: z.enum(['income', 'expense', 'both']),
-  color: z.string(),
-  icon: z.string(),
-  counts_as_salary: z.boolean(),
-})
-
-type FormValues = z.infer<typeof schema>
-
-function CategoryForm({
-  defaultValues,
-  onSubmit,
-  onClose,
-}: {
-  defaultValues?: Partial<FormValues>
-  onSubmit: (values: FormValues) => Promise<void>
-  onClose: () => void
-}) {
-  const form = useForm<FormValues, unknown, FormValues>({
-    resolver: zodResolver(schema),
-    defaultValues: {
-      name: '',
-      type: 'expense',
-      color: SWATCHES[0],
-      icon: DEFAULT_CATEGORY_ICON,
-      counts_as_salary: false,
-      ...defaultValues,
-    },
-  })
-  // Salary is income: an expense-only category can't count as salary (LED-236).
-  const canCountAsSalary = useWatch({ control: form.control, name: 'type' }) !== 'expense'
-
-  React.useEffect(() => {
-    const currentIcon = form.getValues('icon')
-    if (!currentIcon) {
-      form.setValue('icon', DEFAULT_CATEGORY_ICON, { shouldDirty: false, shouldTouch: false })
-    }
-  }, [form])
-
-  return (
-    <Form {...form}>
-      <form
-        onSubmit={form.handleSubmit((values) => onSubmit({ ...values, counts_as_salary: canCountAsSalary && values.counts_as_salary }))}
-        className="space-y-4"
-      >
-        <FormField
-          control={form.control}
-          name="name"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Category name</FormLabel>
-              <FormControl><Input placeholder="e.g. Groceries" {...field} /></FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="type"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Type</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue>
-                      {field.value === 'expense' ? 'Expense' : field.value === 'income' ? 'Income' : 'Both'}
-                    </SelectValue>
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem value="expense">Expense</SelectItem>
-                  <SelectItem value="income">Income</SelectItem>
-                  <SelectItem value="both">Both</SelectItem>
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        {canCountAsSalary && (
-          <FormField
-            control={form.control}
-            name="counts_as_salary"
-            render={({ field }) => (
-              <FormItem className="flex items-center justify-between gap-3 rounded-lg border p-3">
-                <div className="space-y-0.5">
-                  <FormLabel className="cursor-pointer">Counts as salary</FormLabel>
-                  <p className="text-xs text-muted-foreground">13th month pay counts income in this category as basic salary.</p>
-                </div>
-                <FormControl>
-                  <Switch checked={field.value} onCheckedChange={field.onChange} />
-                </FormControl>
-              </FormItem>
-            )}
-          />
-        )}
-        <FormField
-          control={form.control}
-          name="icon"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Icon</FormLabel>
-              <FormControl>
-                <IconPicker value={field.value} onValueChange={field.onChange} className="flex h-11 w-fit" />
-              </FormControl>
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="color"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Color</FormLabel>
-              <FormControl>
-                <ColorPicker
-                  value={field.value}
-                  onChange={field.onChange}
-                  palette={SWATCHES}
-                />
-              </FormControl>
-            </FormItem>
-          )}
-        />
-        <div className="flex gap-2 justify-end pt-2">
-          <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
-          <Button type="submit" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? 'Saving…' : 'Save category'}
-          </Button>
-        </div>
-      </form>
-    </Form>
-  )
-}
 
 // Merge into… (LED-239, design 8a item 6). One rpc moves everything and deletes the source;
 // the confirmation first reads what will move so the user sees the counts.
@@ -274,7 +130,7 @@ function MergeCategoryDialog({
 
 export default function CategoriesPage() {
   const notify = useNotify()
-  const { categories, loading, error, errorDetail, refetch, createCategory, updateCategory, deleteCategory, updateCategoryOrder, previewMerge, mergeCategory } = useCategories()
+  const { categories, loading, error, errorDetail, refetch, updateCategory, deleteCategory, updateCategoryOrder, previewMerge, mergeCategory } = useCategories()
   const loadState = resolveLoadState({ loading, error, hasData: categories.length > 0 })
   const [createOpen, setCreateOpen] = useState(false)
   const [editCategory, setEditCategory] = useState<Category | null>(null)
@@ -302,15 +158,7 @@ export default function CategoriesPage() {
     [usageData.txs, cycleRange, currency],
   )
 
-  const handleCreate = async (values: FormValues) => {
-    if (findNameClash(values.name, categories)) { setFormError(clashSentence('category', values.name)); return }
-    const { error, errorDetail } = await createCategory(values)
-    if (error) { setFormError({ message: error, detail: errorDetail ?? null }); return }
-    setFormError(null)
-    setCreateOpen(false)
-  }
-
-  const handleEdit = async (values: FormValues) => {
+  const handleEdit = async (values: CategoryFormValues) => {
     if (!editCategory) return
     if (findNameClash(values.name, categories, editCategory)) { setFormError(clashSentence('category', values.name)); return }
     const { error, errorDetail } = await updateCategory(editCategory.id, values)
@@ -496,13 +344,7 @@ export default function CategoriesPage() {
         </SheetContent>
       </Sheet>
 
-      <Dialog open={createOpen} onOpenChange={(open) => { setCreateOpen(open); if (!open) setFormError(null) }}>
-        <DialogContent className="max-w-md">
-          <DialogHeader><DialogTitle>Add category</DialogTitle></DialogHeader>
-          <FormError error={formError} />
-          <CategoryForm onSubmit={handleCreate} onClose={() => { setCreateOpen(false); setFormError(null) }} />
-        </DialogContent>
-      </Dialog>
+      <AddCategoryDialog open={createOpen} onOpenChange={setCreateOpen} />
 
       <AlertDialog open={deleteTarget !== null} onOpenChange={(open) => { if (!open) setDeleteTarget(null) }}>
         <AlertDialogContent>
@@ -545,7 +387,7 @@ export default function CategoriesPage() {
           <FormError error={formError} />
           {editCategory && (
             <CategoryForm
-              defaultValues={editCategory as Partial<FormValues>}
+              defaultValues={editCategory as Partial<CategoryFormValues>}
               onSubmit={handleEdit}
               onClose={() => { setEditCategory(null); setFormError(null) }}
             />

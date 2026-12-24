@@ -44,9 +44,12 @@ function DialogContent({
   children,
   showCloseButton = true,
   initialFocus,
+  dimParent = false,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean
+  /** Dims the dialog this one opens over; base-ui leaves a nested dialog's backdrop out. */
+  dimParent?: boolean
 }) {
   // Open on the heading, not the first field (LED-91). Closing returns
   // focus to the trigger, which is base-ui's default.
@@ -56,7 +59,7 @@ function DialogContent({
     true
   return (
     <DialogPortal>
-      <DialogOverlay />
+      <DialogOverlay forceRender={dimParent} />
       <DialogPrimitive.Popup
         ref={popupRef}
         initialFocus={initialFocus ?? focusTitle}

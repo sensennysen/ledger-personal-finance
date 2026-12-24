@@ -34,14 +34,18 @@ export function useCategories() {
 
   const createCategory = async (
     values: Omit<Category, 'id' | 'user_id' | 'is_default' | 'created_at' | 'updated_at'>
-  ): Promise<MutationResult> => {
+  ): Promise<MutationResult & { id?: string }> => {
     if (!user) return { error: 'Not authenticated' }
     if (!navigator.onLine) return { error: 'Connect to the internet to add a category.' }
-    const { error } = await supabase
+    const { data: created, error } = await supabase
       .from('categories')
       .insert({ ...values, user_id: user.id, is_default: false, sort_order: categories.length })
-    if (!error) await invalidateAfterWrite('categories')
-    return toResult(error, { action: 'save', entity: 'category' })
+      .select('id')
+      .single()
+    if (error) return toResult(error, { action: 'save', entity: 'category' })
+    // The new category is in the list before the caller selects it.
+    await invalidateAfterWrite('categories')
+    return { error: null, id: created.id }
   }
 
   const updateCategory = async (id: string, values: Partial<Category>): Promise<MutationResult> => {

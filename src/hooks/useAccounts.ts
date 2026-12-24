@@ -10,6 +10,7 @@ import { planAccountSave } from '@/lib/accountAdjustment'
 import type { Account } from '@/types'
 import { toResult, type MutationResult } from '@/lib/dataErrors'
 import { eitherAccountFilter } from '@/lib/accountFilter'
+import { accountInUseMessage } from '@/lib/accountDeletion'
 
 const NO_ACCOUNTS: Account[] = []
 
@@ -123,7 +124,7 @@ export function useAccounts({ includeArchived = false }: { includeArchived?: boo
       if (countError) return toResult(countError, { action: 'delete', entity: 'account' })
       if (count && count > 0) {
         return {
-          error: `This account has ${count} transaction(s). Move or delete them before removing the account.`,
+          error: accountInUseMessage(count),
         }
       }
     }

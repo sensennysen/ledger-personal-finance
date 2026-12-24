@@ -21,13 +21,14 @@ import { MINUS, signPrefix } from '@/lib/netSign'
 
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
+import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { SkeletonText } from '@/components/ui/skeleton'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState, InlineLoadError } from '@/components/ui/error-state'
 import { FormError } from '@/components/ui/form-error'
 import type { FormErrorValue } from '@/lib/dataErrors'
+import { deleteAccountNote } from '@/lib/accountDeletion'
 import { resolveLoadState } from '@/lib/loadState'
 import { AccountForm, type AccountFormValues } from '@/components/accounts/AccountForm'
 import { AccountsTable, AccountsTableSkeleton, type AccountGroup, type ArrangeHandlers } from '@/components/accounts/AccountsTable'
@@ -54,12 +55,26 @@ export default function AccountsPage() {
   }, [searchParams, setSearchParams])
   const [editAccount, setEditAccount] = useState<Account | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<Account | null>(null)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState<FormErrorValue>(null)
   const [formError, setFormError] = useState<FormErrorValue>(null)
   const [dragged, setDragged] = useState<string | null>(null)
   const [dropTarget, setDropTarget] = useState<string | null>(null)
   const [groupOrderOverride, setGroupOrderOverride] = useState<AccountType[] | null>(null)
   const [rearrangeMode, setRearrangeMode] = useState(false)
   const grouped = prefs.accView === 'grouped'
+
+  const closeDelete = () => { setDeleteTarget(null); setDeleteError(null) }
+  // A refusal stays in the dialog: closing on it looked like the account had been deleted.
+  const confirmDelete = async () => {
+    if (!deleteTarget) return
+    setDeleting(true)
+    setDeleteError(null)
+    const { error: failure, errorDetail: detail } = await deleteAccount(deleteTarget.id)
+    setDeleting(false)
+    if (failure) setDeleteError({ message: failure, detail: detail ?? null })
+    else closeDelete()
+  }
 
   const { openAddTransactionModal } = useOutletContext<AppLayoutContext>()
   const { purchases: loanPurchases, allocations: loanAllocations, error: loansError, refetch: refetchLoans } = useLoanPurchases()
@@ -381,24 +396,20 @@ export default function AccountsPage() {
       </Dialog>
 
       {/* Delete confirmation dialog (kept outside dropdown so it doesn't unmount) */}
-      <AlertDialog open={!!deleteTarget} onOpenChange={(o) => { if (!o) setDeleteTarget(null) }}>
+      <AlertDialog open={!!deleteTarget} onOpenChange={(o) => { if (!o && !deleting) closeDelete() }}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete account?</AlertDialogTitle>
             <AlertDialogDescription>
-              This will archive "{deleteTarget?.name ?? ''}". Transactions will be preserved.
+              {deleteAccountNote(deleteTarget)}
             </AlertDialogDescription>
           </AlertDialogHeader>
+          <FormError error={deleteError} className="mt-0 px-0" />
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={async () => {
-              if (!deleteTarget) return
-              const { error } = await deleteAccount(deleteTarget.id)
-              if (error) console.error('Failed to delete account:', error)
-              setDeleteTarget(null)
-            }}>
-              Delete
-            </AlertDialogAction>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <Button variant="destructive" disabled={deleting} onClick={() => void confirmDelete()}>
+              {deleting ? 'Deleting…' : 'Delete'}
+            </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

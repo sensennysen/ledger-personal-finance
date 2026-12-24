@@ -186,19 +186,3 @@ export function generatedCardPayment<A extends Pick<Account, 'id' | 'type'>>(
 export function creditedAmount(values: { amount: number; exchange_rate?: number | null; destination_amount?: number | null }): number {
   return round2(transferCredit(values))
 }
-
-/**
- * The paid amount after a payment of `delta` (negative takes one back). Mirrors
- * `card_statement_shift` in the LED-191 migration, which the transactions triggers apply when a
- * transfer into a card is saved (LED-296), edited or deleted: with no statement the paid amount is
- * left alone, and it stays between 0 and the locked statement balance.
- */
-export function shiftStatementPaid(
-  paid: number | null | undefined,
-  statementBalance: number | null | undefined,
-  delta: number,
-): number {
-  const current = paid ?? 0
-  if (statementBalance == null) return current
-  return round2(Math.max(0, Math.min(current + delta, statementBalance)))
-}

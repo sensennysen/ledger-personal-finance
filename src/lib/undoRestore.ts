@@ -21,6 +21,8 @@ export function restoreTransactionInput(tx: Transaction) {
     description: tx.description,
     notes: tx.notes,
     date: tx.date,
+    // When it was first recorded: a card payment counts towards the statement open at that time (LED-389).
+    created_at: tx.created_at,
     transfer_fee: tx.transfer_fee,
     is_recurring: tx.is_recurring,
     recurrence_interval: tx.recurrence_interval,

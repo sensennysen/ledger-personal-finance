@@ -26,7 +26,7 @@ test('missing tags and goal_id restore as empty, not undefined', () => {
 
 test('server-owned and joined fields are not carried into the restore', () => {
   const input = restoreTransactionInput(tx())
-  for (const key of ['id', 'user_id', 'created_at', 'updated_at', 'queued', 'account', 'to_account', 'category', 'subcategory']) {
+  for (const key of ['id', 'user_id', 'updated_at', 'queued', 'account', 'to_account', 'category', 'subcategory']) {
     assert.equal(key in input, false, key)
   }
 })
@@ -47,4 +47,8 @@ test('a recurring row that already posted its next occurrence restores as posted
 
 test('a row read before the posted flag existed restores as not posted', () => {
   assert.equal(restoreTransactionInput(tx()).recurrence_next_posted, false)
+})
+
+test('an undo keeps when the entry was first recorded, so a card payment stays on its statement (LED-389)', () => {
+  assert.equal(restoreTransactionInput(tx({ created_at: '2026-11-25T08:00:00Z' })).created_at, '2026-11-25T08:00:00Z')
 })

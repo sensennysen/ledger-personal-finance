@@ -41,7 +41,7 @@ test('an edit to the destination amount alone fires the balance and card-payment
 test('the card payment and the recurring copy use the destination amount too', () => {
   const card = latest(/create or replace function public\.sync_card_payment_on_transfer_update\(\)/).sql
   const credits = [...card.matchAll(/credited := ([^;]+);/g)].map((m) => m[1])
-  assert.equal(credits.length, 2)
+  assert.equal(credits.length, 3) // the insert trigger, in the same migration, and both branches of the update
   for (const credit of credits) assert.match(credit, /^coalesce\(new\.destination_amount, /)
   const recurring = latest(/create or replace function public\.post_recurring_transaction\(/).sql
   assert.match(recurring, /exchange_rate, destination_amount, description/)

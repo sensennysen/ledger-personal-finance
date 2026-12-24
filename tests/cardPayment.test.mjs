@@ -5,7 +5,6 @@ import {
   creditedAmount,
   defaultCardPaymentDescription,
   defaultPaymentSource,
-  shiftStatementPaid,
   transferCard,
   getCardPaymentPresets,
   getCardDateInfo,
@@ -220,36 +219,9 @@ test('a cross-currency credit is converted', () => {
   assert.equal(creditedAmount({ amount: 100 }), 100)
 })
 
-test('a payment raises the paid amount up to the statement and lowers Amount to pay', () => {
-  const card = { balance: -1500, statement_balance: 1000, statement_paid_amount: 200 }
-  const paid = shiftStatementPaid(card.statement_paid_amount, card.statement_balance, 300)
-  assert.equal(paid, 500)
-  assert.equal(cardAmountDue({ ...card, statement_paid_amount: paid }), 500)
-  assert.equal(shiftStatementPaid(card.statement_paid_amount, card.statement_balance, 5000), 1000)
-})
-
-// LED-296: the figures the insert trigger produced on a local database (card with an 800 statement,
-// nothing paid): a payment of 200, an import of 50 and 60 that credited 55, a recurring source of 100
-// and its posted occurrence of 100, then 500 that reaches the statement.
-test('the insert trigger moves the paid amount like shiftStatementPaid', () => {
-  let paid = shiftStatementPaid(0, 800, 200)
-  assert.equal(paid, 200)
-  paid = shiftStatementPaid(shiftStatementPaid(paid, 800, 50), 800, 55)
-  assert.equal(paid, 305)
-  paid = shiftStatementPaid(shiftStatementPaid(paid, 800, 100), 800, 100)
-  assert.equal(paid, 505)
-  assert.equal(shiftStatementPaid(paid, 800, 500), 800)
-  assert.equal(shiftStatementPaid(null, null, 300), 0) // no statement: left alone
-})
-
-// LED-191: the same figures `card_statement_shift` produced on a local database (card with a
-// 500 statement; two payments of 100 and 150, then edits and deletes).
-test('shiftStatementPaid matches card_statement_shift', () => {
-  assert.equal(shiftStatementPaid(250, 500, 50), 300) // 150 -> 200
-  assert.equal(shiftStatementPaid(300, 500, -20), 280) // 100 -> 80
-  assert.equal(shiftStatementPaid(280, 500, 700), 500) // never above the statement
-  assert.equal(shiftStatementPaid(200, 500, -200), 0) // a delete takes the payment back
-  assert.equal(shiftStatementPaid(100, 500, -400), 0) // never below zero
-  assert.equal(shiftStatementPaid(null, 500, 100), 100)
-  assert.equal(shiftStatementPaid(40, null, 100), 40) // no statement: left alone
+// The database works out the paid amount (LED-389, supabase/tests/database/11_card_statement_paid.test.sql).
+test('what is left of the statement is the amount to pay', () => {
+  const card = { balance: -1500, statement_balance: 1000 }
+  assert.equal(cardAmountDue({ ...card, statement_paid_amount: 500 }), 500)
+  assert.equal(cardAmountDue({ ...card, statement_paid_amount: 1000 }), 0)
 })

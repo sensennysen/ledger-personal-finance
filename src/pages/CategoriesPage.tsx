@@ -2,8 +2,7 @@ import React, { useMemo, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Check, Ellipsis, GripVertical, Plus, Smile, Tag, Zap } from 'lucide-react'
-import EmojiPicker, { EmojiStyle, Theme } from 'emoji-picker-react'
+import { Check, Ellipsis, GripVertical, Plus, Tag, Zap } from 'lucide-react'
 import { useNotify } from '@/contexts/notificationState'
 import { useCategories } from '@/hooks/useCategories'
 import { useTransactionRules } from '@/hooks/useTransactionRules'
@@ -16,11 +15,12 @@ import { CategoryOrder, CategoryTable, UnusedCategories } from '@/components/cat
 import { RulesDialog } from '@/components/categories/RulesDialog'
 import { PageActions, PageSwitch, PhoneActions } from '@/components/layout/PageActions'
 import { Button } from '@/components/ui/button'
-import { CategoryIcon, CategoryLabel } from '@/components/ui/category-icon'
+import { CategoryLabel } from '@/components/ui/category-icon'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { IconPicker } from '@/components/ui/icon-picker'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
@@ -30,7 +30,6 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { SkeletonCard, SkeletonText } from '@/components/ui/skeleton'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { ColorPicker } from '@/components/ui/color-picker'
 import { getCurrentCycleMonthKey, getCustomMonthRange } from '@/lib/utils'
 import { buildCategoryUsage, deleteCostSentence, unusedCategoryIds, type CategoryUsageRow } from '@/lib/categoryUsage'
@@ -66,8 +65,6 @@ function CategoryForm({
   onSubmit: (values: FormValues) => Promise<void>
   onClose: () => void
 }) {
-  const [emojiPickerOpen, setEmojiPickerOpen] = useState(false)
-
   const form = useForm<FormValues, unknown, FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -153,40 +150,9 @@ function CategoryForm({
           render={({ field }) => (
             <FormItem>
               <FormLabel>Icon</FormLabel>
-              <div className="flex items-center gap-3">
-                <span className="flex size-11 items-center justify-center rounded-md border border-border bg-muted text-xl">
-                  <CategoryIcon icon={field.value} className="size-6 text-xl [&_svg]:size-5" />
-                </span>
-                <Popover open={emojiPickerOpen} onOpenChange={setEmojiPickerOpen}>
-                  <FormControl>
-                    <PopoverTrigger render={
-                      <Button type="button" variant="outline" >
-                        <Smile />
-                        Choose emoji
-                      </Button>
-                    } />
-                  </FormControl>
-                  <PopoverContent
-                    align="start"
-                    sideOffset={8}
-                    className="w-[min(calc(100vw-2rem),20rem)] max-w-[calc(100vw-2rem)] overflow-hidden border-0 p-0 shadow-xl"
-                  >
-                    <EmojiPicker
-                      onEmojiClick={(emoji) => {
-                        field.onChange(emoji.emoji)
-                        setEmojiPickerOpen(false)
-                      }}
-                      emojiStyle={EmojiStyle.NATIVE}
-                      theme={Theme.AUTO}
-                      width="100%"
-                      height={380}
-                      skinTonesDisabled
-                      previewConfig={{ showPreview: false }}
-                      searchPlaceholder="Search emoji"
-                    />
-                  </PopoverContent>
-                </Popover>
-              </div>
+              <FormControl>
+                <IconPicker value={field.value} onValueChange={field.onChange} className="flex h-11 w-fit" />
+              </FormControl>
             </FormItem>
           )}
         />

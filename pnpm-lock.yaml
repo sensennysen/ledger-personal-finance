@@ -213,9 +213,6 @@ importers:
       date-fns:
         specifier: ^4.1.0
         version: 4.4.0
-      emoji-picker-react:
-        specifier: ^4.19.1
-        version: 4.22.2(react@19.3.0)
       jspdf:
         specifier: ^4.2.1
         version: 4.2.1
@@ -2327,12 +2324,6 @@ packages:
   electron-to-chromium@1.5.430:
     resolution: {integrity: sha512-e1QEj72Y4zd8RlNZVmoTg+iCOSVwpk05IOiiQwdrkwCSVlZfPthevErhE+nckGd2YbsXfp1SkisznhGVIXP2NQ==}
 
-  emoji-picker-react@4.22.2:
-    resolution: {integrity: sha512-xd0YRbuqkdfVYLAMEiDhM/xx98OQZ4FWu3KQJjVBkQO956EpMTJY0wW4jtF1VGqYBYK4E1KDXyDa2e8M4PQFkw==}
-    engines: {node: '>=10'}
-    peerDependencies:
-      react: '>=16.8'
-
   emoji-regex@10.6.0:
     resolution: {integrity: sha512-toUI84YS5YmxW219erniWD0CIVOo46xGKColeNQRgOzDorgBi1v4D71/OFzgD9GO2UGKIv1C3Sp8DAn0+j5w7A==}
 
@@ -3805,9 +3796,6 @@ packages:
   shebang-regex@3.0.0:
     resolution: {integrity: sha512-7++dFhtcx3353uBaq8DDR4NuxBetBzC7ZQOhmTQInHEd6bSrXdiEyzCvG07Z44UYdLShWUyXt5M/yhz8ekcb1A==}
     engines: {node: '>=8'}
-
-  shipstyles@1.0.0:
-    resolution: {integrity: sha512-1AcihfXo/mSxqeOdoKqq/5TNv+vSH0dBYPFq88PUX5FBkK5pRmY5TP9SuMNio85PQ+euUI67+KpSVk1cUVDCgA==}
 
   side-channel-list@1.0.1:
     resolution: {integrity: sha512-mjn/0bi/oUURjc5Xl7IaWi/OJJJumuoJFQJfDDyO46+hBWsfaVM65TBHq2eoZBhzl9EchxOijpkbRC8SVBQU0w==}
@@ -6268,11 +6256,6 @@ snapshots:
 
   electron-to-chromium@1.5.430: {}
 
-  emoji-picker-react@4.22.2(react@19.3.0):
-    dependencies:
-      react: 19.3.0
-      shipstyles: 1.0.0
-
   emoji-regex@10.6.0: {}
 
   encodeurl@2.0.0: {}
@@ -7847,8 +7830,6 @@ snapshots:
       shebang-regex: 3.0.0
 
   shebang-regex@3.0.0: {}
-
-  shipstyles@1.0.0: {}
 
   side-channel-list@1.0.1:
     dependencies:

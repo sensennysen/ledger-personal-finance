@@ -3,8 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { CopyPlus, Ellipsis, Pencil, PiggyBank, Plus, Smile, Target, Trash2 } from 'lucide-react'
-import EmojiPicker, { EmojiStyle, Theme } from 'emoji-picker-react'
+import { CopyPlus, Ellipsis, Pencil, PiggyBank, Plus, Target, Trash2 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { UnratedCurrencyNotice } from '@/components/UnratedCurrencyNotice'
 import { useExchangeRates } from '@/contexts/exchangeRatesState'
@@ -48,6 +47,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { FormError } from '@/components/ui/form-error'
 import type { FormErrorValue } from '@/lib/dataErrors'
 import { AmountInput } from '@/components/ui/amount-input'
+import { IconPicker } from '@/components/ui/icon-picker'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
@@ -57,7 +57,6 @@ import { ErrorState, InlineLoadError } from '@/components/ui/error-state'
 import { RefreshingRegion } from '@/components/ui/refreshing-region'
 import { resolveLoadState } from '@/lib/loadState'
 import { Textarea } from '@/components/ui/textarea'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import type { Budget, SavingsGoal } from '@/types'
 import { CategoryLabel } from '@/components/ui/category-icon'
 
@@ -90,7 +89,6 @@ const getCurrencyLabel = (value: string | null | undefined) => value ?? 'Select 
 const WHOLE_CATEGORY_VALUE = '__whole_category__'
 
 const DEFAULT_GOAL_ICON = '\u{1F3AF}'
-const DEFAULT_EMOJI_PLACEHOLDER = '\u{1F600}'
 
 function BudgetForm({
   defaultValues,
@@ -474,8 +472,6 @@ function GoalForm({
   onSubmit: (values: GoalFormValues) => Promise<void>
   onClose: () => void
 }) {
-  const [emojiPickerOpen, setEmojiPickerOpen] = useState(false)
-
   const form = useForm<GoalFormInput, unknown, GoalFormValues>({
     resolver: zodResolver(goalSchema),
     defaultValues: {
@@ -531,40 +527,9 @@ function GoalForm({
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Icon</FormLabel>
-                <div className="flex items-center justify-end gap-2">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/50 text-xl">
-                    {field.value || DEFAULT_EMOJI_PLACEHOLDER}
-                  </div>
-                  <Popover open={emojiPickerOpen} onOpenChange={setEmojiPickerOpen}>
-                    <FormControl>
-                      <PopoverTrigger render={
-                        <Button type="button" variant="outline" className="h-10 gap-2 px-3">
-                          <Smile className="h-4 w-4" />
-                          Select
-                        </Button>
-                      } />
-                    </FormControl>
-                    <PopoverContent
-                      align="end"
-                      sideOffset={8}
-                      className="w-[min(calc(100vw-2rem),20rem)] max-w-[calc(100vw-2rem)] overflow-hidden border-0 p-0 shadow-xl"
-                    >
-                      <EmojiPicker
-                        onEmojiClick={(emoji) => {
-                          field.onChange(emoji.emoji)
-                          setEmojiPickerOpen(false)
-                        }}
-                        emojiStyle={EmojiStyle.NATIVE}
-                        theme={Theme.AUTO}
-                        width="100%"
-                        height={380}
-                        skinTonesDisabled
-                        previewConfig={{ showPreview: false }}
-                        searchPlaceholder="Search emoji"
-                      />
-                    </PopoverContent>
-                  </Popover>
-                </div>
+                <FormControl>
+                  <IconPicker value={field.value} onValueChange={field.onChange} className="flex h-11 max-w-36" />
+                </FormControl>
               </FormItem>
             )}
           />

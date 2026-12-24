@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { formatDateRange, formatEntryDate } from '../src/lib/entryDate.ts'
 import { entryAmountClass, entrySign, trueMinus } from '../src/lib/entryAmount.ts'
-import { categoryGlyph } from '../src/lib/categoryGlyph.ts'
+import { CATEGORY_GLYPHS, categoryGlyph, glyphEmoji } from '../src/lib/categoryGlyph.ts'
 
 const today = new Date(2026, 11, 22)
 
@@ -38,9 +38,28 @@ test('a formatted negative carries U+2212, whatever symbol follows it', () => {
   assert.equal(trueMinus('$18.90'), '$18.90')
 })
 
-test('seeded emoji become line icons; an emoji the user picked is left alone', () => {
+test('every saved emoji is drawn as a line icon, never as the emoji', () => {
   assert.equal(categoryGlyph('🛒'), 'cart')
   assert.equal(categoryGlyph('✈️'), 'plane')
-  assert.equal(categoryGlyph('🦄'), null)
-  assert.equal(categoryGlyph(''), null)
+  // The ones that stood out in color beside the line icons (LED-391).
+  for (const [emoji, glyph] of [['🏷️', 'tag'], ['🏎️', 'car'], ['🧧', 'loan'], ['👯', 'users'], ['👬', 'users'], ['😺', 'paw'], ['😸', 'paw']]) {
+    assert.equal(categoryGlyph(emoji), glyph, emoji)
+  }
+  // Not listed: a related icon by its Unicode block, by the first of a joined emoji, or the tag.
+  for (const [emoji, glyph] of [['🦄', 'paw'], ['🥐', 'utensils'], ['👨‍👩‍👧', 'users'], ['💪🏽', 'dumbbell'], ['🚙', 'car'], ['❤️‍🔥', 'heart'], ['♾️', 'tag'], ['abc', 'tag']]) {
+    assert.equal(categoryGlyph(emoji), glyph, emoji)
+  }
+  for (const empty of ['', ' ', null, undefined]) assert.equal(categoryGlyph(empty), null)
+})
+
+test('each icon saves an emoji that reads back as itself, and no emoji belongs to two icons', () => {
+  const seen = new Set()
+  for (const { id, emoji } of CATEGORY_GLYPHS) {
+    assert.equal(categoryGlyph(glyphEmoji(id)), id)
+    for (const one of emoji.split(' ')) {
+      assert.ok(!seen.has(one), `${one} is listed twice`)
+      assert.equal(categoryGlyph(one), id, one)
+      seen.add(one)
+    }
+  }
 })

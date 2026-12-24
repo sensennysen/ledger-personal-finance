@@ -18,6 +18,18 @@ export function budgetUsage(spent: number, effective: number): BudgetUsage {
 /** Percent of the limit above which a budget bar turns from fine to close. */
 export const BUDGET_WARNING_THRESHOLD = 80
 
+/**
+ * What Home says about a budget, or null for nothing. A budget spent to the cent has reached its limit
+ * and is not over it, as on Budgets and Reports. Whole cents, so 0.1 + 0.2 is not over 0.3.
+ */
+export function budgetAlert(spent: number, effective: number): 'over' | 'reached' | 'close' | null {
+  if (effective <= 0) return null
+  const left = Math.round(effective * 100) - Math.round(spent * 100)
+  if (left < 0) return 'over'
+  if (left === 0) return 'reached'
+  return (spent / effective) * 100 >= BUDGET_WARNING_THRESHOLD ? 'close' : null
+}
+
 export type BudgetTone = 'income' | 'gold' | 'expense'
 
 /** Fine while at or under the threshold, gold above it, expense when over budget. */

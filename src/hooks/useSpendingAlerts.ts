@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { budgetAlert } from '@/lib/budgetUsage'
 import { formatCurrency, getLocalDateString } from '@/lib/utils'
 import type { Budget, Transaction } from '@/types'
 
@@ -14,8 +15,6 @@ export interface SpendingAlert {
   budgetName?: string
   percent?: number
 }
-
-const WARNING_THRESHOLD = 0.8
 
 export function useSpendingAlerts(
   budgets: Budget[],
@@ -38,7 +37,8 @@ export function useSpendingAlerts(
       const effective = b.effective_amount ?? b.amount
       if (effective <= 0) continue
       const percent = spent / effective
-      if (percent >= 1) {
+      const alert = budgetAlert(spent, effective)
+      if (alert === 'over') {
         alerts.push({
           id: `budget-exceeded-${b.id}`,
           type: 'budget_exceeded',
@@ -48,11 +48,11 @@ export function useSpendingAlerts(
           budgetName: b.name,
           percent,
         })
-      } else if (percent >= WARNING_THRESHOLD) {
+      } else if (alert) {
         alerts.push({
           id: `budget-warning-${b.id}`,
           type: 'budget_warning',
-          title: `${b.name} is close to its limit`,
+          title: alert === 'reached' ? `${b.name} has reached its limit` : `${b.name} is close to its limit`,
           detail: `${formatCurrency(effective - spent, b.currency)} left${timeLeft(b)}`,
           budgetId: b.id,
           budgetName: b.name,

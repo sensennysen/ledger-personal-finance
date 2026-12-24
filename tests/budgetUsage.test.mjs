@@ -36,3 +36,12 @@ test('budgetTone: fine up to the threshold, gold above it, expense when over', (
   assert.equal(budgetTone(100, true), 'expense')
 })
 
+test('Home calls a budget over only when it is, and reached when it is spent to the cent (LED-388)', async () => {
+  const { budgetAlert } = await import('../src/lib/budgetUsage.ts')
+  assert.equal(budgetAlert(1650.01, 1650), 'over')
+  assert.equal(budgetAlert(1650, 1650), 'reached')
+  assert.equal(budgetAlert(0.1 + 0.2, 0.3), 'reached')
+  assert.equal(budgetAlert(80, 100), 'close')
+  assert.equal(budgetAlert(79.99, 100), null)
+  assert.equal(budgetAlert(5, 0), null)
+})

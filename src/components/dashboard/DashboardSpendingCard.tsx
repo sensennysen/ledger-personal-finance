@@ -84,7 +84,7 @@ export function DashboardSpendingCard({
         <div className="min-w-0">
           <h2 className="text-meta font-normal text-muted-foreground">{heading}</h2>
           <p className="money money-display mt-1 text-display leading-11 font-medium">
-            {loading ? <Skeleton className="my-1 h-9 w-48" /> : unavailable ? <span className="text-muted-foreground">—</span> : formatCurrency(cycle ? spending.total : spentAcross, currency)}
+            {loading ? <SkeletonText className="w-48" /> : unavailable ? <span className="text-muted-foreground">—</span> : formatCurrency(cycle ? spending.total : spentAcross, currency)}
           </p>
           <p className="mt-1 text-meta text-ink-2">
             {loading ? <SkeletonText className="w-36" /> : unavailable ? "Couldn't load your transactions" : cycle

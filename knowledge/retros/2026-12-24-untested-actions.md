@@ -24,7 +24,7 @@ Paying 250 and then 200 on a 400 statement and deleting the 200 left 200 paid, b
 and cut off at the statement. Editing a payment from before the statement closed could also count it as paid now. The
 paid amount is now the sum of the payments stamped with the current statement (migration `20261224120000`).
 An amount already wrong on a card is not rewritten by the migration: it corrects itself at the next change to a payment on that
-statement, or when the next statement closes. The migration still has to be applied to the hosted database.
+statement, or when the next statement closes. Applied to the hosted database on 2026-12-24.
 
 The owner approved the wording of the legal pages on 2026-12-24.
 

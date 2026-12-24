@@ -55,9 +55,7 @@ spec. No database change. Branch `feature/epic-27-redesign`.
   Amount column was refused as having no transactions.
 - Put back after the epic, in LED-383: account icons in the color their owner picked. The redesign drew them all
   grey, and accounts of one type could no longer be told apart. A color someone chose is content, not decoration.
-- Legal pages: spelling only was changed. The owner still has to approve the wording.
+- Legal pages: spelling only was changed. The owner approved the wording on 2026-12-24.
 - Not built from the mockup: a period control on net worth, and "Payroll still to come" on 13th month.
-- Not clicked: reordering by dragging (the arrows were), adding the budgets from "Add from last cycle", clearing
-  storage, deleting an account, exporting a PDF, a card payment to the end, the review list with drafts, and
-  conflicts in the offline queue.
-- Not checked on a real phone, with a screen reader, or with more than one currency.
+- The actions left unclicked here were tested on 2026-12-24: see 2026-12-24-untested-actions.md.
+- Not checked on a real phone or with a screen reader.

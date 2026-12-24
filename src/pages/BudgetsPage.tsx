@@ -8,6 +8,7 @@ import EmojiPicker, { EmojiStyle, Theme } from 'emoji-picker-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { UnratedCurrencyNotice } from '@/components/UnratedCurrencyNotice'
 import { useExchangeRates } from '@/contexts/exchangeRatesState'
+import { unreadableAmountMessage } from '@/lib/amountText'
 import { amountInCurrency } from '@/lib/exchangeRates'
 import { goalContributionTotal } from '@/lib/goalContributions'
 import { useBudgets } from '@/hooks/useBudgets'
@@ -46,6 +47,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { FormError } from '@/components/ui/form-error'
 import type { FormErrorValue } from '@/lib/dataErrors'
+import { AmountInput } from '@/components/ui/amount-input'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
@@ -66,7 +68,7 @@ const budgetSchema = z.object({
   category_id: z.string().min(1, 'Category is required'),
   /** One subcategory to track; null tracks every expense in the category. */
   subcategory_id: z.string().nullable(),
-  amount: z.coerce.number().positive('Amount must be positive'),
+  amount: z.coerce.number({ error: unreadableAmountMessage }).positive('Amount must be positive'),
   currency: z.string().min(1),
   period: z.enum(['weekly', 'monthly', 'quarterly', 'yearly']),
   start_date: z.string().min(1),
@@ -270,14 +272,12 @@ function BudgetForm({
               <FormItem>
                 <FormLabel>Budget amount</FormLabel>
                 <FormControl>
-                  <Input
-                    type="number"
-                    step="0.01"
+                  <AmountInput
                     name={field.name}
                     ref={field.ref}
                     onBlur={field.onBlur}
-                    value={typeof field.value === 'number' || typeof field.value === 'string' ? field.value : ''}
-                    onChange={(event) => field.onChange(event.target.value)}
+                    value={field.value}
+                    onValueChange={field.onChange}
                   />
                 </FormControl>
                 <FormMessage />
@@ -449,8 +449,8 @@ const formatTargetMonth = (deadline: string) => monthName(deadline.slice(0, 7))
 
 const goalSchema = z.object({
   name: z.string().min(1, 'Name is required'),
-  target_amount: z.coerce.number().positive('Target must be positive'),
-  current_amount: z.coerce.number().min(0).default(0),
+  target_amount: z.coerce.number({ error: unreadableAmountMessage }).positive('Target must be positive'),
+  current_amount: z.coerce.number({ error: unreadableAmountMessage }).min(0).default(0),
   currency: z.string().min(1),
   deadline: z.string().nullable(),
   color: z.string().min(1),
@@ -577,14 +577,12 @@ function GoalForm({
               <FormItem>
                 <FormLabel>Target amount</FormLabel>
                 <FormControl>
-                  <Input
-                    type="number"
-                    step="0.01"
+                  <AmountInput
                     name={field.name}
                     ref={field.ref}
                     onBlur={field.onBlur}
-                    value={typeof field.value === 'number' || typeof field.value === 'string' ? field.value : ''}
-                    onChange={(event) => field.onChange(event.target.value)}
+                    value={field.value}
+                    onValueChange={field.onChange}
                   />
                 </FormControl>
                 <FormMessage />
@@ -598,14 +596,12 @@ function GoalForm({
               <FormItem>
                 <FormLabel>Saved so far</FormLabel>
                 <FormControl>
-                  <Input
-                    type="number"
-                    step="0.01"
+                  <AmountInput
                     name={field.name}
                     ref={field.ref}
                     onBlur={field.onBlur}
-                    value={typeof field.value === 'number' || typeof field.value === 'string' ? field.value : ''}
-                    onChange={(event) => field.onChange(event.target.value)}
+                    value={field.value}
+                    onValueChange={field.onChange}
                   />
                 </FormControl>
                 <FormMessage />
@@ -727,7 +723,7 @@ function GoalForm({
 // --- Contribution dialog ---
 
 const contributionSchema = z.object({
-  amount: z.coerce.number().positive('Amount must be positive'),
+  amount: z.coerce.number({ error: unreadableAmountMessage }).positive('Amount must be positive'),
 })
 
 type ContributionInput = z.input<typeof contributionSchema>
@@ -760,14 +756,12 @@ function ContributionDialog({
             <FormItem>
               <FormLabel>Amount ({goal.currency})</FormLabel>
               <FormControl>
-                <Input
-                  type="number"
-                  step="0.01"
+                <AmountInput
                   name={field.name}
                   ref={field.ref}
                   onBlur={field.onBlur}
-                  value={typeof field.value === 'number' || typeof field.value === 'string' ? field.value : ''}
-                  onChange={(event) => field.onChange(event.target.value)}
+                  value={field.value}
+                  onValueChange={field.onChange}
                 />
               </FormControl>
               <FormMessage />

@@ -7,7 +7,7 @@ import {
   dateSample,
   numberLocaleLabel,
 } from '@/components/settings/settingLabels'
-import { Input } from '@/components/ui/input'
+import { AmountInput } from '@/components/ui/amount-input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { usePreferences } from '@/hooks/usePreferences'
@@ -46,15 +46,12 @@ export function FormatsSection() {
         <PreferenceSelect id="preferences-account-view" label="Accounts" value={prefs.accView} options={['flat', 'grouped']} name={(value) => ACCOUNT_VIEW_LABELS[value]} onChange={(value) => set('accView', value)} />
         <div className="space-y-2">
           <Label htmlFor="preferences-large-transaction-threshold">Alert me above</Label>
-          <Input
+          <AmountInput
             id="preferences-large-transaction-threshold"
-            type="number"
-            min={0}
-            step={10}
             className="money"
             aria-describedby="preferences-large-transaction-note"
             value={prefs.largeTransactionThreshold}
-            onChange={(event) => set('largeTransactionThreshold', Number(event.target.value) || 0)}
+            onValueChange={(value) => set('largeTransactionThreshold', Math.max(0, Number(value) || 0))}
           />
           <p id="preferences-large-transaction-note" className="text-xs text-muted-foreground">
             {prefs.largeTransactionThreshold > 0 ? 'A larger expense shows on Home' : 'Off at 0'}

@@ -5,24 +5,26 @@ import { useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { AmountInput } from '@/components/ui/amount-input'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import type { CreateLoanPurchaseValues } from '@/hooks/useLoanPurchases'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { unreadableAmountMessage } from '@/lib/amountText'
 import { calculateFlatMonthlyInstallment } from '@/lib/loanInstallments'
 import { getLoanEffect, getPurchaseCostPreview, type LoanContext } from '@/lib/loanSummary'
 import { MAX_MONTHLY_INTEREST_PCT, monthlyRateSchema } from '@/lib/loanRate'
-import { formatCurrency, formatDate, getLocalDateString } from '@/lib/utils'
+import { formatCurrency, formatDate, formatNumber, getLocalDateString } from '@/lib/utils'
 import type { Category, LoanPurchase } from '@/types'
 
 const purchaseSchema = z.object({
   name: z.string().trim().min(1, 'Item name is required').max(100),
   category_id: z.string().min(1, 'Expense category is required'),
-  principal_amount: z.coerce.number().positive('Purchase amount must be positive'),
+  principal_amount: z.coerce.number({ error: unreadableAmountMessage }).positive('Purchase amount must be positive'),
   term_months: z.coerce.number().int().min(1).max(120),
   monthly_interest_rate: monthlyRateSchema,
-  monthly_installment: z.coerce.number().positive('Monthly installment must be positive'),
+  monthly_installment: z.coerce.number({ error: unreadableAmountMessage }).positive('Monthly installment must be positive'),
   opening_installments_paid: z.coerce.number().int().min(0, 'Paid installments cannot be negative'),
   first_due_date: z.string().min(1, 'First due date is required'),
   notes: z.string().nullable(),
@@ -49,8 +51,10 @@ interface LoanPurchaseFormProps {
   onClose: () => void
 }
 
+type NumberField = { name: string; ref: Ref<HTMLInputElement>; onBlur: () => void; value: unknown; onChange: (value: string) => void }
+
 function formatPct(pct: number) {
-  return `${pct >= 10 ? Math.round(pct) : Math.round(pct * 10) / 10}%`
+  return `${formatNumber(pct, { maximumFractionDigits: pct >= 10 ? 0 : 1 })}%`
 }
 
 export function LoanPurchaseForm({ accountId, currency, categories, initialValues, prefill, loanContext, onSubmit, onClose }: LoanPurchaseFormProps) {
@@ -79,9 +83,9 @@ export function LoanPurchaseForm({ accountId, currency, categories, initialValue
   const installmentsPaid = useWatch({ control: form.control, name: 'opening_installments_paid' })
   const firstDueDate = useWatch({ control: form.control, name: 'first_due_date' })
 
-  const rateValue = Number(rate)
+  const rateValue = Number(rate) || 0
   const computedInstallment = calculateFlatMonthlyInstallment(
-    Number(principal),
+    Number(principal) || 0,
     Number(termMonths),
     rateValue > MAX_MONTHLY_INTEREST_PCT ? 0 : rateValue,
   )
@@ -127,12 +131,19 @@ export function LoanPurchaseForm({ accountId, currency, categories, initialValue
     }))(event)
   }
 
-  const numberInputProps = (field: { name: string; ref: Ref<HTMLInputElement>; onBlur: () => void; value: unknown; onChange: (value: string) => void }) => ({
+  const numberInputProps = (field: NumberField) => ({
     name: field.name,
     ref: field.ref,
     onBlur: field.onBlur,
     value: typeof field.value === 'number' || typeof field.value === 'string' ? field.value : '',
     onChange: (event: ChangeEvent<HTMLInputElement>) => field.onChange(event.target.value),
+  })
+  const amountInputProps = (field: NumberField) => ({
+    name: field.name,
+    ref: field.ref,
+    onBlur: field.onBlur,
+    value: field.value,
+    onValueChange: field.onChange,
   })
 
   return (
@@ -185,7 +196,7 @@ export function LoanPurchaseForm({ accountId, currency, categories, initialValue
                   <FormField control={form.control} name="principal_amount" render={({ field }) => (
                     <FormItem>
                       <FormLabel>Purchase amount</FormLabel>
-                      <FormControl><Input inputMode="decimal" type="number" min="0" step="0.01" {...numberInputProps(field)} /></FormControl>
+                      <FormControl><AmountInput {...amountInputProps(field)} /></FormControl>
                       <FormMessage />
                     </FormItem>
                   )} />
@@ -208,7 +219,7 @@ export function LoanPurchaseForm({ accountId, currency, categories, initialValue
                     <FormField control={form.control} name="monthly_interest_rate" render={({ field }) => (
                       <FormItem>
                         <FormLabel>Monthly Interest %</FormLabel>
-                        <FormControl><Input inputMode="decimal" type="number" min="0" step="0.01" {...numberInputProps(field)} /></FormControl>
+                        <FormControl><AmountInput {...amountInputProps(field)} /></FormControl>
                         <FormMessage />
                       </FormItem>
                     )} />
@@ -216,13 +227,9 @@ export function LoanPurchaseForm({ accountId, currency, categories, initialValue
                       <FormItem className="col-span-2 sm:col-span-1">
                         <FormLabel>Monthly installment</FormLabel>
                         <FormControl>
-                          <Input
-                            inputMode="decimal"
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            {...numberInputProps(field)}
-                            onChange={(event) => { setInstallmentEdited(true); field.onChange(event.target.value) }}
+                          <AmountInput
+                            {...amountInputProps(field)}
+                            onValueChange={(value) => { setInstallmentEdited(true); field.onChange(value) }}
                           />
                         </FormControl>
                         <FormMessage />

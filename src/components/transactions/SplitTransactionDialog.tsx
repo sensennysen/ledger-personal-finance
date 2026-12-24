@@ -6,6 +6,7 @@ import { formatCurrency, formatDate } from '@/lib/utils'
 import { resolveSplit, type SplitBlocker } from '@/lib/splitState'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { AmountInput } from '@/components/ui/amount-input'
 import { Input } from '@/components/ui/input'
 import { FormError } from '@/components/ui/form-error'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -174,14 +175,11 @@ export function SplitTransactionDialog({ tx, open, onOpenChange, onConfirm }: Pr
                     ))}
                   </SelectContent>
                 </Select>
-                <Input
+                <AmountInput
                   aria-label={`Line ${idx + 1} amount`}
                   aria-invalid={touched && zeroLines.has(idx) ? true : undefined}
-                  type="number"
-                  step="0.01"
-                  min="0.01"
                   value={line.amount || ''}
-                  onChange={(e) => update(line.id, 'amount', parseFloat(e.target.value) || 0)}
+                  onValueChange={(value) => update(line.id, 'amount', Number(value) || 0)}
                   placeholder="0.00"
                   className="h-9 text-right money"
                 />

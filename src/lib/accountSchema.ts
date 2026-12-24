@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { unreadableAmountMessage } from './amountText.ts'
 
 export type LoanPayPeriodValue = 'monthly' | 'twice_monthly' | 'weekly' | 'daily' | 'quarterly' | 'bi_yearly' | 'yearly'
 export type LoanScheduleControl = 'two-days' | 'weekday' | 'none' | 'one-day'
@@ -16,9 +17,9 @@ export const accountSchema = z.object({
   name: z.string().min(1, 'Name is required').max(50),
   type: z.enum(['cash', 'digital_wallet', 'credit_card', 'savings', 'checking', 'investment', 'loan', 'other']),
   currency: z.string().min(1),
-  balance: z.coerce.number(),
+  balance: z.coerce.number({ error: unreadableAmountMessage }),
   color: z.string(),
-  credit_limit: z.coerce.number().nullable(),
+  credit_limit: z.coerce.number({ error: unreadableAmountMessage }).nullable(),
   statement_day: z.coerce.number().int().min(1).max(31).nullable(),
   due_day: z.coerce.number().int().min(1).max(31).nullable(),
   utilization_target_pct: z.coerce.number().min(1).max(100).nullable(),

@@ -60,7 +60,7 @@ export function RepaymentAssist({ loan, form, received, onPreset }: RepaymentAss
   )
   const outstanding = getLoanAmountOwed(loan)
   const presets = useMemo(() => getRepaymentPresets(outstanding, deadline), [deadline, outstanding])
-  const amount = Number(amountValue)
+  const amount = Number(amountValue) || 0
   const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date ?? '') ? date : null
   const summary = summariseRepayment({
     outstanding,

@@ -54,6 +54,7 @@ import {
 } from '@/lib/cardPayment'
 import { Button } from '@/components/ui/button'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { AmountInput } from '@/components/ui/amount-input'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
@@ -508,22 +509,20 @@ export function TransactionForm({
           <div className="flex items-center gap-3 border-b-2 border-input pb-1 has-[input:focus-visible]:border-ring has-[input[aria-invalid=true]]:border-destructive">
             <span aria-hidden className="money money-display text-display leading-12 text-muted-foreground">{getCurrencySymbol(currencyValue)}</span>
             <FormControl>
-              <input
-                type="number"
-                inputMode="decimal"
-                step="0.01"
+              <AmountInput
+                bare
                 placeholder="0.00"
-                className="money money-display h-12 w-full min-w-0 flex-1 bg-transparent text-display leading-12 font-medium outline-none [appearance:textfield] placeholder:text-muted-foreground/60 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                className="money money-display h-12 w-full min-w-0 flex-1 bg-transparent text-display leading-12 font-medium outline-none placeholder:text-muted-foreground/60"
                 name={field.name}
                 ref={field.ref}
                 onBlur={field.onBlur}
                 // A new entry starts at 0, which no save accepts (amount > 0). Show it empty, so typing
                 // 12.50 reads 12.50 rather than 012.50.
                 value={amountInputText(field.value)}
-                onChange={(event) => {
+                onValueChange={(value) => {
                   setSentTyped(true)
                   setPresetReceived(null)
-                  field.onChange(event.target.value)
+                  field.onChange(value)
                 }}
               />
             </FormControl>
@@ -558,20 +557,16 @@ export function TransactionForm({
         <FormItem>
           <FormLabel>Amount received ({toAccountCurrency})</FormLabel>
           <FormControl>
-            <Input
-              type="number"
-              inputMode="decimal"
-              step="0.01"
-              min="0"
+            <AmountInput
               name={field.name}
               ref={field.ref}
               onBlur={field.onBlur}
-              value={typeof field.value === 'number' || typeof field.value === 'string' ? field.value : ''}
-              onChange={(event) => {
+              value={field.value}
+              onValueChange={(value) => {
                 setReceivedCurrencyEdited(toAccountCurrency)
                 setDestinationTyped(true)
                 setPresetReceived(null)
-                field.onChange(event.target.value === '' ? null : event.target.value)
+                field.onChange(value === '' ? null : value)
               }}
             />
           </FormControl>
@@ -928,13 +923,10 @@ export function TransactionForm({
                 <FormItem>
                   <FormLabel>Transfer fee <span className="font-normal text-muted-foreground">(optional)</span></FormLabel>
                   <FormControl>
-                    <Input
-                      type="number"
-                      step="0.01"
-                      min="0"
+                    <AmountInput
                       placeholder="0.00"
-                      value={typeof field.value === 'number' || typeof field.value === 'string' ? field.value : ''}
-                      onChange={(event) => field.onChange(event.target.value === '' ? null : event.target.value)}
+                      value={field.value}
+                      onValueChange={(value) => field.onChange(value === '' ? null : value)}
                     />
                   </FormControl>
                   <FormMessage />

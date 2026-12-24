@@ -48,8 +48,8 @@ spec. No database change. Branch `feature/epic-27-redesign`.
 
 ## Backlog
 
-- The date format in Settings changes nothing outside Settings, and the number format only reaches entry
-  amounts, not totals. Both were so before this epic.
+- Fixed after the epic: the date and number formats in Settings reach every screen (`66b51af`), and typed
+  amounts too (LED-390, see 2026-12-24-typed-amounts.md).
 - Fixed after the epic, in LED-381: a CSV with a Type column but no Currency column was read by the sign of
   Amount, so positive expenses came in as income. In LED-382: a file headed Transaction Date with a single
   Amount column was refused as having no transactions.

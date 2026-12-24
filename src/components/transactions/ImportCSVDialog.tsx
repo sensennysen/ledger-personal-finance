@@ -56,7 +56,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Label } from '@/components/ui/label'
-import { Input } from '@/components/ui/input'
+import { AmountInput } from '@/components/ui/amount-input'
 import { Badge } from '@/components/ui/badge'
 import { IconTile } from '@/components/ui/category-icon'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -621,10 +621,9 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
                     </span>
                     <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
                       1 {statementCurrency} =
-                      <Input
-                        inputMode="decimal"
+                      <AmountInput
                         value={rateText}
-                        onChange={(event) => setRateInput(event.target.value)}
+                        onValueChange={setRateInput}
                         aria-label={`${accountCurrency} per ${statementCurrency}`}
                         aria-invalid={needsRate && rateText !== ''}
                         placeholder="Rate"
@@ -985,19 +984,12 @@ export function ImportCSVDialog({ open, onOpenChange, onImport }: Props) {
                                 {transferTo && otherCurrency(row.line) && (
                                   <label className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
                                     {row.type === 'expense' ? 'Received' : 'Sent'} ({otherCurrency(row.line)})
-                                    <Input
-                                      type="number"
-                                      inputMode="decimal"
-                                      step="0.01"
-                                      min="0"
+                                    <AmountInput
                                       className="h-7 w-24 text-xs"
                                       aria-invalid={otherAmountFor(row) === null}
                                       aria-describedby={otherAmountFor(row) === null ? `import-other-amount-error-${row.line}` : undefined}
                                       value={otherAmounts.get(row.line) ?? suggestedOther(row)?.toFixed(2) ?? ''}
-                                      onChange={(event) => {
-                                        const text = event.target.value
-                                        setOtherAmounts((current) => new Map(current).set(row.line, text))
-                                      }}
+                                      onValueChange={(value) => setOtherAmounts((current) => new Map(current).set(row.line, value))}
                                     />
                                   </label>
                                 )}

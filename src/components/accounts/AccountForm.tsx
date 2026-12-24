@@ -7,6 +7,7 @@ import { cn, formatCurrency } from '@/lib/utils'
 import { ACCOUNT_ICONS, DEFAULT_CURRENCY } from '@/constants/accounts'
 import { Button } from '@/components/ui/button'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { AmountInput } from '@/components/ui/amount-input'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
@@ -86,7 +87,7 @@ export function AccountForm({
   const normalizedWatchedBalance = (type === 'credit_card' || type === 'loan') && Number(watchedBalance) > 0
     ? -Number(watchedBalance)
     : Number(watchedBalance)
-  const balanceChanged = originalBalance !== undefined && normalizedWatchedBalance !== originalBalance
+  const balanceChanged = originalBalance !== undefined && !Number.isNaN(normalizedWatchedBalance) && normalizedWatchedBalance !== originalBalance
   const isLiability = type === 'credit_card' || type === 'loan'
   const creditLimit = useWatch({ control: form.control, name: 'credit_limit' })
   const statementDay = useWatch({ control: form.control, name: 'statement_day' })
@@ -189,7 +190,7 @@ export function AccountForm({
           render={({ field }) => (
             <FormItem>
               <FormLabel>{isLiability ? 'Amount currently owed' : 'Current balance'}</FormLabel>
-              <FormControl><Input type="number" step="0.01" {...field} /></FormControl>
+              <FormControl><AmountInput {...field} signed={!isLiability} onValueChange={field.onChange} /></FormControl>
               <FormMessage />
               {balanceChanged && (
                 <div className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning-container p-2.5 text-sm text-warning">
@@ -223,11 +224,9 @@ export function AccountForm({
                 <FormItem>
                   <FormLabel>Credit limit <OptionalMark /></FormLabel>
                   <FormControl>
-                    <Input
-                      type="number"
-                      step="0.01"
-                      value={field.value ?? ''}
-                      onChange={(e) => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
+                    <AmountInput
+                      value={field.value}
+                      onValueChange={(value) => field.onChange(value === '' ? null : Number(value))}
                     />
                   </FormControl>
                   <FormMessage />

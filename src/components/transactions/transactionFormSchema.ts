@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { unreadableAmountMessage } from '@/lib/amountText'
 import { RECURRING_INTERVALS } from '@/lib/recurringTransactions'
 import { needsAmountReceived } from '@/lib/transferCredit'
 
@@ -8,18 +9,18 @@ const transactionFields = z.object({
   to_account_id: z.string().nullable(),
   category_id: z.string().nullable(),
   subcategory_id: z.string().nullable(),
-  amount: z.coerce.number().positive('Amount must be positive'),
+  amount: z.coerce.number({ error: unreadableAmountMessage }).positive('Amount must be positive'),
   currency: z.string().min(1),
   exchange_rate: z.coerce.number().default(1),
   // What the destination receives, for a transfer between two currencies (LED-185). An empty field is null.
   destination_amount: z.preprocess(
     (value) => (value === '' || value === undefined ? null : value),
-    z.coerce.number().nullable(),
+    z.coerce.number({ error: unreadableAmountMessage }).nullable(),
   ).default(null),
   description: z.string(),
   notes: z.string().nullable(),
   date: z.string().min(1),
-  transfer_fee: z.coerce.number().min(0).nullable(),
+  transfer_fee: z.coerce.number({ error: unreadableAmountMessage }).min(0).nullable(),
   is_recurring: z.boolean().default(false),
   recurrence_interval: z.enum(RECURRING_INTERVALS).nullable(),
   recurrence_end_date: z.string().nullable(),

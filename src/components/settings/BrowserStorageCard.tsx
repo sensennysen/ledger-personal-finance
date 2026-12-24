@@ -15,7 +15,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
-import { useNetworkStatus } from '@/hooks/useNetworkStatus'
+import { notifySyncListeners, useNetworkStatus } from '@/hooks/useNetworkStatus'
 import { useSignOut } from '@/hooks/useSignOut'
 import { STORAGE_GROUPS, STORAGE_REST, keysInGroup, unsyncedWarning, waitingLabel, type StorageGroup, type StorageRow } from '@/lib/browserStorage'
 import { clearOfflineQueue, listQueue } from '@/lib/offlineQueue'
@@ -58,7 +58,11 @@ export function BrowserStorageCard() {
     setClearing(true)
     try {
       for (const row of group.rows) {
-        if (row.clear === 'queue') await clearOfflineQueue()
+        if (row.clear === 'queue') {
+          await clearOfflineQueue()
+          // Lists and balances still show the changes just dropped, so they read again.
+          notifySyncListeners()
+        }
         else if (row.clear === 'receipts') await clearPendingReceipts()
         else for (const key of keysInGroup(row, localStorageKeys(), user?.id ?? null)) localStorage.removeItem(key)
       }

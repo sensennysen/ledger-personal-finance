@@ -127,3 +127,11 @@ test('what waits to sync is counted, receipts included', () => {
   assert.equal(waitingLabel(1, 0), '1 change waiting')
   assert.equal(waitingLabel(3, 1), '3 changes waiting, 1 with a receipt')
 })
+
+test('dropping queued changes makes the lists read again, so they stop showing them (LED-385)', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const card = await readFile(new URL('../src/components/settings/BrowserStorageCard.tsx', import.meta.url), 'utf8')
+  assert.match(card, /await clearOfflineQueue\(\)[\s\S]{0,140}notifySyncListeners\(\)/)
+  const sheet = await readFile(new URL('../src/components/layout/QueueReviewSheet.tsx', import.meta.url), 'utf8')
+  assert.match(sheet, /await keepTheirs\(\)\s+notifySyncListeners\(\)/)
+})

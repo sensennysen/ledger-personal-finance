@@ -1,5 +1,5 @@
 import { AlertTriangle, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react'
-import type { useNetworkStatus } from '@/hooks/useNetworkStatus'
+import { notifySyncListeners, type useNetworkStatus } from '@/hooks/useNetworkStatus'
 import { keepTheirs, listQueue } from '@/lib/offlineQueue'
 import { canKeepMine, describeConflict } from '@/lib/queueState'
 import { itemTitle, itemNote } from '@/lib/queueItemTitle'
@@ -122,6 +122,7 @@ export function QueueReviewSheet({
               disabled={isSyncing || flaggedCount === 0}
               onClick={async () => {
                 await keepTheirs()
+                notifySyncListeners()
                 refreshCount()
               }}
             >

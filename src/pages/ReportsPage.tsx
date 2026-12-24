@@ -22,6 +22,7 @@ import {
 import { DEFAULT_LOOKBACK, firstEntryNote, getLookbackBuckets, lookbackNote, sinceFirstEntry, type Lookback, type LookbackBucket } from '@/lib/reportLookback'
 import { formatCurrency, getCurrentCycleMonthKey, getLocalDateString } from '@/lib/utils'
 import { countedEnd, countsYet, scheduledIn } from '@/lib/countsYet'
+import { pdfText } from '@/lib/pdfText'
 import { DEFAULT_DISPLAY_FORMAT } from '@/lib/displayFormat'
 import { formatDateRange } from '@/lib/entryDate'
 import { buildReportCsv, downloadCsv } from '@/lib/transactionCsv'
@@ -86,7 +87,7 @@ async function exportToPdf(
   // code display ("PHP 1,234.56") which is pure ASCII and always readable. For the same reason, and so a
   // report reads the same whoever opens it, the file ignores the number and date formats in Settings.
   const pdfFmt = (amount: number, code: string) =>
-    formatCurrency(amount, code, { currencyDisplay: 'code' }, DEFAULT_DISPLAY_FORMAT.numberLocale)
+    pdfText(formatCurrency(amount, code, { currencyDisplay: 'code' }, DEFAULT_DISPLAY_FORMAT.numberLocale))
 
   // jsPDF and its table plugin (with html2canvas behind them) download on the first export (LED-317).
   const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')])

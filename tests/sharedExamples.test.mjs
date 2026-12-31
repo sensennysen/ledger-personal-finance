@@ -31,6 +31,7 @@ import { dashboardComparisons, netWorthChangeLabel } from '../src/lib/dashboardC
 import { hiddenToWidgets, normalizeOrder } from '../src/lib/dashboardLayout.ts'
 import { distinctDescriptions, matchingDescriptions } from '../src/lib/descriptionSuggestions.ts'
 import { displayFormat, setDisplayFormat } from '../src/lib/displayFormat.ts'
+import { canChangeSavedKind, resolveEditTarget } from '../src/lib/editTarget.ts'
 import { formatDateRange, formatEntryDate } from '../src/lib/entryDate.ts'
 import { scrubMessage } from '../src/lib/errorReport.ts'
 import {
@@ -88,11 +89,13 @@ import { balanceEffects, buildRunningBalanceMap } from '../src/lib/runningBalanc
 import { describeFilter, parseFilter } from '../src/lib/savedFilters.ts'
 import { afterScheduledLabel, scheduledByAccount, scheduledNetWorth } from '../src/lib/scheduledBalances.ts'
 import { spendingAlerts } from '../src/lib/spendingAlerts.ts'
+import { buildSplitRpcLines, resolveSplit } from '../src/lib/splitState.ts'
 import { DEFAULT_ACCENT, SWATCHES } from '../src/lib/swatches.ts'
 import { parseStoredTheme, resolveTheme } from '../src/lib/themePreference.ts'
 import { amountDisplay, dayLabel, groupByDay, netByCurrency, sortByAmount } from '../src/lib/transactionWindow.ts'
 import { applyKindChange } from '../src/lib/transactionKindChange.ts'
 import { destinationAmountFor, needsAmountReceived, paySourceAmounts, paymentCredit, transferCredit } from '../src/lib/transferCredit.ts'
+import { restoreTransactionInput } from '../src/lib/undoRestore.ts'
 import { utilizationMeterTone } from '../src/lib/utilizationTone.ts'
 import { ACCOUNT_TYPE_LABELS, CURRENCIES } from '../src/types/index.ts'
 import { itemOf, plainItem, runQueueScenario } from './helpers/queueScenario.mjs'
@@ -353,6 +356,8 @@ const RULES = {
     setDisplayFormat(parsePreferences(stored))
     return displayFormat()
   },
+  'editTarget.canChangeSavedKind': ({ target }) => canChangeSavedKind(target),
+  'editTarget.resolveEditTarget': ({ targetId, accounts }) => resolveEditTarget(targetId, accounts),
   'entryDate.formatEntryDate': ({ date, today, withYear }) => formatEntryDate(date, { today: atNoon(today), withYear }),
   'entryDate.formatDateRange': ({ start, end, today }) => formatDateRange(start, end, atNoon(today)),
   'errorReport.scrubMessage': ({ message }) => scrubMessage(message),
@@ -496,6 +501,8 @@ const RULES = {
     spendingAlerts(budgets.map((budget) => ({ is_active: true, ...budget })), entries, threshold, daysLeft, today)
       .map(({ type, title, detail }) => ({ type, title, detail })),
   // The colors of index.css that the phone uses.
+  'splitState.buildSplitRpcLines': ({ lines }) => buildSplitRpcLines(lines),
+  'splitState.resolveSplit': ({ total, lines }) => resolveSplit(total, lines),
   'themeColors.themeColors': ({ theme }, expected) =>
     Object.fromEntries(Object.keys(expected).map((name) => [name, cssColor(theme, name)])),
   'themePreference.parseStoredTheme': ({ stored }) => parseStoredTheme(stored),
@@ -531,6 +538,7 @@ const RULES = {
   },
   'transferCredit.paymentCredit': (entry) => paymentCredit(entry),
   'transferCredit.transferCredit': (entry) => transferCredit(entry),
+  'undoRestore.restoreTransactionInput': ({ tx }) => restoreTransactionInput(tx),
   'utilizationTone.utilizationMeterTone': ({ pct, target }) => utilizationMeterTone(pct, target),
 }
 

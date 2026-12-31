@@ -28,6 +28,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState, InlineLoadError } from '@/components/ui/error-state'
 import { FormError } from '@/components/ui/form-error'
 import { describeDataError, type FormErrorValue } from '@/lib/dataErrors'
+import { editTransactionValues } from '@/lib/editTransactionValues'
 import { resolveLoadState } from '@/lib/loadState'
 import { registerEntityListener } from '@/lib/cacheEvents'
 import { searchMatcher } from '@/lib/globalSearch'
@@ -630,24 +631,7 @@ export default function AccountTransactionsPage() {
             {editingTx && (
               <TransactionForm
                 isEditing
-                defaultValues={{
-                  type: editingTx.type,
-                  account_id: editingTx.account_id,
-                  to_account_id: editingTx.to_account_id,
-                  category_id: editingTx.category_id,
-                  amount: editingTx.amount,
-                  currency: editingTx.currency,
-                  exchange_rate: editingTx.exchange_rate ?? 1,
-                  destination_amount: editingTx.destination_amount ?? null,
-                  description: editingTx.description,
-                  notes: editingTx.notes,
-                  date: editingTx.date,
-                  transfer_fee: editingTx.transfer_fee,
-                  is_recurring: editingTx.is_recurring,
-                  recurrence_interval: editingTx.recurrence_interval,
-                  recurrence_end_date: editingTx.recurrence_end_date,
-                  receipt_url: editingTx.receipt_url,
-                }}
+                defaultValues={editTransactionValues(editingTx)}
                 onSubmit={handleEdit}
                 onClose={() => { setEditingTx(null); setFormError(null) }}
               />

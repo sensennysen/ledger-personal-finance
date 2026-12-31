@@ -1,7 +1,8 @@
 import { z } from 'zod'
-import { unreadableAmountMessage } from '@/lib/amountText'
-import { RECURRING_INTERVALS } from '@/lib/recurringTransactions'
-import { needsAmountReceived } from '@/lib/transferCredit'
+// Relative, because a test reads this schema too.
+import { unreadableAmountMessage } from '../../lib/amountText.ts'
+import { RECURRING_INTERVALS } from '../../lib/recurringTransactions.ts'
+import { needsAmountReceived } from '../../lib/transferCredit.ts'
 
 const transactionFields = z.object({
   type: z.enum(['income', 'expense', 'transfer']),

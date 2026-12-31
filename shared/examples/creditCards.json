@@ -12,5 +12,16 @@
     { "day": null, "today": "2026-09-10", "expected": null },
     { "day": 0, "today": "2026-09-10", "expected": null },
     { "day": 32, "today": "2026-09-10", "expected": null }
+  ],
+  "getCreditCardAvailableCredit": [
+    { "card": { "type": "credit_card", "currency": "USD", "balance": -355.75, "credit_limit": 2000 }, "expected": 1644.25 },
+    { "card": { "type": "credit_card", "currency": "USD", "balance": 20, "credit_limit": 2000 }, "expected": 2020 },
+    { "card": { "type": "credit_card", "currency": "USD", "balance": -2100, "credit_limit": 2000 }, "expected": 0 }
+  ],
+  "getCreditUtilizationPct": [
+    { "card": { "type": "credit_card", "currency": "USD", "balance": -355.75, "credit_limit": 2000 }, "expected": 17.79 },
+    { "card": { "type": "credit_card", "currency": "USD", "balance": 20, "credit_limit": 2000 }, "expected": 0 },
+    { "card": { "type": "credit_card", "currency": "USD", "balance": -2100, "credit_limit": 2000 }, "expected": 105 },
+    { "card": { "type": "credit_card", "currency": "USD", "balance": -5000, "credit_limit": 100 }, "expected": 999 }
   ]
 }

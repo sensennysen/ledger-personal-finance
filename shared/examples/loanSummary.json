@@ -1,0 +1,219 @@
+{
+  "getItemizationGap": [
+    {
+      "owed": 8540,
+      "purchases": [
+        { "name": "Car", "term_months": 3, "monthly_installment": 100, "total_payable": 23040, "opening_paid_amount": 16320, "first_due_date": "2027-01-05" },
+        { "name": "Warranty", "term_months": 3, "monthly_installment": 100, "total_payable": 3120, "opening_paid_amount": 1300, "first_due_date": "2027-01-05" }
+      ],
+      "payments": [],
+      "expected": { "itemized": 8540, "gap": 0 }
+    },
+    {
+      "owed": 8940,
+      "purchases": [
+        { "name": "Car", "term_months": 3, "monthly_installment": 100, "total_payable": 23040, "opening_paid_amount": 16000, "first_due_date": "2027-01-05" },
+        { "name": "Warranty", "term_months": 3, "monthly_installment": 100, "total_payable": 3120, "opening_paid_amount": 1300, "first_due_date": "2027-01-05" }
+      ],
+      "payments": [{ "loan_purchase_id": "Car", "amount": 320 }],
+      "expected": { "itemized": 8540, "gap": 400 }
+    },
+    {
+      "owed": 500,
+      "purchases": [{ "name": "Sofa", "term_months": 3, "monthly_installment": 100, "total_payable": 1000, "opening_paid_amount": 200, "first_due_date": "2027-01-05" }],
+      "payments": [],
+      "expected": { "itemized": 800, "gap": -300 }
+    },
+    {
+      "owed": 300.01,
+      "purchases": [{ "name": "Sofa", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 0, "first_due_date": "2027-01-05" }],
+      "payments": [],
+      "expected": { "itemized": 300, "gap": 0.01 }
+    },
+    {
+      "owed": 300,
+      "purchases": [
+        { "name": "Sofa", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 0, "first_due_date": "2027-01-05" },
+        { "name": "Tablet", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 0, "first_due_date": "2027-01-05" }
+      ],
+      "payments": [{ "loan_purchase_id": "Tablet", "amount": 350 }],
+      "expected": { "itemized": 300, "gap": 0 }
+    },
+    { "owed": 1200, "purchases": [], "payments": [], "expected": { "itemized": 0, "gap": 1200 } }
+  ],
+  "labelAllocationInstallments": [
+    {
+      "purchases": [{ "name": "Warranty", "term_months": 24, "monthly_installment": 130, "total_payable": 3120, "opening_paid_amount": 1300, "first_due_date": "2027-01-05" }],
+      "payments": [
+        { "id": "second", "loan_purchase_id": "Warranty", "amount": 130, "created_at": "2026-08-01T09:00:00+00:00", "transaction": { "date": "2026-09-15" } },
+        { "id": "first", "loan_purchase_id": "Warranty", "amount": 130, "created_at": "2026-08-01T09:00:00+00:00", "transaction": { "date": "2026-08-15" } },
+        { "id": "elsewhere", "loan_purchase_id": "Sofa", "amount": 130, "created_at": "2026-08-01T09:00:00+00:00", "transaction": { "date": "2026-08-15" } }
+      ],
+      "expected": { "first": "Installment 11", "second": "Installment 12" }
+    },
+    {
+      "purchases": [{ "name": "Warranty", "term_months": 24, "monthly_installment": 130, "total_payable": 3120, "opening_paid_amount": 1300, "first_due_date": "2027-01-05" }],
+      "payments": [{ "id": "two at once", "loan_purchase_id": "Warranty", "amount": 260, "created_at": "2026-08-01T09:00:00+00:00", "transaction": { "date": "2026-08-15" } }],
+      "expected": { "two at once": "Installments 11–12" }
+    },
+    {
+      "purchases": [{ "name": "Warranty", "term_months": 24, "monthly_installment": 130, "total_payable": 3120, "opening_paid_amount": 1300, "first_due_date": "2027-01-05" }],
+      "payments": [
+        { "id": "a part", "loan_purchase_id": "Warranty", "amount": 50, "created_at": "2026-08-01T09:00:00+00:00", "transaction": { "date": "2026-08-15" } },
+        { "id": "the rest", "loan_purchase_id": "Warranty", "amount": 80, "created_at": "2026-08-01T09:00:00+00:00", "transaction": { "date": "2026-08-20" } },
+        { "id": "the next", "loan_purchase_id": "Warranty", "amount": 131, "created_at": "2026-08-01T09:00:00+00:00", "transaction": { "date": "2026-08-21" } }
+      ],
+      "expected": { "a part": "Installment 11", "the rest": "Installment 11", "the next": "Installments 12–13" }
+    },
+    {
+      "purchases": [{ "name": "Warranty", "term_months": 24, "monthly_installment": 130, "total_payable": 3120, "opening_paid_amount": 1300, "first_due_date": "2027-01-05" }],
+      "payments": [
+        { "id": "saved later", "loan_purchase_id": "Warranty", "amount": 130, "created_at": "2026-08-15T10:00:00.25+00:00", "transaction": { "date": "2026-08-15" } },
+        { "id": "saved first", "loan_purchase_id": "Warranty", "amount": 130, "created_at": "2026-08-15T10:00:00.1+00:00", "transaction": { "date": "2026-08-15" } },
+        { "id": "without an entry", "loan_purchase_id": "Warranty", "amount": 130, "created_at": "2026-08-15T11:00:00+00:00", "transaction": null }
+      ],
+      "expected": { "without an entry": "Installment 11", "saved first": "Installment 12", "saved later": "Installment 13" }
+    },
+    {
+      "purchases": [{ "name": "Desk", "term_months": 3, "monthly_installment": 33.33, "total_payable": 100, "opening_paid_amount": 66.66, "first_due_date": "2027-01-05" }],
+      "payments": [
+        { "id": "last", "loan_purchase_id": "Desk", "amount": 33.34, "created_at": "2026-08-01T09:00:00+00:00", "transaction": { "date": "2026-01-01" } },
+        { "id": "too much", "loan_purchase_id": "Desk", "amount": 10, "created_at": "2026-08-01T09:00:00+00:00", "transaction": { "date": "2026-02-01" } }
+      ],
+      "expected": { "last": "Installment 3", "too much": "Installment 3" }
+    },
+    {
+      "purchases": [{ "name": "Desk", "term_months": 3, "monthly_installment": 33.33, "total_payable": 100, "opening_paid_amount": 0, "first_due_date": "2027-01-05" }],
+      "payments": [{ "id": "a cent over", "loan_purchase_id": "Desk", "amount": 33.34, "created_at": "2026-08-01T09:00:00+00:00", "transaction": { "date": "2026-01-01" } }],
+      "expected": { "a cent over": "Installments 1–2" }
+    }
+  ],
+  "labelPaymentSplits": [
+    {
+      "purchases": [
+        { "name": "Sofa", "term_months": 12, "monthly_installment": 50, "total_payable": 600, "opening_paid_amount": 200, "first_due_date": "2027-01-05" },
+        { "name": "Tablet", "term_months": 12, "monthly_installment": 20, "total_payable": 240, "opening_paid_amount": 0, "first_due_date": "2027-01-05" },
+        { "name": "Phone", "term_months": 12, "monthly_installment": 30, "total_payable": 360, "opening_paid_amount": 0, "first_due_date": "2027-01-05" },
+        { "name": "Desk", "term_months": 12, "monthly_installment": 10, "total_payable": 120, "opening_paid_amount": 0, "first_due_date": "2027-01-05" },
+        { "name": "Lamp", "term_months": 12, "monthly_installment": 5, "total_payable": 60, "opening_paid_amount": 0, "first_due_date": "2027-01-05" }
+      ],
+      "payments": [
+        {
+          "id": "1",
+          "loan_purchase_id": "Tablet",
+          "amount": 20,
+          "created_at": "2026-08-01T09:00:00+00:00",
+          "transaction": { "date": "2027-01-05" },
+          "transaction_id": "January"
+        },
+        {
+          "id": "2",
+          "loan_purchase_id": "Sofa",
+          "amount": 50,
+          "created_at": "2026-08-01T09:00:00+00:00",
+          "transaction": { "date": "2027-01-05" },
+          "transaction_id": "January"
+        },
+        {
+          "id": "3",
+          "loan_purchase_id": "Desk",
+          "amount": 10,
+          "created_at": "2026-08-01T09:00:00+00:00",
+          "transaction": { "date": "2027-02-05" },
+          "transaction_id": "February"
+        },
+        {
+          "id": "4",
+          "loan_purchase_id": "Sofa",
+          "amount": 50,
+          "created_at": "2026-08-01T09:00:00+00:00",
+          "transaction": { "date": "2027-02-05" },
+          "transaction_id": "February"
+        },
+        {
+          "id": "5",
+          "loan_purchase_id": "Tablet",
+          "amount": 20,
+          "created_at": "2026-08-01T09:00:00+00:00",
+          "transaction": { "date": "2027-02-05" },
+          "transaction_id": "February"
+        },
+        {
+          "id": "6",
+          "loan_purchase_id": "Phone",
+          "amount": 60,
+          "created_at": "2026-08-01T09:00:00+00:00",
+          "transaction": { "date": "2027-02-05" },
+          "transaction_id": "February"
+        },
+        {
+          "id": "7",
+          "loan_purchase_id": "Lamp",
+          "amount": 5,
+          "created_at": "2026-08-01T09:00:00+00:00",
+          "transaction": { "date": "2027-02-05" },
+          "transaction_id": "February"
+        },
+        {
+          "id": "8",
+          "loan_purchase_id": "Desk",
+          "amount": 10,
+          "created_at": "2026-08-01T09:00:00+00:00",
+          "transaction": { "date": "2027-03-05" },
+          "transaction_id": "March"
+        },
+        {
+          "id": "9",
+          "loan_purchase_id": "Sofa",
+          "amount": 50,
+          "created_at": "2026-08-01T09:00:00+00:00",
+          "transaction": { "date": "2027-03-05" },
+          "transaction_id": "March"
+        },
+        {
+          "id": "10",
+          "loan_purchase_id": "Phone",
+          "amount": 30,
+          "created_at": "2026-08-01T09:00:00+00:00",
+          "transaction": { "date": "2027-03-05" },
+          "transaction_id": "March"
+        },
+        {
+          "id": "11",
+          "loan_purchase_id": "A purchase that is gone",
+          "amount": 10,
+          "created_at": "2026-08-01T09:00:00+00:00",
+          "transaction": { "date": "2027-04-05" },
+          "transaction_id": "April"
+        }
+      ],
+      "expected": {
+        "February": "Phone · installments 1–2, Sofa · installment 6, Tablet · installment 2 and 2 more",
+        "January": "Sofa · installment 5, Tablet · installment 1",
+        "March": "Sofa · installment 7, Phone · installment 3, Desk · installment 2"
+      }
+    }
+  ],
+  "splitPurchaseProgress": [
+    {
+      "purchase": { "name": "Warranty", "term_months": 3, "monthly_installment": 100, "total_payable": 3120, "opening_paid_amount": 1300, "first_due_date": "2027-01-05" },
+      "payments": [{ "loan_purchase_id": "Warranty", "amount": 260 }],
+      "expected": { "importedAmount": 1300, "repaidAmount": 260, "importedPct": 41.67, "repaidPct": 8.33 }
+    },
+    {
+      "purchase": { "name": "Sofa", "term_months": 3, "monthly_installment": 100, "total_payable": 1000, "opening_paid_amount": 0, "first_due_date": "2027-01-05" },
+      "payments": [{ "loan_purchase_id": "Sofa", "amount": 200 }, { "loan_purchase_id": "Sofa", "amount": 50 }],
+      "expected": { "importedAmount": 0, "repaidAmount": 250, "importedPct": 0, "repaidPct": 25 }
+    },
+    {
+      "purchase": { "name": "Sofa", "term_months": 3, "monthly_installment": 100, "total_payable": 100, "opening_paid_amount": 60, "first_due_date": "2027-01-05" },
+      "payments": [{ "loan_purchase_id": "Sofa", "amount": 70 }],
+      "expected": { "importedAmount": 60, "repaidAmount": 40, "importedPct": 60, "repaidPct": 40 }
+    },
+    {
+      "purchase": { "name": "Sofa", "term_months": 3, "monthly_installment": 100, "total_payable": 100, "opening_paid_amount": 120, "first_due_date": "2027-01-05" },
+      "payments": [],
+      "expected": { "importedAmount": 100, "repaidAmount": 0, "importedPct": 100, "repaidPct": 0 }
+    }
+  ]
+}

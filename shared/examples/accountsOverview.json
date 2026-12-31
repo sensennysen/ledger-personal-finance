@@ -444,5 +444,38 @@
     { "card": { "type": "credit_card", "currency": "USD", "balance": 20, "statement_balance": 500, "statement_paid_amount": 520 }, "expected": 0 },
     { "card": { "type": "credit_card", "currency": "USD", "balance": -61, "statement_balance": null, "statement_paid_amount": null }, "expected": 61 },
     { "card": { "type": "credit_card", "currency": "USD", "balance": 15, "statement_balance": null, "statement_paid_amount": null }, "expected": 0 }
+  ],
+  "loanProgress": [
+    {
+      "purchases": [
+        { "name": "Sofa", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 100, "first_due_date": "2027-01-05" },
+        { "name": "Tablet", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 0, "first_due_date": "2027-01-05" }
+      ],
+      "payments": [{ "loan_purchase_id": "Sofa", "amount": 75.5 }],
+      "expected": { "paidInstallments": 1, "totalInstallments": 6, "pct": 29.25, "share": 29 }
+    },
+    {
+      "purchases": [{ "name": "Sofa", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 0, "first_due_date": "2027-01-05" }],
+      "payments": [{ "loan_purchase_id": "Sofa", "amount": 299 }],
+      "expected": { "paidInstallments": 2, "totalInstallments": 3, "pct": 99.67, "share": 99 }
+    },
+    {
+      "purchases": [{ "name": "Sofa", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 0, "first_due_date": "2027-01-05" }],
+      "payments": [{ "loan_purchase_id": "Sofa", "amount": 300 }],
+      "expected": { "paidInstallments": 3, "totalInstallments": 3, "pct": 100, "share": 100 }
+    },
+    {
+      "purchases": [
+        { "name": "Sofa", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 0, "first_due_date": "2027-01-05" },
+        { "name": "Tablet", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 0, "first_due_date": "2027-01-05" }
+      ],
+      "payments": [{ "loan_purchase_id": "Sofa", "amount": 350 }],
+      "expected": { "paidInstallments": 3, "totalInstallments": 6, "pct": 50, "share": 50 }
+    },
+    {
+      "purchases": [{ "name": "Sofa", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 0, "first_due_date": "2027-01-05" }],
+      "payments": [{ "loan_purchase_id": "Tablet", "amount": 100 }],
+      "expected": { "paidInstallments": 0, "totalInstallments": 3, "pct": 0, "share": 0 }
+    }
   ]
 }

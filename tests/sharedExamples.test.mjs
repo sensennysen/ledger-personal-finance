@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { registerHooks } from 'node:module'
 import { pickerGroupOrder } from '../src/lib/accountDefault.ts'
-import { buildAccountsOverview, cardAmountDue } from '../src/lib/accountsOverview.ts'
+import { buildAccountsOverview, cardAmountDue, loanProgress } from '../src/lib/accountsOverview.ts'
 import { UNREADABLE_AMOUNT, readAmount, showAmount, unreadableAmountMessage } from '../src/lib/amountText.ts'
 import { getBudgetCycleRange } from '../src/lib/budgetCycle.ts'
 import { budgetFigures } from '../src/lib/budgetFigures.ts'
@@ -11,9 +11,10 @@ import { nextRollover } from '../src/lib/budgetRollover.ts'
 import { sumBudgetSpend } from '../src/lib/budgetSpend.ts'
 import { budgetAlert, budgetMeterTone, budgetUsage } from '../src/lib/budgetUsage.ts'
 import { buildCategoryBreakdown, topCategories } from '../src/lib/categoryBreakdown.ts'
+import { CATEGORY_GLYPHS, EMOJI_BLOCKS, categoryGlyph } from '../src/lib/categoryGlyph.ts'
 import { sumConverted } from '../src/lib/convertedTotals.ts'
 import { countedEnd, countsYet } from '../src/lib/countsYet.ts'
-import { nextDayOfMonthDate } from '../src/lib/creditCards.ts'
+import { getCreditCardAvailableCredit, getCreditUtilizationPct, nextDayOfMonthDate } from '../src/lib/creditCards.ts'
 import { getCurrentCycleMonthKey, monthCycleRange } from '../src/lib/cycleRange.ts'
 import { buildCycleSpending, comingUpDue, paydaysInCycle } from '../src/lib/cycleSpending.ts'
 import { dashboardComparisons } from '../src/lib/dashboardComparison.ts'
@@ -31,10 +32,28 @@ import {
   rebaseOverrides,
   refreshDue,
 } from '../src/lib/exchangeRates.ts'
+import { formatNet } from '../src/lib/formatNet.ts'
+import { searchMatcher } from '../src/lib/globalSearch.ts'
 import { resolveLoadState } from '../src/lib/loadState.ts'
-import { getLoanDeadlines, getPurchaseInstallments, roundMoney } from '../src/lib/loanInstallments.ts'
+import { enrichLoanPurchase, getLoanDeadlines, getPurchaseInstallments, roundMoney } from '../src/lib/loanInstallments.ts'
+import {
+  constantPayment,
+  debtFreeMonth,
+  describePayments,
+  fillMonths,
+  matchPurchases,
+  monthlyRateLabel,
+  monthlyTotals,
+  paidInstallments,
+  purchaseEndDate,
+  repaidShare,
+  sortPurchases,
+  splitPurchases,
+} from '../src/lib/loanOverview.ts'
+import { getItemizationGap, labelAllocationInstallments, labelPaymentSplits, splitPurchaseProgress } from '../src/lib/loanSummary.ts'
 import { formatOverdue } from '../src/lib/loans.ts'
 import { formatCurrency, formatNumber, parseTypedNumber, round2, withCurrencySymbol } from '../src/lib/money.ts'
+import { buildMonthNets, monthKeyOf, monthName } from '../src/lib/monthJump.ts'
 import {
   compareToPrevious,
   comparisonAgainst,
@@ -45,12 +64,15 @@ import {
   summarizeRange,
 } from '../src/lib/periodCompare.ts'
 import { parsePreferences } from '../src/lib/preferences.ts'
+import { transactionNeedsReview } from '../src/lib/quickLog.ts'
 import { offlineNoCopyMessage, offlineUnavailable } from '../src/lib/readState.ts'
-import { balanceEffects } from '../src/lib/runningBalance.ts'
+import { balanceEffects, buildRunningBalanceMap } from '../src/lib/runningBalance.ts'
 import { afterScheduledLabel, scheduledByAccount, scheduledNetWorth } from '../src/lib/scheduledBalances.ts'
 import { DEFAULT_ACCENT, SWATCHES } from '../src/lib/swatches.ts'
 import { parseStoredTheme, resolveTheme } from '../src/lib/themePreference.ts'
+import { amountDisplay, dayLabel, groupByDay, netByCurrency } from '../src/lib/transactionWindow.ts'
 import { paymentCredit, transferCredit } from '../src/lib/transferCredit.ts'
+import { utilizationMeterTone } from '../src/lib/utilizationTone.ts'
 import { ACCOUNT_TYPE_LABELS, CURRENCIES } from '../src/types/index.ts'
 
 // The rules the Android app has too. Its repository, ledger-android, keeps a copy of shared/examples and runs
@@ -85,6 +107,11 @@ const day = (date) => (date === null ? null : [date.getFullYear(), date.getMonth
 
 /** What a purchase is called in the examples is also its id. */
 const purchasesOf = (purchases) => purchases.map((purchase) => ({ ...purchase, id: purchase.name }))
+
+/** The same, with what their payments leave of them, as the loan's page has them. */
+const paidDown = (purchases, payments) => purchasesOf(purchases).map((purchase) => enrichLoanPurchase(purchase, payments))
+
+const names = (list) => list.map(({ name }) => name)
 
 /** What an account or a transfer's destination is called in the examples is also its id. */
 const accountTypes = (accounts) => new Map(accounts.map((account) => [account.id, account.type]))
@@ -127,6 +154,10 @@ const RULES = {
     }
   },
   'accountsOverview.cardAmountDue': ({ card }) => cardAmountDue(card),
+  'accountsOverview.loanProgress': ({ purchases, payments }) => {
+    const { paidInstallments, totalInstallments, pct } = loanProgress(purchasesOf(purchases), payments)
+    return { paidInstallments, totalInstallments, pct: cents(pct), share: repaidShare(pct) }
+  },
   'amountText.readAmount': ({ typed }) => {
     const read = readAmount(typed)
     return read === UNREADABLE_AMOUNT ? 'unreadable' : read
@@ -165,12 +196,18 @@ const RULES = {
     const { top, other } = topCategories(amounts.map((amount) => ({ amount })))
     return { top: top.map(({ amount }) => amount), other }
   },
+  'categoryGlyph.categoryGlyph': ({ icon }) => categoryGlyph(icon),
+  // Every icon with its emoji, and every block of emoji: the phone writes them out, so a new one has to reach it.
+  'categoryGlyph.everyGlyph': () => CATEGORY_GLYPHS.map(({ id, emoji }) => ({ id, emoji })),
+  'categoryGlyph.everyBlock': () => EMOJI_BLOCKS.map(([from, to, id]) => ({ from: String.fromCodePoint(from), to: String.fromCodePoint(to), id })),
   'convertedTotals.sumConverted': ({ entries, currency, rates }) => {
     const { total, excludedCurrencies } = sumConverted(entries, currency, parseRateRow(rates))
     return { total: cents(total), excludedCurrencies }
   },
   'countsYet.countsYet': ({ date, today }) => countsYet(date, today),
   'countsYet.countedEnd': ({ end, today }) => countedEnd(end, today),
+  'creditCards.getCreditCardAvailableCredit': ({ card }) => getCreditCardAvailableCredit(card),
+  'creditCards.getCreditUtilizationPct': ({ card }) => cents(getCreditUtilizationPct(card)),
   'creditCards.nextDayOfMonthDate': (given) => day(nextDayOfMonthDate(given.day, atNoon(given.today))),
   'cycleRange.getCurrentCycleMonthKey': ({ today, startDay }) => getCurrentCycleMonthKey(startDay, atNoon(today)),
   'cycleRange.monthCycleRange': ({ month, startDay }) => monthCycleRange(month, startDay),
@@ -216,12 +253,36 @@ const RULES = {
     Object.entries(rebaseOverrides(parseRateRow(rates), base)).map(([code, rate]) => [code, Number(rate.toPrecision(12))]),
   ),
   'exchangeRates.refreshDue': ({ rates, now, ...input }) => refreshDue({ ...input, table: parseRateRow(rates), now: new Date(now) }),
+  'formatNet.formatNet': ({ net }) => formatNet(net),
+  'globalSearch.searchMatcher': ({ query, entries }) => entries.filter(searchMatcher(query)).map(({ id }) => id),
   'loanInstallments.getPurchaseInstallments': ({ purchase, payments }) => getPurchaseInstallments(...purchasesOf([purchase]), payments)
     .map(({ installmentNumber, dueDate, scheduledAmount, remainingAmount }) => ({ installmentNumber, dueDate, scheduledAmount, remainingAmount })),
   'loanInstallments.getLoanDeadlines': ({ purchases, payments }) => getLoanDeadlines(purchasesOf(purchases), payments)
     .map(({ dueDate, total, items }) => ({
       dueDate, total, items: items.map(({ purchaseName, installmentNumber, remainingAmount }) => ({ purchaseName, installmentNumber, remainingAmount })),
     })),
+  'loanOverview.constantPayment': ({ months }) => constantPayment(months),
+  'loanOverview.debtFreeMonth': ({ purchases, payments }) => debtFreeMonth(getLoanDeadlines(purchasesOf(purchases), payments)),
+  'loanOverview.describePayments': ({ months, currency }) => describePayments(months, (amount) => formatCurrency(amount, currency)),
+  'loanOverview.fillMonths': ({ months }) => fillMonths(months),
+  'loanOverview.matchPurchases': ({ purchases, query }) => names(matchPurchases(purchases, query)),
+  'loanOverview.monthlyRateLabel': ({ rate }) => monthlyRateLabel(rate),
+  'loanOverview.monthlyTotals': ({ purchases, payments }) => monthlyTotals(getLoanDeadlines(purchasesOf(purchases), payments)),
+  'loanOverview.paidInstallments': ({ purchase, payments }) => paidInstallments(...purchasesOf([purchase]), payments),
+  'loanOverview.purchaseEndDate': ({ purchase }) => purchaseEndDate(purchase),
+  'loanOverview.sortPurchases': ({ purchases, payments, sort }) => names(sortPurchases(paidDown(purchases, payments), sort)),
+  'loanOverview.splitPurchases': ({ purchases, payments }) => {
+    const { active, paidOff, paidOffTotal } = splitPurchases(paidDown(purchases, payments))
+    return { active: names(active), paidOff: names(paidOff), paidOffTotal }
+  },
+  'loanSummary.getItemizationGap': ({ owed, purchases, payments }) => getItemizationGap(owed, paidDown(purchases, payments)),
+  'loanSummary.labelAllocationInstallments': ({ purchases, payments }) =>
+    Object.fromEntries(labelAllocationInstallments(purchasesOf(purchases), payments)),
+  'loanSummary.labelPaymentSplits': ({ purchases, payments }) => Object.fromEntries(labelPaymentSplits(purchasesOf(purchases), payments)),
+  'loanSummary.splitPurchaseProgress': ({ purchase, payments }) => {
+    const { importedPct, repaidPct, ...amounts } = splitPurchaseProgress(...paidDown([purchase], payments))
+    return { ...amounts, importedPct: cents(importedPct), repaidPct: cents(repaidPct) }
+  },
   'loans.formatOverdue': ({ daysUntil }) => formatOverdue(daysUntil),
   'loadState.resolveLoadState': (input) => resolveLoadState(input),
   'money.round2': ({ amount }) => round2(amount),
@@ -232,6 +293,10 @@ const RULES = {
   'money.formatNumber': ({ value, minDecimals, maxDecimals }) =>
     formatNumber(value, { minimumFractionDigits: minDecimals, maximumFractionDigits: maxDecimals }),
   'money.parseTypedNumber': ({ typed }) => parseTypedNumber(typed),
+  'monthJump.buildMonthNets': ({ entries, startDay, month, account }) =>
+    buildMonthNets(entries, { startDay, currentKey: month, contextAccountId: account }),
+  'monthJump.monthKeyOf': ({ date, startDay }) => monthKeyOf(date, startDay),
+  'monthJump.monthName': ({ month }) => monthName(month),
   'periodCompare.compareToPrevious': ({ current, previous, against }) => {
     const compared = compareToPrevious(current, previous)
     return { ...compared, text: formatComparison(compared, against) }
@@ -246,9 +311,11 @@ const RULES = {
     const { income, expenses, excludedCurrencies } = summarizeRange(entries, start, end, currency, parseRateRow(rates))
     return { income: cents(income), expenses: cents(expenses), excludedCurrencies }
   },
+  'quickLog.transactionNeedsReview': (entry) => transactionNeedsReview(entry),
   'readState.offlineUnavailable': (input) => offlineUnavailable(input),
   'readState.offlineNoCopyMessage': ({ label }) => offlineNoCopyMessage(label),
   'runningBalance.balanceEffects': ({ accounts, entry }) => Object.fromEntries(balanceEffects(entry, accountTypes(accounts))),
+  'runningBalance.buildRunningBalanceMap': ({ accounts, entries }) => Object.fromEntries(buildRunningBalanceMap(accounts, entries)),
   'scheduledBalances.scheduledByAccount': ({ accounts, entries, today }) => Object.fromEntries(scheduledByAccount(accounts, entries, today)),
   'scheduledBalances.scheduledNetWorth': ({ accounts, entries, today, currency, rates }) =>
     scheduledNetWorth(accounts, entries, today, currency, converterTo(parseRateRow(rates), currency)),
@@ -258,8 +325,22 @@ const RULES = {
     Object.fromEntries(Object.keys(expected).map((name) => [name, cssColor(theme, name)])),
   'themePreference.parseStoredTheme': ({ stored }) => parseStoredTheme(stored),
   'themePreference.resolveTheme': ({ preference, systemDark }) => resolveTheme(preference, systemDark),
+  // As a row shows it.
+  'transactionWindow.amountDisplay': ({ entry, account }) => {
+    const { sign, value, currency } = amountDisplay(entry, account)
+    return `${sign}${formatCurrency(value, currency)}`
+  },
+  'transactionWindow.dayLabel': ({ date, today }) => {
+    const format = (date) => formatEntryDate(date, { today: atNoon(today) })
+    return dayLabel(date, today, { short: format, full: format })
+  },
+  'transactionWindow.groupByDay': ({ entries, account, sort }) =>
+    groupByDay(entries, account, sort).map(({ items, ...group }) => ({ ...group, ids: items.map(({ id }) => id) })),
+  // As a list, because the order of the currencies counts.
+  'transactionWindow.netByCurrency': ({ entries, account }) => Object.entries(netByCurrency(entries, account)),
   'transferCredit.paymentCredit': (entry) => paymentCredit(entry),
   'transferCredit.transferCredit': (entry) => transferCredit(entry),
+  'utilizationTone.utilizationMeterTone': ({ pct, target }) => utilizationMeterTone(pct, target),
 }
 
 test('every rule has examples, and every example a rule', () => {

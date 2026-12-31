@@ -1,0 +1,98 @@
+{
+  "searchMatcher": [
+    {
+      "query": " GroCer ",
+      "entries": [
+        { "id": "description", "amount": 5, "description": "grocery run" },
+        { "id": "notes", "amount": 5, "description": "Misc", "notes": "weekly Grocery top-up" },
+        { "id": "account", "amount": 5, "description": "Misc", "account": { "name": "Grocery Card" } },
+        { "id": "destination", "amount": 5, "description": "Misc", "to_account": { "name": "Grocery Fund" } },
+        { "id": "category", "amount": 5, "description": "Misc", "category": { "name": "Groceries" } },
+        { "id": "none of them", "amount": 5, "description": "Misc", "notes": null, "account": { "name": "Cash" }, "to_account": null, "category": null }
+      ],
+      "expected": ["description", "notes", "account", "destination", "category"]
+    },
+    {
+      "query": "86.40",
+      "entries": [
+        { "id": "exact", "amount": 86.4, "description": "Misc" },
+        { "id": "near", "amount": 88, "description": "Misc" },
+        { "id": "at the edge", "amount": 90.72, "description": "Misc" },
+        { "id": "past it", "amount": 90.73, "description": "Misc" },
+        { "id": "below", "amount": 82.08, "description": "Misc" },
+        { "id": "too low", "amount": 82.07, "description": "Misc" },
+        { "id": "in words", "amount": 5, "description": "Bought 86.40 worth" }
+      ],
+      "expected": ["exact", "near", "at the edge", "below", "in words"]
+    },
+    {
+      "query": "$86.40",
+      "entries": [
+        { "id": "exact", "amount": 86.4, "description": "Misc" },
+        { "id": "near", "amount": 88, "description": "Misc" },
+        { "id": "at the edge", "amount": 90.72, "description": "Misc" },
+        { "id": "past it", "amount": 90.73, "description": "Misc" },
+        { "id": "below", "amount": 82.08, "description": "Misc" },
+        { "id": "too low", "amount": 82.07, "description": "Misc" },
+        { "id": "in words", "amount": 5, "description": "Bought 86.40 worth" }
+      ],
+      "expected": ["exact", "near", "at the edge", "below"]
+    },
+    {
+      "query": "-86.4",
+      "entries": [
+        { "id": "exact", "amount": 86.4, "description": "Misc" },
+        { "id": "near", "amount": 88, "description": "Misc" },
+        { "id": "at the edge", "amount": 90.72, "description": "Misc" },
+        { "id": "past it", "amount": 90.73, "description": "Misc" },
+        { "id": "below", "amount": 82.08, "description": "Misc" },
+        { "id": "too low", "amount": 82.07, "description": "Misc" },
+        { "id": "in words", "amount": 5, "description": "Bought 86.40 worth" }
+      ],
+      "expected": ["exact", "near", "at the edge", "below"]
+    },
+    {
+      "query": "1,012.40",
+      "entries": [{ "id": "exact", "amount": 1012.4, "description": "Misc" }, { "id": "far", "amount": 12.4, "description": "Misc" }],
+      "expected": ["exact"]
+    },
+    {
+      "query": "€ 12",
+      "entries": [
+        { "id": "exact", "amount": 12, "description": "Misc" },
+        { "id": "near", "amount": 12.6, "description": "Misc" },
+        { "id": "far", "amount": 13, "description": "Misc" }
+      ],
+      "expected": ["exact", "near"]
+    },
+    {
+      "query": "0",
+      "entries": [
+        { "id": "exact", "amount": 0, "description": "Misc" },
+        { "id": "far", "amount": 0.01, "description": "Misc" },
+        { "id": "in words", "amount": 5, "description": "10 eggs" }
+      ],
+      "expected": ["exact", "in words"]
+    },
+    {
+      "query": "7-eleven",
+      "entries": [{ "id": "exact", "amount": 7, "description": "Misc" }, { "id": "in words", "amount": 5, "description": "7-Eleven" }],
+      "expected": ["in words"]
+    },
+    {
+      "query": "86 eggs",
+      "entries": [{ "id": "exact", "amount": 86, "description": "Misc" }, { "id": "in words", "amount": 5, "description": "Misc", "notes": "86 eggs" }],
+      "expected": ["in words"]
+    },
+    {
+      "query": ".5",
+      "entries": [{ "id": "exact", "amount": 0.5, "description": "Misc" }, { "id": "in words", "amount": 5, "description": "Size 7.5" }],
+      "expected": ["in words"]
+    },
+    {
+      "query": "  ",
+      "entries": [{ "id": "any", "amount": 5, "description": "Misc" }, { "id": "other", "amount": 6, "description": "Misc" }],
+      "expected": ["any", "other"]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "transactionNeedsReview": [
+    { "entry_source": "ai_phrase", "reviewed_at": null, "expected": true },
+    { "entry_source": "ai_receipt", "reviewed_at": null, "expected": true },
+    { "entry_source": "ai_receipt", "reviewed_at": "2026-12-25T09:00:00+00:00", "expected": false },
+    { "entry_source": "manual", "reviewed_at": null, "expected": false }
+  ]
+}

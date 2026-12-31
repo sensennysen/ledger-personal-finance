@@ -1,0 +1,588 @@
+{
+  "constantPayment": [
+    { "months": [{ "month": "2026-01", "total": 456 }, { "month": "2026-02", "total": 456 }, { "month": "2026-03", "total": 456 }], "expected": 456 },
+    { "months": [{ "month": "2026-01", "total": 456 }, { "month": "2026-02", "total": 456 }, { "month": "2026-03", "total": 455.98 }], "expected": 456 },
+    { "months": [{ "month": "2026-01", "total": 456 }, { "month": "2026-02", "total": 456 }, { "month": "2026-03", "total": 460.55 }], "expected": 456 },
+    { "months": [{ "month": "2026-01", "total": 456 }, { "month": "2026-02", "total": 456 }, { "month": "2026-03", "total": 460.56 }], "expected": null },
+    { "months": [{ "month": "2026-01", "total": 300 }, { "month": "2026-02", "total": 456 }, { "month": "2026-03", "total": 456 }], "expected": null },
+    { "months": [{ "month": "2026-01", "total": 456 }, { "month": "2026-02", "total": 455.98 }, { "month": "2026-03", "total": 456 }], "expected": null },
+    { "months": [{ "month": "2026-01", "total": 90 }, { "month": "2026-04", "total": 90 }], "expected": null },
+    { "months": [{ "month": "2026-01", "total": 80 }], "expected": 80 },
+    { "months": [], "expected": 0 }
+  ],
+  "debtFreeMonth": [
+    {
+      "purchases": [
+        { "name": "Sofa", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 0, "first_due_date": "2026-06-05" },
+        { "name": "Tablet", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 0, "first_due_date": "2027-01-05" },
+        { "name": "Phone", "term_months": 1, "monthly_installment": 100, "total_payable": 100, "opening_paid_amount": 0, "first_due_date": "2027-01-05" }
+      ],
+      "payments": [],
+      "expected": "2027-03"
+    },
+    {
+      "purchases": [
+        { "name": "Sofa", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 0, "first_due_date": "2027-01-05" },
+        { "name": "Tablet", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 200, "first_due_date": "2028-01-05" }
+      ],
+      "payments": [{ "loan_purchase_id": "Tablet", "amount": 100 }],
+      "expected": "2027-03"
+    },
+    {
+      "purchases": [{ "name": "Sofa", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 300, "first_due_date": "2027-01-05" }],
+      "payments": [],
+      "expected": null
+    },
+    { "purchases": [], "payments": [], "expected": null }
+  ],
+  "describePayments": [
+    {
+      "months": [
+        { "month": "2027-01", "total": 883.08 },
+        { "month": "2027-02", "total": 840.08 },
+        { "month": "2027-03", "total": 663.58 },
+        { "month": "2027-04", "total": 232.08 },
+        { "month": "2027-05", "total": 232.08 },
+        { "month": "2027-06", "total": 232.08 },
+        { "month": "2027-07", "total": 73.48 }
+      ],
+      "currency": "USD",
+      "expected": "Drops to $232.08 in April"
+    },
+    {
+      "months": [{ "month": "2027-01", "total": 300 }, { "month": "2027-02", "total": 200 }, { "month": "2027-03", "total": 100 }],
+      "currency": "USD",
+      "expected": "Drops to $200.00 in February"
+    },
+    {
+      "months": [
+        { "month": "2027-01", "total": 300 },
+        { "month": "2027-02", "total": 200 },
+        { "month": "2027-03", "total": 200 },
+        { "month": "2027-04", "total": 100 },
+        { "month": "2027-05", "total": 100 }
+      ],
+      "currency": "EUR",
+      "numberLocale": "de-DE",
+      "expected": "Drops to 200,00 € in February"
+    },
+    {
+      "months": [
+        { "month": "2027-01", "total": 100 },
+        { "month": "2027-02", "total": 90 },
+        { "month": "2027-03", "total": 110 },
+        { "month": "2027-04", "total": 80 },
+        { "month": "2027-05", "total": 80 }
+      ],
+      "currency": "USD",
+      "expected": "Drops to $80.00 in April"
+    },
+    {
+      "months": [{ "month": "2027-01", "total": 100 }, { "month": "2027-02", "total": 100 }, { "month": "2027-03", "total": 100 }],
+      "currency": "USD",
+      "expected": "The same each month until Mar 2027"
+    },
+    {
+      "months": [{ "month": "2027-01", "total": 50 }, { "month": "2027-02", "total": 100 }, { "month": "2027-03", "total": 100 }],
+      "currency": "USD",
+      "expected": "Ends in Mar 2027"
+    },
+    {
+      "months": [
+        { "month": "2027-02", "total": 9 },
+        { "month": "2027-03", "total": 9 },
+        { "month": "2027-04", "total": 9 },
+        { "month": "2027-05", "total": 9 },
+        { "month": "2027-06", "total": 9 },
+        { "month": "2027-07", "total": 9 },
+        { "month": "2027-08", "total": 9 },
+        { "month": "2027-09", "total": 9 },
+        { "month": "2027-10", "total": 9 },
+        { "month": "2027-11", "total": 9 },
+        { "month": "2027-12", "total": 9 },
+        { "month": "2028-01", "total": 4 }
+      ],
+      "currency": "USD",
+      "expected": "Drops to $4.00 in January"
+    },
+    {
+      "months": [
+        { "month": "2027-02", "total": 9 },
+        { "month": "2027-03", "total": 9 },
+        { "month": "2027-04", "total": 9 },
+        { "month": "2027-05", "total": 9 },
+        { "month": "2027-06", "total": 9 },
+        { "month": "2027-07", "total": 9 },
+        { "month": "2027-08", "total": 9 },
+        { "month": "2027-09", "total": 9 },
+        { "month": "2027-10", "total": 9 },
+        { "month": "2027-11", "total": 9 },
+        { "month": "2027-12", "total": 9 },
+        { "month": "2028-01", "total": 9 },
+        { "month": "2028-02", "total": 4 }
+      ],
+      "currency": "USD",
+      "expected": "Drops to $4.00 in February 2028"
+    },
+    { "months": [], "currency": "USD", "expected": "" }
+  ],
+  "fillMonths": [
+    {
+      "months": [{ "month": "2027-11", "total": 5 }, { "month": "2028-01", "total": 5.5 }],
+      "expected": [{ "month": "2027-11", "total": 5 }, { "month": "2027-12", "total": 0 }, { "month": "2028-01", "total": 5.5 }]
+    },
+    {
+      "months": [{ "month": "2027-01", "total": 5 }, { "month": "2027-02", "total": 4 }],
+      "expected": [{ "month": "2027-01", "total": 5 }, { "month": "2027-02", "total": 4 }]
+    },
+    { "months": [], "expected": [] }
+  ],
+  "matchPurchases": [
+    {
+      "purchases": [
+        {
+          "name": "Sofa",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2027-01-05",
+          "category": { "name": "Housing & Rent" }
+        },
+        {
+          "name": "Tablet",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2027-01-05",
+          "category": null
+        },
+        {
+          "name": "Table",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2027-01-05",
+          "category": { "name": "Leisure" }
+        }
+      ],
+      "query": "",
+      "expected": ["Sofa", "Tablet", "Table"]
+    },
+    {
+      "purchases": [
+        {
+          "name": "Sofa",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2027-01-05",
+          "category": { "name": "Housing & Rent" }
+        },
+        {
+          "name": "Tablet",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2027-01-05",
+          "category": null
+        },
+        {
+          "name": "Table",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2027-01-05",
+          "category": { "name": "Leisure" }
+        }
+      ],
+      "query": " sof ",
+      "expected": ["Sofa"]
+    },
+    {
+      "purchases": [
+        {
+          "name": "Sofa",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2027-01-05",
+          "category": { "name": "Housing & Rent" }
+        },
+        {
+          "name": "Tablet",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2027-01-05",
+          "category": null
+        },
+        {
+          "name": "Table",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2027-01-05",
+          "category": { "name": "Leisure" }
+        }
+      ],
+      "query": "HOUSING",
+      "expected": ["Sofa"]
+    },
+    {
+      "purchases": [
+        {
+          "name": "Sofa",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2027-01-05",
+          "category": { "name": "Housing & Rent" }
+        },
+        {
+          "name": "Tablet",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2027-01-05",
+          "category": null
+        },
+        {
+          "name": "Table",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2027-01-05",
+          "category": { "name": "Leisure" }
+        }
+      ],
+      "query": "le",
+      "expected": ["Tablet", "Table"]
+    },
+    {
+      "purchases": [
+        {
+          "name": "Sofa",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2027-01-05",
+          "category": { "name": "Housing & Rent" }
+        },
+        {
+          "name": "Tablet",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2027-01-05",
+          "category": null
+        },
+        {
+          "name": "Table",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2027-01-05",
+          "category": { "name": "Leisure" }
+        }
+      ],
+      "query": "boat",
+      "expected": []
+    }
+  ],
+  "monthlyRateLabel": [
+    { "rate": 1.25, "expected": "1.25% a month" },
+    { "rate": 2, "expected": "2% a month" },
+    { "rate": 0.9999, "expected": "0.9999% a month" },
+    { "rate": 1.5, "numberLocale": "de-DE", "expected": "1,5% a month" }
+  ],
+  "monthlyTotals": [
+    {
+      "purchases": [
+        { "name": "Later", "term_months": 1, "monthly_installment": 100, "total_payable": 100, "opening_paid_amount": 0, "first_due_date": "2027-03-05" },
+        { "name": "Fifth", "term_months": 1, "monthly_installment": 100, "total_payable": 100, "opening_paid_amount": 0, "first_due_date": "2027-01-05" },
+        { "name": "Twentieth", "term_months": 1, "monthly_installment": 50.1, "total_payable": 50.1, "opening_paid_amount": 0, "first_due_date": "2027-01-20" }
+      ],
+      "payments": [{ "loan_purchase_id": "Fifth", "amount": 25 }],
+      "expected": [{ "month": "2027-01", "total": 125.1 }, { "month": "2027-03", "total": 100 }]
+    },
+    {
+      "purchases": [
+        {
+          "name": "Phone, 256 GB",
+          "term_months": 12,
+          "monthly_installment": 74.92,
+          "total_payable": 899.04,
+          "opening_paid_amount": 524.44,
+          "first_due_date": "2026-06-05"
+        },
+        {
+          "name": "Laptop for work",
+          "term_months": 24,
+          "monthly_installment": 73.48,
+          "total_payable": 1763.52,
+          "opening_paid_amount": 734.8,
+          "first_due_date": "2026-03-05"
+        },
+        {
+          "name": "Refrigerator",
+          "term_months": 12,
+          "monthly_installment": 62.42,
+          "total_payable": 749.04,
+          "opening_paid_amount": 686.62,
+          "first_due_date": "2026-02-05"
+        },
+        {
+          "name": "Air conditioner",
+          "term_months": 6,
+          "monthly_installment": 103.33,
+          "total_payable": 619.98,
+          "opening_paid_amount": 206.66,
+          "first_due_date": "2026-11-05"
+        },
+        {
+          "name": "Washing machine",
+          "term_months": 12,
+          "monthly_installment": 50.35,
+          "total_payable": 604.2,
+          "opening_paid_amount": 604.2,
+          "first_due_date": "2025-12-05"
+        },
+        { "name": "Sofa", "term_months": 9, "monthly_installment": 53.33, "total_payable": 479.97, "opening_paid_amount": 213.32, "first_due_date": "2026-09-05" },
+        { "name": "Running shoes", "term_months": 3, "monthly_installment": 43, "total_payable": 129, "opening_paid_amount": 43, "first_due_date": "2026-12-05" },
+        { "name": "Headphones", "term_months": 6, "monthly_installment": 41.5, "total_payable": 249, "opening_paid_amount": 249, "first_due_date": "2026-07-05" },
+        {
+          "name": "Dental implant",
+          "term_months": 18,
+          "monthly_installment": 120.35,
+          "total_payable": 2166.3,
+          "opening_paid_amount": 601.75,
+          "first_due_date": "2026-08-05"
+        },
+        {
+          "name": "Flight to Tokyo",
+          "term_months": 6,
+          "monthly_installment": 123.33,
+          "total_payable": 739.98,
+          "opening_paid_amount": 369.99,
+          "first_due_date": "2026-10-05"
+        },
+        { "name": "Office chair", "term_months": 6, "monthly_installment": 51.67, "total_payable": 310.02, "opening_paid_amount": 310.02, "first_due_date": "2026-06-05" },
+        { "name": "Microwave", "term_months": 3, "monthly_installment": 46.33, "total_payable": 138.99, "opening_paid_amount": 138.99, "first_due_date": "2026-09-05" },
+        { "name": "Tablet", "term_months": 12, "monthly_installment": 38.25, "total_payable": 459, "opening_paid_amount": 0, "first_due_date": "2027-01-05" },
+        {
+          "name": "Gaming console",
+          "term_months": 12,
+          "monthly_installment": 41.58,
+          "total_payable": 498.96,
+          "opening_paid_amount": 498.96,
+          "first_due_date": "2025-11-05"
+        },
+        { "name": "Car tires", "term_months": 6, "monthly_installment": 93.33, "total_payable": 559.98, "opening_paid_amount": 559.98, "first_due_date": "2026-05-05" },
+        { "name": "Mattress", "term_months": 12, "monthly_installment": 57.5, "total_payable": 690, "opening_paid_amount": 517.5, "first_due_date": "2026-04-05" },
+        { "name": "Eyeglasses", "term_months": 3, "monthly_installment": 70, "total_payable": 210, "opening_paid_amount": 140, "first_due_date": "2026-11-05" },
+        { "name": "Stand mixer", "term_months": 6, "monthly_installment": 63.17, "total_payable": 379.02, "opening_paid_amount": 0, "first_due_date": "2027-01-05" }
+      ],
+      "payments": [],
+      "expected": [
+        { "month": "2027-01", "total": 883.08 },
+        { "month": "2027-02", "total": 750.66 },
+        { "month": "2027-03", "total": 707.66 },
+        { "month": "2027-04", "total": 526.83 },
+        { "month": "2027-05", "total": 423.5 },
+        { "month": "2027-06", "total": 295.25 },
+        { "month": "2027-07", "total": 232.08 },
+        { "month": "2027-08", "total": 232.08 },
+        { "month": "2027-09", "total": 232.08 },
+        { "month": "2027-10", "total": 232.08 },
+        { "month": "2027-11", "total": 232.08 },
+        { "month": "2027-12", "total": 232.08 },
+        { "month": "2028-01", "total": 193.83 },
+        { "month": "2028-02", "total": 73.48 }
+      ]
+    },
+    {
+      "purchases": [{ "name": "Sofa", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 300, "first_due_date": "2027-01-05" }],
+      "payments": [],
+      "expected": []
+    }
+  ],
+  "paidInstallments": [
+    {
+      "purchase": { "name": "Sofa", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 100, "first_due_date": "2027-01-05" },
+      "payments": [],
+      "expected": 1
+    },
+    {
+      "purchase": { "name": "Sofa", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 100, "first_due_date": "2027-01-05" },
+      "payments": [{ "loan_purchase_id": "Sofa", "amount": 99.99 }, { "loan_purchase_id": "Tablet", "amount": 50 }],
+      "expected": 1
+    },
+    {
+      "purchase": { "name": "Sofa", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 100, "first_due_date": "2027-01-05" },
+      "payments": [{ "loan_purchase_id": "Sofa", "amount": 200 }],
+      "expected": 3
+    }
+  ],
+  "purchaseEndDate": [
+    {
+      "purchase": { "name": "Sofa", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 0, "first_due_date": "2027-01-05" },
+      "expected": "2027-03-05"
+    },
+    {
+      "purchase": { "name": "Sofa", "term_months": 2, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 0, "first_due_date": "2027-01-31" },
+      "expected": "2027-02-28"
+    },
+    {
+      "purchase": { "name": "Sofa", "term_months": 1, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 0, "first_due_date": "2027-01-05" },
+      "expected": "2027-01-05"
+    }
+  ],
+  "sortPurchases": [
+    {
+      "purchases": [
+        { "name": "Long", "term_months": 12, "monthly_installment": 25, "total_payable": 300, "opening_paid_amount": 0, "first_due_date": "2026-06-05" },
+        { "name": "fan", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 100, "first_due_date": "2027-01-05" },
+        { "name": "Éclair oven", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 100, "first_due_date": "2027-01-05" },
+        { "name": "Desk", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 100, "first_due_date": "2027-01-05" },
+        { "name": "Costly", "term_months": 2, "monthly_installment": 400, "total_payable": 800, "opening_paid_amount": 0, "first_due_date": "2026-12-31" }
+      ],
+      "payments": [{ "loan_purchase_id": "Long", "amount": 100 }],
+      "sort": "ends",
+      "expected": ["Costly", "Desk", "Éclair oven", "fan", "Long"]
+    },
+    {
+      "purchases": [
+        { "name": "Long", "term_months": 12, "monthly_installment": 25, "total_payable": 300, "opening_paid_amount": 0, "first_due_date": "2026-06-05" },
+        { "name": "fan", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 100, "first_due_date": "2027-01-05" },
+        { "name": "Éclair oven", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 100, "first_due_date": "2027-01-05" },
+        { "name": "Desk", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 100, "first_due_date": "2027-01-05" },
+        { "name": "Costly", "term_months": 2, "monthly_installment": 400, "total_payable": 800, "opening_paid_amount": 0, "first_due_date": "2026-12-31" }
+      ],
+      "payments": [{ "loan_purchase_id": "Long", "amount": 100 }],
+      "sort": "remaining",
+      "expected": ["Costly", "Desk", "Éclair oven", "fan", "Long"]
+    },
+    {
+      "purchases": [
+        { "name": "Long", "term_months": 12, "monthly_installment": 25, "total_payable": 300, "opening_paid_amount": 0, "first_due_date": "2026-06-05" },
+        { "name": "fan", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 100, "first_due_date": "2027-01-05" },
+        { "name": "Éclair oven", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 100, "first_due_date": "2027-01-05" },
+        { "name": "Desk", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 100, "first_due_date": "2027-01-05" },
+        { "name": "Costly", "term_months": 2, "monthly_installment": 400, "total_payable": 800, "opening_paid_amount": 0, "first_due_date": "2026-12-31" }
+      ],
+      "payments": [{ "loan_purchase_id": "Long", "amount": 100 }],
+      "sort": "newest",
+      "expected": ["Desk", "Éclair oven", "fan", "Costly", "Long"]
+    }
+  ],
+  "splitPurchases": [
+    {
+      "purchases": [
+        {
+          "name": "Phone, 256 GB",
+          "term_months": 12,
+          "monthly_installment": 74.92,
+          "total_payable": 899.04,
+          "opening_paid_amount": 524.44,
+          "first_due_date": "2026-06-05"
+        },
+        {
+          "name": "Laptop for work",
+          "term_months": 24,
+          "monthly_installment": 73.48,
+          "total_payable": 1763.52,
+          "opening_paid_amount": 734.8,
+          "first_due_date": "2026-03-05"
+        },
+        {
+          "name": "Refrigerator",
+          "term_months": 12,
+          "monthly_installment": 62.42,
+          "total_payable": 749.04,
+          "opening_paid_amount": 686.62,
+          "first_due_date": "2026-02-05"
+        },
+        {
+          "name": "Air conditioner",
+          "term_months": 6,
+          "monthly_installment": 103.33,
+          "total_payable": 619.98,
+          "opening_paid_amount": 206.66,
+          "first_due_date": "2026-11-05"
+        },
+        {
+          "name": "Washing machine",
+          "term_months": 12,
+          "monthly_installment": 50.35,
+          "total_payable": 604.2,
+          "opening_paid_amount": 604.2,
+          "first_due_date": "2025-12-05"
+        },
+        { "name": "Sofa", "term_months": 9, "monthly_installment": 53.33, "total_payable": 479.97, "opening_paid_amount": 213.32, "first_due_date": "2026-09-05" },
+        { "name": "Running shoes", "term_months": 3, "monthly_installment": 43, "total_payable": 129, "opening_paid_amount": 43, "first_due_date": "2026-12-05" },
+        { "name": "Headphones", "term_months": 6, "monthly_installment": 41.5, "total_payable": 249, "opening_paid_amount": 249, "first_due_date": "2026-07-05" },
+        {
+          "name": "Dental implant",
+          "term_months": 18,
+          "monthly_installment": 120.35,
+          "total_payable": 2166.3,
+          "opening_paid_amount": 601.75,
+          "first_due_date": "2026-08-05"
+        },
+        {
+          "name": "Flight to Tokyo",
+          "term_months": 6,
+          "monthly_installment": 123.33,
+          "total_payable": 739.98,
+          "opening_paid_amount": 369.99,
+          "first_due_date": "2026-10-05"
+        },
+        { "name": "Office chair", "term_months": 6, "monthly_installment": 51.67, "total_payable": 310.02, "opening_paid_amount": 310.02, "first_due_date": "2026-06-05" },
+        { "name": "Microwave", "term_months": 3, "monthly_installment": 46.33, "total_payable": 138.99, "opening_paid_amount": 138.99, "first_due_date": "2026-09-05" },
+        { "name": "Tablet", "term_months": 12, "monthly_installment": 38.25, "total_payable": 459, "opening_paid_amount": 0, "first_due_date": "2027-01-05" },
+        {
+          "name": "Gaming console",
+          "term_months": 12,
+          "monthly_installment": 41.58,
+          "total_payable": 498.96,
+          "opening_paid_amount": 498.96,
+          "first_due_date": "2025-11-05"
+        },
+        { "name": "Car tires", "term_months": 6, "monthly_installment": 93.33, "total_payable": 559.98, "opening_paid_amount": 559.98, "first_due_date": "2026-05-05" },
+        { "name": "Mattress", "term_months": 12, "monthly_installment": 57.5, "total_payable": 690, "opening_paid_amount": 517.5, "first_due_date": "2026-04-05" },
+        { "name": "Eyeglasses", "term_months": 3, "monthly_installment": 70, "total_payable": 210, "opening_paid_amount": 140, "first_due_date": "2026-11-05" },
+        { "name": "Stand mixer", "term_months": 6, "monthly_installment": 63.17, "total_payable": 379.02, "opening_paid_amount": 0, "first_due_date": "2027-01-05" }
+      ],
+      "payments": [],
+      "expected": {
+        "active": ["Phone, 256 GB", "Laptop for work", "Refrigerator", "Air conditioner", "Sofa", "Running shoes", "Dental implant", "Flight to Tokyo", "Tablet", "Mattress", "Eyeglasses", "Stand mixer"],
+        "paidOff": ["Washing machine", "Headphones", "Office chair", "Microwave", "Gaming console", "Car tires"],
+        "paidOffTotal": 2361.15
+      }
+    },
+    {
+      "purchases": [
+        { "name": "A cent left", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 0, "first_due_date": "2027-01-05" },
+        { "name": "Paid too much", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 0, "first_due_date": "2027-01-05" },
+        { "name": "Paid", "term_months": 3, "monthly_installment": 100, "total_payable": 300, "opening_paid_amount": 0, "first_due_date": "2027-01-05" }
+      ],
+      "payments": [{ "loan_purchase_id": "A cent left", "amount": 299.99 }, { "loan_purchase_id": "Paid too much", "amount": 301 }, { "loan_purchase_id": "Paid", "amount": 300 }],
+      "expected": { "active": ["A cent left"], "paidOff": ["Paid too much", "Paid"], "paidOffTotal": 600 }
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "amountDisplay": [
+    { "entry": { "type": "expense", "currency": "USD", "amount": 10 }, "expected": "−$10.00" },
+    { "entry": { "type": "income", "currency": "USD", "amount": 1234.5 }, "expected": "+$1,234.50" },
+    { "entry": { "type": "transfer", "currency": "USD", "amount": 25, "to_account_id": "savings" }, "expected": "$25.00" },
+    {
+      "entry": {
+        "type": "expense",
+        "currency": "EUR",
+        "amount": 405.5,
+        "account_id": "wallet",
+        "to_account_id": "car",
+        "destination_amount": 456,
+        "to_account": { "currency": "USD" }
+      },
+      "expected": "−€405.50"
+    },
+    {
+      "entry": { "type": "transfer", "currency": "USD", "amount": 25, "transfer_fee": 2, "account_id": "bank", "to_account_id": "savings" },
+      "account": "bank",
+      "expected": "−$25.00"
+    },
+    {
+      "entry": { "type": "transfer", "currency": "USD", "amount": 25, "transfer_fee": 2, "account_id": "bank", "to_account_id": "savings" },
+      "account": "savings",
+      "expected": "+$25.00"
+    },
+    {
+      "entry": { "type": "transfer", "currency": "USD", "exchange_rate": 56, "to_account_id": "pesos", "to_account": { "currency": "PHP" }, "amount": 100, "account_id": "bank" },
+      "account": "bank",
+      "expected": "−$100.00"
+    },
+    {
+      "entry": { "type": "transfer", "currency": "USD", "exchange_rate": 56, "to_account_id": "pesos", "to_account": { "currency": "PHP" }, "amount": 100, "account_id": "bank" },
+      "account": "pesos",
+      "expected": "+₱5,600.00"
+    },
+    {
+      "entry": {
+        "type": "expense",
+        "currency": "EUR",
+        "amount": 405.5,
+        "account_id": "wallet",
+        "to_account_id": "car",
+        "destination_amount": 456,
+        "to_account": { "currency": "USD" }
+      },
+      "account": "wallet",
+      "expected": "−€405.50"
+    },
+    {
+      "entry": {
+        "type": "expense",
+        "currency": "EUR",
+        "amount": 405.5,
+        "account_id": "wallet",
+        "to_account_id": "car",
+        "destination_amount": 456,
+        "to_account": { "currency": "USD" }
+      },
+      "account": "car",
+      "expected": "+$456.00"
+    },
+    { "entry": { "type": "expense", "currency": "USD", "amount": 9.4, "account_id": "bank" }, "account": "bank", "expected": "−$9.40" },
+    { "entry": { "type": "income", "currency": "USD", "amount": 3200, "account_id": "bank" }, "account": "bank", "numberLocale": "de-DE", "expected": "+3.200,00 $" },
+    { "entry": { "type": "income", "currency": "USD", "amount": 0, "account_id": "bank" }, "account": "bank", "expected": "$0.00" }
+  ],
+  "dayLabel": [
+    { "date": "2026-09-17", "today": "2026-09-17", "expected": "Today, Sep 17" },
+    { "date": "2026-08-31", "today": "2026-09-01", "expected": "Yesterday, Aug 31" },
+    { "date": "2026-09-18", "today": "2026-09-17", "expected": "Sep 18" },
+    { "date": "2026-09-10", "today": "2026-09-17", "expected": "Sep 10" },
+    { "date": "2025-09-10", "today": "2026-09-17", "expected": "Sep 10, 2025" },
+    { "date": "2026-09-16", "today": "2026-09-17", "dateFormat": "DMY", "expected": "Yesterday, 16 Sep" },
+    { "date": "2026-09-16", "today": "2026-09-17", "dateFormat": "YMD", "expected": "Yesterday, 2026-09-16" }
+  ],
+  "groupByDay": [
+    {
+      "entries": [
+        { "id": "a", "date": "2026-09-16", "type": "expense", "currency": "USD", "amount": 5 },
+        { "id": "b", "date": "2026-09-17", "type": "expense", "currency": "USD", "amount": 86.4 },
+        { "id": "c", "date": "2026-09-17", "type": "income", "currency": "PHP", "amount": 200 },
+        { "id": "d", "date": "2026-09-17", "type": "expense", "currency": "USD", "amount": 14 },
+        { "id": "e", "date": "2026-09-15", "type": "expense", "currency": "USD", "amount": 1 }
+      ],
+      "sort": "newest",
+      "expected": [
+        { "date": "2026-09-17", "count": 3, "net": { "USD": -100.4, "PHP": 200 }, "ids": ["b", "c", "d"] },
+        { "date": "2026-09-16", "count": 1, "net": { "USD": -5 }, "ids": ["a"] },
+        { "date": "2026-09-15", "count": 1, "net": { "USD": -1 }, "ids": ["e"] }
+      ]
+    },
+    {
+      "entries": [
+        { "id": "a", "date": "2026-09-16", "type": "expense", "currency": "USD", "amount": 5 },
+        { "id": "b", "date": "2026-09-17", "type": "expense", "currency": "USD", "amount": 86.4 },
+        { "id": "c", "date": "2026-09-17", "type": "income", "currency": "PHP", "amount": 200 },
+        { "id": "d", "date": "2026-09-17", "type": "expense", "currency": "USD", "amount": 14 },
+        { "id": "e", "date": "2026-09-15", "type": "expense", "currency": "USD", "amount": 1 }
+      ],
+      "sort": "oldest",
+      "expected": [
+        { "date": "2026-09-15", "count": 1, "net": { "USD": -1 }, "ids": ["e"] },
+        { "date": "2026-09-16", "count": 1, "net": { "USD": -5 }, "ids": ["a"] },
+        { "date": "2026-09-17", "count": 3, "net": { "USD": -100.4, "PHP": 200 }, "ids": ["b", "c", "d"] }
+      ]
+    },
+    {
+      "entries": [
+        {
+          "id": "a",
+          "date": "2026-09-16",
+          "type": "transfer",
+          "currency": "USD",
+          "amount": 100,
+          "exchange_rate": 56,
+          "to_account_id": "pesos",
+          "to_account": { "currency": "PHP" }
+        },
+        { "id": "b", "date": "2026-09-16", "type": "expense", "currency": "PHP", "amount": 50, "account_id": "pesos" }
+      ],
+      "account": "pesos",
+      "sort": "newest",
+      "expected": [{ "date": "2026-09-16", "count": 2, "net": { "PHP": 5550 }, "ids": ["a", "b"] }]
+    },
+    { "entries": [], "sort": "newest", "expected": [] }
+  ],
+  "netByCurrency": [
+    {
+      "entries": [
+        { "id": "a", "date": "2026-09-01", "type": "expense", "currency": "USD", "amount": 86.4 },
+        { "id": "b", "date": "2026-09-01", "type": "income", "currency": "PHP", "amount": 200 },
+        { "id": "c", "date": "2026-09-01", "type": "transfer", "currency": "USD", "amount": 500, "to_account_id": "savings" },
+        { "id": "d", "date": "2026-09-01", "type": "expense", "currency": "USD", "amount": 13.6 }
+      ],
+      "expected": [["USD", -100], ["PHP", 200]]
+    },
+    {
+      "entries": [
+        {
+          "id": "a",
+          "date": "2026-09-01",
+          "type": "transfer",
+          "currency": "EUR",
+          "amount": 1000,
+          "to_account_id": "bank",
+          "destination_amount": 1100,
+          "to_account": { "currency": "USD" }
+        },
+        { "id": "b", "date": "2026-09-01", "type": "expense", "currency": "USD", "amount": 1817.4 }
+      ],
+      "expected": [["USD", -1817.4]]
+    },
+    {
+      "entries": [
+        { "id": "a", "date": "2026-09-01", "type": "income", "currency": "EUR", "amount": 50 },
+        { "id": "b", "date": "2026-09-01", "type": "expense", "currency": "EUR", "amount": 50 },
+        { "id": "c", "date": "2026-09-01", "type": "transfer", "currency": "USD", "amount": 20, "to_account_id": "savings" }
+      ],
+      "expected": [["EUR", 0]]
+    },
+    {
+      "entries": [
+        {
+          "id": "a",
+          "date": "2026-09-01",
+          "type": "transfer",
+          "currency": "EUR",
+          "amount": 1000,
+          "account_id": "wallet",
+          "to_account_id": "bank",
+          "destination_amount": 1100,
+          "to_account": { "currency": "USD" }
+        }
+      ],
+      "expected": [["EUR", 0]]
+    },
+    {
+      "entries": [
+        {
+          "id": "a",
+          "date": "2026-09-01",
+          "type": "transfer",
+          "currency": "EUR",
+          "amount": 1000,
+          "account_id": "wallet",
+          "to_account_id": "bank",
+          "destination_amount": 1100,
+          "to_account": { "currency": "USD" }
+        }
+      ],
+      "account": "wallet",
+      "expected": [["EUR", -1000]]
+    },
+    {
+      "entries": [
+        {
+          "id": "a",
+          "date": "2026-09-01",
+          "type": "transfer",
+          "currency": "EUR",
+          "amount": 1000,
+          "account_id": "wallet",
+          "to_account_id": "bank",
+          "destination_amount": 1100,
+          "to_account": { "currency": "USD" }
+        }
+      ],
+      "account": "bank",
+      "expected": [["USD", 1100]]
+    },
+    {
+      "entries": [
+        { "id": "a", "date": "2026-09-01", "type": "transfer", "currency": "USD", "amount": 100, "account_id": "savings", "to_account_id": "bank", "exchange_rate": 2 },
+        { "id": "b", "date": "2026-09-01", "type": "transfer", "currency": "USD", "amount": 50, "account_id": "bank", "to_account_id": "savings" },
+        { "id": "c", "date": "2026-09-01", "type": "expense", "currency": "USD", "amount": 30, "account_id": "bank" }
+      ],
+      "account": "bank",
+      "expected": [["USD", 120]]
+    },
+    { "entries": [], "expected": [] }
+  ]
+}

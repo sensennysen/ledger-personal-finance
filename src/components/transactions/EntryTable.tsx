@@ -6,7 +6,7 @@ import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, Table
 import { TRANSACTION_TYPE_ICON } from '@/constants/accounts'
 import { inferTransactionKind } from '@/components/transactions/transactionKinds'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { transactionNeedsReview } from '@/hooks/useTransactions.helpers'
+import { transactionNeedsReview } from '@/lib/quickLog'
 import { countsYet } from '@/lib/countsYet'
 import { entryAmountClass } from '@/lib/entryAmount'
 import { formatNet } from '@/lib/formatNet'

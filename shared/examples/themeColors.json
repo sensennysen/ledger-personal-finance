@@ -10,10 +10,13 @@
       "ink-2": "#55545b",
       "border": "#e2e0e7",
       "input": "#8d8b96",
+      "track": "#e9e7ec",
+      "income": "#2c5b37",
       "expense": "#8f3f33",
       "expense-container": "#f5deda",
       "warning": "#7a6430",
-      "warning-container": "#f0e7d2"
+      "warning-container": "#f0e7d2",
+      "gold": "#917738"
     } },
     { "theme": "dark", "expected": {
       "background": "#131218",
@@ -25,10 +28,13 @@
       "ink-2": "#bdbbc5",
       "border": "#32313a",
       "input": "#777482",
+      "track": "#34333d",
+      "income": "#a6d9b0",
       "expense": "#f2b8ae",
       "expense-container": "#4a2621",
       "warning": "#e8ce92",
-      "warning-container": "#3c3320"
+      "warning-container": "#3c3320",
+      "gold": "#c9ac6a"
     } }
   ]
 }

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Meter } from '@/components/ui/meter'
 import { SkeletonText } from '@/components/ui/skeleton'
 import type { LoanProgress } from '@/lib/accountsOverview'
-import { formatMonthYear } from '@/lib/loanOverview'
+import { formatMonthYear, repaidShare } from '@/lib/loanOverview'
 import type { LoadState } from '@/lib/loadState'
 import { cn, formatCurrency } from '@/lib/utils'
 
@@ -50,7 +50,7 @@ export function LoanSummaryBand({ owed, currency, state, activeCount, repayment,
   const unread = state === 'error'
   const loading = state === 'loading'
   const waiting = unread || loading
-  const share = repayment ? `${repayment.pct < 100 ? Math.min(99, Math.round(repayment.pct)) : 100}%` : null
+  const share = repayment ? `${repaidShare(repayment.pct)}%` : null
   const standing = unread
     ? "Couldn't load your purchases"
     : loading ? null

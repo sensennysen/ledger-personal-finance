@@ -1,5 +1,5 @@
-import { formatCurrency } from '@/lib/utils'
-import { signPrefix } from '@/lib/netSign'
+import { formatCurrency } from './money.ts'
+import { signPrefix } from './netSign.ts'
 
 /** Signed per-currency amounts joined with " · "; currencies are never added together. */
 export function formatNet(net: Record<string, number>): string {

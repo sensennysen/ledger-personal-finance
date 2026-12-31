@@ -1,0 +1,13 @@
+{
+  "utilizationMeterTone": [
+    { "pct": 0, "target": 30, "expected": "fine" },
+    { "pct": 29.99, "target": 30, "expected": "fine" },
+    { "pct": 30, "target": 30, "expected": "near" },
+    { "pct": 99.99, "target": 30, "expected": "near" },
+    { "pct": 100, "target": 30, "expected": "over" },
+    { "pct": 25, "target": 20, "expected": "near" },
+    { "pct": 29, "expected": "fine" },
+    { "pct": 31, "expected": "near" },
+    { "pct": 100, "target": 100, "expected": "over" }
+  ]
+}

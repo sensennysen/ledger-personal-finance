@@ -68,7 +68,7 @@ const BY_EMOJI = new Map<string, CategoryGlyph>(
 )
 
 /** Unicode keeps related emoji together, so one that is not listed still lands on a fitting icon. */
-const BLOCKS: [from: number, to: number, glyph: CategoryGlyph][] = [
+export const EMOJI_BLOCKS: [from: number, to: number, glyph: CategoryGlyph][] = [
   [0x1f32d, 0x1f330, 'utensils'],
   [0x1f331, 0x1f344, 'leaf'],
   [0x1f345, 0x1f37f, 'utensils'],
@@ -112,7 +112,7 @@ export function categoryGlyph(icon: string | null | undefined): CategoryGlyph | 
   // "👨‍👩‍👧" is several emoji joined; the first one says enough.
   const [first] = bare
   const code = first.codePointAt(0)!
-  return BY_EMOJI.get(first) ?? BLOCKS.find(([from, to]) => code >= from && code <= to)?.[2] ?? 'tag'
+  return BY_EMOJI.get(first) ?? EMOJI_BLOCKS.find(([from, to]) => code >= from && code <= to)?.[2] ?? 'tag'
 }
 
 /** What the picker saves for an icon. */

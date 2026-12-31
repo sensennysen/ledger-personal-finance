@@ -1,4 +1,10 @@
 {
+  "topCategories": [
+    { "amounts": [], "expected": { "top": [], "other": null } },
+    { "amounts": [40, 30, 20, 10], "expected": { "top": [40, 30, 20, 10], "other": null } },
+    { "amounts": [50, 40, 30, 20, 10], "expected": { "top": [50, 40, 30, 20, 10], "other": null } },
+    { "amounts": [60, 50, 40, 30, 20, 10], "expected": { "top": [60, 50, 40, 30], "other": { "count": 2, "amount": 30 } } }
+  ],
   "buildCategoryBreakdown": [
     {
       "currency": "PHP",
@@ -36,12 +42,17 @@
       ],
       "expected": { "rows": [{ "name": "Food", "amount": 10 }, { "name": "Food", "amount": 4 }, { "name": "Uncategorized", "amount": 1 }], "excludedCurrencies": [] }
     },
-    { "currency": "PHP", "rates": null, "categories": {}, "entries": [], "expected": { "rows": [], "excludedCurrencies": [] } }
-  ],
-  "topCategories": [
-    { "amounts": [], "expected": { "top": [], "other": null } },
-    { "amounts": [40, 30, 20, 10], "expected": { "top": [40, 30, 20, 10], "other": null } },
-    { "amounts": [50, 40, 30, 20, 10], "expected": { "top": [50, 40, 30, 20, 10], "other": null } },
-    { "amounts": [60, 50, 40, 30, 20, 10], "expected": { "top": [60, 50, 40, 30], "other": { "count": 2, "amount": 30 } } }
+    { "currency": "PHP", "rates": null, "categories": {}, "entries": [], "expected": { "rows": [], "excludedCurrencies": [] } },
+    {
+      "currency": "PHP",
+      "rates": null,
+      "categories": {},
+      "entries": [
+        { "type": "expense", "category_id": "a", "amount": 4, "currency": "USD" },
+        { "type": "expense", "category_id": "b", "amount": 5, "currency": "EUR" },
+        { "type": "expense", "category_id": "a", "amount": 6, "currency": "USD" }
+      ],
+      "expected": { "rows": [], "excludedCurrencies": ["EUR", "USD"] }
+    }
   ]
 }

@@ -16,6 +16,12 @@ export function plainItem(item) {
   return Object.keys(payload).length > 0 ? { ...rest, payload } : rest
 }
 
+/** With its age, for what makes a change new again. */
+export function agedItem(item) {
+  const daysOld = (NOW - item.timestamp) / DAY
+  return daysOld > 0 ? { ...plainItem(item), daysOld } : plainItem(item)
+}
+
 /**
  * Sends `queue` to a server that has `rows`, `syncs` times in a row, and returns what is left of the queue and what the
  * server has then. The server gives the n-th row that it writes the revision "wn". What can go wrong:

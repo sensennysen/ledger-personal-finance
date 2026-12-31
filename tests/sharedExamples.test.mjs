@@ -81,7 +81,17 @@ import {
   summarizeRange,
 } from '../src/lib/periodCompare.ts'
 import { parsePreferences } from '../src/lib/preferences.ts'
-import { editQueuedInsert, holdsChange, isDuplicateRowId } from '../src/lib/queueState.ts'
+import { itemNote, itemTitle } from '../src/lib/queueItemTitle.ts'
+import {
+  applyKeepMine,
+  canKeepMine,
+  describeConflict,
+  editQueuedInsert,
+  holdsChange,
+  isDuplicateRowId,
+  removeFlagged,
+  retryFailed,
+} from '../src/lib/queueState.ts'
 import { transactionNeedsReview } from '../src/lib/quickLog.ts'
 import { offlineNoCopyMessage, offlineUnavailable } from '../src/lib/readState.ts'
 import { activeRecurringRows, computeNextDueDate } from '../src/lib/recurringTransactions.ts'
@@ -98,7 +108,8 @@ import { destinationAmountFor, needsAmountReceived, paySourceAmounts, paymentCre
 import { restoreTransactionInput } from '../src/lib/undoRestore.ts'
 import { utilizationMeterTone } from '../src/lib/utilizationTone.ts'
 import { ACCOUNT_TYPE_LABELS, CURRENCIES } from '../src/types/index.ts'
-import { itemOf, plainItem, runQueueScenario } from './helpers/queueScenario.mjs'
+import { NOW } from './helpers/fakeQueueStore.mjs'
+import { agedItem, itemOf, plainItem, runQueueScenario } from './helpers/queueScenario.mjs'
 
 // The rules the Android app has too. Its repository, ledger-android, keeps a copy of shared/examples and runs
 // its Kotlin version of each rule against it, so a rule changed in one app alone fails that app's tests.
@@ -478,12 +489,19 @@ const RULES = {
   },
   // What a sync leaves behind, on both sides.
   'queueDrain.drainWith': (scenario) => runQueueScenario(scenario),
+  'queueItemTitle.itemNote': ({ item }) => itemNote(itemOf(item)),
+  'queueItemTitle.itemTitle': ({ item }) => itemTitle(itemOf(item)),
+  'queueState.applyKeepMine': ({ queue, id }) => applyKeepMine(queue.map(itemOf), id, NOW).map(agedItem),
+  'queueState.canKeepMine': ({ item }) => canKeepMine(itemOf(item)),
+  'queueState.describeConflict': ({ item }) => describeConflict(itemOf(item)),
   'queueState.editQueuedInsert': ({ queue, rowId, values }) => {
     const { queue: after, edited } = editQueuedInsert(queue.map(itemOf), rowId, values)
     return { queue: after.map(plainItem), edited }
   },
   'queueState.holdsChange': ({ row, payload }) => holdsChange(row, payload),
   'queueState.isDuplicateRowId': (error) => isDuplicateRowId(error),
+  'queueState.removeFlagged': ({ queue, id }) => removeFlagged(queue.map(itemOf), id ?? undefined).kept.map((item) => item.id),
+  'queueState.retryFailed': ({ queue, id }) => retryFailed(queue.map(itemOf), id).map(plainItem),
   'quickLog.transactionNeedsReview': (entry) => transactionNeedsReview(entry),
   'readState.offlineUnavailable': (input) => offlineUnavailable(input),
   'readState.offlineNoCopyMessage': ({ label }) => offlineNoCopyMessage(label),

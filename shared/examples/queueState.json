@@ -314,5 +314,198 @@
     { "code": "23505", "message": "duplicate key value violates unique constraint \"credit_card_payments_transaction_id_key\"", "expected": false },
     { "code": "23514", "message": "duplicate key value violates unique constraint \"transactions_pkey\"", "expected": false },
     { "code": "", "message": "Failed to fetch", "expected": false }
+  ],
+  "canKeepMine": [
+    { "item": { "id": "1", "operation": "update", "rowId": "a", "status": "conflict", "conflictKind": "edited" }, "expected": true },
+    { "item": { "id": "1", "operation": "delete", "rowId": "a", "status": "conflict", "conflictKind": "edited" }, "expected": true },
+    { "item": { "id": "1", "operation": "update", "rowId": "a", "status": "conflict", "conflictKind": "deleted" }, "expected": false },
+    { "item": { "id": "1", "operation": "update", "rowId": "a", "status": "expired" }, "expected": true },
+    { "item": { "id": "1", "operation": "update", "rowId": "a", "status": "failed", "attempts": 5 }, "expected": true }
+  ],
+  "describeConflict": [
+    {
+      "item": {
+        "id": "1",
+        "operation": "update",
+        "rowId": "a",
+        "status": "conflict",
+        "conflictKind": "edited",
+        "payload": { "amount": 25, "notes": "New note", "category_id": "food" },
+        "serverSnapshot": { "amount": 30.5, "notes": null, "category_id": "food" }
+      },
+      "expected": [{ "field": "amount", "mine": 25, "theirs": 30.5 }, { "field": "notes", "mine": "New note", "theirs": null }]
+    },
+    {
+      "item": {
+        "id": "1",
+        "operation": "update",
+        "rowId": "a",
+        "status": "conflict",
+        "conflictKind": "edited",
+        "payload": { "amount": 9.5, "date": "2026-12-29", "created_at": "2026-12-29T08:00:00Z" },
+        "serverSnapshot": { "amount": 9.5, "date": "2026-12-28", "created_at": "2026-12-29T08:00:00+00:00" }
+      },
+      "expected": [{ "field": "date", "mine": "2026-12-29", "theirs": "2026-12-28" }]
+    },
+    {
+      "item": {
+        "id": "1",
+        "operation": "update",
+        "rowId": "a",
+        "status": "conflict",
+        "conflictKind": "edited",
+        "payload": { "tags": ["a", "b"], "is_recurring": true },
+        "serverSnapshot": { "tags": ["b", "a"], "is_recurring": false }
+      },
+      "expected": [{ "field": "tags", "mine": ["a", "b"], "theirs": ["b", "a"] }, { "field": "is_recurring", "mine": true, "theirs": false }]
+    },
+    {
+      "item": {
+        "id": "1",
+        "operation": "update",
+        "rowId": "a",
+        "status": "conflict",
+        "conflictKind": "edited",
+        "payload": { "tags": ["a"], "goal_id": null },
+        "serverSnapshot": { "tags": ["a"], "goal_id": "trip" }
+      },
+      "expected": [{ "field": "goal_id", "mine": null, "theirs": "trip" }]
+    },
+    {
+      "item": {
+        "id": "1",
+        "operation": "update",
+        "rowId": "a",
+        "status": "conflict",
+        "conflictKind": "edited",
+        "payload": { "amount": 25, "notes": "New note" },
+        "serverSnapshot": { "amount": 30 }
+      },
+      "expected": [{ "field": "amount", "mine": 25, "theirs": 30 }]
+    },
+    { "item": { "id": "1", "operation": "update", "rowId": "a", "status": "conflict", "conflictKind": "edited", "payload": { "amount": 25 } }, "expected": [] },
+    {
+      "item": { "id": "1", "operation": "update", "rowId": "a", "status": "conflict", "conflictKind": "deleted", "payload": { "amount": 25 }, "serverSnapshot": { "amount": 30 } },
+      "expected": []
+    },
+    { "item": { "id": "1", "operation": "update", "rowId": "a", "status": "expired", "payload": { "amount": 25 }, "serverSnapshot": { "amount": 30 } }, "expected": [] }
+  ],
+  "applyKeepMine": [
+    {
+      "queue": [
+        {
+          "id": "1",
+          "operation": "update",
+          "rowId": "a",
+          "status": "conflict",
+          "conflictKind": "edited",
+          "daysOld": 3,
+          "payload": { "amount": 25 },
+          "baseRevision": "r1",
+          "label": "Lunch",
+          "serverSnapshot": { "amount": 30 },
+          "attempts": 2,
+          "lastError": "No answer"
+        },
+        {
+          "id": "2",
+          "operation": "update",
+          "rowId": "b",
+          "status": "conflict",
+          "conflictKind": "edited",
+          "daysOld": 4,
+          "payload": { "amount": 5 },
+          "serverSnapshot": { "amount": 6 }
+        }
+      ],
+      "id": "1",
+      "expected": [
+        { "id": "1", "operation": "update", "rowId": "a", "baseRevision": "r1", "label": "Lunch", "force": true, "payload": { "amount": 25 } },
+        {
+          "id": "2",
+          "operation": "update",
+          "rowId": "b",
+          "status": "conflict",
+          "conflictKind": "edited",
+          "serverSnapshot": { "amount": 6 },
+          "payload": { "amount": 5 },
+          "daysOld": 4
+        }
+      ]
+    },
+    {
+      "queue": [{ "id": "1", "operation": "update", "rowId": "a", "status": "expired", "daysOld": 31, "payload": { "amount": 25 } }],
+      "id": "1",
+      "expected": [{ "id": "1", "operation": "update", "rowId": "a", "force": true, "payload": { "amount": 25 } }]
+    },
+    {
+      "queue": [{ "id": "1", "operation": "update", "rowId": "a", "status": "failed", "daysOld": 1, "attempts": 5, "lastError": "refused", "payload": { "amount": 25 } }],
+      "id": "1",
+      "expected": [{ "id": "1", "operation": "update", "rowId": "a", "force": true, "payload": { "amount": 25 } }]
+    },
+    {
+      "queue": [{ "id": "1", "operation": "update", "rowId": "a", "daysOld": 2, "attempts": 1, "lastError": "refused", "payload": { "amount": 25 } }],
+      "id": "1",
+      "expected": [{ "id": "1", "operation": "update", "rowId": "a", "attempts": 1, "lastError": "refused", "payload": { "amount": 25 }, "daysOld": 2 }]
+    },
+    {
+      "queue": [{ "id": "1", "operation": "update", "rowId": "a", "status": "conflict", "conflictKind": "edited", "daysOld": 2, "payload": { "amount": 25 } }],
+      "id": "gone",
+      "expected": [{ "id": "1", "operation": "update", "rowId": "a", "status": "conflict", "conflictKind": "edited", "payload": { "amount": 25 }, "daysOld": 2 }]
+    }
+  ],
+  "retryFailed": [
+    {
+      "queue": [
+        { "id": "1", "operation": "insert", "payload": { "id": "a", "amount": 5 }, "status": "failed", "attempts": 5, "lastError": "refused" },
+        { "id": "2", "operation": "update", "rowId": "b", "payload": { "amount": 6 }, "status": "failed", "attempts": 5, "lastError": "refused" }
+      ],
+      "id": "1",
+      "expected": [
+        { "id": "1", "operation": "insert", "payload": { "id": "a", "amount": 5 } },
+        { "id": "2", "operation": "update", "rowId": "b", "status": "failed", "attempts": 5, "lastError": "refused", "payload": { "amount": 6 } }
+      ]
+    },
+    {
+      "queue": [{ "id": "1", "operation": "update", "rowId": "a", "status": "conflict", "conflictKind": "edited", "payload": { "amount": 25 } }],
+      "id": "1",
+      "expected": [{ "id": "1", "operation": "update", "rowId": "a", "status": "conflict", "conflictKind": "edited", "payload": { "amount": 25 } }]
+    },
+    {
+      "queue": [{ "id": "1", "operation": "update", "rowId": "a", "status": "expired", "payload": { "amount": 25 } }],
+      "id": "1",
+      "expected": [{ "id": "1", "operation": "update", "rowId": "a", "status": "expired", "payload": { "amount": 25 } }]
+    },
+    {
+      "queue": [{ "id": "1", "operation": "update", "rowId": "a", "attempts": 2, "lastError": "refused", "payload": { "amount": 25 } }],
+      "id": "1",
+      "expected": [{ "id": "1", "operation": "update", "rowId": "a", "attempts": 2, "lastError": "refused", "payload": { "amount": 25 } }]
+    }
+  ],
+  "removeFlagged": [
+    {
+      "queue": [
+        { "id": "1", "operation": "update", "rowId": "a", "status": "conflict", "conflictKind": "edited" },
+        { "id": "2", "operation": "update", "rowId": "a" },
+        { "id": "3", "operation": "update", "rowId": "a", "status": "failed" }
+      ],
+      "id": "1",
+      "expected": ["2", "3"]
+    },
+    {
+      "queue": [
+        { "id": "1", "operation": "update", "rowId": "a", "status": "conflict", "conflictKind": "edited" },
+        { "id": "2", "operation": "update", "rowId": "a" },
+        { "id": "3", "operation": "update", "rowId": "a", "status": "failed" }
+      ],
+      "id": "3",
+      "expected": ["1", "2"]
+    },
+    {
+      "queue": [{ "id": "2", "operation": "update", "rowId": "a" }, { "id": "3", "operation": "update", "rowId": "a", "status": "expired" }],
+      "id": "2",
+      "expected": ["2", "3"]
+    },
+    { "queue": [{ "id": "3", "operation": "update", "rowId": "a", "status": "expired" }], "id": "gone", "expected": ["3"] }
   ]
 }

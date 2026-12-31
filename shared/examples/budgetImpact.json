@@ -207,5 +207,13 @@
       "rates": null,
       "expected": { "entry": 86.4, "spent": 412, "allowance": 600 }
     }
+  ],
+  "budgetLeft": [
+    { "amount": 600, "spent": 445.05, "expected": 154.95 },
+    { "amount": 600, "effective_amount": 650, "spent": 662, "expected": -12 },
+    { "amount": 600, "effective_amount": 445.05, "spent": 445.05, "expected": 0 },
+    { "amount": 600, "expected": 600 },
+    { "amount": 0, "spent": 5, "expected": null },
+    { "amount": 600, "effective_amount": -20, "spent": 5, "expected": null }
   ]
 }

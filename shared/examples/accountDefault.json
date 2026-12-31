@@ -21,5 +21,59 @@
       "preferred": ["loan", "other", "investment", "checking", "savings", "credit_card", "digital_wallet", "cash"],
       "expected": ["loan", "other", "investment", "checking", "savings", "credit_card", "digital_wallet", "cash"]
     }
+  ],
+  "orderAccountsForPicker": [
+    {
+      "accounts": [
+        { "name": "Savings", "type": "savings", "sort_order": 0 },
+        { "name": "Visa", "type": "credit_card", "sort_order": 1 },
+        { "name": "Wallet", "type": "cash", "sort_order": 3 },
+        { "name": "Shoebox", "type": "cash", "sort_order": 2 },
+        { "name": "zebra", "type": "cash", "sort_order": 3 },
+        { "name": "Éclair", "type": "cash", "sort_order": 3 }
+      ],
+      "groupOrder": ["cash", "digital_wallet", "credit_card", "savings", "checking", "investment", "loan", "other"],
+      "expected": ["Shoebox", "Éclair", "Wallet", "zebra", "Visa", "Savings"]
+    },
+    {
+      "accounts": [
+        { "name": "Savings", "type": "savings", "sort_order": 0 },
+        { "name": "Visa", "type": "credit_card", "sort_order": 1 },
+        { "name": "Wallet", "type": "cash", "sort_order": 3 },
+        { "name": "Shoebox", "type": "cash", "sort_order": 2 },
+        { "name": "zebra", "type": "cash", "sort_order": 3 },
+        { "name": "Éclair", "type": "cash", "sort_order": 3 }
+      ],
+      "groupOrder": ["savings", "credit_card", "cash", "digital_wallet", "checking", "investment", "loan", "other"],
+      "expected": ["Savings", "Visa", "Shoebox", "Éclair", "Wallet", "zebra"]
+    },
+    { "accounts": [], "groupOrder": ["cash", "digital_wallet", "credit_card", "savings", "checking", "investment", "loan", "other"], "expected": [] }
+  ],
+  "pickOfflineDefaultAccount": [
+    {
+      "accounts": [
+        { "name": "Savings", "type": "savings", "sort_order": 0 },
+        { "name": "Visa", "type": "credit_card", "sort_order": 1 },
+        { "name": "Wallet", "type": "cash", "sort_order": 3 },
+        { "name": "Shoebox", "type": "cash", "sort_order": 2 },
+        { "name": "zebra", "type": "cash", "sort_order": 3 },
+        { "name": "Éclair", "type": "cash", "sort_order": 3 }
+      ],
+      "groupOrder": ["cash", "digital_wallet", "credit_card", "savings", "checking", "investment", "loan", "other"],
+      "expected": "Shoebox"
+    },
+    {
+      "accounts": [
+        { "name": "Savings", "type": "savings", "sort_order": 0 },
+        { "name": "Visa", "type": "credit_card", "sort_order": 1 },
+        { "name": "Wallet", "type": "cash", "sort_order": 3 },
+        { "name": "Shoebox", "type": "cash", "sort_order": 2 },
+        { "name": "zebra", "type": "cash", "sort_order": 3 },
+        { "name": "Éclair", "type": "cash", "sort_order": 3 }
+      ],
+      "groupOrder": ["credit_card", "cash", "savings", "digital_wallet", "checking", "investment", "loan", "other"],
+      "expected": "Visa"
+    },
+    { "accounts": [], "groupOrder": ["cash", "digital_wallet", "credit_card", "savings", "checking", "investment", "loan", "other"], "expected": null }
   ]
 }

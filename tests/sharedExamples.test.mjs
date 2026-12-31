@@ -2,12 +2,13 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { registerHooks } from 'node:module'
-import { pickerGroupOrder } from '../src/lib/accountDefault.ts'
+import { buildTransactionSchema } from '../src/components/transactions/transactionFormSchema.ts'
+import { orderAccountsForPicker, pickOfflineDefaultAccount, pickerGroupOrder } from '../src/lib/accountDefault.ts'
 import { buildAccountsOverview, cardAmountDue, loanProgress } from '../src/lib/accountsOverview.ts'
 import { UNREADABLE_AMOUNT, readAmount, showAmount, unreadableAmountMessage } from '../src/lib/amountText.ts'
 import { getBudgetCycleRange } from '../src/lib/budgetCycle.ts'
 import { budgetFigures } from '../src/lib/budgetFigures.ts'
-import { budgetForEntry, entryBudgetImpact } from '../src/lib/budgetImpact.ts'
+import { budgetForEntry, budgetLeft, entryBudgetImpact } from '../src/lib/budgetImpact.ts'
 import { nextRollover } from '../src/lib/budgetRollover.ts'
 import { sumBudgetSpend } from '../src/lib/budgetSpend.ts'
 import { cycleDaysLeft, cycleMark, sortByUsage } from '../src/lib/budgetSummary.ts'
@@ -25,6 +26,7 @@ import { buildCycleSpending, comingUpDue, cyclePaydays, paydaysInCycle, spending
 import { averageSpending, cycleTotals, recentCycles } from '../src/lib/cycleTotals.ts'
 import { dashboardComparisons, netWorthChangeLabel } from '../src/lib/dashboardComparison.ts'
 import { hiddenToWidgets, normalizeOrder } from '../src/lib/dashboardLayout.ts'
+import { distinctDescriptions, matchingDescriptions } from '../src/lib/descriptionSuggestions.ts'
 import { displayFormat, setDisplayFormat } from '../src/lib/displayFormat.ts'
 import { formatDateRange, formatEntryDate } from '../src/lib/entryDate.ts'
 import { scrubMessage } from '../src/lib/errorReport.ts'
@@ -83,7 +85,8 @@ import { spendingAlerts } from '../src/lib/spendingAlerts.ts'
 import { DEFAULT_ACCENT, SWATCHES } from '../src/lib/swatches.ts'
 import { parseStoredTheme, resolveTheme } from '../src/lib/themePreference.ts'
 import { amountDisplay, dayLabel, groupByDay, netByCurrency, sortByAmount } from '../src/lib/transactionWindow.ts'
-import { paymentCredit, transferCredit } from '../src/lib/transferCredit.ts'
+import { applyKindChange } from '../src/lib/transactionKindChange.ts'
+import { destinationAmountFor, needsAmountReceived, paymentCredit, transferCredit } from '../src/lib/transferCredit.ts'
 import { utilizationMeterTone } from '../src/lib/utilizationTone.ts'
 import { ACCOUNT_TYPE_LABELS, CURRENCIES } from '../src/types/index.ts'
 import { itemOf, plainItem, runQueueScenario } from './helpers/queueScenario.mjs'
@@ -135,6 +138,12 @@ const names = (list) => list.map(({ name }) => name)
 /** What an account or a transfer's destination is called in the examples is also its id. */
 const accountTypes = (accounts) => new Map(accounts.map((account) => [account.id, account.type]))
 
+/** The transaction form before anything is filled in. */
+const EMPTY_FORM = {
+  type: 'expense', account_id: '', to_account_id: null, category_id: null, subcategory_id: null, amount: 0, currency: 'PHP', description: '',
+  notes: null, date: '2026-09-28', transfer_fee: null, recurrence_interval: null, recurrence_end_date: null,
+}
+
 const RULES = {
   // Every accent Settings offers, in its order: the phone writes out their colors, so a new one has to reach it.
   'accentColors.everyAccent': ({ theme }) => [DEFAULT_ACCENT, ...SWATCHES].map((accent) => {
@@ -149,6 +158,8 @@ const RULES = {
   }),
   // Every type of account, in its order: the phone writes out their names, so a new one has to reach it.
   'accountDefault.everyAccountType': () => Object.entries(ACCOUNT_TYPE_LABELS).map(([type, label]) => ({ type, label })),
+  'accountDefault.orderAccountsForPicker': ({ accounts, groupOrder }) => names(orderAccountsForPicker(accounts, groupOrder)),
+  'accountDefault.pickOfflineDefaultAccount': ({ accounts, groupOrder }) => pickOfflineDefaultAccount(accounts, groupOrder)?.name ?? null,
   'accountDefault.pickerGroupOrder': ({ preferred }) => pickerGroupOrder(preferred, Object.keys(ACCOUNT_TYPE_LABELS)),
   'accountsOverview.buildAccountsOverview': ({ accounts, purchases, payments, baseCurrency, rates, today }) => {
     const { assets, liabilities, totals, convertedCurrencies, excludedCurrencies } = buildAccountsOverview(
@@ -198,6 +209,7 @@ const RULES = {
     }
   },
   'budgetImpact.budgetForEntry': ({ budgets, entry }) => budgetForEntry(budgets, entry)?.id ?? null,
+  'budgetImpact.budgetLeft': (budget) => budgetLeft(budget),
   'budgetImpact.entryBudgetImpact': ({ entry, budget, range, rates }) => {
     const impact = entryBudgetImpact(entry, budget, range, parseRateRow(rates))
     return impact && { entry: cents(impact.entry), spent: cents(impact.spent), allowance: impact.allowance }
@@ -313,6 +325,8 @@ const RULES = {
     const shown = hiddenToWidgets(hidden)
     return normalizeOrder(order).filter((card) => shown[card])
   },
+  'descriptionSuggestions.distinctDescriptions': ({ descriptions }) => distinctDescriptions(descriptions),
+  'descriptionSuggestions.matchingDescriptions': ({ descriptions, typed }) => matchingDescriptions(descriptions, typed),
   'displayFormat.displayFormat': ({ stored }) => {
     setDisplayFormat(parsePreferences(stored))
     return displayFormat()
@@ -428,6 +442,13 @@ const RULES = {
   'themePreference.parseStoredTheme': ({ stored }) => parseStoredTheme(stored),
   'themePreference.resolveTheme': ({ preference, systemDark }) => resolveTheme(preference, systemDark),
   // As a row shows it.
+  // What the form says under each field, where it only shows the first problem.
+  'transactionFormSchema.buildTransactionSchema': ({ toCurrency, destinationNeedsCategory, ...given }) => {
+    const schema = buildTransactionSchema({ destinationNeedsCategory, accountCurrency: () => toCurrency })
+    const issues = schema.safeParse({ ...EMPTY_FORM, ...given }).error?.issues ?? []
+    return Object.fromEntries(issues.toReversed().map(({ path, message }) => [path[0], message]))
+  },
+  'transactionKindChange.applyKindChange': ({ kind, ...values }) => applyKindChange(values, kind),
   'transactionWindow.amountDisplay': ({ entry, account }) => {
     const { sign, value, currency } = amountDisplay(entry, account)
     return `${sign}${formatCurrency(value, currency)}`
@@ -443,6 +464,8 @@ const RULES = {
   // In the default currency, as Activity sorts them.
   'transactionWindow.sortByAmount': ({ entries, sort, currency, rates }) =>
     sortByAmount(entries, sort, (entry) => amountInCurrency(entry, currency, parseRateRow(rates))).map(({ id }) => id),
+  'transferCredit.destinationAmountFor': ({ toCurrency, ...entry }) => destinationAmountFor(entry, toCurrency),
+  'transferCredit.needsAmountReceived': ({ toCurrency, ...entry }) => needsAmountReceived(entry, toCurrency),
   'transferCredit.paymentCredit': (entry) => paymentCredit(entry),
   'transferCredit.transferCredit': (entry) => transferCredit(entry),
   'utilizationTone.utilizationMeterTone': ({ pct, target }) => utilizationMeterTone(pct, target),

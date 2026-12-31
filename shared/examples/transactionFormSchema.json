@@ -1,0 +1,126 @@
+{
+  "buildTransactionSchema": [
+    { "expected": { "description": "Description is required", "amount": "Amount must be positive", "account_id": "Account is required" } },
+    { "account_id": "cash", "amount": "12.50", "description": "Lunch", "expected": {} },
+    { "account_id": "cash", "amount": "12.50", "description": "Lunch", "type": "income", "expected": {} },
+    { "account_id": "cash", "amount": "12.50", "description": "  ", "expected": { "description": "Description is required" } },
+    { "account_id": "cash", "amount": "0", "description": "Lunch", "expected": { "amount": "Amount must be positive" } },
+    { "account_id": "cash", "amount": "0.00", "description": "Lunch", "expected": { "amount": "Amount must be positive" } },
+    { "account_id": "cash", "amount": "", "description": "Lunch", "expected": { "amount": "Amount must be positive" } },
+    { "account_id": "cash", "amount": "-12.50", "description": "Lunch", "expected": { "amount": "Amount must be positive" } },
+    { "account_id": "cash", "amount": "NaN", "description": "Lunch", "expected": { "amount": "Enter an amount like 1,234.50" } },
+    { "account_id": "cash", "amount": "NaN", "description": "Lunch", "numberLocale": "de-DE", "expected": { "amount": "Enter an amount like 1.234,50" } },
+    {
+      "type": "transfer",
+      "expected": { "to_account_id": "Destination account is required for transfers", "amount": "Amount must be positive", "account_id": "Account is required" }
+    },
+    {
+      "type": "transfer",
+      "account_id": "cash",
+      "to_account_id": null,
+      "amount": "100",
+      "currency": "PHP",
+      "expected": { "to_account_id": "Destination account is required for transfers" }
+    },
+    { "type": "transfer", "account_id": "cash", "to_account_id": "bank", "amount": "100", "currency": "PHP", "toCurrency": "PHP", "expected": {} },
+    { "type": "transfer", "account_id": "cash", "to_account_id": "bank", "amount": "100", "currency": "PHP", "toCurrency": "PHP", "transfer_fee": "15", "expected": {} },
+    { "type": "transfer", "account_id": "cash", "to_account_id": "bank", "amount": "100", "currency": "PHP", "toCurrency": "PHP", "transfer_fee": "0", "expected": {} },
+    {
+      "type": "transfer",
+      "account_id": "cash",
+      "to_account_id": "bank",
+      "amount": "100",
+      "currency": "PHP",
+      "toCurrency": "PHP",
+      "transfer_fee": "-1",
+      "expected": { "transfer_fee": "Transfer fee cannot be negative" }
+    },
+    {
+      "type": "transfer",
+      "account_id": "cash",
+      "to_account_id": "bank",
+      "amount": "100",
+      "currency": "PHP",
+      "toCurrency": "PHP",
+      "transfer_fee": "NaN",
+      "expected": { "transfer_fee": "Enter an amount like 1,234.50" }
+    },
+    {
+      "type": "transfer",
+      "account_id": "cash",
+      "to_account_id": "bank",
+      "amount": "100",
+      "currency": "PHP",
+      "toCurrency": "USD",
+      "expected": { "destination_amount": "Enter the amount USD the account received" }
+    },
+    {
+      "type": "transfer",
+      "account_id": "cash",
+      "to_account_id": "bank",
+      "amount": "100",
+      "currency": "PHP",
+      "toCurrency": "USD",
+      "destination_amount": "1.72",
+      "expected": {}
+    },
+    {
+      "type": "transfer",
+      "account_id": "cash",
+      "to_account_id": "bank",
+      "amount": "100",
+      "currency": "PHP",
+      "toCurrency": "USD",
+      "destination_amount": "0",
+      "expected": { "destination_amount": "Enter the amount USD the account received" }
+    },
+    {
+      "type": "transfer",
+      "account_id": "cash",
+      "to_account_id": "bank",
+      "amount": "100",
+      "currency": "PHP",
+      "toCurrency": "USD",
+      "destination_amount": "-1.72",
+      "expected": { "destination_amount": "Enter the amount USD the account received" }
+    },
+    {
+      "type": "transfer",
+      "account_id": "cash",
+      "to_account_id": "bank",
+      "amount": "100",
+      "currency": "PHP",
+      "toCurrency": "USD",
+      "destination_amount": "NaN",
+      "expected": { "destination_amount": "Enter an amount like 1,234.50" }
+    },
+    {
+      "account_id": "cash",
+      "amount": "12.50",
+      "description": "Lunch",
+      "to_account_id": "car loan",
+      "toCurrency": "PHP",
+      "expected": { "category_id": "Choose an expense category for this loan repayment" }
+    },
+    { "account_id": "cash", "amount": "12.50", "description": "Lunch", "to_account_id": "car loan", "toCurrency": "PHP", "category_id": "car", "expected": {} },
+    {
+      "account_id": "cash",
+      "amount": "12.50",
+      "description": "Lunch",
+      "to_account_id": "car loan",
+      "toCurrency": "USD",
+      "category_id": "car",
+      "expected": { "destination_amount": "Enter the amount USD the account received" }
+    },
+    { "account_id": "cash", "amount": "12.50", "description": "Lunch", "to_account_id": "visa", "toCurrency": "PHP", "destinationNeedsCategory": false, "expected": {} },
+    {
+      "account_id": "cash",
+      "amount": "12.50",
+      "description": "Lunch",
+      "to_account_id": "visa",
+      "toCurrency": "USD",
+      "destinationNeedsCategory": false,
+      "expected": { "destination_amount": "Enter the amount USD the account received" }
+    }
+  ]
+}

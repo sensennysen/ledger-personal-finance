@@ -2,6 +2,7 @@ import { useId, useState } from 'react'
 import type { Control } from 'react-hook-form'
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import { matchingDescriptions } from '@/lib/descriptionSuggestions'
 import type { TransactionFormInput } from '@/components/transactions/transactionFormSchema'
 
 interface TransactionDescriptionFieldProps {
@@ -27,17 +28,7 @@ export function TransactionDescriptionField({
       control={control}
       name="description"
       render={({ field }) => {
-        const inputValue = field.value ?? ''
-        const filteredSuggestions =
-          inputValue.length > 0
-            ? descriptionSuggestions
-                .filter((suggestion) => {
-                  const normalizedSuggestion = suggestion.toLowerCase()
-                  const normalizedInput = inputValue.toLowerCase()
-                  return normalizedSuggestion.includes(normalizedInput) && normalizedSuggestion !== normalizedInput
-                })
-                .slice(0, 8)
-            : []
+        const filteredSuggestions = matchingDescriptions(descriptionSuggestions, field.value ?? '')
 
         const selectSuggestion = (suggestion: string) => {
           field.onChange(suggestion)

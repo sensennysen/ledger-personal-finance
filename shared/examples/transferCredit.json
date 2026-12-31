@@ -12,5 +12,20 @@
     { "type": "expense", "amount": 100, "exchange_rate": 1.5, "destination_amount": null, "expected": 100 },
     { "type": "transfer", "amount": 100, "exchange_rate": 1, "destination_amount": 91.5, "expected": 91.5 },
     { "type": "transfer", "amount": 100, "exchange_rate": 1.5, "destination_amount": null, "expected": 150 }
+  ],
+  "destinationAmountFor": [
+    { "type": "transfer", "currency": "PHP", "to_account_id": "bank", "toCurrency": "USD", "destination_amount": 1.72, "expected": 1.72 },
+    { "type": "transfer", "currency": "PHP", "to_account_id": "bank", "toCurrency": "USD", "destination_amount": 1.728, "expected": 1.73 },
+    { "type": "transfer", "currency": "PHP", "to_account_id": "bank", "toCurrency": "PHP", "destination_amount": 1.72, "expected": null },
+    { "type": "transfer", "currency": "PHP", "to_account_id": "bank", "toCurrency": "USD", "destination_amount": null, "expected": null },
+    { "type": "expense", "currency": "PHP", "to_account_id": "visa", "toCurrency": "USD", "destination_amount": 1.72, "expected": 1.72 }
+  ],
+  "needsAmountReceived": [
+    { "type": "transfer", "currency": "PHP", "to_account_id": "bank", "toCurrency": "USD", "expected": true },
+    { "type": "transfer", "currency": "PHP", "to_account_id": "bank", "toCurrency": "PHP", "expected": false },
+    { "type": "transfer", "currency": "PHP", "to_account_id": null, "toCurrency": null, "expected": false },
+    { "type": "transfer", "currency": "PHP", "to_account_id": "gone", "toCurrency": null, "expected": false },
+    { "type": "expense", "currency": "PHP", "to_account_id": "car loan", "toCurrency": "USD", "expected": true },
+    { "type": "expense", "currency": "PHP", "to_account_id": null, "toCurrency": null, "expected": false }
   ]
 }

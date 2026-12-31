@@ -1,5 +1,5 @@
 import { z } from 'zod'
-// Relative, because a test reads this schema too.
+// Relative, because the shared examples test it too.
 import { unreadableAmountMessage } from '../../lib/amountText.ts'
 import { RECURRING_INTERVALS } from '../../lib/recurringTransactions.ts'
 import { needsAmountReceived } from '../../lib/transferCredit.ts'
@@ -21,7 +21,7 @@ const transactionFields = z.object({
   description: z.string(),
   notes: z.string().nullable(),
   date: z.string().min(1),
-  transfer_fee: z.coerce.number({ error: unreadableAmountMessage }).min(0).nullable(),
+  transfer_fee: z.coerce.number({ error: unreadableAmountMessage }).min(0, 'Transfer fee cannot be negative').nullable(),
   is_recurring: z.boolean().default(false),
   recurrence_interval: z.enum(RECURRING_INTERVALS).nullable(),
   recurrence_end_date: z.string().nullable(),

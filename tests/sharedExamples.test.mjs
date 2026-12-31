@@ -7,6 +7,7 @@ import { buildAccountsOverview, cardAmountDue, loanProgress } from '../src/lib/a
 import { UNREADABLE_AMOUNT, readAmount, showAmount, unreadableAmountMessage } from '../src/lib/amountText.ts'
 import { getBudgetCycleRange } from '../src/lib/budgetCycle.ts'
 import { budgetFigures } from '../src/lib/budgetFigures.ts'
+import { budgetForEntry, entryBudgetImpact } from '../src/lib/budgetImpact.ts'
 import { nextRollover } from '../src/lib/budgetRollover.ts'
 import { sumBudgetSpend } from '../src/lib/budgetSpend.ts'
 import { budgetAlert, budgetMeterTone, budgetUsage } from '../src/lib/budgetUsage.ts'
@@ -180,6 +181,11 @@ const RULES = {
       limit: cents(figures.effective_amount),
       history: figures.history.map((cycle) => ({ start: cycle.period_start, spent: cents(cycle.spent_amount), carriedIn: cents(cycle.rollover_in) })),
     }
+  },
+  'budgetImpact.budgetForEntry': ({ budgets, entry }) => budgetForEntry(budgets, entry)?.id ?? null,
+  'budgetImpact.entryBudgetImpact': ({ entry, budget, range, rates }) => {
+    const impact = entryBudgetImpact(entry, budget, range, parseRateRow(rates))
+    return impact && { entry: cents(impact.entry), spent: cents(impact.spent), allowance: impact.allowance }
   },
   'budgetRollover.nextRollover': ({ carriedIn, left, amount, behaviour }) => cents(nextRollover(carriedIn, left, amount, behaviour)),
   'budgetSpend.sumBudgetSpend': ({ budget, entries, start, end, rates }) => {

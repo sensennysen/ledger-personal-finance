@@ -1,0 +1,28 @@
+{
+  "categoryTypesFor": [
+    { "entryType": "expense", "expected": ["expense", "both"] },
+    { "entryType": "income", "expected": ["income", "both"] },
+    { "entryType": null, "expected": ["expense", "income", "both"] }
+  ],
+  "defaultIcon": [
+    { "expected": "🏷️" }
+  ],
+  "name": [
+    { "name": "Pets", "expected": "Pets" },
+    { "name": " Pets ", "expected": "Pets" },
+    { "name": "Pets  and  plants", "expected": "Pets  and  plants" },
+    { "name": "", "expected": null },
+    { "name": "   ", "expected": null },
+    { "name": "x", "expected": "x" },
+    { "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "expected": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" },
+    { "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "expected": null },
+    { "name": " xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ", "expected": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" },
+    {
+      "name": "🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾",
+      "expected": "🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾"
+    },
+    { "name": "🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾", "expected": null },
+    { "name": "👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧", "expected": "👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧" },
+    { "name": "👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧", "expected": null }
+  ]
+}

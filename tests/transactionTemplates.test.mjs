@@ -2,7 +2,6 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   legacyTemplateRows,
-  normalizeTemplateName,
   parseTemplateFields,
   parseTemplateRows,
   serializeTemplateFields,
@@ -69,11 +68,6 @@ test('the old templates upload once: only into an account that has none', () => 
   // A second load, a second tab, or another device that uploaded first.
   assert.equal(shouldUploadLegacy(2, 2), false)
   assert.equal(shouldUploadLegacy(0, 0), false)
-})
-
-test('names are collapsed, trimmed and kept to the database limit', () => {
-  assert.equal(normalizeTemplateName('  a   b  '), 'a b')
-  assert.equal(normalizeTemplateName('x'.repeat(80)).length, 60)
 })
 
 test('the old key name is unchanged, so existing browsers are found', () => {

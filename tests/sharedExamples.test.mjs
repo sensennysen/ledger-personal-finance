@@ -18,7 +18,9 @@ import {
 } from '../src/lib/cardPayment.ts'
 import { forecastCycle, projectionNote } from '../src/lib/cashFlowForecast.ts'
 import { buildCategoryBreakdown, groupExpensesByCategory, topCategories } from '../src/lib/categoryBreakdown.ts'
-import { CATEGORY_GLYPHS, EMOJI_BLOCKS, categoryGlyph } from '../src/lib/categoryGlyph.ts'
+import { CATEGORY_GLYPHS, EMOJI_BLOCKS, categoryGlyph, glyphEmoji } from '../src/lib/categoryGlyph.ts'
+import { findNameClash } from '../src/lib/categoryNames.ts'
+import { DEFAULT_CATEGORY_ICON, categorySchema, categoryTypesFor } from '../src/lib/categorySchema.ts'
 import { abbreviateTick } from '../src/lib/chartTicks.ts'
 import { buildComingUp } from '../src/lib/comingUp.ts'
 import { sumConverted } from '../src/lib/convertedTotals.ts'
@@ -104,6 +106,7 @@ import { spendingAlerts } from '../src/lib/spendingAlerts.ts'
 import { buildSplitRpcLines, resolveSplit } from '../src/lib/splitState.ts'
 import { DEFAULT_ACCENT, SWATCHES } from '../src/lib/swatches.ts'
 import { parseStoredTheme, resolveTheme } from '../src/lib/themePreference.ts'
+import { normalizeTemplateName, parseTemplateFields, serializeTemplateFields } from '../src/lib/transactionTemplates.ts'
 import { amountDisplay, dayLabel, groupByDay, netByCurrency, sortByAmount } from '../src/lib/transactionWindow.ts'
 import { applyKindChange } from '../src/lib/transactionKindChange.ts'
 import { destinationAmountFor, needsAmountReceived, paySourceAmounts, paymentCredit, transferCredit } from '../src/lib/transferCredit.ts'
@@ -291,8 +294,14 @@ const RULES = {
   },
   'categoryGlyph.categoryGlyph': ({ icon }) => categoryGlyph(icon),
   // Every icon with its emoji, and every block of emoji: the phone writes them out, so a new one has to reach it.
-  'categoryGlyph.everyGlyph': () => CATEGORY_GLYPHS.map(({ id, emoji }) => ({ id, emoji })),
+  'categoryGlyph.everyGlyph': () => CATEGORY_GLYPHS.map(({ id, label, emoji }) => ({ id, label, emoji })),
   'categoryGlyph.everyBlock': () => EMOJI_BLOCKS.map(([from, to, id]) => ({ from: String.fromCodePoint(from), to: String.fromCodePoint(to), id })),
+  'categoryGlyph.glyphEmoji': ({ id }) => glyphEmoji(id),
+  'categoryNames.findNameClash': ({ name, siblings }) => findNameClash(name, siblings)?.id ?? null,
+  'categorySchema.categoryTypesFor': ({ entryType }) => categoryTypesFor(entryType ?? undefined),
+  'categorySchema.defaultIcon': () => DEFAULT_CATEGORY_ICON,
+  // The name that is saved, or null for one that is refused.
+  'categorySchema.name': ({ name }) => categorySchema.shape.name.safeParse(name).data ?? null,
   'chartTicks.abbreviateTick': ({ value }) => abbreviateTick(value),
   'comingUp.buildComingUp': ({ accounts, entries, purchases, payments, month, startDay, today, currency, rates }) =>
     buildComingUp({
@@ -542,6 +551,9 @@ const RULES = {
     return Object.fromEntries(issues.toReversed().map(({ path, message }) => [path[0], message]))
   },
   'transactionKindChange.applyKindChange': ({ kind, ...values }) => applyKindChange(values, kind),
+  'transactionTemplates.normalizeTemplateName': ({ name }) => normalizeTemplateName(name),
+  'transactionTemplates.parseTemplateFields': ({ stored }) => parseTemplateFields(stored),
+  'transactionTemplates.serializeTemplateFields': (values) => serializeTemplateFields(values),
   'transactionWindow.amountDisplay': ({ entry, account }) => {
     const { sign, value, currency } = amountDisplay(entry, account)
     return `${sign}${formatCurrency(value, currency)}`

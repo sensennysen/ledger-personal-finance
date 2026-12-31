@@ -1,3 +1,4 @@
+import { useCallback } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/contexts/AuthContext'
@@ -66,6 +67,16 @@ export function useAccounts({ includeArchived = false }: { includeArchived?: boo
     if (!error) await invalidateAfterWrite('accounts')
     return toResult(error, { action: 'save', entity: 'account' })
   }
+
+  /**
+   * Closes the card statements whose day has come by `today` ("YYYY-MM-DD"). The database decides which, and closes
+   * each once, so another browser or the phone may ask as well (LED-410).
+   */
+  const closeCardStatements = useCallback(async (today: string): Promise<MutationResult> => {
+    const { data: closed, error } = await supabase.rpc('close_card_statements', { p_today: today })
+    if (closed) await invalidateAfterWrite('accounts')
+    return toResult(error, { action: 'save' })
+  }, [])
 
   // The account has already saved by the time this runs, so a failure is partial: Fix
   // reruns only the balance and never saves the account a second time. set_account_balance
@@ -166,5 +177,5 @@ export function useAccounts({ includeArchived = false }: { includeArchived?: boo
     return { error: null }
   }
 
-  return { accounts, loading, error, errorDetail, refetch: fetch, createAccount, updateAccount, updateAccountWithAdjustment, deleteAccount, updateAccountOrder }
+  return { accounts, loading, error, errorDetail, refetch: fetch, createAccount, updateAccount, updateAccountWithAdjustment, closeCardStatements, deleteAccount, updateAccountOrder }
 }

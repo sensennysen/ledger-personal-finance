@@ -1,0 +1,67 @@
+{
+  "kindMenuItems": [
+    {
+      "baseCurrency": "USD",
+      "today": "2026-12-28",
+      "accounts": [{ "name": "Wallet", "type": "cash", "currency": "USD", "balance": 40 }, { "name": "Visa", "type": "credit_card", "currency": "USD", "balance": 0 }],
+      "purchases": [],
+      "payments": [],
+      "expected": []
+    },
+    {
+      "baseCurrency": "USD",
+      "today": "2026-12-28",
+      "accounts": [
+        { "name": "Visa", "type": "credit_card", "currency": "USD", "balance": -300, "due_day": 10 },
+        { "name": "Car", "type": "loan", "currency": "USD", "balance": -900 }
+      ],
+      "purchases": [],
+      "payments": [],
+      "expected": [{ "label": "Card payment", "description": "Visa, $300.00 due Jan 10" }, { "label": "Loan repayment", "description": "Car, $900.00 owed" }]
+    },
+    {
+      "baseCurrency": "USD",
+      "today": "2026-12-28",
+      "purchases": [
+        {
+          "account_id": "Loan",
+          "name": "Phone",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-05"
+        }
+      ],
+      "payments": [{ "loan_purchase_id": "Phone", "amount": 40 }],
+      "accounts": [
+        { "name": "Visa", "type": "credit_card", "currency": "USD", "balance": -300, "statement_balance": 250, "statement_paid_amount": 50, "due_day": 10 },
+        { "name": "Loan", "type": "loan", "currency": "USD", "balance": -260 }
+      ],
+      "expected": [{ "label": "Card payment", "description": "Visa, $200.00 due Jan 10" }, { "label": "Loan repayment", "description": "Loan, $60.00 overdue since Dec 5" }]
+    },
+    {
+      "baseCurrency": "USD",
+      "today": "2026-12-28",
+      "purchases": [],
+      "payments": [],
+      "accounts": [
+        { "name": "Visa", "type": "credit_card", "currency": "USD", "balance": -300 },
+        { "name": "Amex", "type": "credit_card", "currency": "USD", "balance": -20.5 },
+        { "name": "Yen", "type": "credit_card", "currency": "JPY", "balance": -5 },
+        { "name": "Car", "type": "loan", "currency": "USD", "balance": -900 },
+        { "name": "House", "type": "loan", "currency": "USD", "balance": -100 },
+        { "name": "Old", "type": "loan", "currency": "USD", "balance": 0 }
+      ],
+      "expected": [{ "label": "Card payment", "description": "2 cards, $320.50 due" }, { "label": "Loan repayment", "description": "2 loans, $1,000.00 owed" }]
+    },
+    {
+      "baseCurrency": "USD",
+      "today": "2026-12-28",
+      "accounts": [{ "name": "Visa", "type": "credit_card", "currency": "EUR", "balance": -30 }, { "name": "Old", "type": "loan", "currency": "USD", "balance": 0 }],
+      "purchases": [],
+      "payments": [],
+      "expected": [{ "label": "Card payment", "description": null }, { "label": "Loan repayment", "description": null }]
+    }
+  ]
+}

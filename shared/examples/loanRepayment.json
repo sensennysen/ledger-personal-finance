@@ -1,0 +1,582 @@
+{
+  "exceedsOutstanding": [
+    { "amount": 100.01, "outstanding": 100, "expected": true },
+    { "amount": 100, "outstanding": 100, "expected": false },
+    { "amount": 100.004, "outstanding": 100, "expected": false },
+    { "amount": 99.99, "outstanding": 100, "expected": false }
+  ],
+  "getRepaymentPresets": [
+    { "outstanding": 900, "due": 130.5, "expected": { "installment": 130.5, "full": 900, "opensOn": 130.5 } },
+    { "outstanding": 100, "due": 130.5, "expected": { "installment": 100, "full": 100, "opensOn": 100 } },
+    { "outstanding": 900, "due": null, "expected": { "installment": null, "full": 900, "opensOn": null } },
+    { "outstanding": 0, "due": 50, "expected": { "installment": 0, "full": 0, "opensOn": null } },
+    { "outstanding": 0, "due": null, "expected": { "installment": null, "full": 0, "opensOn": null } }
+  ],
+  "previewLoanAllocation": [
+    {
+      "purchases": [
+        {
+          "account_id": "Loan",
+          "name": "Phone",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-05"
+        },
+        {
+          "account_id": "Loan",
+          "name": "Sofa",
+          "term_months": 4,
+          "monthly_installment": 50,
+          "total_payable": 200,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-20"
+        }
+      ],
+      "payments": [],
+      "amount": 60,
+      "date": "2026-12-28",
+      "expected": [
+        { "purchaseName": "Phone", "installmentNumber": 1, "termMonths": 3, "applied": 40, "remainingAfter": 260 },
+        { "purchaseName": "Sofa", "installmentNumber": 1, "termMonths": 4, "applied": 20, "remainingAfter": 180 }
+      ]
+    },
+    {
+      "purchases": [
+        {
+          "account_id": "Loan",
+          "name": "Phone",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-05"
+        },
+        {
+          "account_id": "Loan",
+          "name": "Sofa",
+          "term_months": 4,
+          "monthly_installment": 50,
+          "total_payable": 200,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-20"
+        }
+      ],
+      "payments": [],
+      "amount": 100,
+      "date": "2026-12-28",
+      "expected": [
+        { "purchaseName": "Phone", "installmentNumber": 1, "termMonths": 3, "applied": 66.67, "remainingAfter": 233.33 },
+        { "purchaseName": "Sofa", "installmentNumber": 1, "termMonths": 4, "applied": 33.33, "remainingAfter": 166.67 }
+      ]
+    },
+    {
+      "purchases": [
+        {
+          "account_id": "Loan",
+          "name": "Phone",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-05"
+        },
+        {
+          "account_id": "Loan",
+          "name": "Sofa",
+          "term_months": 4,
+          "monthly_installment": 50,
+          "total_payable": 200,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-20"
+        }
+      ],
+      "payments": [],
+      "amount": 150,
+      "date": "2026-12-28",
+      "expected": [
+        { "purchaseName": "Phone", "installmentNumber": 1, "termMonths": 3, "applied": 100, "remainingAfter": 200 },
+        { "purchaseName": "Sofa", "installmentNumber": 1, "termMonths": 4, "applied": 50, "remainingAfter": 150 }
+      ]
+    },
+    {
+      "purchases": [
+        {
+          "account_id": "Loan",
+          "name": "Phone",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-05"
+        },
+        {
+          "account_id": "Loan",
+          "name": "Sofa",
+          "term_months": 4,
+          "monthly_installment": 50,
+          "total_payable": 200,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-20"
+        },
+        {
+          "account_id": "Loan",
+          "name": "Desk",
+          "term_months": 2,
+          "monthly_installment": 25.5,
+          "total_payable": 51,
+          "opening_paid_amount": 0,
+          "first_due_date": "2027-01-05"
+        }
+      ],
+      "payments": [],
+      "amount": 200,
+      "date": "2026-12-28",
+      "expected": [
+        { "purchaseName": "Phone", "installmentNumber": 1, "termMonths": 3, "applied": 124.94, "remainingAfter": 175.06 },
+        { "purchaseName": "Sofa", "installmentNumber": 1, "termMonths": 4, "applied": 68.7, "remainingAfter": 131.3 },
+        { "purchaseName": "Desk", "installmentNumber": 1, "termMonths": 2, "applied": 6.36, "remainingAfter": 44.64 }
+      ]
+    },
+    {
+      "purchases": [
+        {
+          "account_id": "Loan",
+          "name": "Phone",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-05"
+        },
+        {
+          "account_id": "Loan",
+          "name": "Sofa",
+          "term_months": 4,
+          "monthly_installment": 50,
+          "total_payable": 200,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-20"
+        }
+      ],
+      "payments": [],
+      "amount": 100,
+      "date": "2026-12-01",
+      "expected": [
+        { "purchaseName": "Phone", "installmentNumber": 1, "termMonths": 3, "applied": 60, "remainingAfter": 240 },
+        { "purchaseName": "Sofa", "installmentNumber": 1, "termMonths": 4, "applied": 40, "remainingAfter": 160 }
+      ]
+    },
+    {
+      "purchases": [
+        {
+          "account_id": "Loan",
+          "name": "Phone",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-05"
+        },
+        {
+          "account_id": "Loan",
+          "name": "Sofa",
+          "term_months": 4,
+          "monthly_installment": 50,
+          "total_payable": 200,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-20"
+        }
+      ],
+      "payments": [],
+      "amount": 100,
+      "date": "2026-12-05",
+      "expected": [
+        { "purchaseName": "Phone", "installmentNumber": 1, "termMonths": 3, "applied": 100, "remainingAfter": 200 },
+        { "purchaseName": "Sofa", "installmentNumber": 1, "termMonths": 4, "applied": 0, "remainingAfter": 200 }
+      ]
+    },
+    {
+      "purchases": [
+        {
+          "account_id": "Loan",
+          "name": "One",
+          "term_months": 1,
+          "monthly_installment": 100,
+          "total_payable": 100,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-05"
+        },
+        {
+          "account_id": "Loan",
+          "name": "Two",
+          "term_months": 1,
+          "monthly_installment": 100,
+          "total_payable": 100,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-05"
+        },
+        {
+          "account_id": "Loan",
+          "name": "Three",
+          "term_months": 1,
+          "monthly_installment": 100,
+          "total_payable": 100,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-05"
+        }
+      ],
+      "payments": [],
+      "amount": 10,
+      "date": "2026-12-28",
+      "expected": [
+        { "purchaseName": "One", "installmentNumber": 1, "termMonths": 1, "applied": 3.33, "remainingAfter": 96.67 },
+        { "purchaseName": "Two", "installmentNumber": 1, "termMonths": 1, "applied": 3.34, "remainingAfter": 96.66 },
+        { "purchaseName": "Three", "installmentNumber": 1, "termMonths": 1, "applied": 3.33, "remainingAfter": 96.67 }
+      ]
+    },
+    {
+      "purchases": [
+        {
+          "account_id": "Loan",
+          "name": "One",
+          "term_months": 1,
+          "monthly_installment": 100,
+          "total_payable": 100,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-05"
+        },
+        {
+          "account_id": "Loan",
+          "name": "Two",
+          "term_months": 1,
+          "monthly_installment": 100,
+          "total_payable": 100,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-05"
+        },
+        {
+          "account_id": "Loan",
+          "name": "Three",
+          "term_months": 1,
+          "monthly_installment": 100,
+          "total_payable": 100,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-05"
+        }
+      ],
+      "payments": [],
+      "amount": 100,
+      "date": "2026-12-28",
+      "expected": [
+        { "purchaseName": "One", "installmentNumber": 1, "termMonths": 1, "applied": 33.33, "remainingAfter": 66.67 },
+        { "purchaseName": "Two", "installmentNumber": 1, "termMonths": 1, "applied": 33.34, "remainingAfter": 66.66 },
+        { "purchaseName": "Three", "installmentNumber": 1, "termMonths": 1, "applied": 33.33, "remainingAfter": 66.67 }
+      ]
+    },
+    {
+      "purchases": [
+        {
+          "account_id": "Loan",
+          "name": "Phone",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-05"
+        },
+        {
+          "account_id": "Loan",
+          "name": "Sofa",
+          "term_months": 4,
+          "monthly_installment": 50,
+          "total_payable": 200,
+          "opening_paid_amount": 120,
+          "first_due_date": "2026-10-20"
+        },
+        {
+          "account_id": "Loan",
+          "name": "Lamp",
+          "term_months": 1,
+          "monthly_installment": 30,
+          "total_payable": 30,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-11-01"
+        }
+      ],
+      "payments": [{ "loan_purchase_id": "Phone", "amount": 30 }, { "loan_purchase_id": "Lamp", "amount": 30 }],
+      "amount": 80,
+      "date": "2026-12-28",
+      "expected": [
+        { "purchaseName": "Sofa", "installmentNumber": 3, "termMonths": 4, "applied": 24, "remainingAfter": 56 },
+        { "purchaseName": "Phone", "installmentNumber": 1, "termMonths": 3, "applied": 56, "remainingAfter": 214 }
+      ]
+    },
+    {
+      "purchases": [
+        {
+          "account_id": "Loan",
+          "name": "Phone",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-05"
+        },
+        {
+          "account_id": "Loan",
+          "name": "Sofa",
+          "term_months": 4,
+          "monthly_installment": 50,
+          "total_payable": 200,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-20"
+        }
+      ],
+      "payments": [],
+      "amount": 500,
+      "date": "2026-12-28",
+      "expected": [
+        { "purchaseName": "Phone", "installmentNumber": 1, "termMonths": 3, "applied": 300, "remainingAfter": 0 },
+        { "purchaseName": "Sofa", "installmentNumber": 1, "termMonths": 4, "applied": 200, "remainingAfter": 0 }
+      ]
+    },
+    {
+      "purchases": [
+        {
+          "account_id": "Loan",
+          "name": "Phone",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-05"
+        },
+        {
+          "account_id": "Loan",
+          "name": "Sofa",
+          "term_months": 4,
+          "monthly_installment": 50,
+          "total_payable": 200,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-20"
+        }
+      ],
+      "payments": [],
+      "amount": 0.01,
+      "date": "2026-12-28",
+      "expected": [
+        { "purchaseName": "Phone", "installmentNumber": 1, "termMonths": 3, "applied": 0.01, "remainingAfter": 299.99 },
+        { "purchaseName": "Sofa", "installmentNumber": 1, "termMonths": 4, "applied": 0, "remainingAfter": 200 }
+      ]
+    },
+    {
+      "purchases": [
+        {
+          "account_id": "Loan",
+          "name": "Phone",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-05"
+        },
+        {
+          "account_id": "Loan",
+          "name": "Sofa",
+          "term_months": 4,
+          "monthly_installment": 50,
+          "total_payable": 200,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-20"
+        }
+      ],
+      "payments": [],
+      "amount": 0,
+      "date": "2026-12-28",
+      "expected": [
+        { "purchaseName": "Phone", "installmentNumber": 1, "termMonths": 3, "applied": 0, "remainingAfter": 300 },
+        { "purchaseName": "Sofa", "installmentNumber": 1, "termMonths": 4, "applied": 0, "remainingAfter": 200 }
+      ]
+    },
+    { "purchases": [], "payments": [], "amount": 100, "date": "2026-12-28", "expected": [] },
+    {
+      "purchases": [
+        {
+          "account_id": "Loan",
+          "name": "Sofa",
+          "term_months": 4,
+          "monthly_installment": 50,
+          "total_payable": 200,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-20"
+        },
+        {
+          "account_id": "Loan",
+          "name": "Desk",
+          "term_months": 2,
+          "monthly_installment": 25.5,
+          "total_payable": 51,
+          "opening_paid_amount": 0,
+          "first_due_date": "2027-01-05"
+        },
+        {
+          "account_id": "Loan",
+          "name": "Phone",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-05"
+        }
+      ],
+      "payments": [],
+      "amount": 10.01,
+      "date": "2027-01-31",
+      "expected": [
+        { "purchaseName": "Phone", "installmentNumber": 1, "termMonths": 3, "applied": 6.15, "remainingAfter": 293.85 },
+        { "purchaseName": "Sofa", "installmentNumber": 1, "termMonths": 4, "applied": 3.08, "remainingAfter": 196.92 },
+        { "purchaseName": "Desk", "installmentNumber": 1, "termMonths": 2, "applied": 0.78, "remainingAfter": 50.22 }
+      ]
+    }
+  ],
+  "summariseRepayment": [
+    {
+      "purchases": [
+        {
+          "account_id": "Loan",
+          "name": "Phone",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-05"
+        },
+        {
+          "account_id": "Loan",
+          "name": "Sofa",
+          "term_months": 4,
+          "monthly_installment": 50,
+          "total_payable": 200,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-20"
+        }
+      ],
+      "payments": [],
+      "amount": 150,
+      "date": "2026-12-28",
+      "outstanding": 500,
+      "expected": { "after": 350, "overpays": false, "installments": { "paid": 0, "total": 7, "paidAfter": 2 } }
+    },
+    {
+      "purchases": [
+        {
+          "account_id": "Loan",
+          "name": "Phone",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-05"
+        },
+        {
+          "account_id": "Loan",
+          "name": "Sofa",
+          "term_months": 4,
+          "monthly_installment": 50,
+          "total_payable": 200,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-20"
+        }
+      ],
+      "payments": [],
+      "amount": 149.99,
+      "date": "2026-12-28",
+      "outstanding": 500,
+      "expected": { "after": 350.01, "overpays": false, "installments": { "paid": 0, "total": 7, "paidAfter": 1 } }
+    },
+    {
+      "purchases": [
+        {
+          "account_id": "Loan",
+          "name": "Phone",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-05"
+        },
+        {
+          "account_id": "Loan",
+          "name": "Sofa",
+          "term_months": 4,
+          "monthly_installment": 50,
+          "total_payable": 200,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-20"
+        }
+      ],
+      "payments": [{ "loan_purchase_id": "Phone", "amount": 300 }],
+      "amount": 0,
+      "date": "2026-12-28",
+      "outstanding": 200,
+      "expected": { "after": 200, "overpays": false, "installments": { "paid": 3, "total": 7, "paidAfter": 3 } }
+    },
+    {
+      "purchases": [
+        {
+          "account_id": "Loan",
+          "name": "Phone",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-05"
+        },
+        {
+          "account_id": "Loan",
+          "name": "Sofa",
+          "term_months": 4,
+          "monthly_installment": 50,
+          "total_payable": 200,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-20"
+        }
+      ],
+      "payments": [],
+      "amount": 500,
+      "date": "2026-12-28",
+      "outstanding": 500,
+      "expected": { "after": 0, "overpays": false, "installments": { "paid": 0, "total": 7, "paidAfter": 7 } }
+    },
+    {
+      "purchases": [
+        {
+          "account_id": "Loan",
+          "name": "Phone",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-05"
+        },
+        {
+          "account_id": "Loan",
+          "name": "Sofa",
+          "term_months": 4,
+          "monthly_installment": 50,
+          "total_payable": 200,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-20"
+        }
+      ],
+      "payments": [],
+      "amount": 500.01,
+      "date": "2026-12-28",
+      "outstanding": 500,
+      "expected": { "after": null, "overpays": true, "installments": { "paid": 0, "total": 7, "paidAfter": 0 } }
+    },
+    { "purchases": [], "payments": [], "amount": 100, "date": "2026-12-28", "outstanding": 5000, "expected": { "after": 4900, "overpays": false, "installments": null } }
+  ]
+}

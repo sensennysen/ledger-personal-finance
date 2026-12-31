@@ -1,0 +1,144 @@
+{
+  "defaultPaymentSource": [
+    {
+      "accounts": [
+        { "name": "Visa", "type": "credit_card", "currency": "USD", "balance": -300 },
+        { "name": "Euros", "type": "savings", "currency": "EUR", "balance": 50 },
+        { "name": "Checking", "type": "checking", "currency": "USD", "balance": 900 },
+        { "name": "Wallet", "type": "cash", "currency": "USD", "balance": 40 },
+        { "name": "Car", "type": "loan", "currency": "USD", "balance": -900 }
+      ],
+      "target": "Visa",
+      "expected": "Checking"
+    },
+    {
+      "accounts": [{ "name": "Euros", "type": "savings", "currency": "EUR", "balance": 50 }, { "name": "Visa", "type": "credit_card", "currency": "USD", "balance": -300 }],
+      "target": "Visa",
+      "expected": "Euros"
+    },
+    {
+      "accounts": [
+        { "name": "Visa", "type": "credit_card", "currency": "USD", "balance": -300 },
+        { "name": "Car", "type": "loan", "currency": "USD", "balance": -900 },
+        { "name": "Amex", "type": "credit_card", "currency": "USD", "balance": 20 }
+      ],
+      "target": "Visa",
+      "expected": null
+    },
+    {
+      "accounts": [
+        { "name": "Visa", "type": "credit_card", "currency": "USD", "balance": -300 },
+        { "name": "Euros", "type": "savings", "currency": "EUR", "balance": 50 },
+        { "name": "Checking", "type": "checking", "currency": "USD", "balance": 900 },
+        { "name": "Wallet", "type": "cash", "currency": "USD", "balance": 40 },
+        { "name": "Car", "type": "loan", "currency": "USD", "balance": -900 }
+      ],
+      "target": "Car",
+      "expected": "Checking"
+    }
+  ],
+  "getCardPaymentPresets": [
+    { "card": { "type": "credit_card", "currency": "USD", "balance": -1240.5 }, "expected": { "full": 1240.5, "statement": null } },
+    {
+      "card": { "type": "credit_card", "currency": "USD", "balance": -1240.5, "statement_balance": 800, "statement_paid_amount": 300.25 },
+      "expected": { "full": 1240.5, "statement": 499.75 }
+    },
+    {
+      "card": { "type": "credit_card", "currency": "USD", "balance": -1240.5, "statement_balance": 800, "statement_paid_amount": null },
+      "expected": { "full": 1240.5, "statement": 800 }
+    },
+    {
+      "card": { "type": "credit_card", "currency": "USD", "balance": -150, "statement_balance": 800, "statement_paid_amount": 100 },
+      "expected": { "full": 150, "statement": 150 }
+    },
+    {
+      "card": { "type": "credit_card", "currency": "USD", "balance": -150, "statement_balance": 80, "statement_paid_amount": 100 },
+      "expected": { "full": 150, "statement": 0 }
+    },
+    {
+      "card": { "type": "credit_card", "currency": "USD", "balance": 25, "statement_balance": 80, "statement_paid_amount": 0 },
+      "expected": { "full": 0, "statement": 0 }
+    },
+    { "card": { "type": "credit_card", "currency": "USD", "balance": 0 }, "expected": { "full": 0, "statement": null } }
+  ],
+  "getCardPaymentSummary": [
+    {
+      "card": { "type": "credit_card", "currency": "USD", "balance": -1240, "credit_limit": 5000 },
+      "amount": 240,
+      "expected": { "owed": 1240, "available": 3760, "afterBalance": -1000, "overpayment": 0, "usedBefore": 24.8, "usedAfter": 20 }
+    },
+    {
+      "card": { "type": "credit_card", "currency": "USD", "balance": -1240, "credit_limit": 5000 },
+      "amount": 0,
+      "expected": { "owed": 1240, "available": 3760, "afterBalance": -1240, "overpayment": 0, "usedBefore": 24.8, "usedAfter": 24.8 }
+    },
+    {
+      "card": { "type": "credit_card", "currency": "USD", "balance": -1240, "credit_limit": 5000 },
+      "amount": -50,
+      "expected": { "owed": 1240, "available": 3760, "afterBalance": -1240, "overpayment": 0, "usedBefore": 24.8, "usedAfter": 24.8 }
+    },
+    {
+      "card": { "type": "credit_card", "currency": "USD", "balance": -1240, "credit_limit": 5000 },
+      "amount": 1240,
+      "expected": { "owed": 1240, "available": 3760, "afterBalance": 0, "overpayment": 0, "usedBefore": 24.8, "usedAfter": 0 }
+    },
+    {
+      "card": { "type": "credit_card", "currency": "USD", "balance": -1240, "credit_limit": 5000 },
+      "amount": 1300.55,
+      "expected": { "owed": 1240, "available": 3760, "afterBalance": 60.55, "overpayment": 60.55, "usedBefore": 24.8, "usedAfter": 0 }
+    },
+    {
+      "card": { "type": "credit_card", "currency": "USD", "balance": -1240, "credit_limit": 1000 },
+      "amount": 40,
+      "expected": { "owed": 1240, "available": 0, "afterBalance": -1200, "overpayment": 0, "usedBefore": 124, "usedAfter": 120 }
+    },
+    {
+      "card": { "type": "credit_card", "currency": "USD", "balance": -1240, "credit_limit": null },
+      "amount": 100,
+      "expected": { "owed": 1240, "available": null, "afterBalance": -1140, "overpayment": 0, "usedBefore": 0, "usedAfter": 0 }
+    },
+    {
+      "card": { "type": "credit_card", "currency": "USD", "balance": -1240, "credit_limit": 0 },
+      "amount": 100,
+      "expected": { "owed": 1240, "available": null, "afterBalance": -1140, "overpayment": 0, "usedBefore": 0, "usedAfter": 0 }
+    },
+    {
+      "card": { "type": "credit_card", "currency": "USD", "balance": 60, "credit_limit": 500 },
+      "amount": 40,
+      "expected": { "owed": 0, "available": 560, "afterBalance": 100, "overpayment": 40, "usedBefore": 0, "usedAfter": 0 }
+    }
+  ],
+  "isAutoCardPaymentDescription": [
+    { "description": "", "previousCard": null, "expected": true },
+    { "description": "  ", "previousCard": "Visa", "expected": true },
+    { "description": "Card payment - Visa", "previousCard": "Visa", "expected": true },
+    { "description": " Card payment - Visa ", "previousCard": "Visa", "expected": true },
+    { "description": "Card payment - Visa", "previousCard": "Amex", "expected": false },
+    { "description": "Card payment - Visa", "previousCard": null, "expected": false },
+    { "description": "December bill", "previousCard": "Visa", "expected": false }
+  ],
+  "resolveInitialCardId": [
+    {
+      "cards": [{ "name": "Visa", "type": "credit_card", "currency": "USD", "balance": -10 }, { "name": "Amex", "type": "credit_card", "currency": "USD", "balance": 0 }],
+      "openedFrom": null,
+      "expected": "Visa"
+    },
+    {
+      "cards": [{ "name": "Visa", "type": "credit_card", "currency": "USD", "balance": -10 }, { "name": "Amex", "type": "credit_card", "currency": "USD", "balance": -20 }],
+      "openedFrom": null,
+      "expected": null
+    },
+    {
+      "cards": [{ "name": "Visa", "type": "credit_card", "currency": "USD", "balance": -10 }, { "name": "Amex", "type": "credit_card", "currency": "USD", "balance": -20 }],
+      "openedFrom": "Amex",
+      "expected": "Amex"
+    },
+    { "cards": [{ "name": "Visa", "type": "credit_card", "currency": "USD", "balance": 5 }], "openedFrom": null, "expected": "Visa" },
+    {
+      "cards": [{ "name": "Visa", "type": "credit_card", "currency": "USD", "balance": 0 }, { "name": "Amex", "type": "credit_card", "currency": "USD", "balance": 0 }],
+      "openedFrom": null,
+      "expected": null
+    },
+    { "cards": [], "openedFrom": null, "expected": null }
+  ]
+}

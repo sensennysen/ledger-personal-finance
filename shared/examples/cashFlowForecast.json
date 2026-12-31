@@ -1,0 +1,637 @@
+{
+  "forecastCycle": [
+    {
+      "start": "2026-10-01",
+      "end": "2026-10-31",
+      "today": "2026-09-30",
+      "balance": 10000,
+      "currency": "PHP",
+      "rates": { "base": "USD", "rates": { "EUR": 0.8 }, "overrides": { "PHP": 56 } },
+      "entries": [
+        {
+          "id": "Salary",
+          "description": "Salary",
+          "type": "income",
+          "date": "2026-09-05",
+          "amount": 1000,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        },
+        {
+          "id": "Lessons",
+          "description": "Lessons",
+          "type": "expense",
+          "date": "2026-09-29",
+          "amount": 50,
+          "currency": "EUR",
+          "is_recurring": true,
+          "recurrence_interval": "weekly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        }
+      ],
+      "expected": {
+        "income": 56000,
+        "expenses": 14000,
+        "balance": 52000,
+        "items": [
+          { "description": "Salary", "occurrences": 1, "total": 1000, "converted": 56000 },
+          { "description": "Lessons", "occurrences": 4, "total": 200, "converted": 14000 }
+        ],
+        "excludedCurrencies": [],
+        "note": "After 2 repeating entries, +₱42,000.00"
+      }
+    },
+    {
+      "start": "2026-10-01",
+      "end": "2026-10-31",
+      "today": "2026-09-30",
+      "balance": 10000,
+      "currency": "USD",
+      "rates": null,
+      "entries": [
+        {
+          "id": "Rent",
+          "description": "Rent",
+          "type": "expense",
+          "date": "2026-09-05",
+          "amount": 250,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false,
+          "exchange_rate": 1
+        }
+      ],
+      "expected": {
+        "income": 0,
+        "expenses": 250,
+        "balance": 9750,
+        "items": [{ "description": "Rent", "occurrences": 1, "total": 250, "converted": 250 }],
+        "excludedCurrencies": [],
+        "note": "After Rent, −$250.00"
+      }
+    },
+    {
+      "start": "2026-10-01",
+      "end": "2026-10-31",
+      "today": "2026-09-30",
+      "balance": 10000,
+      "currency": "USD",
+      "rates": { "base": "USD", "rates": { "EUR": 0.92, "PHP": 58 }, "overrides": {} },
+      "entries": [
+        {
+          "id": "Game",
+          "description": "Game",
+          "type": "expense",
+          "date": "2026-09-05",
+          "amount": 900,
+          "currency": "JPY",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        },
+        {
+          "id": "Rent",
+          "description": "Rent",
+          "type": "expense",
+          "date": "2026-09-05",
+          "amount": 200,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        }
+      ],
+      "expected": {
+        "income": 0,
+        "expenses": 200,
+        "balance": 9800,
+        "items": [{ "description": "Rent", "occurrences": 1, "total": 200, "converted": 200 }, { "description": "Game", "occurrences": 1, "total": 900, "converted": null }],
+        "excludedCurrencies": ["JPY"],
+        "note": "After 2 repeating entries, −$200.00"
+      }
+    },
+    {
+      "start": "2026-10-01",
+      "end": "2026-10-31",
+      "today": "2026-09-30",
+      "balance": 10000,
+      "currency": "PHP",
+      "rates": null,
+      "entries": [
+        {
+          "id": "Hosting",
+          "description": "Hosting",
+          "type": "expense",
+          "date": "2026-09-05",
+          "amount": 10,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false,
+          "exchange_rate": 1
+        },
+        {
+          "id": "Course",
+          "description": "Course",
+          "type": "expense",
+          "date": "2026-09-05",
+          "amount": 10,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false,
+          "exchange_rate": 50
+        }
+      ],
+      "expected": {
+        "income": 0,
+        "expenses": 500,
+        "balance": 9500,
+        "items": [{ "description": "Course", "occurrences": 1, "total": 10, "converted": 500 }, { "description": "Hosting", "occurrences": 1, "total": 10, "converted": null }],
+        "excludedCurrencies": ["USD"],
+        "note": "After 2 repeating entries, −₱500.00"
+      }
+    },
+    {
+      "start": "2026-10-01",
+      "end": "2026-10-31",
+      "today": "2026-09-30",
+      "balance": 0,
+      "currency": "USD",
+      "rates": { "base": "USD", "rates": { "EUR": 0.92, "PHP": 58 }, "overrides": {} },
+      "entries": [
+        {
+          "id": "Yen",
+          "description": "Yen",
+          "type": "expense",
+          "date": "2026-09-05",
+          "amount": 5000,
+          "currency": "JPY",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        },
+        {
+          "id": "Pesos",
+          "description": "Pesos",
+          "type": "expense",
+          "date": "2026-09-05",
+          "amount": 5000,
+          "currency": "PHP",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        },
+        {
+          "id": "Dollars",
+          "description": "Dollars",
+          "type": "expense",
+          "date": "2026-09-05",
+          "amount": 10,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        },
+        {
+          "id": "Euros",
+          "description": "Euros",
+          "type": "income",
+          "date": "2026-09-05",
+          "amount": 90,
+          "currency": "EUR",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        },
+        {
+          "id": "More yen",
+          "description": "More yen",
+          "type": "expense",
+          "date": "2026-09-05",
+          "amount": 6000,
+          "currency": "JPY",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        }
+      ],
+      "expected": {
+        "income": 97.83,
+        "expenses": 96.21,
+        "balance": 1.62,
+        "items": [
+          { "description": "Euros", "occurrences": 1, "total": 90, "converted": 97.83 },
+          { "description": "Pesos", "occurrences": 1, "total": 5000, "converted": 86.21 },
+          { "description": "Dollars", "occurrences": 1, "total": 10, "converted": 10 },
+          { "description": "More yen", "occurrences": 1, "total": 6000, "converted": null },
+          { "description": "Yen", "occurrences": 1, "total": 5000, "converted": null }
+        ],
+        "excludedCurrencies": ["JPY"],
+        "note": "After 5 repeating entries, +$1.62"
+      }
+    },
+    {
+      "start": "2026-12-01",
+      "end": "2026-12-31",
+      "today": "2026-12-22",
+      "balance": 500,
+      "currency": "USD",
+      "rates": null,
+      "entries": [
+        {
+          "id": "Due today",
+          "description": "Due today",
+          "type": "expense",
+          "date": "2026-11-22",
+          "amount": 80,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        }
+      ],
+      "expected": { "income": 0, "expenses": 0, "balance": 500, "items": [], "excludedCurrencies": [], "note": "Nothing repeating is left this cycle" }
+    },
+    {
+      "start": "2026-12-01",
+      "end": "2026-12-31",
+      "today": "2026-12-22",
+      "balance": 500,
+      "currency": "USD",
+      "rates": null,
+      "entries": [
+        {
+          "id": "Rent",
+          "description": "Rent",
+          "type": "expense",
+          "date": "2026-11-23",
+          "amount": 80,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        }
+      ],
+      "expected": {
+        "income": 0,
+        "expenses": 80,
+        "balance": 420,
+        "items": [{ "description": "Rent", "occurrences": 1, "total": 80, "converted": 80 }],
+        "excludedCurrencies": [],
+        "note": "After Rent, −$80.00"
+      }
+    },
+    {
+      "start": "2026-12-01",
+      "end": "2026-12-31",
+      "today": "2026-12-22",
+      "balance": 500,
+      "currency": "USD",
+      "rates": null,
+      "entries": [
+        {
+          "id": "Payday",
+          "description": "Payday",
+          "type": "income",
+          "date": "2026-12-15",
+          "amount": 2850,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "biweekly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        }
+      ],
+      "expected": {
+        "income": 2850,
+        "expenses": 0,
+        "balance": 3350,
+        "items": [{ "description": "Payday", "occurrences": 1, "total": 2850, "converted": 2850 }],
+        "excludedCurrencies": [],
+        "note": "After Payday, +$2,850.00"
+      }
+    },
+    {
+      "start": "2026-12-01",
+      "end": "2026-12-31",
+      "today": "2026-12-22",
+      "balance": 500,
+      "currency": "USD",
+      "rates": null,
+      "entries": [
+        {
+          "id": "Coffee",
+          "description": "Coffee",
+          "type": "expense",
+          "date": "2026-12-21",
+          "amount": 3.5,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "daily",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        }
+      ],
+      "expected": {
+        "income": 0,
+        "expenses": 31.5,
+        "balance": 468.5,
+        "items": [{ "description": "Coffee", "occurrences": 9, "total": 31.5, "converted": 31.5 }],
+        "excludedCurrencies": [],
+        "note": "After 1 repeating entry, −$31.50"
+      }
+    },
+    {
+      "start": "2026-12-01",
+      "end": "2026-12-31",
+      "today": "2026-12-22",
+      "balance": 500,
+      "currency": "USD",
+      "rates": null,
+      "entries": [
+        {
+          "id": "On the last day",
+          "description": "On the last day",
+          "type": "expense",
+          "date": "2026-12-24",
+          "amount": 20,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "weekly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        },
+        {
+          "id": "Until then",
+          "description": "Until then",
+          "type": "expense",
+          "date": "2026-12-24",
+          "amount": 30,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "weekly",
+          "recurrence_end_date": "2026-12-31",
+          "recurrence_next_posted": false
+        },
+        {
+          "id": "Until the day before",
+          "description": "Until the day before",
+          "type": "expense",
+          "date": "2026-12-24",
+          "amount": 40,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "weekly",
+          "recurrence_end_date": "2026-12-30",
+          "recurrence_next_posted": false
+        }
+      ],
+      "expected": {
+        "income": 0,
+        "expenses": 50,
+        "balance": 450,
+        "items": [
+          { "description": "Until then", "occurrences": 1, "total": 30, "converted": 30 },
+          { "description": "On the last day", "occurrences": 1, "total": 20, "converted": 20 }
+        ],
+        "excludedCurrencies": [],
+        "note": "After 2 repeating entries, −$50.00"
+      }
+    },
+    {
+      "start": "2026-12-01",
+      "end": "2026-12-31",
+      "today": "2026-12-31",
+      "balance": 500,
+      "currency": "USD",
+      "rates": null,
+      "entries": [
+        {
+          "id": "Rent",
+          "description": "Rent",
+          "type": "expense",
+          "date": "2026-12-01",
+          "amount": 80,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        }
+      ],
+      "expected": { "income": 0, "expenses": 0, "balance": 500, "items": [], "excludedCurrencies": [], "note": "Nothing repeating is left this cycle" }
+    },
+    {
+      "start": "2026-12-01",
+      "end": "2026-12-31",
+      "today": "2026-12-22",
+      "balance": 500,
+      "currency": "USD",
+      "rates": null,
+      "entries": [
+        {
+          "id": "Posted",
+          "description": "Posted",
+          "type": "expense",
+          "date": "2026-11-25",
+          "amount": 1,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": true
+        },
+        {
+          "id": "Savings",
+          "description": "Savings",
+          "type": "transfer",
+          "date": "2026-11-25",
+          "amount": 2,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false,
+          "to_account_id": "savings"
+        },
+        {
+          "id": "Once",
+          "description": "Once",
+          "type": "expense",
+          "date": "2026-12-24",
+          "amount": 4,
+          "currency": "USD",
+          "is_recurring": false,
+          "recurrence_interval": null
+        },
+        {
+          "id": "Repayment",
+          "description": "Repayment",
+          "type": "expense",
+          "date": "2026-11-25",
+          "amount": 8,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false,
+          "to_account_id": "loan"
+        }
+      ],
+      "expected": {
+        "income": 0,
+        "expenses": 8,
+        "balance": 492,
+        "items": [{ "description": "Repayment", "occurrences": 1, "total": 8, "converted": 8 }],
+        "excludedCurrencies": [],
+        "note": "After Repayment, −$8.00"
+      }
+    },
+    {
+      "start": "2026-12-01",
+      "end": "2026-12-31",
+      "today": "2026-12-22",
+      "balance": -50.25,
+      "currency": "EUR",
+      "rates": null,
+      "numberLocale": "de-DE",
+      "entries": [
+        {
+          "id": "Miete",
+          "description": "Miete",
+          "type": "expense",
+          "date": "2026-11-28",
+          "amount": 1650.5,
+          "currency": "EUR",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        },
+        {
+          "id": "Gehalt",
+          "description": "Gehalt",
+          "type": "income",
+          "date": "2026-11-30",
+          "amount": 2400,
+          "currency": "EUR",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        }
+      ],
+      "expected": {
+        "income": 2400,
+        "expenses": 1650.5,
+        "balance": 699.25,
+        "items": [
+          { "description": "Gehalt", "occurrences": 1, "total": 2400, "converted": 2400 },
+          { "description": "Miete", "occurrences": 1, "total": 1650.5, "converted": 1650.5 }
+        ],
+        "excludedCurrencies": [],
+        "note": "After 2 repeating entries, +749,50 €"
+      }
+    },
+    {
+      "start": "2026-12-01",
+      "end": "2026-12-31",
+      "today": "2026-12-22",
+      "balance": 10,
+      "currency": "USD",
+      "rates": null,
+      "entries": [
+        {
+          "id": "In",
+          "description": "In",
+          "type": "income",
+          "date": "2026-11-28",
+          "amount": 5,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        },
+        {
+          "id": "Out",
+          "description": "Out",
+          "type": "expense",
+          "date": "2026-11-28",
+          "amount": 5,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        }
+      ],
+      "expected": {
+        "income": 5,
+        "expenses": 5,
+        "balance": 10,
+        "items": [{ "description": "In", "occurrences": 1, "total": 5, "converted": 5 }, { "description": "Out", "occurrences": 1, "total": 5, "converted": 5 }],
+        "excludedCurrencies": [],
+        "note": "After 2 repeating entries, $0.00"
+      }
+    },
+    {
+      "start": "2026-12-01",
+      "end": "2026-12-31",
+      "today": "2026-12-22",
+      "balance": 10,
+      "currency": "USD",
+      "rates": null,
+      "entries": [
+        {
+          "id": "Game",
+          "description": "Game",
+          "type": "expense",
+          "date": "2026-11-28",
+          "amount": 900,
+          "currency": "JPY",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        }
+      ],
+      "expected": {
+        "income": 0,
+        "expenses": 0,
+        "balance": 10,
+        "items": [{ "description": "Game", "occurrences": 1, "total": 900, "converted": null }],
+        "excludedCurrencies": ["JPY"],
+        "note": "After Game, $0.00"
+      }
+    },
+    {
+      "start": "2026-12-01",
+      "end": "2026-12-31",
+      "today": "2026-12-22",
+      "balance": 10,
+      "currency": "USD",
+      "rates": null,
+      "entries": [],
+      "expected": { "income": 0, "expenses": 0, "balance": 10, "items": [], "excludedCurrencies": [], "note": "Nothing repeating is left this cycle" }
+    }
+  ]
+}

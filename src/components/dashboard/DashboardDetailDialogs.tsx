@@ -48,7 +48,9 @@ export function DashboardDetailDialogs({
   currency,
 }: DashboardDetailDialogsProps) {
   const close = () => setDetailView(null)
-  const range = formatDateRange(cycle.start, countedEnd(cycle.end, getLocalDateString()))
+  const today = getLocalDateString()
+  // A cycle that is still ahead has nothing that counts yet, so it goes by all of its days.
+  const range = formatDateRange(cycle.start, cycle.start > today ? cycle.end : countedEnd(cycle.end, today))
   const entries = (list: Transaction[]) => `${range}, ${list.length} ${list.length === 1 ? 'transaction' : 'transactions'}`
   return (
     <>

@@ -19,23 +19,6 @@ const today = new Date(2026, 8, 26)
 const cycleStart = new Date(2026, 8, 1)
 const cycleEnd = new Date(2026, 8, 30)
 
-test('an overdue installment is not dropped just because it is before today (LED-173)', () => {
-  const purchases = [
-    purchase({ id: 'phone', name: 'Phone', monthly_installment: 250, total_payable: 250, first_due_date: '2026-09-15' }),
-    purchase({ id: 'sofa', name: 'Sofa', monthly_installment: 100, total_payable: 100, first_due_date: '2026-09-30' }),
-  ]
-  const bills = buildUpcomingLoanBills([account()], purchases, [], cycleStart, cycleEnd, true, today)
-
-  assert.equal(bills.length, 2)
-  const overdue = bills.find((b) => b.title === 'Phone')
-  const upcoming = bills.find((b) => b.title === 'Sofa')
-  assert.ok(overdue, 'the overdue purchase still gets a bill')
-  assert.equal(overdue.amount, 250)
-  assert.equal(overdue.daysUntil, -11)
-  assert.equal(upcoming.amount, 100)
-  assert.equal(upcoming.daysUntil, 4)
-})
-
 test('Pay now always prefills what the repayment form will show as due, on every bill for the account (LED-173)', () => {
   const purchases = [
     purchase({ id: 'phone', name: 'Phone', monthly_installment: 250, total_payable: 250, first_due_date: '2026-09-15' }),
@@ -65,17 +48,6 @@ test('a loan with a pay period (one deadline across every purchase) also keeps a
   assert.equal(bills[0].amount, 250)
   assert.equal(bills[0].daysUntil, -11)
   assert.deepEqual(bills[0].payment, { accountId: 'phoneLoan', amount: 250, date: '2026-09-26' })
-})
-
-test('a fully paid installment is not billed', () => {
-  const purchases = [purchase({ id: 'p1', total_payable: 100, opening_paid_amount: 100, first_due_date: '2026-09-15' })]
-  const bills = buildUpcomingLoanBills([account()], purchases, [], cycleStart, cycleEnd, true, today)
-  assert.equal(bills.length, 0)
-})
-
-test('non-loan accounts are ignored', () => {
-  const bills = buildUpcomingLoanBills([account({ type: 'checking' })], [purchase({})], [], cycleStart, cycleEnd, true, today)
-  assert.equal(bills.length, 0)
 })
 
 // LED-195: the payment's date decides its split, so a bill past due opens on today.
@@ -110,12 +82,4 @@ test('a pay-period loan overdue from an earlier cycle is billed overdue and Pay 
   const [bill] = buildUpcomingLoanBills([account({ loan_pay_period: 'monthly' })], twoInstallments(), [], octStart, octEnd, true, octToday)
   assert.equal(bill.daysUntil, -21)
   assert.deepEqual(bill.payment, { accountId: 'phoneLoan', amount: 456, date: '2026-10-06' })
-})
-
-test('a past cycle lists only its own bills, not one overdue from before it (LED-292)', () => {
-  const allocations = [{ loan_purchase_id: 'civic', amount: 0 }]
-  const bills = buildUpcomingLoanBills([account()], twoInstallments(), allocations, octStart, octEnd, false, new Date(2026, 10, 20))
-  assert.equal(bills.length, 1)
-  assert.equal(bills[0].nextDue.getMonth(), 9)
-  assert.equal(bills[0].daysUntil, null)
 })

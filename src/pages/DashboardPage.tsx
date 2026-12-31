@@ -9,18 +9,19 @@ import { useTransactions } from '@/hooks/useTransactions'
 import { useCategories } from '@/hooks/useCategories'
 import { useLoanPurchases } from '@/hooks/useLoanPurchases'
 import { useBudgets } from '@/hooks/useBudgets'
-import { useDashboardData, type DashboardChartPeriod, type UpcomingBill } from '@/hooks/useDashboardData'
+import { useDashboardData, type DashboardChartPeriod } from '@/hooks/useDashboardData'
 import { useDashboardPrefs, type DashboardWidgetKey } from '@/hooks/useDashboardPrefs'
 import { useSpendingAlerts } from '@/hooks/useSpendingAlerts'
 import { usePreferences } from '@/hooks/usePreferences'
 import { useFlipReorder } from '@/hooks/useFlipReorder'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { formatCurrency, getLocalDateString } from '@/lib/utils'
+import { getLocalDateString } from '@/lib/utils'
 import { useCycle } from '@/contexts/cycleState'
 import { cycleDaysLeft } from '@/lib/budgetSummary'
+import type { UpcomingBill } from '@/lib/comingUp'
 import { getCreditCardSpending } from '@/lib/creditCards'
+import { netWorthChangeLabel } from '@/lib/dashboardComparison'
 import { widgetSpans } from '@/lib/dashboardLayout'
-import { signPrefix } from '@/lib/netSign'
 import { previousCycleKey } from '@/lib/periodCompare'
 import { Button } from '@/components/ui/button'
 import { InlineLoadError } from '@/components/ui/error-state'
@@ -113,10 +114,9 @@ export default function DashboardPage() {
     previous: formatMonth(previousCycleKey(selectedMonth), { month: 'long' }),
   }
   // A failed read would make the change false, so the card names what net worth is instead (LED-340).
-  const change = comparisons.netWorthChange
   const netWorthChange = loadFailed
     ? null
-    : `${Math.abs(change) < 0.005 ? 'No change' : `${signPrefix(change)}${formatCurrency(Math.abs(change), currency)}`} ${isCurrentMonth ? 'this cycle' : `in ${monthLabel}`}`
+    : netWorthChangeLabel(comparisons.netWorthChange, currency, isCurrentMonth ? 'this cycle' : `in ${monthLabel}`)
   const retryFailedSources = () => {
     if (accountsError) void refetchAccounts()
     if (txError) void refetchTransactions()

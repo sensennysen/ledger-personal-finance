@@ -180,5 +180,324 @@
         { "dueDate": "2026-10-20", "total": 60.5, "items": [{ "purchaseName": "Tires", "installmentNumber": 3, "remainingAmount": 60.5 }] }
       ]
     }
+  ],
+  "buildUpcomingLoanBills": [
+    {
+      "start": "2026-09-01",
+      "end": "2026-09-30",
+      "today": "2026-09-26",
+      "payments": [],
+      "accounts": [{ "id": "Phone loan", "name": "Phone loan", "type": "loan", "currency": "USD", "balance": -1000, "loan_pay_period": null }],
+      "purchases": [
+        {
+          "account_id": "Phone loan",
+          "name": "Phone",
+          "term_months": 1,
+          "monthly_installment": 250,
+          "total_payable": 250,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-09-15"
+        },
+        {
+          "account_id": "Phone loan",
+          "name": "Sofa",
+          "term_months": 1,
+          "monthly_installment": 100,
+          "total_payable": 100,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-09-30"
+        }
+      ],
+      "expected": [
+        { "title": "Phone", "amount": 250, "currency": "USD", "date": "2026-09-15", "daysUntil": -11 },
+        { "title": "Sofa", "amount": 100, "currency": "USD", "date": "2026-09-30", "daysUntil": 4 }
+      ]
+    },
+    {
+      "start": "2026-09-01",
+      "end": "2026-09-30",
+      "today": "2026-09-26",
+      "payments": [],
+      "accounts": [{ "id": "Phone loan", "name": "Phone loan", "type": "loan", "currency": "USD", "balance": -1000, "loan_pay_period": "monthly" }],
+      "purchases": [
+        {
+          "account_id": "Phone loan",
+          "name": "Phone",
+          "term_months": 1,
+          "monthly_installment": 250,
+          "total_payable": 250,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-09-15"
+        }
+      ],
+      "expected": [{ "title": "Phone loan", "amount": 250, "currency": "USD", "date": "2026-09-15", "daysUntil": -11 }]
+    },
+    {
+      "start": "2026-09-01",
+      "end": "2026-09-30",
+      "today": "2026-09-26",
+      "payments": [],
+      "accounts": [{ "id": "Phone loan", "name": "Phone loan", "type": "loan", "currency": "USD", "balance": -1000, "loan_pay_period": "monthly" }],
+      "purchases": [
+        {
+          "account_id": "Phone loan",
+          "name": "Phone",
+          "term_months": 1,
+          "monthly_installment": 250,
+          "total_payable": 250,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-09-15"
+        },
+        {
+          "account_id": "Phone loan",
+          "name": "Sofa",
+          "term_months": 1,
+          "monthly_installment": 100,
+          "total_payable": 100,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-09-30"
+        },
+        {
+          "account_id": "Phone loan",
+          "name": "Lamp",
+          "term_months": 1,
+          "monthly_installment": 20,
+          "total_payable": 20,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-09-15"
+        }
+      ],
+      "expected": [{ "title": "Phone loan", "amount": 270, "currency": "USD", "date": "2026-09-15", "daysUntil": -11 }]
+    },
+    {
+      "start": "2026-09-01",
+      "end": "2026-09-30",
+      "today": "2026-09-26",
+      "payments": [],
+      "accounts": [{ "id": "Phone loan", "name": "Phone loan", "type": "loan", "currency": "USD", "balance": -1000, "loan_pay_period": null }],
+      "purchases": [
+        {
+          "account_id": "Phone loan",
+          "name": "Phone",
+          "term_months": 1,
+          "monthly_installment": 100,
+          "total_payable": 100,
+          "opening_paid_amount": 100,
+          "first_due_date": "2026-09-15"
+        }
+      ],
+      "expected": []
+    },
+    {
+      "start": "2026-09-01",
+      "end": "2026-09-30",
+      "today": "2026-09-26",
+      "payments": [],
+      "accounts": [{ "id": "Phone loan", "name": "Phone loan", "type": "checking", "currency": "USD", "balance": -1000, "loan_pay_period": null }],
+      "purchases": [
+        {
+          "account_id": "Phone loan",
+          "name": "Phone",
+          "term_months": 1,
+          "monthly_installment": 250,
+          "total_payable": 250,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-09-15"
+        }
+      ],
+      "expected": []
+    },
+    {
+      "start": "2026-09-01",
+      "end": "2026-09-30",
+      "today": "2026-09-26",
+      "payments": [],
+      "accounts": [
+        { "id": "Phone loan", "name": "Phone loan", "type": "loan", "currency": "USD", "balance": -1000, "loan_pay_period": null },
+        { "id": "Without purchases", "name": "Without purchases", "type": "loan", "currency": "USD", "balance": -1000, "loan_pay_period": null }
+      ],
+      "purchases": [
+        {
+          "account_id": "Phone loan",
+          "name": "Phone",
+          "term_months": 1,
+          "monthly_installment": 250,
+          "total_payable": 250,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-09-15"
+        },
+        {
+          "account_id": "Another loan",
+          "name": "Boat",
+          "term_months": 1,
+          "monthly_installment": 1,
+          "total_payable": 1,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-09-15"
+        }
+      ],
+      "expected": [{ "title": "Phone", "amount": 250, "currency": "USD", "date": "2026-09-15", "daysUntil": -11 }]
+    },
+    {
+      "start": "2026-10-01",
+      "end": "2026-10-31",
+      "today": "2026-10-06",
+      "payments": [],
+      "accounts": [{ "id": "Phone loan", "name": "Phone loan", "type": "loan", "currency": "USD", "balance": -1000, "loan_pay_period": null }],
+      "purchases": [
+        {
+          "account_id": "Phone loan",
+          "name": "Civic",
+          "term_months": 2,
+          "monthly_installment": 456,
+          "total_payable": 912,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-09-15"
+        }
+      ],
+      "expected": [{ "title": "Civic", "amount": 456, "currency": "USD", "date": "2026-09-15", "daysUntil": -21 }]
+    },
+    {
+      "start": "2026-10-01",
+      "end": "2026-10-31",
+      "today": "2026-10-06",
+      "payments": [],
+      "accounts": [{ "id": "Phone loan", "name": "Phone loan", "type": "loan", "currency": "USD", "balance": -1000, "loan_pay_period": "monthly" }],
+      "purchases": [
+        {
+          "account_id": "Phone loan",
+          "name": "Civic",
+          "term_months": 2,
+          "monthly_installment": 456,
+          "total_payable": 912,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-09-15"
+        }
+      ],
+      "expected": [{ "title": "Phone loan", "amount": 456, "currency": "USD", "date": "2026-09-15", "daysUntil": -21 }]
+    },
+    {
+      "start": "2026-10-01",
+      "end": "2026-10-31",
+      "today": "2026-11-20",
+      "payments": [],
+      "accounts": [{ "id": "Phone loan", "name": "Phone loan", "type": "loan", "currency": "USD", "balance": -1000, "loan_pay_period": null }],
+      "purchases": [
+        {
+          "account_id": "Phone loan",
+          "name": "Civic",
+          "term_months": 2,
+          "monthly_installment": 456,
+          "total_payable": 912,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-09-15"
+        }
+      ],
+      "expected": [{ "title": "Civic", "amount": 456, "currency": "USD", "date": "2026-10-15", "daysUntil": null }]
+    },
+    {
+      "start": "2026-10-01",
+      "end": "2026-10-31",
+      "today": "2026-11-20",
+      "payments": [],
+      "accounts": [{ "id": "Phone loan", "name": "Phone loan", "type": "loan", "currency": "USD", "balance": -1000, "loan_pay_period": "monthly" }],
+      "purchases": [
+        {
+          "account_id": "Phone loan",
+          "name": "Civic",
+          "term_months": 2,
+          "monthly_installment": 456,
+          "total_payable": 912,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-09-15"
+        }
+      ],
+      "expected": [{ "title": "Phone loan", "amount": 456, "currency": "USD", "date": "2026-10-15", "daysUntil": null }]
+    },
+    {
+      "start": "2026-10-01",
+      "end": "2026-10-31",
+      "today": "2026-09-20",
+      "payments": [],
+      "accounts": [{ "id": "Phone loan", "name": "Phone loan", "type": "loan", "currency": "USD", "balance": -1000, "loan_pay_period": null }],
+      "purchases": [
+        {
+          "account_id": "Phone loan",
+          "name": "Civic",
+          "term_months": 2,
+          "monthly_installment": 456,
+          "total_payable": 912,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-09-15"
+        }
+      ],
+      "expected": [{ "title": "Civic", "amount": 456, "currency": "USD", "date": "2026-10-15", "daysUntil": null }]
+    },
+    {
+      "start": "2026-09-01",
+      "end": "2026-09-30",
+      "today": "2026-09-26",
+      "payments": [],
+      "accounts": [{ "id": "Phone loan", "name": "Phone loan", "type": "loan", "currency": "USD", "balance": -1000, "loan_pay_period": null }],
+      "purchases": [
+        {
+          "account_id": "Phone loan",
+          "name": "Sofa",
+          "term_months": 1,
+          "monthly_installment": 100,
+          "total_payable": 100,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-09-30"
+        },
+        {
+          "account_id": "Phone loan",
+          "name": "Chair",
+          "term_months": 1,
+          "monthly_installment": 10,
+          "total_payable": 10,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-10-01"
+        }
+      ],
+      "expected": [{ "title": "Sofa", "amount": 100, "currency": "USD", "date": "2026-09-30", "daysUntil": 4 }]
+    },
+    {
+      "start": "2026-10-01",
+      "end": "2026-10-31",
+      "today": "2026-10-06",
+      "payments": [{ "loan_purchase_id": "Civic", "amount": 500.5 }],
+      "accounts": [{ "id": "Phone loan", "name": "Phone loan", "type": "loan", "currency": "USD", "balance": -1000, "loan_pay_period": null }],
+      "purchases": [
+        {
+          "account_id": "Phone loan",
+          "name": "Civic",
+          "term_months": 2,
+          "monthly_installment": 456,
+          "total_payable": 912,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-09-15"
+        }
+      ],
+      "expected": [{ "title": "Civic", "amount": 411.5, "currency": "USD", "date": "2026-10-15", "daysUntil": 9 }]
+    },
+    {
+      "start": "2026-10-01",
+      "end": "2026-10-31",
+      "today": "2026-10-06",
+      "payments": [{ "loan_purchase_id": "Civic", "amount": 912 }],
+      "accounts": [{ "id": "Phone loan", "name": "Phone loan", "type": "loan", "currency": "USD", "balance": -1000, "loan_pay_period": null }],
+      "purchases": [
+        {
+          "account_id": "Phone loan",
+          "name": "Civic",
+          "term_months": 2,
+          "monthly_installment": 456,
+          "total_payable": 912,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-09-15"
+        }
+      ],
+      "expected": []
+    }
   ]
 }

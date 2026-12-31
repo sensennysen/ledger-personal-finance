@@ -1,6 +1,6 @@
+import type { UpcomingBill } from '@/lib/comingUp'
 import { comingUpDue } from '@/lib/cycleSpending'
 import { cn, formatCurrency, formatDate, getLocalDateString } from '@/lib/utils'
-import type { UpcomingBill } from '@/hooks/useDashboardData'
 import { CardLink, DashboardCardHeader } from '@/components/dashboard/DashboardCardHeader'
 import { Button } from '@/components/ui/button'
 import { EntryAmount } from '@/components/ui/entry-amount'

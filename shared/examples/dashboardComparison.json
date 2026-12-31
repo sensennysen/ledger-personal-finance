@@ -1,4 +1,14 @@
 {
+  "netWorthChangeLabel": [
+    { "change": 45.75, "currency": "USD", "when": "this cycle", "expected": "+$45.75 this cycle" },
+    { "change": -1200, "currency": "USD", "when": "in November 2026", "expected": "−$1,200.00 in November 2026" },
+    { "change": 0, "currency": "USD", "when": "this cycle", "expected": "No change this cycle" },
+    { "change": 0.004, "currency": "USD", "when": "this cycle", "expected": "No change this cycle" },
+    { "change": -0.004, "currency": "USD", "when": "this cycle", "expected": "No change this cycle" },
+    { "change": 0.005, "currency": "USD", "when": "this cycle", "expected": "+$0.01 this cycle" },
+    { "change": -0.006, "currency": "USD", "when": "this cycle", "expected": "−$0.01 this cycle" },
+    { "change": 1234.5, "currency": "EUR", "when": "this cycle", "numberLocale": "de-DE", "expected": "+1.234,50 € this cycle" }
+  ],
   "dashboardComparisons": [
     {
       "month": "2026-12",
@@ -87,6 +97,33 @@
         }
       ],
       "expected": { "income": { "text": "The same as by Nov 26", "tone": "neutral" }, "expenses": { "text": "200% more than by Nov 26", "tone": "bad" }, "netWorthChange": -20.5 }
+    },
+    {
+      "month": "2027-01",
+      "startDay": 1,
+      "today": "2026-12-26",
+      "currency": "USD",
+      "rates": null,
+      "entries": [
+        { "type": "expense", "date": "2026-12-10", "amount": 100, "currency": "USD" },
+        { "type": "income", "date": "2026-12-15", "amount": 500, "currency": "USD" },
+        { "type": "expense", "date": "2027-01-03", "amount": 70, "currency": "USD" }
+      ],
+      "expected": { "income": { "text": "Starts Jan 1", "tone": "neutral" }, "expenses": { "text": "Starts Jan 1", "tone": "neutral" }, "netWorthChange": 0 }
+    },
+    {
+      "month": "2027-01",
+      "startDay": 27,
+      "today": "2026-12-26",
+      "currency": "USD",
+      "rates": null,
+      "entries": [
+        { "type": "expense", "date": "2026-12-10", "amount": 100, "currency": "USD" },
+        { "type": "income", "date": "2026-12-15", "amount": 500, "currency": "USD" },
+        { "type": "expense", "date": "2027-01-03", "amount": 70, "currency": "USD" }
+      ],
+      "dateFormat": "DMY",
+      "expected": { "income": { "text": "Starts 27 Jan", "tone": "neutral" }, "expenses": { "text": "Starts 27 Jan", "tone": "neutral" }, "netWorthChange": 0 }
     }
   ]
 }

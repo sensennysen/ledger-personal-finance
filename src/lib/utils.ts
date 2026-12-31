@@ -3,8 +3,6 @@ import { CURRENCIES } from "@/types"
 import { monthCycleRange } from "./cycleRange"
 import { mergeClasses } from "./mergeClasses"
 import { formatEntryDate } from "./entryDate"
-import { amountInCurrency, type RateTable } from "./exchangeRates"
-import type { Transaction, Category } from "@/types"
 
 export { formatCurrency, formatNumber } from "./money"
 export { getCurrentCycleMonthKey } from "./cycleRange"
@@ -152,40 +150,4 @@ export function getLast5Years(): Array<{ label: string; start: string; end: stri
     years.push({ label: String(y), start: `${y}-01-01`, end: `${y}-12-31` })
   }
   return years
-}
-
-/** Expenses by category, converted into `target`; a row with no rate is left out and its currency returned. */
-export function groupExpensesByCategory(
-  transactions: Transaction[],
-  categories: Category[],
-  startDate: string,
-  endDate: string,
-  limit: number,
-  target: string,
-  table: RateTable | null = null,
-): { rows: { name: string; color: string; icon: string; amount: number }[]; excludedCurrencies: string[] } {
-  const map: Record<string, { name: string; color: string; icon: string; amount: number }> = {}
-  const excluded = new Set<string>()
-  for (const tx of transactions) {
-    if (tx.type !== 'expense' || tx.date < startDate || tx.date > endDate || !tx.category_id) continue
-    const amount = amountInCurrency(tx, target, table)
-    if (amount === null) {
-      excluded.add(tx.currency)
-      continue
-    }
-    const cat = categories.find((c) => c.id === tx.category_id)
-    if (!map[tx.category_id]) {
-      map[tx.category_id] = {
-        name: cat?.name ?? 'Unknown',
-        color: cat?.color ?? '#94a3b8',
-        icon: cat?.icon ?? '',
-        amount: 0,
-      }
-    }
-    map[tx.category_id].amount += amount
-  }
-  return {
-    rows: Object.values(map).sort((a, b) => b.amount - a.amount).slice(0, limit),
-    excludedCurrencies: [...excluded].sort(),
-  }
 }

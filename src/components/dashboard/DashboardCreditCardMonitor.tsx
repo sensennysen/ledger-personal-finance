@@ -75,9 +75,11 @@ export function DashboardCreditCardMonitor({ creditCards, onPay, className = '',
                   <CardLink to={`/accounts/${card.acc.id}`}>{card.acc.name}</CardLink>
                   <span className="money">{formatCurrency(card.spending, card.acc.currency)}</span>
                 </div>
-                <Meter value={card.utilizationPct} tone={utilizationMeterTone(card.utilizationPct, card.targetPct)} label={`${card.acc.name}: ${Math.round(card.utilizationPct)}% of its limit used`} />
+                {!!card.acc.credit_limit && (
+                  <Meter value={card.utilizationPct} tone={utilizationMeterTone(card.utilizationPct, card.targetPct)} label={`${card.acc.name}: ${Math.round(card.utilizationPct)}% of its limit used`} />
+                )}
                 <p className="text-meta text-muted-foreground">
-                  {Math.round(card.utilizationPct)}% used
+                  {card.acc.credit_limit ? `${Math.round(card.utilizationPct)}% used` : 'No credit limit set'}
                   {due && <span className={card.paymentReminder ? 'font-medium text-warning' : ''}>, due {due}</span>}
                 </p>
               </li>

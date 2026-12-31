@@ -1,6 +1,7 @@
 // Category breakdown. Up to LIST_MAX_CATEGORIES every category is a row; above that the top
 // RANKED_TOP are, and the tail rolls into one "Other" row with its own share.
 
+import type { Category, Transaction } from '@/types'
 import { amountInCurrency, type RateTable } from './exchangeRates.ts'
 
 export const LIST_MAX_CATEGORIES = 12
@@ -139,4 +140,40 @@ export function topCategories(
   const top = rows.slice(0, count)
   const tail = rows.slice(count)
   return { top, other: { count: tail.length, amount: tail.reduce((sum, r) => sum + r.amount, 0) } }
+}
+
+/** Expenses by category between two dates, the largest first, for Home. One without a category is left out, and so is a row with no rate, whose currency is returned. */
+export function groupExpensesByCategory(
+  transactions: Transaction[],
+  categories: Category[],
+  startDate: string,
+  endDate: string,
+  limit: number,
+  target: string,
+  table: RateTable | null = null,
+): { rows: { name: string; color: string; icon: string; amount: number }[]; excludedCurrencies: string[] } {
+  const map: Record<string, { name: string; color: string; icon: string; amount: number }> = {}
+  const excluded = new Set<string>()
+  for (const tx of transactions) {
+    if (tx.type !== 'expense' || tx.date < startDate || tx.date > endDate || !tx.category_id) continue
+    const amount = amountInCurrency(tx, target, table)
+    if (amount === null) {
+      excluded.add(tx.currency)
+      continue
+    }
+    const cat = categories.find((c) => c.id === tx.category_id)
+    if (!map[tx.category_id]) {
+      map[tx.category_id] = {
+        name: cat?.name ?? 'Unknown',
+        color: cat?.color ?? '#94a3b8',
+        icon: cat?.icon ?? '',
+        amount: 0,
+      }
+    }
+    map[tx.category_id].amount += amount
+  }
+  return {
+    rows: Object.values(map).sort((a, b) => b.amount - a.amount).slice(0, limit),
+    excludedCurrencies: [...excluded].sort(),
+  }
 }

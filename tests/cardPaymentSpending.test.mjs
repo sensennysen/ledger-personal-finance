@@ -69,14 +69,14 @@ test('a budget impact is null for a card payment', () => {
   assert.notEqual(entryBudgetImpact(groceries, budget, range), null)
 })
 
-// utils.ts and the hooks import Supabase or the "@/" alias, so node cannot run them. Check the
+// The hooks import Supabase or the "@/" alias, so node cannot run them. Check the
 // filter in their source instead: budget and overspending reads fetch expenses only, and Home's
 // top categories skip anything that is not an expense.
 test('reads and Home top categories count only expenses', () => {
   for (const file of ['src/hooks/useBudgets.ts', 'src/hooks/useOverspending.ts']) {
     assert.match(readFileSync(file, 'utf8'), /\.eq\('type', 'expense'\)/, file)
   }
-  assert.match(readFileSync('src/lib/utils.ts', 'utf8'), /tx\.type !== 'expense'/)
+  assert.match(readFileSync('src/lib/categoryBreakdown.ts', 'utf8'), /tx\.type !== 'expense'/)
 })
 
 // LED-194: the Categories page counts and the rail's top categories are not moved by a card payment.

@@ -1,0 +1,48 @@
+{
+  "homeCards": [
+    { "order": [], "hidden": null, "expected": ["cashflowChart", "stats", "upcomingBills", "budgets", "creditCards", "recentTransactions", "categoryPie"] },
+    { "order": null, "hidden": [], "expected": ["cashflowChart", "stats", "upcomingBills", "budgets", "creditCards", "recentTransactions", "categoryPie"] },
+    {
+      "order": ["upcomingBills", "stats", "creditCards", "budgets", "recentTransactions", "cashflowChart", "categoryPie", "cashflowForecast"],
+      "hidden": null,
+      "expected": ["cashflowChart", "stats", "upcomingBills", "budgets", "creditCards", "recentTransactions", "categoryPie"]
+    },
+    {
+      "order": ["cashflowForecast", "categoryPie", "cashflowChart", "recentTransactions", "budgets", "creditCards", "stats", "upcomingBills"],
+      "hidden": null,
+      "expected": ["categoryPie", "cashflowChart", "recentTransactions", "budgets", "creditCards", "stats", "upcomingBills"]
+    },
+    {
+      "order": ["upcomingBills", "stats", "creditCards", "budgets", "recentTransactions", "cashflowChart", "categoryPie"],
+      "hidden": null,
+      "expected": ["upcomingBills", "stats", "creditCards", "budgets", "recentTransactions", "cashflowChart", "categoryPie"]
+    },
+    {
+      "order": ["budgets", "bogus", "stats"],
+      "hidden": null,
+      "expected": ["budgets", "stats", "cashflowChart", "upcomingBills", "creditCards", "recentTransactions", "categoryPie"]
+    },
+    {
+      "order": [],
+      "hidden": ["stats", "quickAdd", "notACard"],
+      "expected": ["cashflowChart", "upcomingBills", "budgets", "creditCards", "recentTransactions", "categoryPie"]
+    },
+    {
+      "order": ["categoryPie", "stats"],
+      "hidden": ["cashflowChart", "categoryPie", "savingsGoals"],
+      "expected": ["stats", "upcomingBills", "budgets", "creditCards", "recentTransactions"]
+    },
+    { "order": [], "hidden": ["stats", "cashflowChart", "categoryPie", "recentTransactions", "budgets", "upcomingBills", "creditCards"], "expected": [] },
+    { "order": "stats", "hidden": "stats", "expected": ["cashflowChart", "stats", "upcomingBills", "budgets", "creditCards", "recentTransactions", "categoryPie"] },
+    {
+      "order": { "0": "stats" },
+      "hidden": { "stats": true },
+      "expected": ["cashflowChart", "stats", "upcomingBills", "budgets", "creditCards", "recentTransactions", "categoryPie"]
+    },
+    {
+      "order": [1, null, "budgets"],
+      "hidden": [1, null, "stats"],
+      "expected": ["budgets", "cashflowChart", "upcomingBills", "creditCards", "recentTransactions", "categoryPie"]
+    }
+  ]
+}

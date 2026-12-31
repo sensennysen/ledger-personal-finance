@@ -1,0 +1,669 @@
+{
+  "buildComingUp": [
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "currency": "USD",
+      "rates": null,
+      "accounts": [],
+      "entries": [
+        {
+          "id": "Rent",
+          "description": "Rent",
+          "type": "expense",
+          "date": "2026-12-01",
+          "amount": 1650,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        },
+        {
+          "id": "Gym",
+          "description": "Gym",
+          "type": "expense",
+          "date": "2026-11-30",
+          "amount": 30,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        },
+        {
+          "id": "Payday",
+          "description": "Payday",
+          "type": "income",
+          "date": "2026-11-30",
+          "amount": 2850,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        },
+        {
+          "id": "On the last day",
+          "description": "On the last day",
+          "type": "expense",
+          "date": "2026-12-21",
+          "amount": 5,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        },
+        {
+          "id": "A day too late",
+          "description": "A day too late",
+          "type": "expense",
+          "date": "2026-12-22",
+          "amount": 6,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        }
+      ],
+      "purchases": [],
+      "payments": [],
+      "expected": [
+        { "type": "income", "title": "Payday", "amount": 2850, "currency": "USD", "converted": 2850, "date": "2026-12-30", "daysUntil": 8 },
+        { "type": "expense", "title": "Gym", "amount": 30, "currency": "USD", "converted": 30, "date": "2026-12-30", "daysUntil": 8 },
+        { "type": "expense", "title": "Rent", "amount": 1650, "currency": "USD", "converted": 1650, "date": "2027-01-01", "daysUntil": 10 },
+        { "type": "expense", "title": "On the last day", "amount": 5, "currency": "USD", "converted": 5, "date": "2027-01-21", "daysUntil": 30 }
+      ]
+    },
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "currency": "USD",
+      "rates": null,
+      "accounts": [],
+      "entries": [
+        {
+          "id": "Due today",
+          "description": "Due today",
+          "type": "expense",
+          "date": "2026-11-22",
+          "amount": 9,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        },
+        {
+          "id": "Due yesterday",
+          "description": "Due yesterday",
+          "type": "expense",
+          "date": "2026-11-21",
+          "amount": 8,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        },
+        {
+          "id": "Every day",
+          "description": "Every day",
+          "type": "expense",
+          "date": "2026-12-01",
+          "amount": 1,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "daily",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        },
+        {
+          "id": "Every week",
+          "description": "Every week",
+          "type": "expense",
+          "date": "2026-12-01",
+          "amount": 2,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "weekly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        }
+      ],
+      "purchases": [],
+      "payments": [],
+      "expected": [
+        { "type": "expense", "title": "Due today", "amount": 9, "currency": "USD", "converted": 9, "date": "2026-12-22", "daysUntil": 0 },
+        { "type": "expense", "title": "Every day", "amount": 1, "currency": "USD", "converted": 1, "date": "2026-12-22", "daysUntil": 0 },
+        { "type": "expense", "title": "Every week", "amount": 2, "currency": "USD", "converted": 2, "date": "2026-12-22", "daysUntil": 0 },
+        { "type": "expense", "title": "Due yesterday", "amount": 8, "currency": "USD", "converted": 8, "date": "2027-01-21", "daysUntil": 30 }
+      ]
+    },
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "currency": "USD",
+      "rates": null,
+      "accounts": [],
+      "entries": [
+        {
+          "id": "Ends on that day",
+          "description": "Ends on that day",
+          "type": "expense",
+          "date": "2026-11-25",
+          "amount": 1,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": "2026-12-25",
+          "recurrence_next_posted": false
+        },
+        {
+          "id": "Ends before",
+          "description": "Ends before",
+          "type": "expense",
+          "date": "2026-11-25",
+          "amount": 2,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": "2026-12-24",
+          "recurrence_next_posted": false
+        }
+      ],
+      "purchases": [],
+      "payments": [],
+      "expected": [{ "type": "expense", "title": "Ends on that day", "amount": 1, "currency": "USD", "converted": 1, "date": "2026-12-25", "daysUntil": 3 }]
+    },
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "currency": "USD",
+      "rates": null,
+      "accounts": [
+        { "id": "Car loan", "name": "Car loan", "type": "loan", "currency": "USD", "balance": -1000, "loan_pay_period": null },
+        { "id": "Shop", "name": "Shop", "type": "loan", "currency": "USD", "balance": -1000, "loan_pay_period": null },
+        { "id": "Visa", "name": "Visa", "type": "credit_card", "currency": "USD", "balance": 0, "due_day": 28, "statement_balance": null, "statement_paid_amount": null }
+      ],
+      "entries": [
+        {
+          "id": "Repayment",
+          "description": "Repayment",
+          "type": "expense",
+          "date": "2026-11-28",
+          "amount": 300,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false,
+          "to_account_id": "Car loan"
+        },
+        {
+          "id": "Card payment",
+          "description": "Card payment",
+          "type": "expense",
+          "date": "2026-11-26",
+          "amount": 50,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false,
+          "to_account_id": "Visa"
+        },
+        {
+          "id": "Savings",
+          "description": "Savings",
+          "type": "transfer",
+          "date": "2026-11-26",
+          "amount": 70,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false,
+          "to_account_id": "savings"
+        },
+        {
+          "id": "Posted",
+          "description": "Posted",
+          "type": "expense",
+          "date": "2026-11-26",
+          "amount": 3,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": true
+        }
+      ],
+      "purchases": [
+        {
+          "account_id": "Car loan",
+          "name": "Car",
+          "term_months": 12,
+          "monthly_installment": 300,
+          "total_payable": 3600,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-28"
+        },
+        {
+          "account_id": "Shop",
+          "name": "Sofa",
+          "term_months": 6,
+          "monthly_installment": 50,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2027-01-21"
+        },
+        {
+          "account_id": "Shop",
+          "name": "Lamp",
+          "term_months": 2,
+          "monthly_installment": 5,
+          "total_payable": 10,
+          "opening_paid_amount": 0,
+          "first_due_date": "2027-01-22"
+        }
+      ],
+      "payments": [],
+      "expected": [
+        { "type": "expense", "title": "Card payment", "amount": 50, "currency": "USD", "converted": 50, "date": "2026-12-26", "daysUntil": 4 },
+        { "type": "expense", "title": "Car", "amount": 300, "currency": "USD", "converted": 300, "date": "2026-12-28", "daysUntil": 6 },
+        { "type": "expense", "title": "Sofa", "amount": 50, "currency": "USD", "converted": 50, "date": "2027-01-21", "daysUntil": 30 }
+      ]
+    },
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "currency": "USD",
+      "rates": null,
+      "accounts": [
+        {
+          "id": "Visa",
+          "name": "Visa",
+          "type": "credit_card",
+          "currency": "USD",
+          "balance": -200,
+          "due_day": 28,
+          "statement_balance": 150,
+          "statement_paid_amount": 20.5
+        },
+        {
+          "id": "Without a statement",
+          "name": "Without a statement",
+          "type": "credit_card",
+          "currency": "USD",
+          "balance": -200,
+          "due_day": 28,
+          "statement_balance": null,
+          "statement_paid_amount": null
+        },
+        { "id": "Paid", "name": "Paid", "type": "credit_card", "currency": "USD", "balance": -200, "due_day": 28, "statement_balance": 150, "statement_paid_amount": 150 },
+        {
+          "id": "Without a due day",
+          "name": "Without a due day",
+          "type": "credit_card",
+          "currency": "USD",
+          "balance": -200,
+          "due_day": null,
+          "statement_balance": null,
+          "statement_paid_amount": null
+        },
+        {
+          "id": "Nothing owed",
+          "name": "Nothing owed",
+          "type": "credit_card",
+          "currency": "USD",
+          "balance": 20,
+          "due_day": 28,
+          "statement_balance": null,
+          "statement_paid_amount": null
+        },
+        {
+          "id": "Due next month",
+          "name": "Due next month",
+          "type": "credit_card",
+          "currency": "USD",
+          "balance": -200,
+          "due_day": 21,
+          "statement_balance": null,
+          "statement_paid_amount": null
+        },
+        {
+          "id": "Due in the short month",
+          "name": "Due in the short month",
+          "type": "credit_card",
+          "currency": "USD",
+          "balance": -200,
+          "due_day": 31,
+          "statement_balance": null,
+          "statement_paid_amount": null
+        },
+        { "id": "Cash", "name": "Cash", "type": "cash", "currency": "USD", "balance": 5, "due_day": 28 }
+      ],
+      "entries": [],
+      "purchases": [],
+      "payments": [],
+      "expected": [
+        { "type": "expense", "title": "Visa payment", "amount": 129.5, "currency": "USD", "converted": 129.5, "date": "2026-12-28", "daysUntil": 6 },
+        { "type": "expense", "title": "Without a statement payment", "amount": 200, "currency": "USD", "converted": 200, "date": "2026-12-28", "daysUntil": 6 },
+        { "type": "expense", "title": "Due in the short month payment", "amount": 200, "currency": "USD", "converted": 200, "date": "2026-12-31", "daysUntil": 9 },
+        { "type": "expense", "title": "Due next month payment", "amount": 200, "currency": "USD", "converted": 200, "date": "2027-01-21", "daysUntil": 30 }
+      ]
+    },
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "currency": "USD",
+      "rates": { "base": "USD", "rates": { "EUR": 0.92, "PHP": 58 }, "overrides": {} },
+      "accounts": [
+        {
+          "id": "Euro card",
+          "name": "Euro card",
+          "type": "credit_card",
+          "currency": "EUR",
+          "balance": -92,
+          "due_day": 28,
+          "statement_balance": null,
+          "statement_paid_amount": null
+        },
+        { "id": "Yen loan", "name": "Yen loan", "type": "loan", "currency": "JPY", "balance": -1000, "loan_pay_period": null }
+      ],
+      "entries": [
+        {
+          "id": "Hosting",
+          "description": "Hosting",
+          "type": "expense",
+          "date": "2026-11-25",
+          "amount": 10,
+          "currency": "EUR",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false,
+          "exchange_rate": 1.2
+        },
+        {
+          "id": "Course",
+          "description": "Course",
+          "type": "expense",
+          "date": "2026-11-26",
+          "amount": 116,
+          "currency": "PHP",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false,
+          "exchange_rate": 1
+        }
+      ],
+      "purchases": [
+        {
+          "account_id": "Yen loan",
+          "name": "Bike",
+          "term_months": 2,
+          "monthly_installment": 900,
+          "total_payable": 1800,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-24"
+        }
+      ],
+      "payments": [],
+      "expected": [
+        { "type": "expense", "title": "Bike", "amount": 900, "currency": "JPY", "converted": null, "date": "2026-12-24", "daysUntil": 2 },
+        { "type": "expense", "title": "Hosting", "amount": 10, "currency": "EUR", "converted": 12, "date": "2026-12-25", "daysUntil": 3 },
+        { "type": "expense", "title": "Course", "amount": 116, "currency": "PHP", "converted": 2, "date": "2026-12-26", "daysUntil": 4 },
+        { "type": "expense", "title": "Euro card payment", "amount": 92, "currency": "EUR", "converted": 100, "date": "2026-12-28", "daysUntil": 6 }
+      ]
+    },
+    {
+      "month": "2026-11",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "currency": "USD",
+      "rates": null,
+      "accounts": [
+        {
+          "id": "Visa",
+          "name": "Visa",
+          "type": "credit_card",
+          "currency": "USD",
+          "balance": -200,
+          "due_day": 28,
+          "statement_balance": null,
+          "statement_paid_amount": null
+        },
+        { "id": "Car loan", "name": "Car loan", "type": "loan", "currency": "USD", "balance": -1000, "loan_pay_period": null }
+      ],
+      "entries": [
+        {
+          "id": "Rent",
+          "description": "Rent",
+          "type": "expense",
+          "date": "2026-10-01",
+          "amount": 1650,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        },
+        {
+          "id": "Old",
+          "description": "Old",
+          "type": "expense",
+          "date": "2026-09-20",
+          "amount": 12,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        },
+        {
+          "id": "Started later",
+          "description": "Started later",
+          "type": "expense",
+          "date": "2026-11-20",
+          "amount": 13,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        }
+      ],
+      "purchases": [
+        {
+          "account_id": "Car loan",
+          "name": "Car",
+          "term_months": 12,
+          "monthly_installment": 300,
+          "total_payable": 3600,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-10-15"
+        }
+      ],
+      "payments": [],
+      "expected": [
+        { "type": "expense", "title": "Rent", "amount": 1650, "currency": "USD", "converted": 1650, "date": "2026-11-01", "daysUntil": null },
+        { "type": "expense", "title": "Car", "amount": 300, "currency": "USD", "converted": 300, "date": "2026-11-15", "daysUntil": null },
+        { "type": "expense", "title": "Old", "amount": 12, "currency": "USD", "converted": 12, "date": "2026-11-20", "daysUntil": null }
+      ]
+    },
+    {
+      "month": "2027-01",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "currency": "USD",
+      "rates": null,
+      "accounts": [
+        {
+          "id": "Visa",
+          "name": "Visa",
+          "type": "credit_card",
+          "currency": "USD",
+          "balance": -200,
+          "due_day": 5,
+          "statement_balance": null,
+          "statement_paid_amount": null
+        },
+        { "id": "Car loan", "name": "Car loan", "type": "loan", "currency": "USD", "balance": -1000, "loan_pay_period": null }
+      ],
+      "entries": [
+        {
+          "id": "Rent",
+          "description": "Rent",
+          "type": "expense",
+          "date": "2026-12-01",
+          "amount": 1650,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        },
+        {
+          "id": "Yearly",
+          "description": "Yearly",
+          "type": "expense",
+          "date": "2026-02-01",
+          "amount": 99,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "yearly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        }
+      ],
+      "purchases": [
+        {
+          "account_id": "Car loan",
+          "name": "Car",
+          "term_months": 12,
+          "monthly_installment": 300,
+          "total_payable": 3600,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-15"
+        }
+      ],
+      "payments": [],
+      "expected": [
+        { "type": "expense", "title": "Rent", "amount": 1650, "currency": "USD", "converted": 1650, "date": "2027-01-01", "daysUntil": null },
+        { "type": "expense", "title": "Car", "amount": 300, "currency": "USD", "converted": 300, "date": "2027-01-15", "daysUntil": null }
+      ]
+    },
+    {
+      "month": "2026-12",
+      "startDay": 15,
+      "today": "2026-12-15",
+      "currency": "USD",
+      "rates": null,
+      "accounts": [],
+      "entries": [
+        {
+          "id": "On the last day",
+          "description": "On the last day",
+          "type": "expense",
+          "date": "2026-12-14",
+          "amount": 1,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        },
+        {
+          "id": "In the next one",
+          "description": "In the next one",
+          "type": "expense",
+          "date": "2026-12-15",
+          "amount": 2,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        }
+      ],
+      "purchases": [],
+      "payments": [],
+      "expected": [{ "type": "expense", "title": "On the last day", "amount": 1, "currency": "USD", "converted": 1, "date": "2027-01-14", "daysUntil": 30 }]
+    },
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "today": "2026-12-01",
+      "currency": "USD",
+      "rates": null,
+      "accounts": [],
+      "entries": [
+        {
+          "id": "On the 31st",
+          "description": "On the 31st",
+          "type": "expense",
+          "date": "2026-10-31",
+          "amount": 1,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        },
+        {
+          "id": "A year on",
+          "description": "A year on",
+          "type": "expense",
+          "date": "2025-12-31",
+          "amount": 2,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "yearly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        },
+        {
+          "id": "In the next one",
+          "description": "In the next one",
+          "type": "expense",
+          "date": "2026-12-01",
+          "amount": 3,
+          "currency": "USD",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": null,
+          "recurrence_next_posted": false
+        }
+      ],
+      "purchases": [],
+      "payments": [],
+      "expected": [
+        { "type": "expense", "title": "On the 31st", "amount": 1, "currency": "USD", "converted": 1, "date": "2026-12-01", "daysUntil": 0 },
+        { "type": "expense", "title": "A year on", "amount": 2, "currency": "USD", "converted": 2, "date": "2026-12-31", "daysUntil": 30 }
+      ]
+    },
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "currency": "USD",
+      "rates": null,
+      "accounts": [],
+      "entries": [],
+      "purchases": [],
+      "payments": [],
+      "expected": []
+    }
+  ]
+}

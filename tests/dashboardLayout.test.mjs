@@ -1,22 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  DEFAULT_WIDGET_ORDER,
   HOME_ORDER,
   LEGACY_WIDGETS_KEY,
   LEGACY_WIDGET_ORDER_KEY,
   hiddenToWidgets,
   legacyHiddenUpload,
-  normalizeOrder,
   widgetSpans,
   widgetsToHidden,
 } from '../src/lib/dashboardLayout.ts'
-
-test('an account that stored nothing shows every widget', () => {
-  for (const stored of [null, undefined, [], 'stats']) {
-    assert.ok(Object.values(hiddenToWidgets(stored)).every(Boolean))
-  }
-})
 
 test('the stored list hides exactly the widgets it names, and ignores unknown names', () => {
   const widgets = hiddenToWidgets(['stats', 'quickAdd', 'notAWidget'])
@@ -40,19 +32,6 @@ test('an old key with nothing turned off, or unreadable, uploads nothing', () =>
   assert.equal(legacyHiddenUpload('{oops'), null)
   assert.equal(legacyHiddenUpload('[]'), null)
   assert.equal(legacyHiddenUpload(JSON.stringify({ stats: true })), null)
-})
-
-test('the order keeps known widgets and appends the missing ones', () => {
-  assert.deepEqual(normalizeOrder(null), HOME_ORDER)
-  const order = normalizeOrder(['budgets', 'bogus', 'stats'])
-  assert.deepEqual(order.slice(0, 2), ['budgets', 'stats'])
-  assert.equal(order.length, HOME_ORDER.length)
-})
-
-test('an account still holding the database default gets the designed order; a chosen one is kept (LED-365)', () => {
-  assert.deepEqual(normalizeOrder([...DEFAULT_WIDGET_ORDER]), HOME_ORDER)
-  const chosen = [...DEFAULT_WIDGET_ORDER].reverse()
-  assert.deepEqual(normalizeOrder(chosen), chosen.filter((key) => key !== 'cashflowForecast'))
 })
 
 test('cards fill every row of twelve, in any order and with any of them hidden (LED-365)', () => {

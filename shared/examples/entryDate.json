@@ -37,6 +37,10 @@
     { "start": "2026-12-25", "end": "2027-01-24", "dateFormat": "DMY", "today": "2026-12-22", "expected": "25 Dec 2026 – 24 Jan 2027" },
     { "start": "2026-12-01", "end": "2026-12-31", "dateFormat": "YMD", "today": "2026-12-22", "expected": "2026-12-01 – 31" },
     { "start": "2026-11-25", "end": "2026-12-24", "dateFormat": "YMD", "today": "2026-12-22", "expected": "2026-11-25 – 12-24" },
-    { "start": "2026-12-25", "end": "2027-01-24", "dateFormat": "YMD", "today": "2026-12-22", "expected": "2026-12-25 – 2027-01-24" }
+    { "start": "2026-12-25", "end": "2027-01-24", "dateFormat": "YMD", "today": "2026-12-22", "expected": "2026-12-25 – 2027-01-24" },
+    { "start": "2026-12-27", "end": "2026-12-27", "dateFormat": "MDY", "today": "2026-12-27", "expected": "Dec 27" },
+    { "start": "2026-12-27", "end": "2026-12-27", "dateFormat": "DMY", "today": "2026-12-27", "expected": "27 Dec" },
+    { "start": "2026-12-27", "end": "2026-12-27", "dateFormat": "YMD", "today": "2026-12-27", "expected": "2026-12-27" },
+    { "start": "2025-12-01", "end": "2025-12-01", "dateFormat": "MDY", "today": "2026-12-22", "expected": "Dec 1, 2025" }
   ]
 }

@@ -23,5 +23,121 @@
     { "card": { "type": "credit_card", "currency": "USD", "balance": 20, "credit_limit": 2000 }, "expected": 0 },
     { "card": { "type": "credit_card", "currency": "USD", "balance": -2100, "credit_limit": 2000 }, "expected": 105 },
     { "card": { "type": "credit_card", "currency": "USD", "balance": -5000, "credit_limit": 100 }, "expected": 999 }
+  ],
+  "paymentIsNear": [
+    {
+      "card": { "id": "Visa", "name": "Visa", "type": "credit_card", "currency": "USD", "balance": -200, "due_day": 25, "statement_balance": 100, "statement_paid_amount": null },
+      "today": "2026-12-22",
+      "expected": true
+    },
+    {
+      "card": { "id": "Visa", "name": "Visa", "type": "credit_card", "currency": "USD", "balance": -200, "due_day": 26, "statement_balance": 100, "statement_paid_amount": null },
+      "today": "2026-12-22",
+      "expected": false
+    },
+    {
+      "card": { "id": "Visa", "name": "Visa", "type": "credit_card", "currency": "USD", "balance": -200, "due_day": 22, "statement_balance": 100, "statement_paid_amount": null },
+      "today": "2026-12-22",
+      "expected": true
+    },
+    {
+      "card": { "id": "Visa", "name": "Visa", "type": "credit_card", "currency": "USD", "balance": -200, "due_day": 21, "statement_balance": 100, "statement_paid_amount": null },
+      "today": "2026-12-22",
+      "expected": false
+    },
+    {
+      "card": { "id": "Visa", "name": "Visa", "type": "credit_card", "currency": "USD", "balance": -200, "due_day": 25, "statement_balance": 100, "statement_paid_amount": 99.99 },
+      "today": "2026-12-22",
+      "expected": true
+    },
+    {
+      "card": { "id": "Visa", "name": "Visa", "type": "credit_card", "currency": "USD", "balance": -200, "due_day": 25, "statement_balance": 100, "statement_paid_amount": 100 },
+      "today": "2026-12-22",
+      "expected": false
+    },
+    {
+      "card": { "id": "Visa", "name": "Visa", "type": "credit_card", "currency": "USD", "balance": -200, "due_day": 25, "statement_balance": null, "statement_paid_amount": null },
+      "today": "2026-12-22",
+      "expected": false
+    },
+    {
+      "card": {
+        "id": "Visa",
+        "name": "Visa",
+        "type": "credit_card",
+        "currency": "USD",
+        "balance": -200,
+        "due_day": 27,
+        "statement_balance": 100,
+        "statement_paid_amount": null,
+        "payment_reminder_days": 5
+      },
+      "today": "2026-12-22",
+      "expected": true
+    },
+    {
+      "card": {
+        "id": "Visa",
+        "name": "Visa",
+        "type": "credit_card",
+        "currency": "USD",
+        "balance": -200,
+        "due_day": 28,
+        "statement_balance": 100,
+        "statement_paid_amount": null,
+        "payment_reminder_days": 5
+      },
+      "today": "2026-12-22",
+      "expected": false
+    },
+    {
+      "card": {
+        "id": "Visa",
+        "name": "Visa",
+        "type": "credit_card",
+        "currency": "USD",
+        "balance": -200,
+        "due_day": 22,
+        "statement_balance": 100,
+        "statement_paid_amount": null,
+        "payment_reminder_days": 0
+      },
+      "today": "2026-12-22",
+      "expected": true
+    },
+    {
+      "card": {
+        "id": "Visa",
+        "name": "Visa",
+        "type": "credit_card",
+        "currency": "USD",
+        "balance": -200,
+        "due_day": 23,
+        "statement_balance": 100,
+        "statement_paid_amount": null,
+        "payment_reminder_days": 0
+      },
+      "today": "2026-12-22",
+      "expected": false
+    },
+    {
+      "card": {
+        "id": "Visa",
+        "name": "Visa",
+        "type": "credit_card",
+        "currency": "USD",
+        "balance": -200,
+        "due_day": null,
+        "statement_balance": 100,
+        "statement_paid_amount": null
+      },
+      "today": "2026-12-22",
+      "expected": false
+    },
+    {
+      "card": { "id": "Visa", "name": "Visa", "type": "credit_card", "currency": "USD", "balance": -200, "due_day": 31, "statement_balance": 100, "statement_paid_amount": null },
+      "today": "2027-02-26",
+      "expected": true
+    }
   ]
 }

@@ -54,5 +54,64 @@
       ],
       "expected": { "rows": [], "excludedCurrencies": ["EUR", "USD"] }
     }
+  ],
+  "groupExpensesByCategory": [
+    {
+      "start": "2026-12-01",
+      "end": "2026-12-22",
+      "currency": "USD",
+      "rates": null,
+      "categories": [{ "id": "food", "name": "Food" }, { "id": "rent", "name": "Rent" }, { "id": "fun", "name": "Fun" }],
+      "entries": [
+        { "type": "expense", "date": "2026-12-01", "amount": 5, "currency": "USD", "category_id": "food" },
+        { "type": "expense", "date": "2026-12-22", "amount": 20, "currency": "USD", "category_id": "rent" },
+        { "type": "expense", "date": "2026-12-10", "amount": 1.5, "currency": "USD", "category_id": "food" },
+        { "type": "expense", "date": "2026-12-23", "amount": 99, "currency": "USD", "category_id": "fun" },
+        { "type": "expense", "date": "2026-11-30", "amount": 99, "currency": "USD", "category_id": "fun" },
+        { "type": "expense", "date": "2026-12-05", "amount": 50, "currency": "USD", "category_id": null },
+        { "type": "income", "date": "2026-12-05", "amount": 999, "currency": "USD", "category_id": "food" },
+        { "type": "transfer", "date": "2026-12-05", "amount": 999, "currency": "USD", "category_id": "food" }
+      ],
+      "expected": { "rows": [{ "name": "Rent", "amount": 20 }, { "name": "Food", "amount": 6.5 }], "excludedCurrencies": [] }
+    },
+    {
+      "start": "2026-12-01",
+      "end": "2026-12-31",
+      "currency": "USD",
+      "rates": { "base": "USD", "rates": { "EUR": 0.92, "PHP": 58 }, "overrides": {} },
+      "categories": [{ "id": "food", "name": "Food" }, { "id": "rent", "name": "Rent" }, { "id": "fun", "name": "Fun" }],
+      "entries": [
+        { "type": "expense", "date": "2026-12-01", "amount": 5, "currency": "USD", "category_id": "food" },
+        { "type": "expense", "date": "2026-12-02", "amount": 9.2, "currency": "EUR", "category_id": "food" },
+        { "type": "expense", "date": "2026-12-02", "amount": 900, "currency": "JPY", "category_id": "fun" },
+        { "type": "expense", "date": "2026-12-02", "amount": 5, "currency": "CHF", "category_id": "fun", "exchange_rate": 1.1 }
+      ],
+      "expected": { "rows": [{ "name": "Food", "amount": 15 }, { "name": "Fun", "amount": 5.5 }], "excludedCurrencies": ["JPY"] }
+    },
+    {
+      "start": "2026-12-01",
+      "end": "2026-12-31",
+      "currency": "USD",
+      "rates": null,
+      "categories": [{ "id": "food", "name": "Food" }, { "id": "rent", "name": "Rent" }, { "id": "fun", "name": "Fun" }],
+      "entries": [
+        { "type": "expense", "date": "2026-12-01", "amount": 5, "currency": "USD", "category_id": null },
+        { "type": "expense", "date": "2026-12-01", "amount": 5, "currency": "JPY", "category_id": null }
+      ],
+      "expected": { "rows": [], "excludedCurrencies": [] }
+    },
+    {
+      "start": "2026-12-01",
+      "end": "2026-12-31",
+      "currency": "USD",
+      "rates": null,
+      "categories": [{ "id": "food", "name": "Food" }, { "id": "rent", "name": "Rent" }, { "id": "fun", "name": "Fun" }],
+      "entries": [
+        { "type": "expense", "date": "2026-12-05", "amount": 5, "currency": "USD", "category_id": "rent" },
+        { "type": "expense", "date": "2026-12-04", "amount": 5, "currency": "USD", "category_id": "food" },
+        { "type": "expense", "date": "2026-12-03", "amount": 5, "currency": "USD", "category_id": "fun" }
+      ],
+      "expected": { "rows": [{ "name": "Rent", "amount": 5 }, { "name": "Food", "amount": 5 }, { "name": "Fun", "amount": 5 }], "excludedCurrencies": [] }
+    }
   ]
 }

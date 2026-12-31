@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { summarizeBudgets, sortByUsage, pastCycles, cycleDaysLeft, cycleMark } from '../src/lib/budgetSummary.ts'
+import { summarizeBudgets, pastCycles } from '../src/lib/budgetSummary.ts'
 import { spendByCategory, lastCycleCandidates } from '../src/lib/budgetSuggestions.ts'
 
 const budget = (id, spent, amount, extra = {}) => ({
@@ -65,18 +65,6 @@ test('an income-category budget is counted but never added to Budgeted/Remaining
   assert.equal(s.otherType, 1)
 })
 
-test('sortByUsage orders by percent used, a zero limit with spending first, ties stable', () => {
-  const rows = [
-    budget('a', 50, 100),
-    budget('b', 124, 100),
-    budget('c', 10, 0),
-    budget('d', 50, 100),
-    budget('e', 0, 0),
-  ]
-  assert.deepEqual(sortByUsage(rows).map((row) => row.id), ['c', 'b', 'a', 'd', 'e'])
-  assert.deepEqual(rows.map((row) => row.id), ['a', 'b', 'c', 'd', 'e'])
-})
-
 const closed = (start, budgeted, spent, carried = 0) => ({
   period_start: start, period_end: start, budget_amount: budgeted, rollover_in: carried, spent_amount: spent, currency: 'USD',
 })
@@ -93,19 +81,6 @@ test('pastCycles puts the last closed cycles side by side, with what was left af
   assert.deepEqual(totals[1].over, [{ name: 'Groceries', by: 93.75, currency: 'USD' }])
   assert.deepEqual(totals[2].spent, { USD: 490, EUR: 15 }, 'currencies are not added together')
   assert.deepEqual(pastCycles([{ id: 'd', name: 'New', currency: 'USD' }]).starts, [])
-})
-
-test('cycleMark is how much of the cycle is gone, today included, and nothing outside it', () => {
-  assert.equal(cycleMark('2026-12-01', '2026-12-10', '2026-12-05'), 50)
-  assert.equal(cycleMark('2026-12-01', '2026-12-10', '2026-12-10'), 100)
-  assert.equal(cycleMark('2026-12-01', '2026-12-10', '2026-12-11'), null)
-})
-
-test('cycleDaysLeft counts to the last day and is null outside the cycle', () => {
-  assert.equal(cycleDaysLeft('2026-09-01', '2026-09-30', '2026-09-09'), 21)
-  assert.equal(cycleDaysLeft('2026-09-01', '2026-09-30', '2026-09-30'), 0)
-  assert.equal(cycleDaysLeft('2026-09-01', '2026-09-30', '2026-10-01'), null)
-  assert.equal(cycleDaysLeft('2026-09-01', '2026-09-30', '2026-08-31'), null)
 })
 
 const tx = (category_id, amount, date, extra = {}) => ({

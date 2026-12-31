@@ -26,7 +26,8 @@ export function formatEntryDate(
 
 /**
  * "Dec 1 – 31", "Dec 25 – Jan 24", with years only when the range leaves the current one. Day first reads
- * "1 – 31 Dec". Year first shortens the end to what differs, as ISO 8601 does: "2026-12-01 – 31".
+ * "1 – 31 Dec". Year first shortens the end to what differs, as ISO 8601 does: "2026-12-01 – 31". A range of
+ * one day, such as a cycle on its first day, is just that day.
  */
 export function formatDateRange(
   start: string,
@@ -36,10 +37,11 @@ export function formatDateRange(
 ): string {
   const sameYear = start.slice(0, 4) === end.slice(0, 4)
   const sameMonth = start.slice(0, 7) === end.slice(0, 7)
-  if (format === 'YMD') return `${start} – ${end.slice(sameMonth ? 8 : sameYear ? 5 : 0)}`
   const withYear = !sameYear || Number(end.slice(0, 4)) !== today.getFullYear()
-  const from = formatEntryDate(start, { format, today, withYear: !sameYear })
   const to = formatEntryDate(end, { format, today, withYear })
+  if (start === end) return to
+  if (format === 'YMD') return `${start} – ${end.slice(sameMonth ? 8 : sameYear ? 5 : 0)}`
+  const from = formatEntryDate(start, { format, today, withYear: !sameYear })
   if (!sameMonth) return `${from} – ${to}`
   return format === 'DMY'
     ? `${Number(start.slice(8, 10))} – ${to}`

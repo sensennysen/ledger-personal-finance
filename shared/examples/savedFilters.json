@@ -1,0 +1,42 @@
+{
+  "describeFilter": [
+    { "type": "expense", "search": "grab", "tag": null, "sort": "newest", "expected": "Expenses · “grab”" },
+    { "type": "all", "search": "", "tag": "trip", "sort": "newest", "expected": "#trip" },
+    { "type": "transfer", "search": " rent ", "tag": "home", "sort": "newest", "expected": "Transfers · “rent” · #home" },
+    { "type": "expense", "search": "grab", "tag": null, "sort": "largest", "expected": "Expenses · “grab” · Largest first" },
+    { "type": "all", "search": "", "tag": null, "sort": "smallest", "expected": "Smallest first" },
+    { "type": "income", "search": "", "tag": null, "sort": "oldest", "expected": "Income · Oldest first" },
+    { "type": "all", "search": "  ", "tag": null, "sort": "newest", "expected": "All transactions" }
+  ],
+  "parseFilter": [
+    {
+      "stored": { "v": 1, "type": "expense", "search": "grab", "tag": null, "sort": "largest" },
+      "expected": { "type": "expense", "search": "grab", "tag": null, "sort": "largest" }
+    },
+    {
+      "stored": { "v": 1, "type": "income", "search": "", "tag": "salary", "sort": "oldest" },
+      "expected": { "type": "income", "search": "", "tag": "salary", "sort": "oldest" }
+    },
+    {
+      "stored": { "v": 1, "type": "transfer", "search": "", "tag": null, "sort": "smallest" },
+      "expected": { "type": "transfer", "search": "", "tag": null, "sort": "smallest" }
+    },
+    { "stored": { "v": 1, "type": "all", "search": "", "tag": null, "sort": "newest" }, "expected": { "type": "all", "search": "", "tag": null, "sort": "newest" } },
+    { "stored": { "v": 1, "type": "expense", "search": "grab", "tag": null }, "expected": { "type": "expense", "search": "grab", "tag": null, "sort": "newest" } },
+    { "stored": null, "expected": null },
+    { "stored": "grab", "expected": null },
+    { "stored": [], "expected": null },
+    { "stored": {}, "expected": null },
+    { "stored": { "v": 2, "type": "all", "search": "", "tag": null }, "expected": null },
+    { "stored": { "v": "1", "type": "all", "search": "", "tag": null }, "expected": null },
+    { "stored": { "v": 1, "type": "refund", "search": "", "tag": null }, "expected": null },
+    { "stored": { "v": 1, "type": 5, "search": "", "tag": null }, "expected": null },
+    { "stored": { "v": 1, "type": "all", "search": 5, "tag": null }, "expected": null },
+    { "stored": { "v": 1, "type": "all", "search": null, "tag": null }, "expected": null },
+    { "stored": { "v": 1, "type": "all", "search": "", "tag": 7 }, "expected": null },
+    { "stored": { "v": 1, "type": "all", "search": "" }, "expected": null },
+    { "stored": { "v": 1, "type": "all", "tag": null }, "expected": null },
+    { "stored": { "v": 1, "type": "all", "search": "", "tag": null, "sort": "cheapest" }, "expected": null },
+    { "stored": { "v": 1, "type": "all", "search": "", "tag": null, "sort": null }, "expected": null }
+  ]
+}

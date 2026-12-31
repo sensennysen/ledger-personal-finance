@@ -219,5 +219,89 @@
       "expected": [["USD", 120]]
     },
     { "entries": [], "expected": [] }
+  ],
+  "sortByAmount": [
+    {
+      "entries": [
+        { "id": "a", "date": "2026-09-17", "type": "expense", "currency": "USD", "amount": 20, "exchange_rate": 1 },
+        { "id": "b", "date": "2026-09-17", "type": "income", "currency": "USD", "amount": 500, "exchange_rate": 1 },
+        { "id": "c", "date": "2026-09-17", "type": "expense", "currency": "USD", "amount": 75, "exchange_rate": 1 },
+        { "id": "d", "date": "2026-09-17", "type": "transfer", "currency": "USD", "amount": 80, "exchange_rate": 1 }
+      ],
+      "sort": "largest",
+      "currency": "USD",
+      "rates": { "base": "USD", "rates": { "EUR": 0.5, "PHP": 56 }, "overrides": {} },
+      "expected": ["b", "d", "c", "a"]
+    },
+    {
+      "entries": [
+        { "id": "a", "date": "2026-09-17", "type": "expense", "currency": "USD", "amount": 20, "exchange_rate": 1 },
+        { "id": "b", "date": "2026-09-17", "type": "income", "currency": "USD", "amount": 500, "exchange_rate": 1 },
+        { "id": "c", "date": "2026-09-17", "type": "expense", "currency": "USD", "amount": 75, "exchange_rate": 1 },
+        { "id": "d", "date": "2026-09-17", "type": "transfer", "currency": "USD", "amount": 80, "exchange_rate": 1 }
+      ],
+      "sort": "smallest",
+      "currency": "USD",
+      "rates": { "base": "USD", "rates": { "EUR": 0.5, "PHP": 56 }, "overrides": {} },
+      "expected": ["a", "c", "d", "b"]
+    },
+    {
+      "entries": [
+        { "id": "usd", "date": "2026-09-17", "type": "expense", "currency": "USD", "amount": 150, "exchange_rate": 1 },
+        { "id": "eur", "date": "2026-09-17", "type": "expense", "currency": "EUR", "amount": 100, "exchange_rate": 1 },
+        { "id": "jpy-big", "date": "2026-09-17", "type": "expense", "currency": "JPY", "amount": 90000, "exchange_rate": 1 },
+        { "id": "jpy-small", "date": "2026-09-17", "type": "expense", "currency": "JPY", "amount": 500, "exchange_rate": 1 }
+      ],
+      "sort": "largest",
+      "currency": "USD",
+      "rates": { "base": "USD", "rates": { "EUR": 0.5, "PHP": 56 }, "overrides": {} },
+      "expected": ["eur", "usd", "jpy-big", "jpy-small"]
+    },
+    {
+      "entries": [
+        { "id": "usd", "date": "2026-09-17", "type": "expense", "currency": "USD", "amount": 150, "exchange_rate": 1 },
+        { "id": "eur", "date": "2026-09-17", "type": "expense", "currency": "EUR", "amount": 100, "exchange_rate": 1 },
+        { "id": "jpy-big", "date": "2026-09-17", "type": "expense", "currency": "JPY", "amount": 90000, "exchange_rate": 1 },
+        { "id": "jpy-small", "date": "2026-09-17", "type": "expense", "currency": "JPY", "amount": 500, "exchange_rate": 1 }
+      ],
+      "sort": "smallest",
+      "currency": "USD",
+      "rates": { "base": "USD", "rates": { "EUR": 0.5, "PHP": 56 }, "overrides": {} },
+      "expected": ["usd", "eur", "jpy-small", "jpy-big"]
+    },
+    {
+      "entries": [
+        { "id": "old", "date": "2026-09-01", "type": "expense", "currency": "USD", "amount": 10, "exchange_rate": 1 },
+        { "id": "new", "date": "2026-09-20", "type": "expense", "currency": "USD", "amount": 10, "exchange_rate": 1 },
+        { "id": "first of its day", "date": "2026-09-10", "type": "expense", "currency": "USD", "amount": 10, "exchange_rate": 1 },
+        { "id": "second of its day", "date": "2026-09-10", "type": "expense", "currency": "USD", "amount": 10, "exchange_rate": 1 }
+      ],
+      "sort": "largest",
+      "currency": "USD",
+      "rates": { "base": "USD", "rates": { "EUR": 0.5, "PHP": 56 }, "overrides": {} },
+      "expected": ["new", "first of its day", "second of its day", "old"]
+    },
+    {
+      "entries": [
+        { "id": "old", "date": "2026-09-01", "type": "expense", "currency": "USD", "amount": 10, "exchange_rate": 1 },
+        { "id": "new", "date": "2026-09-20", "type": "expense", "currency": "USD", "amount": 10, "exchange_rate": 1 },
+        { "id": "first of its day", "date": "2026-09-10", "type": "expense", "currency": "USD", "amount": 10, "exchange_rate": 1 },
+        { "id": "second of its day", "date": "2026-09-10", "type": "expense", "currency": "USD", "amount": 10, "exchange_rate": 1 }
+      ],
+      "sort": "smallest",
+      "currency": "USD",
+      "rates": { "base": "USD", "rates": { "EUR": 0.5, "PHP": 56 }, "overrides": {} },
+      "expected": ["new", "first of its day", "second of its day", "old"]
+    },
+    {
+      "entries": [
+        { "id": "usd", "date": "2026-09-17", "type": "expense", "currency": "USD", "amount": 1, "exchange_rate": 1 },
+        { "id": "php", "date": "2026-09-17", "type": "expense", "currency": "PHP", "amount": 100, "exchange_rate": 1 }
+      ],
+      "sort": "largest",
+      "currency": "PHP",
+      "rates": { "base": "USD", "rates": { "EUR": 0.5, "PHP": 56 }, "overrides": {} },
+      "expected": ["php", "usd"]
+    }
   ]
 }

@@ -1,0 +1,21 @@
+{
+  "activeRecurringRows": [
+    {
+      "entries": [
+        { "id": "oct-30", "is_recurring": true, "recurrence_interval": "monthly", "recurrence_next_posted": true },
+        { "id": "nov-15", "is_recurring": true, "recurrence_interval": "monthly", "recurrence_next_posted": true },
+        { "id": "nov-30", "is_recurring": true, "recurrence_interval": "monthly", "recurrence_next_posted": false },
+        { "id": "dec-15", "is_recurring": true, "recurrence_interval": "monthly", "recurrence_next_posted": false }
+      ],
+      "expected": ["nov-30", "dec-15"]
+    },
+    {
+      "entries": [
+        { "id": "stopped", "is_recurring": false, "recurrence_interval": "monthly", "recurrence_next_posted": false },
+        { "id": "without how often", "is_recurring": true, "recurrence_interval": null, "recurrence_next_posted": false },
+        { "id": "weekly", "is_recurring": true, "recurrence_interval": "weekly", "recurrence_next_posted": false }
+      ],
+      "expected": ["weekly"]
+    }
+  ]
+}

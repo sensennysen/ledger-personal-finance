@@ -32,7 +32,8 @@ import {
   rebaseOverrides,
   refreshDue,
 } from '../src/lib/exchangeRates.ts'
-import { formatNet } from '../src/lib/formatNet.ts'
+import { filteredEmptyMessage } from '../src/lib/filteredEmpty.ts'
+import { formatFlow, formatNet } from '../src/lib/formatNet.ts'
 import { searchMatcher } from '../src/lib/globalSearch.ts'
 import { resolveLoadState } from '../src/lib/loadState.ts'
 import { enrichLoanPurchase, getLoanDeadlines, getPurchaseInstallments, roundMoney } from '../src/lib/loanInstallments.ts'
@@ -66,11 +67,13 @@ import {
 import { parsePreferences } from '../src/lib/preferences.ts'
 import { transactionNeedsReview } from '../src/lib/quickLog.ts'
 import { offlineNoCopyMessage, offlineUnavailable } from '../src/lib/readState.ts'
+import { activeRecurringRows } from '../src/lib/recurringTransactions.ts'
 import { balanceEffects, buildRunningBalanceMap } from '../src/lib/runningBalance.ts'
+import { describeFilter, parseFilter } from '../src/lib/savedFilters.ts'
 import { afterScheduledLabel, scheduledByAccount, scheduledNetWorth } from '../src/lib/scheduledBalances.ts'
 import { DEFAULT_ACCENT, SWATCHES } from '../src/lib/swatches.ts'
 import { parseStoredTheme, resolveTheme } from '../src/lib/themePreference.ts'
-import { amountDisplay, dayLabel, groupByDay, netByCurrency } from '../src/lib/transactionWindow.ts'
+import { amountDisplay, dayLabel, groupByDay, netByCurrency, sortByAmount } from '../src/lib/transactionWindow.ts'
 import { paymentCredit, transferCredit } from '../src/lib/transferCredit.ts'
 import { utilizationMeterTone } from '../src/lib/utilizationTone.ts'
 import { ACCOUNT_TYPE_LABELS, CURRENCIES } from '../src/types/index.ts'
@@ -253,6 +256,8 @@ const RULES = {
     Object.entries(rebaseOverrides(parseRateRow(rates), base)).map(([code, rate]) => [code, Number(rate.toPrecision(12))]),
   ),
   'exchangeRates.refreshDue': ({ rates, now, ...input }) => refreshDue({ ...input, table: parseRateRow(rates), now: new Date(now) }),
+  'filteredEmpty.filteredEmptyMessage': ({ range, ...filter }) => filteredEmptyMessage(filter, range).description,
+  'formatNet.formatFlow': ({ net }) => formatFlow(net),
   'formatNet.formatNet': ({ net }) => formatNet(net),
   'globalSearch.searchMatcher': ({ query, entries }) => entries.filter(searchMatcher(query)).map(({ id }) => id),
   'loanInstallments.getPurchaseInstallments': ({ purchase, payments }) => getPurchaseInstallments(...purchasesOf([purchase]), payments)
@@ -314,8 +319,11 @@ const RULES = {
   'quickLog.transactionNeedsReview': (entry) => transactionNeedsReview(entry),
   'readState.offlineUnavailable': (input) => offlineUnavailable(input),
   'readState.offlineNoCopyMessage': ({ label }) => offlineNoCopyMessage(label),
+  'recurringTransactions.activeRecurringRows': ({ entries }) => activeRecurringRows(entries).map(({ id }) => id),
   'runningBalance.balanceEffects': ({ accounts, entry }) => Object.fromEntries(balanceEffects(entry, accountTypes(accounts))),
   'runningBalance.buildRunningBalanceMap': ({ accounts, entries }) => Object.fromEntries(buildRunningBalanceMap(accounts, entries)),
+  'savedFilters.describeFilter': (filter) => describeFilter(filter),
+  'savedFilters.parseFilter': ({ stored }) => parseFilter(stored),
   'scheduledBalances.scheduledByAccount': ({ accounts, entries, today }) => Object.fromEntries(scheduledByAccount(accounts, entries, today)),
   'scheduledBalances.scheduledNetWorth': ({ accounts, entries, today, currency, rates }) =>
     scheduledNetWorth(accounts, entries, today, currency, converterTo(parseRateRow(rates), currency)),
@@ -338,6 +346,9 @@ const RULES = {
     groupByDay(entries, account, sort).map(({ items, ...group }) => ({ ...group, ids: items.map(({ id }) => id) })),
   // As a list, because the order of the currencies counts.
   'transactionWindow.netByCurrency': ({ entries, account }) => Object.entries(netByCurrency(entries, account)),
+  // In the default currency, as Activity sorts them.
+  'transactionWindow.sortByAmount': ({ entries, sort, currency, rates }) =>
+    sortByAmount(entries, sort, (entry) => amountInCurrency(entry, currency, parseRateRow(rates))).map(({ id }) => id),
   'transferCredit.paymentCredit': (entry) => paymentCredit(entry),
   'transferCredit.transferCredit': (entry) => transferCredit(entry),
   'utilizationTone.utilizationMeterTone': ({ pct, target }) => utilizationMeterTone(pct, target),

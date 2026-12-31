@@ -1,0 +1,14 @@
+{
+  "filteredEmptyMessage": [
+    { "type": "all", "search": "nothing-matches-qa", "tag": null, "range": "Oct 2 – Nov 1", "expected": "Nothing in Oct 2 – Nov 1 matches “nothing-matches-qa”." },
+    { "type": "income", "search": " rent ", "tag": "trip", "range": "Oct 2 – Nov 1", "expected": "Nothing in Oct 2 – Nov 1 matches “rent”, type income, tag #trip." },
+    { "type": "expense", "search": "", "tag": null, "range": "the entries to review", "expected": "Nothing in the entries to review matches type expense." },
+    {
+      "type": "transfer",
+      "search": "  ",
+      "tag": "home office",
+      "range": "the entries that repeat",
+      "expected": "Nothing in the entries that repeat matches type transfer, tag #home office."
+    }
+  ]
+}

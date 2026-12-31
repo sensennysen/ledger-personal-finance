@@ -28,24 +28,6 @@ test('stored JSON is versioned and the search is trimmed', () => {
   assert.deepEqual(serializeFilter({ type: 'all', search: '  grab ', tag: null, sort: 'oldest' }), { v: 1, type: 'all', search: 'grab', tag: null, sort: 'oldest' })
 })
 
-test('parseFilter rejects anything that is not a version 1 filter', () => {
-  const bad = [
-    null,
-    undefined,
-    'grab',
-    [],
-    {},
-    { v: 2, type: 'all', search: '', tag: null },
-    { v: 1, type: 'refund', search: '', tag: null },
-    { v: 1, type: 'all', search: 5, tag: null },
-    { v: 1, type: 'all', search: '', tag: 7 },
-    { v: 1, type: 'all', search: '' },
-    { v: 1, type: 'all', search: '', tag: null, sort: 'cheapest' },
-    { v: 1, type: 'all', search: '', tag: null, sort: null },
-  ]
-  for (const raw of bad) assert.equal(parseFilter(raw), null, JSON.stringify(raw))
-})
-
 test('one unreadable row is skipped and counted, the rest are kept', () => {
   const { filters, skipped } = parseSavedFilters([
     { id: 'a', name: 'Rides', filter: serializeFilter(rideshare) },
@@ -64,10 +46,6 @@ test('isFilterActive is false only for the empty filter', () => {
   assert.equal(isFilterActive({ ...EMPTY_FILTER, sort: 'largest' }), true, 'a sort alone can be saved (LED-241)')
 })
 
-test('a version 1 row saved before sorts were kept reads as newest first (LED-241)', () => {
-  assert.deepEqual(parseFilter({ v: 1, type: 'expense', search: 'grab', tag: null }), rideshare)
-})
-
 test('names are trimmed, collapsed, required, capped and unique ignoring case', () => {
   assert.equal(normalizeFilterName('  Rideshare   this quarter '), 'Rideshare this quarter')
   const existing = [saved('a', 'Rideshare')]
@@ -76,15 +54,6 @@ test('names are trimmed, collapsed, required, capped and unique ignoring case', 
   assert.match(validateFilterName(' rideSHARE ', existing), /already exists/)
   assert.equal(validateFilterName('Rideshare', existing, 'a'), null, 'renaming a filter to itself is fine')
   assert.equal(validateFilterName('Groceries', existing), null)
-})
-
-test('describeFilter says what a saved filter does', () => {
-  assert.equal(describeFilter(rideshare), 'Expenses · “grab”')
-  assert.equal(describeFilter({ ...EMPTY_FILTER, tag: 'trip' }), '#trip')
-  assert.equal(describeFilter({ type: 'transfer', search: 'rent', tag: 'home', sort: 'newest' }), 'Transfers · “rent” · #home')
-  assert.equal(describeFilter({ ...rideshare, sort: 'largest' }), 'Expenses · “grab” · Largest first')
-  assert.equal(describeFilter({ ...EMPTY_FILTER, sort: 'smallest' }), 'Smallest first')
-  assert.equal(describeFilter(EMPTY_FILTER), 'All transactions')
 })
 
 test('matchSavedFilters matches the name or the description, and lists all for no query', () => {

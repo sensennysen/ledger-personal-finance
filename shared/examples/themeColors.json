@@ -11,7 +11,9 @@
       "border": "#e2e0e7",
       "input": "#8d8b96",
       "expense": "#8f3f33",
-      "expense-container": "#f5deda"
+      "expense-container": "#f5deda",
+      "warning": "#7a6430",
+      "warning-container": "#f0e7d2"
     } },
     { "theme": "dark", "expected": {
       "background": "#131218",
@@ -24,7 +26,9 @@
       "border": "#32313a",
       "input": "#777482",
       "expense": "#f2b8ae",
-      "expense-container": "#4a2621"
+      "expense-container": "#4a2621",
+      "warning": "#e8ce92",
+      "warning-container": "#3c3320"
     } }
   ]
 }

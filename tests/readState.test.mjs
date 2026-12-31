@@ -22,19 +22,6 @@ function viewOf(result) {
   return { offline, state: resolveLoadState({ loading, error, hasData: (result.data ?? []).length > 0 }) }
 }
 
-test('offline with nothing saved is unavailable; with a copy, or online, it is not', () => {
-  assert.equal(offlineUnavailable({ hasData: false, paused: true }), true)
-  assert.equal(offlineUnavailable({ hasData: true, paused: true }), false)
-  assert.equal(offlineUnavailable({ hasData: false, paused: false }), false)
-})
-
-test('the message names the list and says it loads once back online', () => {
-  assert.equal(
-    offlineNoCopyMessage('your accounts'),
-    "You're offline and this device has no saved copy of your accounts. They load when you're back online.",
-  )
-})
-
 test('opened offline without a copy: an error state, not loading or empty, then it loads on reconnect', async (t) => {
   onlineManager.setOnline(false)
   t.after(() => onlineManager.setOnline(true))

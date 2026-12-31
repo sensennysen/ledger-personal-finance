@@ -1,0 +1,18 @@
+{
+  "scrubMessage": [
+    { "message": "The split lines add up to 1,250.50 but the transaction is 1200", "expected": "The split lines add up to # but the transaction is #" },
+    { "message": "Paid ₱1.234,56 on 2026-12-26 at 3:41", "expected": "Paid ₱# on #-#-# at #:#" },
+    { "message": "Couldn't save \"Lunch at Jollibee\"", "expected": "Couldn't save \"…\"" },
+    { "message": "Couldn't save 'Lunch' yet", "expected": "Couldn't save \"…\" yet" },
+    { "message": "No account “The Smiths’ Cafe” here", "expected": "No account \"…\" here" },
+    { "message": "No account 'Joe's Diner' here", "expected": "No account \"…\" here" },
+    { "message": "Moving `Rent` from \"Wallet\" to ‘Visa’ failed", "expected": "Moving \"…\" failed" },
+    { "message": "It wasn't saved and can't be", "expected": "It wasn't saved and can't be" },
+    { "message": "Unexpected token 'x', \"{\"name\":\"Wallet\" x}\" is not valid JSON", "expected": "Unexpected token \"…\" is not valid JSON" },
+    { "message": "Key (user_id, name)=(6f1c1d6e-3b8a-4c1f-9d2e-0a1b2c3d4e5f, rent) already exists.", "expected": "Key (user_id, name)=(…) already exists." },
+    { "message": "No user me@example.com for 6f1c1d6e-3b8a-4c1f-9d2e-0a1b2c3d4e5f", "expected": "No user <email> for <id>" },
+    { "message": "NO USER ME@EXAMPLE.COM FOR 6F1C1D6E-3B8A-4C1F-9D2E-0A1B2C3D4E5F", "expected": "NO USER <email> FOR <id>" },
+    { "message": "  Line 1\n\tLine\u00a02  ", "expected": "Line # Line #" },
+    { "message": " ", "expected": "Unknown error" }
+  ]
+}

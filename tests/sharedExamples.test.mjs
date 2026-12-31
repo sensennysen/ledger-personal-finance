@@ -8,11 +8,13 @@ import { UNREADABLE_AMOUNT, readAmount, showAmount, unreadableAmountMessage } fr
 import { monthCycleRange } from '../src/lib/cycleRange.ts'
 import { displayFormat, setDisplayFormat } from '../src/lib/displayFormat.ts'
 import { formatDateRange, formatEntryDate } from '../src/lib/entryDate.ts'
+import { scrubMessage } from '../src/lib/errorReport.ts'
 import { converterTo, parseRateRow, ratesAsOfLabel } from '../src/lib/exchangeRates.ts'
 import { resolveLoadState } from '../src/lib/loadState.ts'
 import { roundMoney } from '../src/lib/loanInstallments.ts'
 import { formatCurrency, formatNumber, parseTypedNumber, round2, withCurrencySymbol } from '../src/lib/money.ts'
 import { parsePreferences } from '../src/lib/preferences.ts'
+import { offlineNoCopyMessage, offlineUnavailable } from '../src/lib/readState.ts'
 import { DEFAULT_ACCENT, SWATCHES } from '../src/lib/swatches.ts'
 import { parseStoredTheme, resolveTheme } from '../src/lib/themePreference.ts'
 import { ACCOUNT_TYPE_LABELS, CURRENCIES } from '../src/types/index.ts'
@@ -82,6 +84,7 @@ const RULES = {
   },
   'entryDate.formatEntryDate': ({ date, today, withYear }) => formatEntryDate(date, { today: atNoon(today), withYear }),
   'entryDate.formatDateRange': ({ start, end, today }) => formatDateRange(start, end, atNoon(today)),
+  'errorReport.scrubMessage': ({ message }) => scrubMessage(message),
   // In whole cents, as a converted balance is shown and added up.
   'exchangeRates.converterTo': ({ amount, from, to, rates }) => {
     const converted = converterTo(parseRateRow(rates), to)(amount, from)
@@ -97,6 +100,8 @@ const RULES = {
   'money.formatNumber': ({ value, minDecimals, maxDecimals }) =>
     formatNumber(value, { minimumFractionDigits: minDecimals, maximumFractionDigits: maxDecimals }),
   'money.parseTypedNumber': ({ typed }) => parseTypedNumber(typed),
+  'readState.offlineUnavailable': (input) => offlineUnavailable(input),
+  'readState.offlineNoCopyMessage': ({ label }) => offlineNoCopyMessage(label),
   // The colors of index.css that the phone uses.
   'themeColors.themeColors': ({ theme }, expected) =>
     Object.fromEntries(Object.keys(expected).map((name) => [name, cssColor(theme, name)])),

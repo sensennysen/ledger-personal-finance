@@ -12,19 +12,8 @@ import {
 
 const context = { pathname: '/accounts/6f1c1d6e-3b8a-4c1f-9d2e-0a1b2c3d4e5f', release: 'abc123def456', userAgent: 'Mozilla/5.0 Test' }
 
-test('messages lose amounts, quoted text, key values, e-mails and ids', () => {
-  assert.equal(
-    scrubMessage('The split lines add up to 1,250.50 but the transaction is 1200'),
-    'The split lines add up to # but the transaction is #',
-  )
-  assert.equal(scrubMessage('Couldn\'t save "Lunch at Jollibee"'), 'Couldn\'t save "…"')
-  assert.equal(
-    scrubMessage('duplicate key value violates unique constraint: Key (user_id, name)=(6f1c1d6e-3b8a-4c1f-9d2e-0a1b2c3d4e5f, rent) already exists.'),
-    'duplicate key value violates unique constraint: Key (user_id, name)=(…) already exists.',
-  )
-  assert.equal(scrubMessage('No user me@example.com for 6f1c1d6e-3b8a-4c1f-9d2e-0a1b2c3d4e5f'), 'No user <email> for <id>')
-  assert.equal(scrubMessage(''), 'Unknown error')
-  assert.equal(scrubMessage('x'.repeat(900)).length, 500)
+test('a message is cut to what its column holds', () => {
+  assert.equal(scrubMessage('x'.repeat(900)), `${'x'.repeat(499)}…`)
 })
 
 test('routes keep their shape without ids', () => {

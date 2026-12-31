@@ -17,6 +17,7 @@ CI (`.github/workflows/ci.yml`) runs on every PR and on push to `main`: a `verif
 ## Layout
 - `src/lib/` — pure logic and helpers. New logic that needs tests goes here.
 - `src/components/`, `src/pages/`, `src/hooks/`, `src/contexts/`, `src/types/`.
+- `shared/examples/` — inputs and expected results, as JSON, for the rules the Android app (`../ledger-android`) has too. `tests/sharedExamples.test.mjs` reads them here, and the Kotlin tests read a copy there.
 - `supabase/migrations/` — the only way schema changes ship. `schema.sql` is the baseline snapshot (the first migration); a new database applies every migration.
 - `docs/dev-tasks/` — ticket CSVs (LED-NN). `knowledge/` — rules, patterns, prompts, retros.
 - `design_handoff_ledger_ui_audit/` — design source of truth. Local only (git-ignored), not in the repo.
@@ -27,6 +28,7 @@ CI (`.github/workflows/ci.yml`) runs on every PR and on push to `main`: a `verif
 - Auth and sync failures are surfaced to the user, not swallowed.
 - One schema and one form per entity (see `AccountForm` + `accountSchema`).
 - Access data through Supabase with RLS; never bypass it client-side.
+- Changing a rule that has cases in `shared/examples/` changes the phone app too: update the cases, then port the change to `ledger-android` (its `AGENTS.md` says how).
 - Match surrounding code style; no unrelated refactors.
 - `--ease-out` in `src/index.css` shadows Tailwind's built-in `--ease-out`. Use `var(--ease-out)` (or the `animate-*` utilities); a bare `ease-out` class would also pick up the branded curve.
 

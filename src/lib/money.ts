@@ -1,6 +1,9 @@
 import { displayFormat } from './displayFormat.ts'
 import { trueMinus } from './entryAmount.ts'
 
+/** A sum in whole cents. A half goes up, so -0.025 is -0.02; money on screen (formatCurrency) rounds it to −0.03. */
+export const round2 = (value: number) => Math.round(value * 100) / 100
+
 /** Money with two decimals in the number format chosen in Settings, or in `locale` when a file needs a fixed one. */
 export function formatCurrency(
   amount: number,

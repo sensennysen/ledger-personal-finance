@@ -2,6 +2,7 @@ import type { Account } from '@/types'
 import { daysUntilDayOfMonth, nextDayOfMonthDate } from './creditCards.ts'
 import { dateStr } from './cycleRange.ts'
 import { formatEntryDate } from './entryDate.ts'
+import { round2 } from './money.ts'
 import { transferCredit } from './transferCredit.ts'
 
 // Card balances are stored as liabilities: 0 = nothing owed, -1240 = owe 1,240,
@@ -14,8 +15,6 @@ export interface CardPaymentSummary {
   utilisationAfter: number
   overpayment: number
 }
-
-const round2 = (value: number) => Math.round(value * 100) / 100
 
 function utilisationPct(owed: number, creditLimit: number | null) {
   if (!creditLimit || creditLimit <= 0) return 0

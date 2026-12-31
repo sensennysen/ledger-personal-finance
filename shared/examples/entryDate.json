@@ -1,0 +1,42 @@
+{
+  "formatEntryDate": [
+    { "date": "2026-12-22", "dateFormat": "MDY", "today": "2026-12-22", "expected": "Dec 22" },
+    { "date": "2026-01-05", "dateFormat": "MDY", "today": "2026-12-22", "expected": "Jan 5" },
+    { "date": "2025-03-05", "dateFormat": "MDY", "today": "2026-12-22", "expected": "Mar 5, 2025" },
+    { "date": "2027-01-01", "dateFormat": "MDY", "today": "2026-12-22", "expected": "Jan 1" },
+    { "date": "2026-12-22", "dateFormat": "DMY", "today": "2026-12-22", "expected": "22 Dec" },
+    { "date": "2025-03-05", "dateFormat": "DMY", "today": "2026-12-22", "expected": "5 Mar 2025" },
+    { "date": "2027-08-01", "dateFormat": "DMY", "today": "2026-12-22", "expected": "1 Aug 2027" },
+    { "date": "2026-12-22", "dateFormat": "YMD", "today": "2026-12-22", "expected": "2026-12-22" },
+    { "date": "2025-12-29", "dateFormat": "MDY", "today": "2026-06-30", "expected": "Dec 29, 2025" },
+    { "date": "2025-12-30", "dateFormat": "MDY", "today": "2026-06-30", "expected": "Dec 30" },
+    { "date": "2027-01-01", "dateFormat": "MDY", "today": "2026-07-02", "expected": "Jan 1" },
+    { "date": "2027-01-02", "dateFormat": "MDY", "today": "2026-07-02", "expected": "Jan 2, 2027" },
+    { "date": "2026-12-22", "dateFormat": "MDY", "today": "2026-12-22", "withYear": true, "expected": "Dec 22, 2026" },
+    { "date": "2025-03-05", "dateFormat": "MDY", "today": "2026-12-22", "withYear": false, "expected": "Mar 5" },
+    { "date": "2026-12-22", "dateFormat": "YMD", "today": "2026-12-22", "withYear": false, "expected": "2026-12-22" },
+    { "date": "2026-02-28", "dateFormat": "MDY", "today": "2026-07-15", "expected": "Feb 28" },
+    { "date": "2026-04-30", "dateFormat": "MDY", "today": "2026-07-15", "expected": "Apr 30" },
+    { "date": "2026-05-09", "dateFormat": "MDY", "today": "2026-07-15", "expected": "May 9" },
+    { "date": "2026-06-01", "dateFormat": "MDY", "today": "2026-07-15", "expected": "Jun 1" },
+    { "date": "2026-07-15", "dateFormat": "MDY", "today": "2026-07-15", "expected": "Jul 15" },
+    { "date": "2026-08-31", "dateFormat": "MDY", "today": "2026-07-15", "expected": "Aug 31" },
+    { "date": "2026-09-10", "dateFormat": "MDY", "today": "2026-07-15", "expected": "Sep 10" },
+    { "date": "2026-10-31", "dateFormat": "MDY", "today": "2026-07-15", "expected": "Oct 31" },
+    { "date": "2026-11-20", "dateFormat": "MDY", "today": "2026-07-15", "expected": "Nov 20" }
+  ],
+  "formatDateRange": [
+    { "start": "2026-12-01", "end": "2026-12-31", "dateFormat": "MDY", "today": "2026-12-22", "expected": "Dec 1 – 31" },
+    { "start": "2026-11-25", "end": "2026-12-24", "dateFormat": "MDY", "today": "2026-12-22", "expected": "Nov 25 – Dec 24" },
+    { "start": "2026-12-25", "end": "2027-01-24", "dateFormat": "MDY", "today": "2026-12-22", "expected": "Dec 25, 2026 – Jan 24, 2027" },
+    { "start": "2025-12-01", "end": "2025-12-31", "dateFormat": "MDY", "today": "2026-12-22", "expected": "Dec 1 – 31, 2025" },
+    { "start": "2025-10-25", "end": "2025-11-24", "dateFormat": "MDY", "today": "2026-12-22", "expected": "Oct 25 – Nov 24, 2025" },
+    { "start": "2026-12-01", "end": "2026-12-31", "dateFormat": "DMY", "today": "2026-12-22", "expected": "1 – 31 Dec" },
+    { "start": "2025-12-01", "end": "2025-12-31", "dateFormat": "DMY", "today": "2026-12-22", "expected": "1 – 31 Dec 2025" },
+    { "start": "2026-11-25", "end": "2026-12-24", "dateFormat": "DMY", "today": "2026-12-22", "expected": "25 Nov – 24 Dec" },
+    { "start": "2026-12-25", "end": "2027-01-24", "dateFormat": "DMY", "today": "2026-12-22", "expected": "25 Dec 2026 – 24 Jan 2027" },
+    { "start": "2026-12-01", "end": "2026-12-31", "dateFormat": "YMD", "today": "2026-12-22", "expected": "2026-12-01 – 31" },
+    { "start": "2026-11-25", "end": "2026-12-24", "dateFormat": "YMD", "today": "2026-12-22", "expected": "2026-11-25 – 12-24" },
+    { "start": "2026-12-25", "end": "2027-01-24", "dateFormat": "YMD", "today": "2026-12-22", "expected": "2026-12-25 – 2027-01-24" }
+  ]
+}

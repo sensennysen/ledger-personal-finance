@@ -1,0 +1,15 @@
+{
+  "displayFormat": [
+    { "stored": {}, "expected": { "numberLocale": "en-US", "dateFormat": "MDY" } },
+    { "stored": { "numberLocale": "en-US" }, "expected": { "numberLocale": "en-US", "dateFormat": "MDY" } },
+    { "stored": { "numberLocale": "de-DE" }, "expected": { "numberLocale": "de-DE", "dateFormat": "MDY" } },
+    { "stored": { "numberLocale": "fr-FR" }, "expected": { "numberLocale": "fr-FR", "dateFormat": "MDY" } },
+    { "stored": { "numberLocale": "ja-JP" }, "expected": { "numberLocale": "ja-JP", "dateFormat": "MDY" } },
+    { "stored": { "numberLocale": "zh-CN" }, "expected": { "numberLocale": "zh-CN", "dateFormat": "MDY" } },
+    { "stored": { "dateFormat": "DMY" }, "expected": { "numberLocale": "en-US", "dateFormat": "DMY" } },
+    { "stored": { "dateFormat": "YMD" }, "expected": { "numberLocale": "en-US", "dateFormat": "YMD" } },
+    { "stored": { "numberLocale": "fr-FR", "dateFormat": "DMY" }, "expected": { "numberLocale": "fr-FR", "dateFormat": "DMY" } },
+    { "stored": { "numberLocale": "xx", "dateFormat": "DD/MM" }, "expected": { "numberLocale": "en-US", "dateFormat": "MDY" } },
+    { "stored": { "numberLocale": "xx", "dateFormat": "YMD" }, "expected": { "numberLocale": "en-US", "dateFormat": "YMD" } }
+  ]
+}

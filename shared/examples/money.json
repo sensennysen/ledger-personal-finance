@@ -1,0 +1,68 @@
+{
+  "round2": [
+    { "amount": 0.125, "expected": 0.13 },
+    { "amount": -0.125, "expected": -0.12 },
+    { "amount": 0.025, "expected": 0.03 },
+    { "amount": -0.025, "expected": -0.02 },
+    { "amount": -0.026, "expected": -0.03 },
+    { "amount": -12.345, "expected": -12.34 },
+    { "amount": 0.30000000000000004, "expected": 0.3 },
+    { "amount": 1234.5, "expected": 1234.5 }
+  ],
+  "formatCurrency": [
+    { "amount": -1234.5, "currency": "USD", "numberLocale": "en-US", "expected": "−$1,234.50" },
+    { "amount": -1234.5, "currency": "EUR", "numberLocale": "de-DE", "expected": "−1.234,50\u00a0€" },
+    { "amount": -1234.5, "currency": "EUR", "numberLocale": "fr-FR", "expected": "−1\u202f234,50\u00a0€" },
+    { "amount": 0, "currency": "USD", "numberLocale": "en-US", "expected": "$0.00" },
+    { "amount": 1234567.89, "currency": "PHP", "numberLocale": "en-US", "expected": "₱1,234,567.89" },
+    { "amount": 1200, "currency": "JPY", "numberLocale": "en-US", "expected": "¥1,200.00" },
+    { "amount": 0.025, "currency": "USD", "numberLocale": "en-US", "expected": "$0.03" },
+    { "amount": -0.025, "currency": "USD", "numberLocale": "en-US", "expected": "−$0.03" },
+    { "amount": 1.005, "currency": "USD", "numberLocale": "en-US", "expected": "$1.01" },
+    { "amount": 999.995, "currency": "USD", "numberLocale": "en-US", "expected": "$1,000.00" },
+    { "amount": 1234.5, "currency": "XYZ", "numberLocale": "en-US", "expected": "XYZ\u00a01,234.50" },
+    { "amount": -12.5, "currency": "pesos", "numberLocale": "en-US", "expected": "pesos −12.50" }
+  ],
+  "formatEveryCurrency": [
+    { "amount": -1234.5, "numberLocale": "en-US", "expected": { "USD": "−$1,234.50", "EUR": "−€1,234.50", "GBP": "−£1,234.50", "JPY": "−¥1,234.50", "PHP": "−₱1,234.50", "SGD": "−SGD\u00a01,234.50", "AUD": "−A$1,234.50", "CAD": "−CA$1,234.50", "CHF": "−CHF\u00a01,234.50", "CNY": "−CN¥1,234.50", "HKD": "−HK$1,234.50", "KRW": "−₩1,234.50", "INR": "−₹1,234.50", "MXN": "−MX$1,234.50", "BRL": "−R$1,234.50" } },
+    { "amount": -1234.5, "numberLocale": "de-DE", "expected": { "USD": "−1.234,50\u00a0$", "EUR": "−1.234,50\u00a0€", "GBP": "−1.234,50\u00a0£", "JPY": "−1.234,50\u00a0¥", "PHP": "−1.234,50\u00a0PHP", "SGD": "−1.234,50\u00a0SGD", "AUD": "−1.234,50\u00a0AU$", "CAD": "−1.234,50\u00a0CA$", "CHF": "−1.234,50\u00a0CHF", "CNY": "−1.234,50\u00a0CN¥", "HKD": "−1.234,50\u00a0HK$", "KRW": "−1.234,50\u00a0₩", "INR": "−1.234,50\u00a0₹", "MXN": "−1.234,50\u00a0MX$", "BRL": "−1.234,50\u00a0R$" } },
+    { "amount": -1234.5, "numberLocale": "fr-FR", "expected": { "USD": "−1\u202f234,50\u00a0$US", "EUR": "−1\u202f234,50\u00a0€", "GBP": "−1\u202f234,50\u00a0£GB", "JPY": "−1\u202f234,50\u00a0JPY", "PHP": "−1\u202f234,50\u00a0PHP", "SGD": "−1\u202f234,50\u00a0$SG", "AUD": "−1\u202f234,50\u00a0$AU", "CAD": "−1\u202f234,50\u00a0$CA", "CHF": "−1\u202f234,50\u00a0CHF", "CNY": "−1\u202f234,50\u00a0CNY", "HKD": "−1\u202f234,50\u00a0HKD", "KRW": "−1\u202f234,50\u00a0₩", "INR": "−1\u202f234,50\u00a0₹", "MXN": "−1\u202f234,50\u00a0$MX", "BRL": "−1\u202f234,50\u00a0R$" } },
+    { "amount": -1234.5, "numberLocale": "ja-JP", "expected": { "USD": "−$1,234.50", "EUR": "−€1,234.50", "GBP": "−£1,234.50", "JPY": "−￥1,234.50", "PHP": "−PHP\u00a01,234.50", "SGD": "−SGD\u00a01,234.50", "AUD": "−A$1,234.50", "CAD": "−CA$1,234.50", "CHF": "−CHF\u00a01,234.50", "CNY": "−元\u00a01,234.50", "HKD": "−HK$1,234.50", "KRW": "−₩1,234.50", "INR": "−₹1,234.50", "MXN": "−MX$1,234.50", "BRL": "−R$1,234.50" } },
+    { "amount": -1234.5, "numberLocale": "zh-CN", "expected": { "USD": "−US$1,234.50", "EUR": "−€1,234.50", "GBP": "−£1,234.50", "JPY": "−JP¥1,234.50", "PHP": "−PHP\u00a01,234.50", "SGD": "−SGD\u00a01,234.50", "AUD": "−AU$1,234.50", "CAD": "−CA$1,234.50", "CHF": "−CHF\u00a01,234.50", "CNY": "−¥1,234.50", "HKD": "−HK$1,234.50", "KRW": "−₩1,234.50", "INR": "−₹1,234.50", "MXN": "−MX$1,234.50", "BRL": "−R$1,234.50" } }
+  ],
+  "withCurrencySymbol": [
+    { "figure": "12.5k", "currency": "PHP", "symbol": "₱", "numberLocale": "en-US", "expected": "₱12.5k" },
+    { "figure": "12.5k", "currency": "CHF", "symbol": "CHF", "numberLocale": "en-US", "expected": "CHF\u00a012.5k" },
+    { "figure": "12,5k", "currency": "EUR", "symbol": "€", "numberLocale": "de-DE", "expected": "12,5k\u00a0€" },
+    { "figure": "12.5k", "currency": "PHP", "symbol": "₱", "numberLocale": "ja-JP", "expected": "₱\u00a012.5k" }
+  ],
+  "formatNumber": [
+    { "value": 1234, "numberLocale": "en-US", "expected": "1,234" },
+    { "value": 1234, "numberLocale": "de-DE", "expected": "1.234" },
+    { "value": 1234567.5, "numberLocale": "fr-FR", "expected": "1\u202f234\u202f567,5" },
+    { "value": -0.5, "numberLocale": "ja-JP", "expected": "−0.5" },
+    { "value": 0, "numberLocale": "en-US", "expected": "0" },
+    { "value": 0.45678, "numberLocale": "en-US", "expected": "0.457" },
+    { "value": 999.9996, "numberLocale": "en-US", "expected": "1,000" },
+    { "value": 1234.5, "minDecimals": 2, "numberLocale": "en-US", "expected": "1,234.50" },
+    { "value": 0.4583, "maxDecimals": 4, "numberLocale": "de-DE", "expected": "0,4583" },
+    { "value": 12, "minDecimals": 1, "maxDecimals": 1, "numberLocale": "en-US", "expected": "12.0" },
+    { "value": 62.5, "maxDecimals": 0, "numberLocale": "en-US", "expected": "63" },
+    { "value": -62.5, "maxDecimals": 0, "numberLocale": "en-US", "expected": "−63" }
+  ],
+  "parseTypedNumber": [
+    { "typed": "58.12", "numberLocale": "en-US", "expected": 58.12 },
+    { "typed": " 25,400.5 ", "numberLocale": "en-US", "expected": 25400.5 },
+    { "typed": ".5", "numberLocale": "en-US", "expected": 0.5 },
+    { "typed": "58,12", "numberLocale": "en-US", "expected": null },
+    { "typed": "", "numberLocale": "en-US", "expected": null },
+    { "typed": "abc", "numberLocale": "en-US", "expected": null },
+    { "typed": "-5", "numberLocale": "en-US", "expected": null },
+    { "typed": "1,2,3", "numberLocale": "en-US", "expected": null },
+    { "typed": "58,12", "numberLocale": "de-DE", "expected": 58.12 },
+    { "typed": "25.400,5", "numberLocale": "de-DE", "expected": 25400.5 },
+    { "typed": "58.12", "numberLocale": "de-DE", "expected": null },
+    { "typed": "25 400,5", "numberLocale": "fr-FR", "expected": 25400.5 },
+    { "typed": "1,2,3", "numberLocale": "fr-FR", "expected": null }
+  ]
+}

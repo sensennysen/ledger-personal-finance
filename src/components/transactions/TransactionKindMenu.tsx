@@ -132,7 +132,7 @@ export function TransactionKindMenu({
         {groups.flatMap((group, index) => [
           ...(index > 0 ? [<DropdownMenuSeparator key={`line-${group[0].key}`} className="mx-3 my-2" />] : []),
           ...group.map((row) => (
-            <DropdownMenuItem key={row.key} onClick={row.run} className="min-h-12 gap-3 px-3">
+            <DropdownMenuItem key={row.key} onClick={() => row.run()} className="min-h-12 gap-3 px-3">
               {content(row)}
               {row.shortcut && <DropdownMenuShortcut>{row.shortcut}</DropdownMenuShortcut>}
             </DropdownMenuItem>

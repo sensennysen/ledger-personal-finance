@@ -1,0 +1,25 @@
+{
+  "everyAccountType": [
+    {
+      "expected": [
+        { "type": "cash", "label": "Cash" },
+        { "type": "digital_wallet", "label": "Digital wallet" },
+        { "type": "credit_card", "label": "Credit card" },
+        { "type": "savings", "label": "Savings" },
+        { "type": "checking", "label": "Checking" },
+        { "type": "investment", "label": "Investment" },
+        { "type": "loan", "label": "Loan" },
+        { "type": "other", "label": "Other" }
+      ]
+    }
+  ],
+  "pickerGroupOrder": [
+    { "preferred": null, "expected": ["cash", "digital_wallet", "credit_card", "savings", "checking", "investment", "loan", "other"] },
+    { "preferred": [], "expected": ["cash", "digital_wallet", "credit_card", "savings", "checking", "investment", "loan", "other"] },
+    { "preferred": ["savings", "cash"], "expected": ["savings", "cash", "digital_wallet", "credit_card", "checking", "investment", "loan", "other"] },
+    {
+      "preferred": ["loan", "other", "investment", "checking", "savings", "credit_card", "digital_wallet", "cash"],
+      "expected": ["loan", "other", "investment", "checking", "savings", "credit_card", "digital_wallet", "cash"]
+    }
+  ]
+}

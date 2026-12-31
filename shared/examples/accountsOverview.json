@@ -1,0 +1,155 @@
+{
+  "buildAccountsOverview": [
+    {
+      "baseCurrency": "USD",
+      "rates": null,
+      "accounts": [],
+      "expected": {
+        "assets": [],
+        "liabilities": [],
+        "totals": { "assets": 0, "liabilities": 0, "netWorth": 0 },
+        "convertedCurrencies": [],
+        "excludedCurrencies": []
+      }
+    },
+    {
+      "baseCurrency": "USD",
+      "rates": null,
+      "accounts": [
+        { "name": "Cash", "type": "cash", "currency": "USD", "balance": 648 },
+        { "name": "Checking", "type": "checking", "currency": "USD", "balance": 8160.4 },
+        { "name": "Overdrawn", "type": "checking", "currency": "USD", "balance": -120.55 },
+        { "name": "Visa", "type": "credit_card", "currency": "USD", "balance": -1169.07 },
+        { "name": "Overpaid card", "type": "credit_card", "currency": "USD", "balance": 35.2 },
+        { "name": "Car", "type": "loan", "currency": "USD", "balance": -14592 },
+        { "name": "Paid off", "type": "loan", "currency": "USD", "balance": 0 }
+      ],
+      "expected": {
+        "assets": [
+          { "name": "Cash", "amount": 648, "converted": null, "excluded": false },
+          { "name": "Checking", "amount": 8160.4, "converted": null, "excluded": false },
+          { "name": "Overdrawn", "amount": -120.55, "converted": null, "excluded": false }
+        ],
+        "liabilities": [
+          { "name": "Visa", "amount": 1169.07, "converted": null, "excluded": false },
+          { "name": "Overpaid card", "amount": 0, "converted": null, "excluded": false },
+          { "name": "Car", "amount": 14592, "converted": null, "excluded": false },
+          { "name": "Paid off", "amount": 0, "converted": null, "excluded": false }
+        ],
+        "totals": { "assets": 8723.05, "liabilities": 15761.07, "netWorth": -7038.02 },
+        "convertedCurrencies": [],
+        "excludedCurrencies": []
+      }
+    },
+    {
+      "baseCurrency": "USD",
+      "rates": null,
+      "accounts": [
+        { "name": "Checking", "type": "checking", "currency": "USD", "balance": 100 },
+        { "name": "Euros", "type": "savings", "currency": "EUR", "balance": 250 },
+        { "name": "Yen card", "type": "credit_card", "currency": "JPY", "balance": -9000 },
+        { "name": "Francs", "type": "cash", "currency": "CHF", "balance": 20 }
+      ],
+      "expected": {
+        "assets": [
+          { "name": "Checking", "amount": 100, "converted": null, "excluded": false },
+          { "name": "Euros", "amount": 250, "converted": null, "excluded": true },
+          { "name": "Francs", "amount": 20, "converted": null, "excluded": true }
+        ],
+        "liabilities": [{ "name": "Yen card", "amount": 9000, "converted": null, "excluded": true }],
+        "totals": { "assets": 100, "liabilities": 0, "netWorth": 100 },
+        "convertedCurrencies": [],
+        "excludedCurrencies": ["CHF", "EUR", "JPY"]
+      }
+    },
+    {
+      "baseCurrency": "USD",
+      "rates": { "base": "USD", "rates": { "EUR": 0.86, "PHP": 58.8, "JPY": 157.25 }, "overrides": {} },
+      "accounts": [
+        { "name": "Checking", "type": "checking", "currency": "USD", "balance": 100 },
+        { "name": "Euros", "type": "savings", "currency": "EUR", "balance": 250 },
+        { "name": "Yen card", "type": "credit_card", "currency": "JPY", "balance": -9000 },
+        { "name": "Peso loan", "type": "loan", "currency": "PHP", "balance": -50000 },
+        { "name": "Francs", "type": "cash", "currency": "CHF", "balance": 20 }
+      ],
+      "expected": {
+        "assets": [
+          { "name": "Checking", "amount": 100, "converted": null, "excluded": false },
+          { "name": "Euros", "amount": 250, "converted": 290.7, "excluded": false },
+          { "name": "Francs", "amount": 20, "converted": null, "excluded": true }
+        ],
+        "liabilities": [
+          { "name": "Yen card", "amount": 9000, "converted": 57.23, "excluded": false },
+          { "name": "Peso loan", "amount": 50000, "converted": 850.34, "excluded": false }
+        ],
+        "totals": { "assets": 390.7, "liabilities": 907.57, "netWorth": -516.87 },
+        "convertedCurrencies": ["EUR", "JPY", "PHP"],
+        "excludedCurrencies": ["CHF"]
+      }
+    },
+    {
+      "baseCurrency": "USD",
+      "rates": { "base": "USD", "rates": { "EUR": 0.86, "PHP": 58.8 }, "overrides": { "PHP": 50, "CHF": 0.8 } },
+      "accounts": [
+        { "name": "Pesos", "type": "cash", "currency": "PHP", "balance": 1234.25 },
+        { "name": "Overdrawn", "type": "checking", "currency": "PHP", "balance": -0.75 },
+        { "name": "Francs", "type": "savings", "currency": "CHF", "balance": 99.99 },
+        { "name": "Overpaid card", "type": "credit_card", "currency": "EUR", "balance": 12.34 }
+      ],
+      "expected": {
+        "assets": [
+          { "name": "Pesos", "amount": 1234.25, "converted": 24.69, "excluded": false },
+          { "name": "Overdrawn", "amount": -0.75, "converted": -0.01, "excluded": false },
+          { "name": "Francs", "amount": 99.99, "converted": 124.99, "excluded": false }
+        ],
+        "liabilities": [{ "name": "Overpaid card", "amount": 0, "converted": 0, "excluded": false }],
+        "totals": { "assets": 164.02, "liabilities": 0, "netWorth": 164.02 },
+        "convertedCurrencies": ["CHF", "EUR", "PHP"],
+        "excludedCurrencies": []
+      }
+    },
+    {
+      "baseCurrency": "PHP",
+      "rates": { "base": "USD", "rates": { "EUR": 0.86, "PHP": 58.8, "JPY": 157.25 }, "overrides": {} },
+      "accounts": [
+        { "name": "Pesos", "type": "cash", "currency": "PHP", "balance": 15250.75 },
+        { "name": "Dollars", "type": "savings", "currency": "USD", "balance": 1200.1 },
+        { "name": "Euro card", "type": "credit_card", "currency": "EUR", "balance": -87.65 },
+        { "name": "Won", "type": "other", "currency": "KRW", "balance": 30000 }
+      ],
+      "expected": {
+        "assets": [
+          { "name": "Pesos", "amount": 15250.75, "converted": null, "excluded": false },
+          { "name": "Dollars", "amount": 1200.1, "converted": 70565.88, "excluded": false },
+          { "name": "Won", "amount": 30000, "converted": null, "excluded": true }
+        ],
+        "liabilities": [{ "name": "Euro card", "amount": 87.65, "converted": 5992.81, "excluded": false }],
+        "totals": { "assets": 85816.63, "liabilities": 5992.81, "netWorth": 79823.82 },
+        "convertedCurrencies": ["EUR", "USD"],
+        "excludedCurrencies": ["KRW"]
+      }
+    },
+    {
+      "baseCurrency": "USD",
+      "rates": { "base": "USD", "rates": { "EUR": 0.86, "PHP": 58.8, "JPY": 157.25 }, "overrides": {} },
+      "accounts": [
+        { "name": "One", "type": "cash", "currency": "PHP", "balance": 0.01 },
+        { "name": "Two", "type": "cash", "currency": "PHP", "balance": 0.29 },
+        { "name": "Three", "type": "cash", "currency": "PHP", "balance": 0.3 },
+        { "name": "Four", "type": "cash", "currency": "PHP", "balance": 1 }
+      ],
+      "expected": {
+        "assets": [
+          { "name": "One", "amount": 0.01, "converted": 0, "excluded": false },
+          { "name": "Two", "amount": 0.29, "converted": 0, "excluded": false },
+          { "name": "Three", "amount": 0.3, "converted": 0.01, "excluded": false },
+          { "name": "Four", "amount": 1, "converted": 0.02, "excluded": false }
+        ],
+        "liabilities": [],
+        "totals": { "assets": 0.03, "liabilities": 0, "netWorth": 0.03 },
+        "convertedCurrencies": ["PHP"],
+        "excludedCurrencies": []
+      }
+    }
+  ]
+}

@@ -2,15 +2,20 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { registerHooks } from 'node:module'
+import { pickerGroupOrder } from '../src/lib/accountDefault.ts'
+import { buildAccountsOverview } from '../src/lib/accountsOverview.ts'
 import { UNREADABLE_AMOUNT, readAmount, showAmount, unreadableAmountMessage } from '../src/lib/amountText.ts'
 import { monthCycleRange } from '../src/lib/cycleRange.ts'
 import { displayFormat, setDisplayFormat } from '../src/lib/displayFormat.ts'
 import { formatDateRange, formatEntryDate } from '../src/lib/entryDate.ts'
+import { converterTo, parseRateRow, ratesAsOfLabel } from '../src/lib/exchangeRates.ts'
+import { resolveLoadState } from '../src/lib/loadState.ts'
+import { roundMoney } from '../src/lib/loanInstallments.ts'
 import { formatCurrency, formatNumber, parseTypedNumber, round2, withCurrencySymbol } from '../src/lib/money.ts'
 import { parsePreferences } from '../src/lib/preferences.ts'
 import { DEFAULT_ACCENT, SWATCHES } from '../src/lib/swatches.ts'
 import { parseStoredTheme, resolveTheme } from '../src/lib/themePreference.ts'
-import { CURRENCIES } from '../src/types/index.ts'
+import { ACCOUNT_TYPE_LABELS, CURRENCIES } from '../src/types/index.ts'
 
 // The rules the Android app has too. Its repository, ledger-android, keeps a copy of shared/examples and runs
 // its Kotlin version of each rule against it, so a rule changed in one app alone fails that app's tests.
@@ -48,6 +53,22 @@ const RULES = {
     }
     return { accent, primary, onPrimary, container, onContainer }
   }),
+  // Every type of account, in its order: the phone writes out their names, so a new one has to reach it.
+  'accountDefault.everyAccountType': () => Object.entries(ACCOUNT_TYPE_LABELS).map(([type, label]) => ({ type, label })),
+  'accountDefault.pickerGroupOrder': ({ preferred }) => pickerGroupOrder(preferred, Object.keys(ACCOUNT_TYPE_LABELS)),
+  'accountsOverview.buildAccountsOverview': ({ accounts, baseCurrency, rates }) => {
+    const { assets, liabilities, totals, convertedCurrencies, excludedCurrencies } = buildAccountsOverview(
+      accounts.map((account) => ({ ...account, id: account.name })), baseCurrency, undefined, undefined,
+      converterTo(parseRateRow(rates), baseCurrency),
+    )
+    return {
+      assets: assets.map(({ account, balance, converted, excluded }) => ({ name: account.name, amount: balance, converted, excluded })),
+      liabilities: liabilities.map(({ account, owed, convertedOwed, excluded }) => ({ name: account.name, amount: owed, converted: convertedOwed, excluded })),
+      totals,
+      convertedCurrencies,
+      excludedCurrencies,
+    }
+  },
   'amountText.readAmount': ({ typed }) => {
     const read = readAmount(typed)
     return read === UNREADABLE_AMOUNT ? 'unreadable' : read
@@ -61,6 +82,13 @@ const RULES = {
   },
   'entryDate.formatEntryDate': ({ date, today, withYear }) => formatEntryDate(date, { today: atNoon(today), withYear }),
   'entryDate.formatDateRange': ({ start, end, today }) => formatDateRange(start, end, atNoon(today)),
+  // In whole cents, as a converted balance is shown and added up.
+  'exchangeRates.converterTo': ({ amount, from, to, rates }) => {
+    const converted = converterTo(parseRateRow(rates), to)(amount, from)
+    return converted === null ? null : roundMoney(converted)
+  },
+  'exchangeRates.ratesAsOfLabel': ({ asOf }) => ratesAsOfLabel({ asOf }),
+  'loadState.resolveLoadState': (input) => resolveLoadState(input),
   'money.round2': ({ amount }) => round2(amount),
   'money.formatCurrency': ({ amount, currency }) => formatCurrency(amount, currency),
   // Every currency the app offers: the phone writes out their symbols, so a new one has to reach it.

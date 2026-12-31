@@ -1,6 +1,7 @@
 // The offline-queue drain, with its I/O passed in so it can run under plain node.
 // offlineQueue.ts wires the real supabase client, the IndexedDB queue and receipt store.
 import {
+  holdsChange,
   isCountableError,
   isDuplicateRowId,
   isFlagged,
@@ -180,14 +181,15 @@ const gone = (item: QueueItem): Outcome =>
     ? { kind: 'synced' }
     : { kind: 'keep', item: { ...item, status: 'conflict', conflictKind: 'deleted' } }
 
-// The row changed since the change was made against it.
-const editedOnServer = (item: QueueItem, row: Record<string, unknown>): Outcome => ({
-  kind: 'keep',
-  item:
-    item.operation === 'delete'
-      ? { ...item, status: 'conflict', conflictKind: 'edited' }
-      : { ...item, status: 'conflict', conflictKind: 'edited', serverSnapshot: row },
-})
+// The row changed since the change was made against it, unless that was the change itself, sent before.
+function editedOnServer(item: QueueItem, row: Record<string, unknown>, moves: RevisionMoves): Outcome {
+  if (item.operation === 'delete') return { kind: 'keep', item: { ...item, status: 'conflict', conflictKind: 'edited' } }
+  if (holdsChange(row, item.payload)) {
+    if (typeof row.updated_at === 'string') recordRevisionMove(moves, rowKey(item), item.baseRevision, row.updated_at)
+    return { kind: 'synced' }
+  }
+  return { kind: 'keep', item: { ...item, status: 'conflict', conflictKind: 'edited', serverSnapshot: row } }
+}
 
 const checkFailed = (item: QueueItem): Outcome => ({ kind: 'keep', item: { ...item, lastError: SERVER_CHECK_FAILED } })
 
@@ -204,7 +206,7 @@ async function processWrite(item: QueueItem, deps: DrainDeps, moves: RevisionMov
     const row = await readServerRow(item, client)
     if (row === 'unknown') return checkFailed(item)
     if (row === null) return gone(item)
-    if (newerThanQueued(row, item)) return editedOnServer(item, row)
+    if (newerThanQueued(row, item)) return editedOnServer(item, row, moves)
     if (typeof row.updated_at === 'string') base = row.updated_at
   }
 
@@ -229,7 +231,7 @@ async function processWrite(item: QueueItem, deps: DrainDeps, moves: RevisionMov
   const row = await readServerRow(item, client)
   if (row === 'unknown') return checkFailed(item)
   if (row === null) return gone(item)
-  return editedOnServer(item, row)
+  return editedOnServer(item, row, moves)
 }
 
 /**
@@ -321,11 +323,17 @@ export async function drainWith(deps: DrainDeps, onProgress?: (done: number, tot
   // Revisions this drain wrote: our own write bumps updated_at, so a later queued
   // change to the same row is moved onto it instead of being flagged as a conflict.
   const moves: RevisionMoves = new Map()
-  // Rows whose queued create has not reached the database: a change to one waits for it,
-  // or a delete would find nothing and be dropped while the insert later creates the row.
   // Creates this drain saved, so an edit made while one was in flight is not dropped (LED-299).
   const sent = new Map<string, SentInsert>()
+  // Rows whose queued create has not reached the database: a change to one waits for it,
+  // or a delete would find nothing and be dropped while the insert later creates the row.
+  // An edit that is still pending holds up later changes to its row as well: sent after them,
+  // it would put the older value back (LED-411).
   const unsentRows = new Set(queue.filter((i) => isFlagged(i) && i.operation === 'insert').map(insertKey))
+  const holdRow = (item: QueueItem) => {
+    if (item.operation === 'insert') unsentRows.add(insertKey(item))
+    else if (isPending(item)) unsentRows.add(rowKey(item))
+  }
   let synced = 0
 
   for (const [index, item] of fresh.entries()) {
@@ -344,12 +352,12 @@ export async function drainWith(deps: DrainDeps, onProgress?: (done: number, tot
         }
       } else {
         remaining.push(outcome.item)
-        if (item.operation === 'insert') unsentRows.add(insertKey(item))
+        holdRow(outcome.item)
       }
     } catch {
       // Unexpected error (usually a dropped connection): keep the item for the next drain.
       remaining.push(item)
-      if (item.operation === 'insert') unsentRows.add(insertKey(item))
+      holdRow(item)
     } finally {
       onProgress?.(index + 1, fresh.length)
     }

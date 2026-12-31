@@ -95,6 +95,13 @@ export function daysUntilDayOfMonth(day: number | null | undefined, today: Date 
   return Math.round((next.getTime() - now.getTime()) / 86400000)
 }
 
+/** Whether a card asks for its payment: its statement isn't paid yet and is due within the reminder days, 3 unless set. */
+export function paymentIsNear(account: Account, today: Date = new Date()): boolean {
+  const days = daysUntilDayOfMonth(account.due_day, today)
+  const left = (account.statement_balance ?? 0) - (account.statement_paid_amount ?? 0)
+  return days !== null && days <= (account.payment_reminder_days ?? 3) && left > 0
+}
+
 function getDaysInMonth(year: number, monthIndex: number): number {
   return new Date(year, monthIndex + 1, 0).getDate()
 }

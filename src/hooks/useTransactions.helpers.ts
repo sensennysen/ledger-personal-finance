@@ -1,6 +1,6 @@
 import type { Account, Category, Transaction } from '@/types'
 import { paymentCredit } from '@/lib/transferCredit'
-import { isQuickLogSource } from '../lib/quickLog.ts'
+import { transactionNeedsReview } from '../lib/quickLog.ts'
 
 export interface TransactionFilters {
   accountId?: string
@@ -74,10 +74,6 @@ export function txMatchesFilters(tx: Transaction, filters: TransactionFilters): 
   if (filters.startDate && tx.date < filters.startDate) return false
   if (filters.endDate && tx.date > filters.endDate) return false
   return true
-}
-
-export function transactionNeedsReview(tx: Pick<Transaction, 'entry_source' | 'reviewed_at'>): boolean {
-  return isQuickLogSource(tx.entry_source) && !tx.reviewed_at
 }
 
 export function buildTransactionsCacheKey(userId: string, filters: TransactionFilters): string {

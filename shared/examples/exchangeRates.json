@@ -1,0 +1,332 @@
+{
+  "converterTo": [
+    { "amount": 12.34, "from": "USD", "to": "USD", "rates": null, "expected": 12.34 },
+    { "amount": 12.34, "from": "EUR", "to": "USD", "rates": null, "expected": null },
+    { "amount": 100, "from": "EUR", "to": "USD", "rates": { "base": "USD", "rates": { "EUR": 0.86, "PHP": 58.8, "JPY": 157.25 }, "overrides": {} }, "expected": 116.28 },
+    { "amount": 100, "from": "USD", "to": "EUR", "rates": { "base": "USD", "rates": { "EUR": 0.86, "PHP": 58.8, "JPY": 157.25 }, "overrides": {} }, "expected": 86 },
+    { "amount": 1000, "from": "PHP", "to": "EUR", "rates": { "base": "USD", "rates": { "EUR": 0.86, "PHP": 58.8, "JPY": 157.25 }, "overrides": {} }, "expected": 14.63 },
+    { "amount": -2500.5, "from": "JPY", "to": "USD", "rates": { "base": "USD", "rates": { "EUR": 0.86, "PHP": 58.8, "JPY": 157.25 }, "overrides": {} }, "expected": -15.9 },
+    { "amount": 100, "from": "CHF", "to": "USD", "rates": { "base": "USD", "rates": { "EUR": 0.86, "PHP": 58.8, "JPY": 157.25 }, "overrides": {} }, "expected": null },
+    { "amount": 100, "from": "USD", "to": "CHF", "rates": { "base": "USD", "rates": { "EUR": 0.86, "PHP": 58.8, "JPY": 157.25 }, "overrides": {} }, "expected": null },
+    { "amount": 100, "from": "PHP", "to": "USD", "rates": { "base": "USD", "rates": { "EUR": 0.86, "PHP": 58.8 }, "overrides": { "PHP": 50, "CHF": 0.8 } }, "expected": 2 },
+    { "amount": 100, "from": "CHF", "to": "PHP", "rates": { "base": "USD", "rates": { "EUR": 0.86, "PHP": 58.8 }, "overrides": { "PHP": 50, "CHF": 0.8 } }, "expected": 6250 },
+    { "amount": 100, "from": "EUR", "to": "USD", "rates": { "base": "USD", "rates": { "EUR": 0.86, "PHP": 58.8 }, "overrides": { "PHP": 50, "CHF": 0.8 } }, "expected": 116.28 },
+    { "amount": 1234.25, "from": "PHP", "to": "USD", "rates": { "base": "USD", "rates": { "EUR": 0.86, "PHP": 58.8 }, "overrides": { "PHP": 50, "CHF": 0.8 } }, "expected": 24.69 },
+    { "amount": -1234.25, "from": "PHP", "to": "USD", "rates": { "base": "USD", "rates": { "EUR": 0.86, "PHP": 58.8 }, "overrides": { "PHP": 50, "CHF": 0.8 } }, "expected": -24.68 },
+    { "amount": 428.75, "from": "PHP", "to": "USD", "rates": { "base": "USD", "rates": { "EUR": 0.86, "PHP": 58.8 }, "overrides": { "PHP": 50, "CHF": 0.8 } }, "expected": 8.58 },
+    { "amount": 50.25, "from": "PHP", "to": "USD", "rates": { "base": "USD", "rates": { "EUR": 0.86, "PHP": 58.8 }, "overrides": { "PHP": 50, "CHF": 0.8 } }, "expected": 1.01 },
+    { "amount": 0.25, "from": "PHP", "to": "USD", "rates": { "base": "USD", "rates": { "EUR": 0.86, "PHP": 58.8 }, "overrides": { "PHP": 50, "CHF": 0.8 } }, "expected": 0.01 },
+    { "amount": 8.75, "from": "PHP", "to": "EUR", "rates": { "base": "USD", "rates": { "EUR": 0.84, "PHP": 58.8 }, "overrides": {} }, "expected": 0.13 },
+    { "amount": -12345678.9, "from": "PHP", "to": "EUR", "rates": { "base": "USD", "rates": { "EUR": 0.86, "PHP": 58.8 }, "overrides": {} }, "expected": -180566.05 },
+    { "amount": 100, "from": "EUR", "to": "USD", "rates": { "base": "USD", "rates": { "EUR": 0.86, "PHP": 58.8, "JPY": 0, "chf": 0.8, "KRW": -1480 }, "overrides": { "EUR": 0, "PHP": -1 } }, "expected": 116.28 },
+    { "amount": 100, "from": "PHP", "to": "USD", "rates": { "base": "USD", "rates": { "EUR": 0.86, "PHP": 58.8, "JPY": 0, "chf": 0.8, "KRW": -1480 }, "overrides": { "EUR": 0, "PHP": -1 } }, "expected": 1.7 },
+    { "amount": 100, "from": "JPY", "to": "USD", "rates": { "base": "USD", "rates": { "EUR": 0.86, "PHP": 58.8, "JPY": 0, "chf": 0.8, "KRW": -1480 }, "overrides": { "EUR": 0, "PHP": -1 } }, "expected": null },
+    { "amount": 100, "from": "KRW", "to": "USD", "rates": { "base": "USD", "rates": { "EUR": 0.86, "PHP": 58.8, "JPY": 0, "chf": 0.8, "KRW": -1480 }, "overrides": { "EUR": 0, "PHP": -1 } }, "expected": null },
+    { "amount": 100, "from": "chf", "to": "USD", "rates": { "base": "USD", "rates": { "EUR": 0.86, "PHP": 58.8, "JPY": 0, "chf": 0.8, "KRW": -1480 }, "overrides": { "EUR": 0, "PHP": -1 } }, "expected": null },
+    { "amount": 100, "from": "EUR", "to": "PHP", "rates": { "base": "dollar", "rates": { "EUR": 0.86, "PHP": 58.8 }, "overrides": {} }, "expected": null }
+  ],
+  "ratesAsOfLabel": [
+    { "asOf": "2026-09-25", "expected": "Sep 25" },
+    { "asOf": "2026-09-25", "dateFormat": "DMY", "expected": "25 Sep" },
+    { "asOf": "2025-01-02", "dateFormat": "YMD", "expected": "2025-01-02" },
+    { "asOf": "2019-01-02", "expected": "Jan 2" },
+    { "asOf": null, "expected": null }
+  ],
+  "amountInCurrency": [
+    { "amount": 12.34, "currency": "USD", "exchange_rate": 1, "to": "USD", "rates": null, "expected": 12.34 },
+    { "amount": 12.34, "currency": "USD", "exchange_rate": 50, "to": "USD", "rates": null, "expected": 12.34 },
+    { "amount": 10, "currency": "USD", "exchange_rate": 50, "to": "PHP", "rates": null, "expected": 500 },
+    {
+      "amount": 10,
+      "currency": "USD",
+      "exchange_rate": 50,
+      "to": "PHP",
+      "rates": { "base": "USD", "rates": { "PHP": 56, "EUR": 0.86 }, "overrides": {} },
+      "expected": 500
+    },
+    {
+      "amount": 10,
+      "currency": "USD",
+      "exchange_rate": 1,
+      "to": "PHP",
+      "rates": { "base": "USD", "rates": { "PHP": 56, "EUR": 0.86 }, "overrides": {} },
+      "expected": 560
+    },
+    {
+      "amount": 10,
+      "currency": "USD",
+      "exchange_rate": null,
+      "to": "PHP",
+      "rates": { "base": "USD", "rates": { "PHP": 56, "EUR": 0.86 }, "overrides": {} },
+      "expected": 560
+    },
+    {
+      "amount": 10,
+      "currency": "USD",
+      "exchange_rate": 0,
+      "to": "PHP",
+      "rates": { "base": "USD", "rates": { "PHP": 56, "EUR": 0.86 }, "overrides": {} },
+      "expected": 560
+    },
+    { "amount": 10, "currency": "USD", "exchange_rate": 1, "to": "PHP", "rates": null, "expected": null },
+    {
+      "amount": 10,
+      "currency": "JPY",
+      "exchange_rate": 1,
+      "to": "PHP",
+      "rates": { "base": "USD", "rates": { "PHP": 56, "EUR": 0.86 }, "overrides": {} },
+      "expected": null
+    },
+    { "amount": 1234.56, "currency": "PHP", "exchange_rate": 0.017857, "to": "USD", "rates": null, "expected": 22.05 }
+  ],
+  "neededCurrencies": [
+    { "currencies": ["PHP", "USD", "PHP", "eur", "JPY"], "base": "USD", "expected": ["JPY", "PHP"] },
+    { "currencies": ["USD", "JPY"], "base": "PHP", "expected": ["JPY", "USD"] },
+    { "currencies": ["PHP"], "base": "PHP", "expected": [] },
+    { "currencies": [], "base": "USD", "expected": [] }
+  ],
+  "refreshDue": [
+    {
+      "frequency": "daily",
+      "rates": { "base": "USD", "rates": { "PHP": 62.5, "EUR": 0.8 }, "overrides": {}, "as_of": "2026-09-25", "fetched_at": "2026-09-26T08:00:00" },
+      "base": "USD",
+      "needed": ["PHP"],
+      "now": "2026-09-26T15:00:00",
+      "attemptedThisSession": false,
+      "expected": false
+    },
+    {
+      "frequency": "daily",
+      "rates": { "base": "USD", "rates": { "PHP": 62.5, "EUR": 0.8 }, "overrides": {}, "as_of": "2026-09-25", "fetched_at": "2026-09-26T00:05:00" },
+      "base": "USD",
+      "needed": ["PHP"],
+      "now": "2026-09-26T15:00:00",
+      "attemptedThisSession": false,
+      "expected": false
+    },
+    {
+      "frequency": "daily",
+      "rates": { "base": "USD", "rates": { "PHP": 62.5, "EUR": 0.8 }, "overrides": {}, "as_of": "2026-09-25", "fetched_at": "2026-09-25T23:59:00" },
+      "base": "USD",
+      "needed": ["PHP"],
+      "now": "2026-09-26T15:00:00",
+      "attemptedThisSession": false,
+      "expected": true
+    },
+    {
+      "frequency": "daily",
+      "rates": { "base": "USD", "rates": { "PHP": 62.5, "EUR": 0.8 }, "overrides": {}, "as_of": "2026-09-25", "fetched_at": "2026-09-27T08:00:00" },
+      "base": "USD",
+      "needed": ["PHP"],
+      "now": "2026-09-26T15:00:00",
+      "attemptedThisSession": false,
+      "expected": true
+    },
+    {
+      "frequency": "weekly",
+      "rates": { "base": "USD", "rates": { "PHP": 62.5, "EUR": 0.8 }, "overrides": {}, "as_of": "2026-09-25", "fetched_at": "2026-09-25T15:00:00" },
+      "base": "USD",
+      "needed": ["PHP"],
+      "now": "2026-09-26T15:00:00",
+      "attemptedThisSession": false,
+      "expected": false
+    },
+    {
+      "frequency": "weekly",
+      "rates": { "base": "USD", "rates": { "PHP": 62.5, "EUR": 0.8 }, "overrides": {}, "as_of": "2026-09-25", "fetched_at": "2026-09-19T15:00:01" },
+      "base": "USD",
+      "needed": ["PHP"],
+      "now": "2026-09-26T15:00:00",
+      "attemptedThisSession": false,
+      "expected": false
+    },
+    {
+      "frequency": "weekly",
+      "rates": { "base": "USD", "rates": { "PHP": 62.5, "EUR": 0.8 }, "overrides": {}, "as_of": "2026-09-25", "fetched_at": "2026-09-19T15:00:00" },
+      "base": "USD",
+      "needed": ["PHP"],
+      "now": "2026-09-26T15:00:00",
+      "attemptedThisSession": false,
+      "expected": true
+    },
+    {
+      "frequency": "open",
+      "rates": { "base": "USD", "rates": { "PHP": 62.5, "EUR": 0.8 }, "overrides": {}, "as_of": "2026-09-25", "fetched_at": "2026-09-26T08:00:00" },
+      "base": "USD",
+      "needed": ["PHP"],
+      "now": "2026-09-26T15:00:00",
+      "attemptedThisSession": false,
+      "expected": true
+    },
+    {
+      "frequency": "manual",
+      "rates": { "base": "USD", "rates": { "PHP": 62.5, "EUR": 0.8 }, "overrides": {}, "as_of": "2026-09-25", "fetched_at": "2026-09-26T08:00:00" },
+      "base": "USD",
+      "needed": ["PHP"],
+      "now": "2026-09-26T15:00:00",
+      "attemptedThisSession": false,
+      "expected": false
+    },
+    { "frequency": "manual", "rates": null, "base": "USD", "needed": ["PHP"], "now": "2026-09-26T15:00:00", "attemptedThisSession": false, "expected": false },
+    {
+      "frequency": "open",
+      "rates": { "base": "USD", "rates": { "PHP": 62.5, "EUR": 0.8 }, "overrides": {}, "as_of": "2026-09-25", "fetched_at": "2026-09-26T08:00:00" },
+      "base": "USD",
+      "needed": ["PHP"],
+      "now": "2026-09-26T15:00:00",
+      "attemptedThisSession": true,
+      "expected": false
+    },
+    { "frequency": "daily", "rates": null, "base": "USD", "needed": ["PHP"], "now": "2026-09-26T15:00:00", "attemptedThisSession": true, "expected": false },
+    { "frequency": "weekly", "rates": null, "base": "USD", "needed": ["PHP"], "now": "2026-09-26T15:00:00", "attemptedThisSession": false, "expected": true },
+    {
+      "frequency": "weekly",
+      "rates": { "base": "dollar", "rates": { "PHP": 62.5, "EUR": 0.8 }, "overrides": {}, "as_of": "2026-09-25", "fetched_at": "2026-09-26T08:00:00" },
+      "base": "USD",
+      "needed": ["PHP"],
+      "now": "2026-09-26T15:00:00",
+      "attemptedThisSession": false,
+      "expected": true
+    },
+    {
+      "frequency": "weekly",
+      "rates": { "base": "USD", "rates": { "PHP": 62.5, "EUR": 0.8 }, "overrides": {}, "as_of": "2026-09-25", "fetched_at": "2026-09-26T08:00:00" },
+      "base": "PHP",
+      "needed": ["USD"],
+      "now": "2026-09-26T15:00:00",
+      "attemptedThisSession": false,
+      "expected": true
+    },
+    {
+      "frequency": "weekly",
+      "rates": { "base": "USD", "rates": { "PHP": 62.5, "EUR": 0.8 }, "overrides": {}, "as_of": "2026-09-25", "fetched_at": "2026-09-26T08:00:00" },
+      "base": "USD",
+      "needed": ["JPY", "PHP"],
+      "now": "2026-09-26T15:00:00",
+      "attemptedThisSession": false,
+      "expected": true
+    },
+    {
+      "frequency": "weekly",
+      "rates": { "base": "USD", "rates": { "PHP": 62.5, "EUR": 0.8 }, "overrides": { "JPY": 150 }, "as_of": "2026-09-25", "fetched_at": "2026-09-26T08:00:00" },
+      "base": "USD",
+      "needed": ["JPY", "PHP"],
+      "now": "2026-09-26T15:00:00",
+      "attemptedThisSession": false,
+      "expected": true
+    },
+    {
+      "frequency": "weekly",
+      "rates": { "base": "USD", "rates": { "PHP": 62.5, "EUR": 0.8 }, "overrides": {}, "as_of": "2026-09-25", "fetched_at": "2026-09-26T08:00:00" },
+      "base": "USD",
+      "needed": ["EUR", "PHP"],
+      "now": "2026-09-26T15:00:00",
+      "attemptedThisSession": false,
+      "expected": false
+    },
+    {
+      "frequency": "weekly",
+      "rates": { "base": "USD", "rates": { "PHP": 62.5, "EUR": 0.8 }, "overrides": {}, "as_of": "2026-09-25", "fetched_at": "2026-09-26T08:00:00" },
+      "base": "USD",
+      "needed": [],
+      "now": "2026-09-26T15:00:00",
+      "attemptedThisSession": false,
+      "expected": false
+    },
+    {
+      "frequency": "weekly",
+      "rates": { "base": "USD", "rates": { "PHP": 62.5, "EUR": 0.8 }, "overrides": {}, "as_of": "2026-09-25", "fetched_at": null },
+      "base": "USD",
+      "needed": ["PHP"],
+      "now": "2026-09-26T15:00:00",
+      "attemptedThisSession": false,
+      "expected": true
+    },
+    {
+      "frequency": "weekly",
+      "rates": { "base": "USD", "rates": { "PHP": 62.5, "EUR": 0.8 }, "overrides": {}, "as_of": "2026-09-25", "fetched_at": "not a date" },
+      "base": "USD",
+      "needed": ["PHP"],
+      "now": "2026-09-26T15:00:00",
+      "attemptedThisSession": false,
+      "expected": true
+    }
+  ],
+  "feedUrl": [
+    { "base": "PHP", "quotes": ["USD"], "expected": "https://api.frankfurter.dev/v2/rates?base=PHP&quotes=USD" },
+    { "base": "USD", "quotes": ["EUR", "JPY", "PHP"], "expected": "https://api.frankfurter.dev/v2/rates?base=USD&quotes=EUR%2CJPY%2CPHP" }
+  ],
+  "parseFeed": [
+    {
+      "base": "USD",
+      "answer": [{ "date": "2026-09-26", "base": "USD", "quote": "EUR", "rate": 0.877 }, { "date": "2026-09-25", "base": "USD", "quote": "PHP", "rate": 62.5 }],
+      "expected": { "ok": true, "rates": { "EUR": 0.877, "PHP": 62.5 }, "asOf": "2026-09-26" }
+    },
+    {
+      "base": "USD",
+      "answer": [{ "date": "2026-09-25", "base": "USD", "quote": "EUR", "rate": 0.877 }, { "date": "2026-09-26", "base": "USD", "quote": "PHP", "rate": 62.5 }],
+      "expected": { "ok": true, "rates": { "EUR": 0.877, "PHP": 62.5 }, "asOf": "2026-09-26" }
+    },
+    {
+      "base": "USD",
+      "answer": [
+        { "date": "2026-09-25", "base": "USD", "quote": "EUR", "rate": 0.877 },
+        { "date": "2026-09-26", "base": "EUR", "quote": "JPY", "rate": 180 },
+        { "date": "2026-09-26", "base": "USD", "quote": "BAD", "rate": 0 },
+        { "date": "2026-09-26", "base": "USD", "quote": "CHF", "rate": "0.8" },
+        { "date": "2026-09-26", "base": "USD", "quote": "gbp", "rate": 0.75 },
+        { "date": "2026-09-26", "base": "USD", "quote": 7, "rate": 0.75 },
+        { "date": "2026-09-26", "base": "USD", "quote": "SEK" },
+        null,
+        "PHP"
+      ],
+      "expected": { "ok": true, "rates": { "EUR": 0.877 }, "asOf": "2026-09-25" }
+    },
+    { "base": "USD", "answer": [{ "base": "USD", "quote": "EUR", "rate": 0.877 }], "expected": { "ok": true, "rates": { "EUR": 0.877 }, "asOf": null } },
+    {
+      "base": "USD",
+      "answer": [{ "date": "2026-09-26", "base": "EUR", "quote": "JPY", "rate": 180 }],
+      "expected": { "ok": false, "reason": "The rate feed had none of the currencies you use." }
+    },
+    { "base": "USD", "answer": [], "expected": { "ok": false, "reason": "The rate feed had none of the currencies you use." } },
+    {
+      "base": "USD",
+      "answer": { "status": 422, "message": "invalid currency: XXQ" },
+      "expected": { "ok": false, "reason": "The rate feed answered in a form Ledger does not understand." }
+    },
+    { "base": "USD", "answer": "Down for maintenance", "expected": { "ok": false, "reason": "The rate feed answered in a form Ledger does not understand." } },
+    { "base": "USD", "answer": null, "expected": { "ok": false, "reason": "The rate feed answered in a form Ledger does not understand." } }
+  ],
+  "rebaseOverrides": [
+    {
+      "rates": { "base": "USD", "rates": { "PHP": 62.5, "EUR": 0.8 }, "overrides": { "JPY": 150, "PHP": 60 }, "as_of": "2026-09-25", "fetched_at": "2026-09-26T08:00:00" },
+      "base": "USD",
+      "expected": { "JPY": 150, "PHP": 60 }
+    },
+    {
+      "rates": { "base": "USD", "rates": { "PHP": 62.5, "EUR": 0.8 }, "overrides": { "JPY": 150, "PHP": 60 }, "as_of": "2026-09-25", "fetched_at": "2026-09-26T08:00:00" },
+      "base": "PHP",
+      "expected": { "JPY": 2.5 }
+    },
+    {
+      "rates": { "base": "USD", "rates": { "PHP": 62.5, "EUR": 0.8 }, "overrides": { "JPY": 150, "PHP": 60 }, "as_of": "2026-09-25", "fetched_at": "2026-09-26T08:00:00" },
+      "base": "EUR",
+      "expected": { "JPY": 187.5, "PHP": 75 }
+    },
+    {
+      "rates": { "base": "USD", "rates": { "PHP": 62.5, "EUR": 0.8 }, "overrides": { "EUR": 0.9, "CHF": 0.7 }, "as_of": "2026-09-25", "fetched_at": "2026-09-26T08:00:00" },
+      "base": "PHP",
+      "expected": { "EUR": 0.0144, "CHF": 0.0112 }
+    },
+    {
+      "rates": { "base": "USD", "rates": { "PHP": 62.5, "EUR": 0.8 }, "overrides": { "JPY": 150, "PHP": 60 }, "as_of": "2026-09-25", "fetched_at": "2026-09-26T08:00:00" },
+      "base": "CAD",
+      "expected": {}
+    },
+    {
+      "rates": { "base": "USD", "rates": { "PHP": 62.5, "EUR": 0.8 }, "overrides": {}, "as_of": "2026-09-25", "fetched_at": "2026-09-26T08:00:00" },
+      "base": "PHP",
+      "expected": {}
+    }
+  ]
+}

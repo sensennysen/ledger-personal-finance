@@ -2,7 +2,7 @@ import { useState, useCallback, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/contexts/AuthContext'
 import type { Category } from '@/types'
-import { priorityChanges } from '@/lib/ruleOrder'
+import { matchRule, priorityChanges } from '@/lib/ruleOrder'
 import { describeDataError, toResult, type DescribedError, type MutationResult } from '@/lib/dataErrors'
 
 export interface TransactionRule {
@@ -122,16 +122,7 @@ export function useTransactionRules(enabled = false) {
     [user],
   )
 
-  /** Given a description string, return the best matching rule (highest priority, first match). */
-  const matchRule = useCallback(
-    (description: string): TransactionRule | null => {
-      if (!description) return null
-      const lower = description.toLowerCase()
-      const sorted = [...rules].sort((a, b) => b.priority - a.priority)
-      return sorted.find((r) => lower.includes(r.keyword)) ?? null
-    },
-    [rules],
-  )
+  const matchRuleFor = useCallback((description: string) => matchRule(rules, description), [rules])
 
-  return { rules, loading, error: failure?.message ?? null, refetch: fetchRules, createRule, updateRule, updateRuleOrder, deleteRule, matchRule }
+  return { rules, loading, error: failure?.message ?? null, refetch: fetchRules, createRule, updateRule, updateRuleOrder, deleteRule, matchRule: matchRuleFor }
 }

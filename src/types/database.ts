@@ -1186,6 +1186,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      close_card_statements: { Args: { p_today: string }; Returns: number }
       consume_quick_log_quota: {
         Args: { p_limit: number; p_user_id: string }
         Returns: boolean

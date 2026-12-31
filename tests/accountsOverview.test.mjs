@@ -71,24 +71,8 @@ test('a loan expense immediately increases liabilities and a repayment reduces t
   checkTotals(700, 0, 700)
 })
 
-test('each liability carries its next payment: the unpaid statement, or the next installment (LED-366)', () => {
-  const o = buildAccountsOverview([
-    acct({ name: 'Visa', type: 'credit_card', balance: -1240, due_day: 1, statement_balance: 1000, statement_paid_amount: 200 }),
-    acct({ name: 'Paid card', type: 'credit_card', balance: 0, due_day: 12 }),
-    acct({ name: 'Car', type: 'loan', balance: -400 }),
-  ], 'USD', { purchases: [purchase({})], allocations: [] }, today)
-  assert.deepEqual(o.liabilities.map((row) => [row.account.name, row.nextPayment?.amount, row.nextPayment?.days]), [
-    ['Visa', 800, 21],
-    ['Paid card', undefined, undefined],
-    ['Car', 100, 5],
-  ])
-  assert.match(o.liabilities[0].nextPayment.date, /-01$/)
-})
-
-test('loan progress counts paid installments across purchases', () => {
+test('loan progress is the paid share of what the purchases cost', () => {
   const p = loanProgress([purchase({ opening_paid_amount: 150 })], [{ loan_purchase_id: 'p1', amount: 50 }])
-  assert.equal(p.paidInstallments, 2)
-  assert.equal(p.totalInstallments, 4)
   assert.equal(p.pct, 50)
   assert.equal(loanProgress([], []), null)
 })

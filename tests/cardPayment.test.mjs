@@ -13,7 +13,7 @@ import {
   resolveInitialCardId,
 } from '../src/lib/cardPayment.ts'
 import { cardAmountDue } from '../src/lib/accountsOverview.ts'
-import { daysUntilDayOfMonth, nextDayOfMonthDate } from '../src/lib/creditCards.ts'
+import { daysUntilDayOfMonth } from '../src/lib/creditCards.ts'
 
 test('paying the full balance clears the card', () => {
   const s = getCardPaymentSummary(-1240, 4000, 1240)
@@ -105,17 +105,12 @@ test('a day that is today counts as today, and one that has passed rolls to next
   assert.deepEqual(getCardDateInfo(9, at(2026, 9, 10)), { label: 'Oct 9', daysUntil: 29 })
 })
 
-test('December rolls into January and a short month clamps the day', () => {
+test('December rolls into January', () => {
   assert.equal(getCardDateInfo(5, at(2026, 12, 20)).label, 'Jan 5')
-  assert.equal(nextDayOfMonthDate(31, at(2026, 2, 10)).getDate(), 28)
-  assert.equal(nextDayOfMonthDate(31, at(2026, 3, 1)).getDate(), 31)
 })
 
 test('an unset or out-of-range day has no date', () => {
-  for (const day of [null, undefined, 0, 32]) {
-    assert.equal(getCardDateInfo(day, at(2026, 9, 10)), null)
-    assert.equal(nextDayOfMonthDate(day, at(2026, 9, 10)), null)
-  }
+  for (const day of [null, undefined, 0, 32]) assert.equal(getCardDateInfo(day, at(2026, 9, 10)), null)
 })
 
 test('daysUntilDayOfMonth still counts the same days', () => {

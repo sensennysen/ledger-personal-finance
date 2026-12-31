@@ -1,0 +1,207 @@
+{
+  "cycleTotals": [
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "currency": "USD",
+      "rates": null,
+      "entries": [
+        { "type": "income", "date": "2026-12-01", "amount": 1000, "currency": "USD" },
+        { "type": "expense", "date": "2026-12-22", "amount": 150.5, "currency": "USD" },
+        { "type": "expense", "date": "2026-12-23", "amount": 20, "currency": "USD" },
+        { "type": "income", "date": "2026-12-31", "amount": 300, "currency": "USD" },
+        { "type": "income", "date": "2027-01-01", "amount": 5, "currency": "USD" },
+        { "type": "expense", "date": "2026-11-30", "amount": 6, "currency": "USD" },
+        { "type": "transfer", "date": "2026-12-10", "amount": 999, "currency": "USD", "to_account_id": "savings" }
+      ],
+      "expected": { "income": 1000, "expenses": 150.5, "net": 849.5, "upcomingIncome": 300, "upcomingExpenses": 20, "excludedCurrencies": [] }
+    },
+    {
+      "month": "2026-11",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "currency": "USD",
+      "rates": null,
+      "entries": [{ "type": "expense", "date": "2026-11-30", "amount": 6, "currency": "USD" }, { "type": "expense", "date": "2026-12-23", "amount": 20, "currency": "USD" }],
+      "expected": { "income": 0, "expenses": 6, "net": -6, "upcomingIncome": 0, "upcomingExpenses": 0, "excludedCurrencies": [] }
+    },
+    {
+      "month": "2027-01",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "currency": "USD",
+      "rates": null,
+      "entries": [
+        { "type": "income", "date": "2027-01-31", "amount": 5, "currency": "USD" },
+        { "type": "expense", "date": "2027-01-01", "amount": 6, "currency": "USD" },
+        { "type": "expense", "date": "2026-12-23", "amount": 20, "currency": "USD" }
+      ],
+      "expected": { "income": 0, "expenses": 0, "net": 0, "upcomingIncome": 5, "upcomingExpenses": 6, "excludedCurrencies": [] }
+    },
+    {
+      "month": "2026-12",
+      "startDay": 15,
+      "today": "2027-01-10",
+      "currency": "USD",
+      "rates": null,
+      "entries": [
+        { "type": "expense", "date": "2026-12-14", "amount": 1, "currency": "USD" },
+        { "type": "expense", "date": "2026-12-15", "amount": 2, "currency": "USD" },
+        { "type": "expense", "date": "2027-01-14", "amount": 4, "currency": "USD" },
+        { "type": "expense", "date": "2027-01-15", "amount": 8, "currency": "USD" }
+      ],
+      "expected": { "income": 0, "expenses": 2, "net": -2, "upcomingIncome": 0, "upcomingExpenses": 4, "excludedCurrencies": [] }
+    },
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "currency": "USD",
+      "rates": { "base": "USD", "rates": { "EUR": 0.92, "PHP": 58 }, "overrides": {} },
+      "entries": [
+        { "type": "income", "date": "2026-12-01", "amount": 92, "currency": "EUR" },
+        { "type": "expense", "date": "2026-12-02", "amount": 10, "currency": "JPY" },
+        { "type": "expense", "date": "2026-12-30", "amount": 10, "currency": "JPY" },
+        { "type": "income", "date": "2026-12-30", "amount": 10, "currency": "CHF" },
+        { "type": "expense", "date": "2026-12-30", "amount": 10, "currency": "CAD", "exchange_rate": 0.7 }
+      ],
+      "expected": { "income": 100, "expenses": 0, "net": 100, "upcomingIncome": 0, "upcomingExpenses": 7, "excludedCurrencies": ["CHF", "JPY"] }
+    },
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "currency": "USD",
+      "rates": null,
+      "entries": [],
+      "expected": { "income": 0, "expenses": 0, "net": 0, "upcomingIncome": 0, "upcomingExpenses": 0, "excludedCurrencies": [] }
+    }
+  ],
+  "recentCycles": [
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "currency": "USD",
+      "rates": null,
+      "count": 3,
+      "entries": [
+        { "type": "expense", "date": "2026-12-22", "amount": 100, "currency": "USD" },
+        { "type": "expense", "date": "2026-12-23", "amount": 999, "currency": "USD" },
+        { "type": "expense", "date": "2026-11-30", "amount": 50, "currency": "USD" },
+        { "type": "income", "date": "2026-11-05", "amount": 70, "currency": "USD" },
+        { "type": "expense", "date": "2026-10-01", "amount": 20.25, "currency": "USD" },
+        { "type": "expense", "date": "2026-09-30", "amount": 888, "currency": "USD" }
+      ],
+      "expected": {
+        "cycles": [{ "label": "Oct", "income": 0, "expenses": 20.25 }, { "label": "Nov", "income": 70, "expenses": 50 }, { "label": "Dec", "income": 0, "expenses": 100 }],
+        "average": 35.13,
+        "excludedCurrencies": []
+      }
+    },
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "currency": "USD",
+      "rates": null,
+      "count": 12,
+      "entries": [{ "type": "expense", "date": "2026-12-01", "amount": 100, "currency": "USD" }, { "type": "expense", "date": "2026-10-01", "amount": 60, "currency": "USD" }],
+      "expected": {
+        "cycles": [{ "label": "Oct", "income": 0, "expenses": 60 }, { "label": "Nov", "income": 0, "expenses": 0 }, { "label": "Dec", "income": 0, "expenses": 100 }],
+        "average": 30,
+        "excludedCurrencies": []
+      }
+    },
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "currency": "USD",
+      "rates": null,
+      "count": 3,
+      "entries": [{ "type": "income", "date": "2026-11-05", "amount": 70, "currency": "USD" }, { "type": "expense", "date": "2026-12-01", "amount": 100, "currency": "USD" }],
+      "expected": { "cycles": [{ "label": "Nov", "income": 70, "expenses": 0 }, { "label": "Dec", "income": 0, "expenses": 100 }], "average": 0, "excludedCurrencies": [] }
+    },
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "currency": "USD",
+      "rates": null,
+      "count": 3,
+      "entries": [{ "type": "expense", "date": "2026-12-01", "amount": 100, "currency": "USD" }],
+      "expected": { "cycles": [{ "label": "Dec", "income": 0, "expenses": 100 }], "average": 0, "excludedCurrencies": [] }
+    },
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "currency": "USD",
+      "rates": null,
+      "count": 3,
+      "entries": [],
+      "expected": {
+        "cycles": [{ "label": "Oct", "income": 0, "expenses": 0 }, { "label": "Nov", "income": 0, "expenses": 0 }, { "label": "Dec", "income": 0, "expenses": 0 }],
+        "average": 0,
+        "excludedCurrencies": []
+      }
+    },
+    {
+      "month": "2026-01",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "currency": "USD",
+      "rates": null,
+      "count": 3,
+      "entries": [
+        { "type": "expense", "date": "2026-01-15", "amount": 30, "currency": "USD" },
+        { "type": "expense", "date": "2025-12-15", "amount": 20, "currency": "USD" },
+        { "type": "expense", "date": "2025-11-15", "amount": 10, "currency": "USD" }
+      ],
+      "expected": {
+        "cycles": [{ "label": "Nov", "income": 0, "expenses": 10 }, { "label": "Dec", "income": 0, "expenses": 20 }, { "label": "Jan", "income": 0, "expenses": 30 }],
+        "average": 20,
+        "excludedCurrencies": []
+      }
+    },
+    {
+      "month": "2026-11",
+      "startDay": 15,
+      "today": "2026-12-10",
+      "currency": "USD",
+      "rates": null,
+      "count": 3,
+      "entries": [
+        { "type": "expense", "date": "2026-12-10", "amount": 30, "currency": "USD" },
+        { "type": "expense", "date": "2026-11-14", "amount": 20, "currency": "USD" },
+        { "type": "expense", "date": "2026-09-15", "amount": 10, "currency": "USD" }
+      ],
+      "expected": {
+        "cycles": [{ "label": "Sep", "income": 0, "expenses": 10 }, { "label": "Oct", "income": 0, "expenses": 20 }, { "label": "Nov", "income": 0, "expenses": 30 }],
+        "average": 15,
+        "excludedCurrencies": []
+      }
+    },
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "currency": "USD",
+      "rates": { "base": "USD", "rates": { "EUR": 0.92, "PHP": 58 }, "overrides": {} },
+      "count": 3,
+      "entries": [
+        { "type": "expense", "date": "2026-12-01", "amount": 92, "currency": "EUR" },
+        { "type": "expense", "date": "2026-11-01", "amount": 10, "currency": "JPY" },
+        { "type": "income", "date": "2026-10-01", "amount": 10, "currency": "CHF" },
+        { "type": "expense", "date": "2026-10-01", "amount": 10, "currency": "USD" }
+      ],
+      "expected": {
+        "cycles": [{ "label": "Oct", "income": 0, "expenses": 10 }, { "label": "Nov", "income": 0, "expenses": 0 }, { "label": "Dec", "income": 0, "expenses": 100 }],
+        "average": 5,
+        "excludedCurrencies": ["CHF", "JPY"]
+      }
+    }
+  ]
+}

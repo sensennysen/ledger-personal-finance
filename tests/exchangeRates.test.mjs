@@ -1,7 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  amountInCurrency,
   converterTo,
   displayRate,
   effectiveRates,
@@ -9,13 +8,9 @@ import {
   feedUrl,
   lookupRate,
   missingCurrencies,
-  neededCurrencies,
-  parseFeed,
   parseRateRow,
   rateBetween,
   rateStatusLabel,
-  rebaseOverrides,
-  refreshDue,
   unansweredQuotes,
 } from '../src/lib/exchangeRates.ts'
 
@@ -82,87 +77,16 @@ test('converterTo converts what it can and returns null for the rest', () => {
   assert.equal(toPhp(10, 'JPY'), null)
 })
 
-test('amountInCurrency: same currency, a recorded rate, the table, or null', () => {
-  const tx = (over) => ({ amount: 100, currency: 'USD', exchange_rate: 1, ...over })
-  assert.equal(amountInCurrency(tx({ currency: 'PHP' }), 'PHP', null), 100)
-  assert.equal(amountInCurrency(tx({ exchange_rate: 58 }), 'PHP', table()), 5800, 'a recorded rate is honoured')
-  assert.equal(amountInCurrency(tx(), 'PHP', table()), 6250, 'the untouched default of 1 is not a rate')
-  assert.equal(amountInCurrency(tx({ exchange_rate: null }), 'PHP', table()), 6250)
-  assert.equal(amountInCurrency(tx(), 'PHP', null), null, 'no table, no rate: excluded, not counted one to one')
-  assert.equal(amountInCurrency(tx({ currency: 'JPY' }), 'PHP', table()), null)
-})
-
-test('neededCurrencies drops the base, duplicates and junk; missingCurrencies names what has no rate', () => {
-  assert.deepEqual(neededCurrencies(['PHP', 'USD', 'PHP', 'eur', 'JPY'], 'USD'), ['JPY', 'PHP'])
+test('missingCurrencies names what has no rate', () => {
   assert.deepEqual(missingCurrencies(table(), ['PHP', 'JPY', 'USD'], 'USD'), ['JPY'])
   assert.deepEqual(missingCurrencies(null, ['PHP'], 'USD'), ['PHP'])
   assert.deepEqual(missingCurrencies(table({ overrides: { JPY: 150 } }), ['JPY'], 'USD'), [])
 })
 
-// ── refreshDue ──────────────────────────────────────────────
-
-const now = new Date('2026-09-26T15:00:00')
-const due = (over = {}) =>
-  refreshDue({ frequency: 'daily', table: table(), base: 'USD', needed: ['PHP'], now, attemptedThisSession: false, ...over })
-
-test('manual never fetches by itself, even with no table', () => {
-  assert.equal(due({ frequency: 'manual', table: null }), false)
-})
-
-test('nothing repeats within one app load', () => {
-  assert.equal(due({ frequency: 'open', attemptedThisSession: true }), false)
-  assert.equal(due({ table: null, attemptedThisSession: true }), false)
-})
-
-test('"every time I open" fetches once per load, whatever the table says', () => {
-  assert.equal(due({ frequency: 'open' }), true)
-})
-
-test('daily fetches on a new calendar day, not before', () => {
-  assert.equal(due({ table: table({ fetchedAt: '2026-09-26T00:05:00' }) }), false)
-  assert.equal(due({ table: table({ fetchedAt: '2026-09-25T23:59:00' }) }), true)
-})
-
-test('weekly fetches after seven days, not before', () => {
-  assert.equal(due({ frequency: 'weekly', table: table({ fetchedAt: '2026-09-20T15:00:01' }) }), false)
-  assert.equal(due({ frequency: 'weekly', table: table({ fetchedAt: '2026-09-19T15:00:00' }) }), true)
-})
-
-test('a missing table, a changed base or a currency with no fed rate fetches sooner than the interval', () => {
-  const fresh = table({ fetchedAt: '2026-09-26T09:00:00' })
-  assert.equal(due({ table: null, frequency: 'weekly' }), true)
-  assert.equal(due({ table: table({ fetchedAt: null }) }), true)
-  assert.equal(due({ table: fresh, base: 'PHP' }), true)
-  assert.equal(due({ table: fresh, needed: ['PHP', 'JPY'] }), true)
-  assert.equal(due({ table: fresh, needed: ['PHP', 'EUR'] }), false)
-  assert.equal(due({ table: table({ fetchedAt: 'not a date' }) }), true)
-})
-
 // ── the feed ────────────────────────────────────────────────
 
-test('the feed URL asks for the base and the quotes', () => {
-  assert.equal(feedUrl('USD', ['EUR', 'PHP']), 'https://api.frankfurter.dev/v2/rates?base=USD&quotes=EUR%2CPHP')
+test('with no quotes the feed URL asks for the base alone', () => {
   assert.equal(feedUrl('USD', []), 'https://api.frankfurter.dev/v2/rates?base=USD')
-})
-
-test('the feed answer is read into rates and the latest date', () => {
-  const answer = [
-    { date: '2026-09-26', base: 'USD', quote: 'EUR', rate: 0.877 },
-    { date: '2026-09-25', base: 'USD', quote: 'PHP', rate: 62.5 },
-    { date: '2026-09-26', base: 'EUR', quote: 'JPY', rate: 180 },
-    { date: '2026-09-26', base: 'USD', quote: 'BAD', rate: 0 },
-    { date: '2026-09-26', base: 'USD', quote: 'gbp', rate: 0.75 },
-    null,
-  ]
-  assert.deepEqual(parseFeed(answer, 'USD'), { ok: true, rates: { EUR: 0.877, PHP: 62.5 }, asOf: '2026-09-26' })
-})
-
-test('an answer with no usable rate, or not a list, is a failure with a reason', () => {
-  for (const bad of [[], {}, 'no', null, [{ base: 'USD', quote: 'EUR', rate: 'x' }]]) {
-    const result = parseFeed(bad, 'USD')
-    assert.equal(result.ok, false)
-    assert.ok(result.reason.length > 0)
-  }
 })
 
 test('unansweredQuotes names the currencies the feed skipped', () => {
@@ -181,16 +105,6 @@ test('exchangeRateRows lists the base at 1, then every other currency sorted, ov
     { currency: 'EUR', rate: 0.8, source: 'feed', asOf: '2026-09-25' },
     { currency: 'PHP', rate: 60, source: 'override', asOf: '2026-09-25' },
   ])
-})
-
-test('typed rates are re-expressed when the base changes, and dropped when they cannot be', () => {
-  const t = table({ overrides: { JPY: 150, PHP: 60 } })
-  assert.deepEqual(rebaseOverrides(t, 'USD'), { JPY: 150, PHP: 60 })
-  // 1 USD = 60 PHP, so 1 PHP = 1/60 USD and 1 JPY = 150/60 PHP.
-  const inPhp = rebaseOverrides(t, 'PHP')
-  assert.deepEqual(Object.keys(inPhp), ['JPY'])
-  assert.ok(Math.abs(inPhp.JPY - 150 / 60) < 1e-9)
-  assert.deepEqual(rebaseOverrides(t, 'CAD'), {}, 'no rate for the new base')
 })
 
 // The Data deletion page is outside the app shell, and its export card calls useBudgets there.

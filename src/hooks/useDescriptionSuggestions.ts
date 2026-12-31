@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/contexts/AuthContext'
+import { distinctDescriptions } from '@/lib/descriptionSuggestions'
 
 export function useDescriptionSuggestions() {
   const { user } = useAuth()
@@ -15,17 +16,7 @@ export function useDescriptionSuggestions() {
       .order('created_at', { ascending: false })
       .limit(500)
       .then(({ data }) => {
-        if (!data) return
-        const seen = new Set<string>()
-        const unique: string[] = []
-        for (const row of data) {
-          const d = row.description?.trim()
-          if (d && !seen.has(d.toLowerCase())) {
-            seen.add(d.toLowerCase())
-            unique.push(d)
-          }
-        }
-        setSuggestions(unique)
+        if (data) setSuggestions(distinctDescriptions(data.map((row) => row.description)))
       })
   }, [user])
 

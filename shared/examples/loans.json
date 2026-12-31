@@ -1,0 +1,8 @@
+{
+  "formatOverdue": [
+    { "daysUntil": 2, "expected": null },
+    { "daysUntil": 0, "expected": null },
+    { "daysUntil": -1, "expected": "1 day overdue" },
+    { "daysUntil": -5, "expected": "5 days overdue" }
+  ]
+}

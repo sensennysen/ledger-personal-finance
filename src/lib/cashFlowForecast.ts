@@ -4,7 +4,9 @@
 // totals and named, never counted one to one (rule: a rate of 1 is not a rate).
 
 import { amountInCurrency, type RateTable } from './exchangeRates.ts'
-import { addRecurringInterval, computeNextDueDate, type RecurringInterval } from './recurringTransactions.ts'
+import { formatCurrency } from './money.ts'
+import { signPrefix } from './netSign.ts'
+import { activeRecurringRows, addRecurringInterval, computeNextDueDate, type RecurringInterval } from './recurringTransactions.ts'
 
 export interface ForecastTransaction {
   type: string
@@ -39,7 +41,7 @@ function localMidnight(date: string) {
   return new Date(`${date}T00:00:00`)
 }
 
-export function buildCashFlowForecast<T extends ForecastTransaction>({
+function buildCashFlowForecast<T extends ForecastTransaction>({
   series,
   cycleStart,
   cycleEnd,
@@ -101,4 +103,34 @@ export function buildCashFlowForecast<T extends ForecastTransaction>({
     forecastItems,
     excludedCurrencies: [...excluded].sort(),
   }
+}
+
+/** The forecast for what is left of a cycle: from tomorrow on in the current one, whose balance has today in it already. */
+export function forecastCycle<T extends Omit<ForecastTransaction, 'recurrence_interval'> & {
+  is_recurring: boolean
+  recurrence_interval: RecurringInterval | null
+  recurrence_next_posted?: boolean
+}>(transactions: T[], cycle: { start: string; end: string }, today: string, currentBalance: number, baseCurrency: string, table: RateTable | null) {
+  const cycleStart = localMidnight(cycle.start)
+  const isCurrent = today >= cycle.start && today <= cycle.end
+  return buildCashFlowForecast({
+    series: activeRecurringRows(transactions).filter((tx) => tx.type === 'income' || tx.type === 'expense'),
+    cycleStart,
+    cycleEnd: localMidnight(cycle.end),
+    floor: isCurrent ? addRecurringInterval(localMidnight(today), 'daily') : cycleStart,
+    currentBalance,
+    baseCurrency,
+    table,
+  })
+}
+
+/** What the projection adds: the one entry still due, or how many there are. */
+export function projectionNote(forecast: CashFlowForecast<ForecastTransaction & { description: string }>, currency: string): string {
+  const items = forecast.forecastItems
+  if (items.length === 0) return 'Nothing repeating is left this cycle'
+  const net = forecast.projectedIncome - forecast.projectedExpenses
+  const sum = `${signPrefix(net)}${formatCurrency(Math.abs(net), currency)}`
+  return items.length === 1 && items[0].occurrences === 1
+    ? `After ${items[0].tx.description}, ${sum}`
+    : `After ${items.length} repeating ${items.length === 1 ? 'entry' : 'entries'}, ${sum}`
 }

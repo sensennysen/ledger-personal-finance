@@ -166,6 +166,11 @@ export function describePayments(months: LoanMonthTotal[], format: (amount: numb
   return `Drops to ${format(drop.total)} in ${name}`
 }
 
+/** What is repaid, in whole percent. 100 is only for a loan with nothing left to pay. */
+export function repaidShare(pct: number): number {
+  return pct < 100 ? Math.min(99, Math.round(pct)) : 100
+}
+
 /** How many of a purchase's installments are paid in full. */
 export function paidInstallments(purchase: LoanPurchase, allocations: LoanPaymentAllocation[]): number {
   return getPurchaseInstallments(purchase, allocations).filter((installment) => installment.remainingAmount <= 0).length

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { useOutletContext } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
+import { useNotify } from '@/contexts/notificationState'
 import { useExchangeRates } from '@/contexts/exchangeRatesState'
 import { converterTo } from '@/lib/exchangeRates'
 import { useAccounts } from '@/hooks/useAccounts'
@@ -9,18 +10,20 @@ import { useTransactions } from '@/hooks/useTransactions'
 import { useCategories } from '@/hooks/useCategories'
 import { useLoanPurchases } from '@/hooks/useLoanPurchases'
 import { useBudgets } from '@/hooks/useBudgets'
-import { useDashboardData, type DashboardChartPeriod, type UpcomingBill } from '@/hooks/useDashboardData'
+import { useDashboardData, type DashboardChartPeriod } from '@/hooks/useDashboardData'
 import { useDashboardPrefs, type DashboardWidgetKey } from '@/hooks/useDashboardPrefs'
 import { useSpendingAlerts } from '@/hooks/useSpendingAlerts'
 import { usePreferences } from '@/hooks/usePreferences'
 import { useFlipReorder } from '@/hooks/useFlipReorder'
+import { useLocalDate } from '@/hooks/useLocalDate'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { formatCurrency, getLocalDateString } from '@/lib/utils'
+import { useNetworkStatus } from '@/hooks/useNetworkStatus'
+import { getLocalDateString } from '@/lib/utils'
 import { useCycle } from '@/contexts/cycleState'
 import { cycleDaysLeft } from '@/lib/budgetSummary'
-import { getCreditCardSpending } from '@/lib/creditCards'
+import type { UpcomingBill } from '@/lib/comingUp'
+import { netWorthChangeLabel } from '@/lib/dashboardComparison'
 import { widgetSpans } from '@/lib/dashboardLayout'
-import { signPrefix } from '@/lib/netSign'
 import { previousCycleKey } from '@/lib/periodCompare'
 import { Button } from '@/components/ui/button'
 import { InlineLoadError } from '@/components/ui/error-state'
@@ -53,12 +56,12 @@ const CELL = 'lg:[grid-column:span_var(--span)]'
 const WIDE_CELL = `md:col-span-2 ${CELL}`
 
 export default function DashboardPage() {
-  const { openAddTransactionModal, openQuickLog, openReceiptCapture, settingUp } = useOutletContext<AppLayoutContext>()
+  const { openAddTransactionModal, openQuickLog, openReceiptCapture, settingUp, recurringDone } = useOutletContext<AppLayoutContext>()
   const { profile } = useAuth()
   const currency = profile?.default_currency ?? 'USD'
   const { table: rateTable } = useExchangeRates()
   const convertToDefault = useMemo(() => converterTo(rateTable, currency), [rateTable, currency])
-  const { accounts, loading: accountsLoading, error: accountsError, refetch: refetchAccounts, updateAccount } = useAccounts()
+  const { accounts, loading: accountsLoading, error: accountsError, refetch: refetchAccounts, closeCardStatements } = useAccounts()
   const { transactions, loading: txLoading, error: txError, refetch: refetchTransactions } = useTransactions()
   const { categories } = useCategories()
   const { purchases: loanPurchases, allocations: loanAllocations, loading: loansLoading, error: loansError, refetch: refetchLoans } = useLoanPurchases()
@@ -113,10 +116,9 @@ export default function DashboardPage() {
     previous: formatMonth(previousCycleKey(selectedMonth), { month: 'long' }),
   }
   // A failed read would make the change false, so the card names what net worth is instead (LED-340).
-  const change = comparisons.netWorthChange
   const netWorthChange = loadFailed
     ? null
-    : `${Math.abs(change) < 0.005 ? 'No change' : `${signPrefix(change)}${formatCurrency(Math.abs(change), currency)}`} ${isCurrentMonth ? 'this cycle' : `in ${monthLabel}`}`
+    : netWorthChangeLabel(comparisons.netWorthChange, currency, isCurrentMonth ? 'this cycle' : `in ${monthLabel}`)
   const retryFailedSources = () => {
     if (accountsError) void refetchAccounts()
     if (txError) void refetchTransactions()
@@ -147,31 +149,26 @@ export default function DashboardPage() {
   const widgetGridStyle = (key: DashboardWidgetKey) =>
     ({ order: 10 + widgetOrder.indexOf(key), '--span': spans[key] ?? 12 }) as React.CSSProperties
 
+  // The database closes the statements whose day has come (LED-410). Recurring entries go first, so that a statement
+  // holds the ones that were due by then.
+  const today = useLocalDate()
+  const { isOnline } = useNetworkStatus()
+  const notify = useNotify()
+  const hasStatementDay = creditCards.some((card) => card.statement_day !== null)
   useEffect(() => {
-    if (!navigator.onLine || creditCards.length === 0) return
-
-    const today = new Date()
-    const day = today.getDate()
-
-    const lockStatementBalances = async () => {
-      for (const creditCard of creditCards) {
-        if (!creditCard.statement_day || day < creditCard.statement_day) continue
-
-        const lockMonthKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`
-        const alreadyLockedThisMonth = creditCard.statement_balance_locked_at?.startsWith(lockMonthKey)
-        if (alreadyLockedThisMonth) continue
-
-        const spending = getCreditCardSpending(creditCard)
-        await updateAccount(creditCard.id, {
-          statement_balance: spending,
-          statement_paid_amount: 0,
-          statement_balance_locked_at: getLocalDateString(today),
-        })
-      }
+    if (!recurringDone || !isOnline || !hasStatementDay) return
+    const run = async () => {
+      const { error } = await closeCardStatements(today)
+      if (!error) return
+      notify({
+        severity: 'failure',
+        title: "Couldn't close your card statements",
+        body: error,
+        action: { label: 'Retry', run: () => void run() },
+      })
     }
-
-    void lockStatementBalances()
-  }, [creditCards, updateAccount])
+    void run()
+  }, [recurringDone, isOnline, hasStatementDay, today, closeCardStatements, notify])
 
   if (settingUp) {
     return (

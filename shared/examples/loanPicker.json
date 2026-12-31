@@ -1,0 +1,111 @@
+{
+  "hasLoanPickerStep": [
+    { "loanCount": 1, "openedFrom": null, "expected": false },
+    { "loanCount": 2, "openedFrom": null, "expected": true },
+    { "loanCount": 2, "openedFrom": "Car", "expected": false },
+    { "loanCount": 0, "openedFrom": null, "expected": false }
+  ],
+  "nextDeadlineInCycle": [
+    {
+      "purchases": [
+        {
+          "account_id": "Loan",
+          "name": "Phone",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-05"
+        },
+        {
+          "account_id": "Loan",
+          "name": "Sofa",
+          "term_months": 4,
+          "monthly_installment": 50,
+          "total_payable": 200,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-20"
+        }
+      ],
+      "payments": [{ "loan_purchase_id": "Phone", "amount": 100 }],
+      "cycleEnd": "2026-12-31",
+      "expected": { "dueDate": "2026-12-20", "total": 50 }
+    },
+    {
+      "purchases": [
+        {
+          "account_id": "Loan",
+          "name": "Phone",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-05"
+        },
+        {
+          "account_id": "Loan",
+          "name": "Sofa",
+          "term_months": 4,
+          "monthly_installment": 50,
+          "total_payable": 200,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-12-20"
+        }
+      ],
+      "payments": [],
+      "cycleEnd": "2026-12-31",
+      "expected": { "dueDate": "2026-12-05", "total": 100 }
+    },
+    {
+      "purchases": [
+        {
+          "account_id": "Loan",
+          "name": "Desk",
+          "term_months": 2,
+          "monthly_installment": 25.5,
+          "total_payable": 51,
+          "opening_paid_amount": 0,
+          "first_due_date": "2027-01-05"
+        }
+      ],
+      "payments": [],
+      "cycleEnd": "2026-12-31",
+      "expected": null
+    },
+    {
+      "purchases": [
+        {
+          "account_id": "Loan",
+          "name": "Desk",
+          "term_months": 2,
+          "monthly_installment": 25.5,
+          "total_payable": 51,
+          "opening_paid_amount": 0,
+          "first_due_date": "2027-01-05"
+        }
+      ],
+      "payments": [],
+      "cycleEnd": "2027-01-05",
+      "expected": { "dueDate": "2027-01-05", "total": 25.5 }
+    },
+    { "purchases": [], "payments": [], "cycleEnd": "2026-12-31", "expected": null }
+  ],
+  "resolveInitialLoanId": [
+    { "loans": ["Car"], "openedFrom": null, "expected": "Car" },
+    { "loans": ["Car", "House"], "openedFrom": null, "expected": null },
+    { "loans": ["Car", "House"], "openedFrom": "House", "expected": "House" },
+    { "loans": [], "openedFrom": null, "expected": null }
+  ],
+  "sortLoanChoices": [
+    {
+      "choices": [
+        { "name": "Nothing due", "outstanding": 9000, "nextDeadline": null },
+        { "name": "Late", "outstanding": 10, "nextDeadline": { "date": "2027-01-20", "amount": 10 } },
+        { "name": "Nothing due, more", "outstanding": 9500, "nextDeadline": null },
+        { "name": "Soon", "outstanding": 100, "nextDeadline": { "date": "2026-12-30", "amount": 5 } },
+        { "name": "Soon, more", "outstanding": 200, "nextDeadline": { "date": "2026-12-30", "amount": 5 } }
+      ],
+      "expected": ["Soon, more", "Soon", "Late", "Nothing due, more", "Nothing due"]
+    }
+  ]
+}

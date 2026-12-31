@@ -4,6 +4,7 @@
 # throwaway user, who is deleted on exit (deleting the auth user cascades to every public row).
 # - LED-296: two payments to one card, the first holding its transaction open: both are counted.
 # - LED-312: two contributions to one goal at the same time: both are added.
+# - LED-410: two closes of one card statement at the same time: the second changes nothing.
 # Usage: bash supabase/tests/concurrency.sh   (DB_URL defaults to the local Supabase database)
 set -euo pipefail
 
@@ -12,6 +13,7 @@ USER_ID=$(psql "$DB_URL" -Atqc "select gen_random_uuid()")
 BANK=$(psql "$DB_URL" -Atqc "select gen_random_uuid()")
 CARD=$(psql "$DB_URL" -Atqc "select gen_random_uuid()")
 GOAL=$(psql "$DB_URL" -Atqc "select gen_random_uuid()")
+DUE_CARD=$(psql "$DB_URL" -Atqc "select gen_random_uuid()")
 failures=0
 
 sql() { psql "$DB_URL" -v ON_ERROR_STOP=1 -Atq "$@"; }
@@ -49,7 +51,9 @@ insert into public.accounts (id, user_id, name, type, balance, statement_balance
   ('$BANK', '$USER_ID', 'Concurrency bank', 'checking', 5000, null),
   ('$CARD', '$USER_ID', 'Concurrency card', 'credit_card', -800, 800);
 insert into public.savings_goals (id, user_id, name, target_amount, current_amount) values
-  ('$GOAL', '$USER_ID', 'Concurrency goal', 1000, 100);" >/dev/null
+  ('$GOAL', '$USER_ID', 'Concurrency goal', 1000, 100);
+insert into public.accounts (id, user_id, name, type, balance, statement_day, statement_balance, statement_balance_locked_at) values
+  ('$DUE_CARD', '$USER_ID', 'Concurrency due card', 'credit_card', -600, 1, 50, current_date - 40);" >/dev/null
 
 transfer() {
   echo "insert into public.transactions (user_id, account_id, to_account_id, type, amount, description)
@@ -81,6 +85,20 @@ wait $first || { echo "not ok - session 1 failed"; failures=$((failures + 1)); }
 wait $second || { echo "not ok - session 2 failed"; failures=$((failures + 1)); }
 expect "LED-312: two concurrent contributions are both added" "150.00" \
   "$(sql -c "select current_amount from public.savings_goals where id = '$GOAL'")"
+
+# LED-410: session 1 closes the statement, pays 100 towards it and holds its transaction for 2 s; session 2 closes meanwhile.
+as_user "select public.close_card_statements(current_date);
+  insert into public.transactions (user_id, account_id, to_account_id, type, amount, description)
+  values ('$USER_ID', '$BANK', '$DUE_CARD', 'transfer', 100, 'Payment after the close');
+  select pg_sleep(2);" &
+first=$!
+sleep 0.5
+as_user "select public.close_card_statements(current_date);" &
+second=$!
+wait $first || { echo "not ok - session 1 failed"; failures=$((failures + 1)); }
+wait $second || { echo "not ok - session 2 failed"; failures=$((failures + 1)); }
+expect "LED-410: two concurrent closes close a statement once" "600.00|100.00" \
+  "$(sql -c "select statement_balance, statement_paid_amount from public.accounts where id = '$DUE_CARD'")"
 
 if [ "$failures" -gt 0 ]; then
   echo "$failures concurrency check(s) failed"

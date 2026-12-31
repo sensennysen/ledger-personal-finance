@@ -13,8 +13,9 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import type { CycleSpending } from '@/lib/cycleSpending'
-import type { DashboardCashFlowPoint, DashboardChartPeriod } from '@/hooks/useDashboardData'
+import { spendingComparison, type CycleSpending } from '@/lib/cycleSpending'
+import { averageSpending, type CycleFlow } from '@/lib/cycleTotals'
+import type { DashboardChartPeriod } from '@/hooks/useDashboardData'
 import { abbreviateTick } from '@/lib/chartTicks'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
@@ -29,7 +30,7 @@ interface DashboardSpendingCardProps {
   onPeriodChange: (value: DashboardChartPeriod) => void
   spending: CycleSpending
   paydays: number[]
-  cycles: DashboardCashFlowPoint[]
+  cycles: CycleFlow[]
   /** "December" and "November": the two lines' names. */
   names: { current: string; previous: string }
   isCurrentMonth: boolean
@@ -43,14 +44,6 @@ interface DashboardSpendingCardProps {
 }
 
 const AXIS = { fontSize: 12, fill: 'var(--muted-foreground)', fontFamily: "'DM Mono', monospace" }
-
-function comparison(spending: CycleSpending, currency: string, isCurrentMonth: boolean, previousName: string): string {
-  if (!spending.hasPrevious || !spending.previousDate) return `Nothing spent in ${previousName} to compare with`
-  const diff = spending.total - spending.previousTotal
-  const against = isCurrentMonth ? `by ${formatDate(spending.previousDate)}` : `in ${previousName}`
-  if (Math.abs(diff) < 0.005) return `The same as ${against}`
-  return `${formatCurrency(Math.abs(diff), currency)} ${diff > 0 ? 'more' : 'less'} than ${against}`
-}
 
 // Home's lead (LED-365): is this cycle running ahead of the last one, and did payday come yet?
 export function DashboardSpendingCard({
@@ -71,12 +64,12 @@ export function DashboardSpendingCard({
   const phone = useMediaQuery('(max-width: 767px)')
   const cycle = period === 'cycle'
   const spentAcross = cycles.reduce((sum, row) => sum + row.expenses, 0)
-  const closed = isCurrentMonth ? cycles.slice(0, -1) : cycles
-  const average = closed.length > 0 ? closed.reduce((sum, row) => sum + row.expenses, 0) / closed.length : 0
+  const average = averageSpending(cycles, isCurrentMonth)
+  const comparison = spendingComparison(spending, currency, isCurrentMonth, names.previous)
   const dayLabel = useMemo(() => new Map(spending.points.map((point) => [point.day, point.date ?? point.previousDate])), [spending])
   const lastDay = spending.points.length
   const ticks = [1, 5, 10, 15, 20, 25, lastDay].filter((day, index, all) => day <= lastDay && all.indexOf(day) === index)
-  const heading = cycle ? (isCurrentMonth ? 'Spent this cycle' : `Spent in ${names.current}`) : `Spent in ${cycles.length} cycles`
+  const heading = cycle ? (isCurrentMonth ? 'Spent this cycle' : `Spent in ${names.current}`) : `Spent in ${cycles.length} ${cycles.length === 1 ? 'cycle' : 'cycles'}`
   const chartHeight = 'h-44 md:h-68'
   return (
     <section className={`min-w-0 rounded-xl border border-border bg-card p-4 md:p-6 ${className}`} style={style}>
@@ -88,7 +81,7 @@ export function DashboardSpendingCard({
           </p>
           <p className="mt-1 text-meta text-ink-2">
             {loading ? <SkeletonText className="w-36" /> : unavailable ? "Couldn't load your transactions" : cycle
-              ? comparison(spending, currency, isCurrentMonth, names.previous)
+              ? comparison
               : `${formatCurrency(average, currency)} in an average cycle`}
           </p>
         </div>
@@ -107,7 +100,7 @@ export function DashboardSpendingCard({
         <>
           <div
             role="img"
-            aria-label={`Spending day by day. ${names.current}: ${formatCurrency(spending.total, currency)}. ${comparison(spending, currency, isCurrentMonth, names.previous)}.`}
+            aria-label={`Spending day by day. ${names.current}: ${formatCurrency(spending.total, currency)}. ${comparison}.`}
             className={`mt-3 ${chartHeight}`}
           >
             <ResponsiveContainer width="100%" height="100%">

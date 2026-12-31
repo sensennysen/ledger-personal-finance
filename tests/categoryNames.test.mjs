@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { clashSentence, findNameClash, normaliseCategoryName } from '../src/lib/categoryNames.ts'
+import { clashSentence, findNameClash } from '../src/lib/categoryNames.ts'
 
 const cats = [
   { id: 'a', name: 'Groceries' },
@@ -8,18 +8,6 @@ const cats = [
   { id: 'c', name: 'Food' },
   { id: 'd', name: 'food' }, // an existing duplicate, kept
 ]
-
-test('names compare case-insensitively with surrounding spaces ignored', () => {
-  assert.equal(normaliseCategoryName('  GroCeries '), 'groceries')
-  assert.equal(findNameClash('groceries', cats)?.id, 'a')
-  assert.equal(findNameClash('  DINING', cats)?.id, 'b')
-})
-
-test('inner spaces and other names are not a clash', () => {
-  assert.equal(findNameClash('Groc eries', cats), null)
-  assert.equal(findNameClash('Transport', cats), null)
-  assert.equal(findNameClash('   ', cats), null)
-})
 
 test('a rename to its own name, or a case change of it, is not a clash', () => {
   assert.equal(findNameClash('Groceries', cats, cats[0]), null)

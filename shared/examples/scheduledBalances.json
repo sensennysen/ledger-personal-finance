@@ -1,0 +1,107 @@
+{
+  "scheduledByAccount": [
+    {
+      "today": "2026-10-04",
+      "accounts": [{ "id": "bank", "type": "checking", "currency": "USD", "balance": 900 }],
+      "entries": [
+        { "type": "expense", "account_id": "bank", "date": "2026-10-05", "amount": 600 },
+        { "type": "income", "account_id": "bank", "date": "2026-10-28", "amount": 500 },
+        { "type": "expense", "account_id": "bank", "date": "2026-10-04", "amount": 70 }
+      ],
+      "expected": { "bank": -100 }
+    },
+    {
+      "today": "2026-10-04",
+      "accounts": [{ "id": "bank", "type": "checking", "currency": "USD", "balance": 900 }, { "id": "savings", "type": "savings", "currency": "USD", "balance": 100 }],
+      "entries": [{ "type": "transfer", "account_id": "bank", "to_account_id": "savings", "date": "2026-10-20", "amount": 200, "transfer_fee": 2 }],
+      "expected": { "bank": -202, "savings": 200 }
+    },
+    {
+      "today": "2026-10-04",
+      "accounts": [
+        { "id": "bank", "type": "checking", "currency": "USD", "balance": 900 },
+        { "id": "car", "type": "loan", "currency": "USD", "balance": -5000 },
+        { "id": "savings", "type": "savings", "currency": "USD", "balance": 0 }
+      ],
+      "entries": [
+        { "type": "expense", "account_id": "bank", "to_account_id": "car", "date": "2026-10-20", "amount": 400 },
+        { "type": "expense", "account_id": "bank", "to_account_id": "savings", "date": "2026-10-20", "amount": 50 }
+      ],
+      "expected": { "bank": -450, "car": 400 }
+    },
+    {
+      "today": "2026-10-04",
+      "accounts": [{ "id": "bank", "type": "checking", "currency": "USD", "balance": 900 }],
+      "entries": [
+        { "type": "expense", "account_id": "bank", "date": "2026-10-20", "amount": 19.99 },
+        { "type": "income", "account_id": "bank", "date": "2026-10-21", "amount": 19.99 },
+        { "type": "expense", "account_id": "closed", "date": "2026-10-21", "amount": 10 }
+      ],
+      "expected": {}
+    }
+  ],
+  "scheduledNetWorth": [
+    {
+      "today": "2026-10-04",
+      "currency": "USD",
+      "rates": null,
+      "accounts": [{ "id": "bank", "type": "checking", "currency": "USD", "balance": 900 }],
+      "entries": [{ "type": "expense", "account_id": "bank", "date": "2026-10-05", "amount": 600 }, { "type": "income", "account_id": "bank", "date": "2026-10-28", "amount": 500 }],
+      "expected": -100
+    },
+    {
+      "today": "2026-10-04",
+      "currency": "USD",
+      "rates": null,
+      "accounts": [{ "id": "bank", "type": "checking", "currency": "USD", "balance": 900 }],
+      "entries": [{ "type": "expense", "account_id": "bank", "date": "2026-10-04", "amount": 600 }],
+      "expected": 0
+    },
+    {
+      "today": "2026-10-04",
+      "currency": "USD",
+      "rates": null,
+      "accounts": [{ "id": "bank", "type": "checking", "currency": "USD", "balance": 900 }, { "id": "savings", "type": "savings", "currency": "USD", "balance": 100 }],
+      "entries": [{ "type": "transfer", "account_id": "bank", "to_account_id": "savings", "date": "2026-10-20", "amount": 200, "transfer_fee": 2 }],
+      "expected": -2
+    },
+    {
+      "today": "2026-10-04",
+      "currency": "USD",
+      "rates": null,
+      "accounts": [{ "id": "bank", "type": "checking", "currency": "USD", "balance": 900 }, { "id": "visa", "type": "credit_card", "currency": "USD", "balance": -300 }],
+      "entries": [{ "type": "transfer", "account_id": "bank", "to_account_id": "visa", "date": "2026-10-20", "amount": 300 }],
+      "expected": 0
+    },
+    {
+      "today": "2026-10-04",
+      "currency": "USD",
+      "rates": { "base": "EUR", "rates": { "USD": 1.2 }, "overrides": {} },
+      "accounts": [{ "id": "bank", "type": "checking", "currency": "USD", "balance": 900 }, { "id": "euros", "type": "savings", "currency": "EUR", "balance": 91.5 }],
+      "entries": [{ "type": "transfer", "account_id": "bank", "to_account_id": "euros", "date": "2026-10-20", "amount": 100, "destination_amount": 91.5 }],
+      "expected": 9.8
+    },
+    {
+      "today": "2026-10-04",
+      "currency": "USD",
+      "rates": null,
+      "accounts": [{ "id": "bank", "type": "checking", "currency": "USD", "balance": 900 }, { "id": "euros", "type": "savings", "currency": "EUR", "balance": 500 }],
+      "entries": [{ "type": "expense", "account_id": "euros", "date": "2026-10-20", "amount": 80 }, { "type": "expense", "account_id": "bank", "date": "2026-10-20", "amount": 20 }],
+      "expected": -20
+    },
+    {
+      "today": "2026-10-04",
+      "currency": "USD",
+      "rates": { "base": "USD", "rates": { "PHP": 56, "EUR": 0.86 }, "overrides": {} },
+      "accounts": [{ "id": "bank", "type": "checking", "currency": "USD", "balance": 900 }, { "id": "house", "type": "loan", "currency": "PHP", "balance": -50000 }],
+      "entries": [{ "type": "expense", "account_id": "bank", "to_account_id": "house", "date": "2026-10-05", "amount": 100, "destination_amount": 5572 }],
+      "expected": -0.5
+    }
+  ],
+  "afterScheduledLabel": [
+    { "scheduled": -100, "currency": "USD", "expected": "after −$100.00 scheduled" },
+    { "scheduled": 12.5, "currency": "USD", "expected": "after +$12.50 scheduled" },
+    { "scheduled": 1234.5, "currency": "EUR", "numberLocale": "de-DE", "expected": "after +1.234,50 € scheduled" },
+    { "scheduled": 0, "currency": "USD", "expected": null }
+  ]
+}

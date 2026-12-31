@@ -1,0 +1,251 @@
+{
+  "budgetFigures": [
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "behaviour": "carry",
+      "rates": null,
+      "budget": { "category_id": "food", "amount": 100, "currency": "USD", "period": "monthly", "start_date": "2026-12-01", "rollover_enabled": false },
+      "entries": [
+        { "type": "expense", "category_id": "food", "date": "2026-12-01", "amount": 30, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-12-22", "amount": 12.5, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-12-23", "amount": 20, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-12-31", "amount": 5, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-11-30", "amount": 700, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2027-01-01", "amount": 700, "currency": "USD" },
+        { "type": "income", "category_id": "food", "date": "2026-12-10", "amount": 700, "currency": "USD" },
+        { "type": "transfer", "category_id": null, "to_account_id": "card", "date": "2026-12-10", "amount": 700, "currency": "USD" }
+      ],
+      "expected": { "spent": 42.5, "scheduled": 25, "unrated": [], "carriedIn": 0, "limit": 100, "history": [] }
+    },
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "behaviour": "carry",
+      "rates": null,
+      "budget": { "category_id": "food", "amount": 100, "currency": "USD", "period": "monthly", "start_date": "2026-09-15", "rollover_enabled": false },
+      "entries": [
+        { "type": "expense", "category_id": "food", "date": "2026-09-04", "amount": 60, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-10-31", "amount": 160, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-11-01", "amount": 100, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-11-30", "amount": 20, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-12-05", "amount": 30, "currency": "USD" }
+      ],
+      "expected": {
+        "spent": 30,
+        "scheduled": 0,
+        "unrated": [],
+        "carriedIn": 0,
+        "limit": 100,
+        "history": [
+          { "start": "2026-09-01", "spent": 60, "carriedIn": 0 },
+          { "start": "2026-10-01", "spent": 160, "carriedIn": 0 },
+          { "start": "2026-11-01", "spent": 120, "carriedIn": 0 }
+        ]
+      }
+    },
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "behaviour": "carry",
+      "rates": null,
+      "budget": { "category_id": "food", "amount": 100, "currency": "USD", "period": "monthly", "start_date": "2026-09-15", "rollover_enabled": true },
+      "entries": [
+        { "type": "expense", "category_id": "food", "date": "2026-09-04", "amount": 60, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-10-31", "amount": 160, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-11-01", "amount": 100, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-11-30", "amount": 20, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-12-05", "amount": 30, "currency": "USD" }
+      ],
+      "expected": {
+        "spent": 30,
+        "scheduled": 0,
+        "unrated": [],
+        "carriedIn": -40,
+        "limit": 60,
+        "history": [
+          { "start": "2026-09-01", "spent": 60, "carriedIn": 0 },
+          { "start": "2026-10-01", "spent": 160, "carriedIn": 40 },
+          { "start": "2026-11-01", "spent": 120, "carriedIn": -20 }
+        ]
+      }
+    },
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "behaviour": "reset",
+      "rates": null,
+      "budget": { "category_id": "food", "amount": 100, "currency": "USD", "period": "monthly", "start_date": "2026-09-15", "rollover_enabled": true },
+      "entries": [
+        { "type": "expense", "category_id": "food", "date": "2026-09-04", "amount": 60, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-10-31", "amount": 160, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-11-01", "amount": 100, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-11-30", "amount": 20, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-12-05", "amount": 30, "currency": "USD" }
+      ],
+      "expected": {
+        "spent": 30,
+        "scheduled": 0,
+        "unrated": [],
+        "carriedIn": 40,
+        "limit": 140,
+        "history": [
+          { "start": "2026-09-01", "spent": 60, "carriedIn": 0 },
+          { "start": "2026-10-01", "spent": 160, "carriedIn": 40 },
+          { "start": "2026-11-01", "spent": 120, "carriedIn": 40 }
+        ]
+      }
+    },
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "behaviour": "carry",
+      "rates": null,
+      "budget": { "category_id": "food", "amount": 100, "currency": "USD", "period": "monthly", "start_date": "2026-11-01", "rollover_enabled": true },
+      "entries": [{ "type": "expense", "category_id": "food", "date": "2026-11-10", "amount": 250, "currency": "USD" }],
+      "expected": { "spent": 0, "scheduled": 0, "unrated": [], "carriedIn": -100, "limit": 0, "history": [{ "start": "2026-11-01", "spent": 250, "carriedIn": 0 }] }
+    },
+    {
+      "month": "2026-12",
+      "startDay": 25,
+      "today": "2027-01-03",
+      "behaviour": "carry",
+      "rates": null,
+      "budget": { "category_id": "food", "amount": 100, "currency": "USD", "period": "monthly", "start_date": "2026-10-02", "rollover_enabled": true },
+      "entries": [
+        { "type": "expense", "category_id": "food", "date": "2026-10-24", "amount": 1000, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-10-25", "amount": 90, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-11-24", "amount": 5, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-11-25", "amount": 70, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-12-24", "amount": 5, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-12-25", "amount": 45, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2027-01-03", "amount": 1, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2027-01-24", "amount": 2, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2027-01-25", "amount": 1000, "currency": "USD" }
+      ],
+      "expected": {
+        "spent": 46,
+        "scheduled": 2,
+        "unrated": [],
+        "carriedIn": 30,
+        "limit": 130,
+        "history": [{ "start": "2026-10-25", "spent": 95, "carriedIn": 0 }, { "start": "2026-11-25", "spent": 75, "carriedIn": 5 }]
+      }
+    },
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "behaviour": "carry",
+      "rates": null,
+      "budget": { "category_id": "food", "amount": 100, "currency": "USD", "period": "monthly", "start_date": "2025-08-01", "rollover_enabled": true },
+      "entries": [
+        { "type": "expense", "category_id": "food", "date": "2025-08-10", "amount": 95, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2025-09-10", "amount": 95, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2025-10-10", "amount": 95, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2025-11-10", "amount": 95, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2025-12-10", "amount": 95, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-01-10", "amount": 95, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-02-10", "amount": 95, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-03-10", "amount": 95, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-04-10", "amount": 95, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-05-10", "amount": 95, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-06-10", "amount": 95, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-07-10", "amount": 95, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-08-10", "amount": 95, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-09-10", "amount": 95, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-10-10", "amount": 95, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-11-10", "amount": 95, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-12-20", "amount": 10, "currency": "USD" }
+      ],
+      "expected": {
+        "spent": 10,
+        "scheduled": 0,
+        "unrated": [],
+        "carriedIn": 80,
+        "limit": 180,
+        "history": [
+          { "start": "2026-06-01", "spent": 95, "carriedIn": 50 },
+          { "start": "2026-07-01", "spent": 95, "carriedIn": 55 },
+          { "start": "2026-08-01", "spent": 95, "carriedIn": 60 },
+          { "start": "2026-09-01", "spent": 95, "carriedIn": 65 },
+          { "start": "2026-10-01", "spent": 95, "carriedIn": 70 },
+          { "start": "2026-11-01", "spent": 95, "carriedIn": 75 }
+        ]
+      }
+    },
+    {
+      "month": "2026-11",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "behaviour": "carry",
+      "rates": null,
+      "budget": { "category_id": "food", "amount": 100, "currency": "USD", "period": "monthly", "start_date": "2026-12-01", "rollover_enabled": true },
+      "entries": [
+        { "type": "expense", "category_id": "food", "date": "2026-11-10", "amount": 30, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-10-10", "amount": 30, "currency": "USD" }
+      ],
+      "expected": { "spent": 30, "scheduled": 0, "unrated": [], "carriedIn": 0, "limit": 100, "history": [] }
+    },
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "behaviour": "carry",
+      "rates": null,
+      "budget": { "category_id": "food", "amount": 100, "currency": "USD", "period": "weekly", "start_date": "2026-11-01", "rollover_enabled": true },
+      "entries": [
+        { "type": "expense", "category_id": "food", "date": "2026-12-20", "amount": 1, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-12-21", "amount": 10, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-12-27", "amount": 4, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-12-28", "amount": 100, "currency": "USD" }
+      ],
+      "expected": { "spent": 10, "scheduled": 4, "unrated": [], "carriedIn": 0, "limit": 100, "history": [] }
+    },
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "behaviour": "carry",
+      "rates": null,
+      "budget": { "category_id": "food", "amount": 1200, "currency": "USD", "period": "yearly", "start_date": "2026-01-01", "rollover_enabled": false },
+      "entries": [
+        { "type": "expense", "category_id": "food", "date": "2025-12-31", "amount": 1, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-01-01", "amount": 300, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-12-22", "amount": 10, "currency": "USD" },
+        { "type": "expense", "category_id": "food", "date": "2026-12-31", "amount": 4, "currency": "USD" }
+      ],
+      "expected": { "spent": 310, "scheduled": 4, "unrated": [], "carriedIn": 0, "limit": 1200, "history": [] }
+    },
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "behaviour": "carry",
+      "rates": { "base": "USD", "rates": { "PHP": 56, "EUR": 0.86 }, "overrides": {} },
+      "budget": { "category_id": "food", "amount": 5000, "currency": "PHP", "period": "monthly", "start_date": "2026-11-01", "rollover_enabled": true, "subcategory_id": "coffee" },
+      "entries": [
+        { "type": "expense", "category_id": "food", "date": "2026-11-10", "amount": 10, "currency": "USD", "subcategory_id": "coffee" },
+        { "type": "expense", "category_id": "food", "date": "2026-11-10", "amount": 999, "currency": "JPY", "subcategory_id": "coffee" },
+        { "type": "expense", "category_id": "food", "date": "2026-12-10", "amount": 20, "currency": "USD", "subcategory_id": "coffee" },
+        { "type": "expense", "category_id": "food", "date": "2026-12-10", "amount": 10, "currency": "USD", "subcategory_id": "groceries" },
+        { "type": "expense", "category_id": "food", "date": "2026-12-11", "amount": 999, "currency": "JPY", "subcategory_id": "coffee" },
+        { "type": "expense", "category_id": "food", "date": "2026-12-24", "amount": 1, "currency": "USD", "subcategory_id": "coffee" },
+        { "type": "expense", "category_id": "food", "date": "2026-12-24", "amount": 999, "currency": "CHF", "subcategory_id": "coffee" }
+      ],
+      "expected": {
+        "spent": 1120,
+        "scheduled": 56,
+        "unrated": ["CHF", "JPY"],
+        "carriedIn": 4440,
+        "limit": 9440,
+        "history": [{ "start": "2026-11-01", "spent": 560, "carriedIn": 0 }]
+      }
+    }
+  ]
+}

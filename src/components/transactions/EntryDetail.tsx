@@ -13,7 +13,7 @@ import { Meter } from '@/components/ui/meter'
 import { budgetForEntry, entryBudgetImpact } from '@/lib/budgetImpact'
 import { isPendingReceiptReference, resolveReceiptUrl } from '@/lib/receiptUrls'
 import type { Transaction } from '@/types'
-import { transactionNeedsReview } from '@/hooks/useTransactions.helpers'
+import { transactionNeedsReview } from '@/lib/quickLog'
 
 export function EntryDetail({
   transaction,

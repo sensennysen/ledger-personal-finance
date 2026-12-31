@@ -164,6 +164,19 @@ export function expireNow(queue: QueueItem[], now: number): QueueItem[] {
   return next.some((item, i) => item !== queue[i]) ? next : queue
 }
 
+const isTime = (value: unknown): value is string => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value)
+
+/** The same value, also when the database writes a time its own way ("Z" comes back as "+00:00"). */
+const sameValue = (a: unknown, b: unknown) =>
+  JSON.stringify(a) === JSON.stringify(b) || (isTime(a) && isTime(b) && Date.parse(a) === Date.parse(b))
+
+/**
+ * True when the row already has every value an update sets: an earlier send was applied and only its
+ * response was lost, or someone made the same edit. Nothing is left to write, or to ask the user (LED-411).
+ */
+export const holdsChange = (row: Record<string, unknown>, payload: Record<string, unknown>): boolean =>
+  Object.entries(payload).every(([field, value]) => sameValue(row[field], value))
+
 export interface ConflictField {
   field: string
   mine: unknown
@@ -177,7 +190,7 @@ export function describeConflict(item: QueueItem): ConflictField[] {
   for (const [field, mine] of Object.entries(item.payload)) {
     if (!(field in item.serverSnapshot)) continue
     const theirs = item.serverSnapshot[field]
-    if (JSON.stringify(mine) !== JSON.stringify(theirs)) fields.push({ field, mine, theirs })
+    if (!sameValue(mine, theirs)) fields.push({ field, mine, theirs })
   }
   return fields
 }

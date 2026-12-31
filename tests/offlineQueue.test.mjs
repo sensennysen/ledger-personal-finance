@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {
   MAX_QUEUE_AGE_MS, MAX_ATTEMPTS, markExpired, applyKeepMine, removeFlagged, isPending, isFlagged,
   mergeDrainResult, rowKey, expireNow, nextExpiryAt, isCountableError, recordFailure, retryFailed,
-  describeConflict, canKeepMine, recordRevisionMove, rebaseRevision, rebaseRevisions, isDuplicateRowId, editQueuedInsert, followUpUpdate,
+  describeConflict, canKeepMine, recordRevisionMove, rebaseRevision, rebaseRevisions, editQueuedInsert, followUpUpdate,
   appendItems, mergeLegacyQueue,
 } from '../src/lib/queueState.ts'
 
@@ -142,48 +142,6 @@ test('an update to a deleted row can only be discarded; keep mine clears the con
   assert.deepEqual([r.attempts, r.lastError, r.conflictKind, r.serverSnapshot], [undefined, undefined, undefined, undefined])
 })
 
-// LED-193: fixing a card payment that is still in the queue.
-test('an edit of a queued create changes its payload, not a new update', async () => {
-  const { editQueuedInsert } = await import('../src/lib/queueState.ts')
-  const create = item({
-    id: 'q1', table: 'transactions', operation: 'insert', label: 'Card',
-    payload: { id: 'tx-1', user_id: 'u', type: 'transfer', to_account_id: 'card', amount: 100, date: '2026-09-01' },
-  })
-  const other = item({ id: 'q2', table: 'transactions', operation: 'update', rowId: 'tx-9', payload: { amount: 5 } })
-  const { queue, edited } = editQueuedInsert([create, other], 'tx-1', { amount: 120, description: 'Card fixed' })
-  assert.equal(edited, true)
-  assert.equal(queue.length, 2)
-  assert.deepEqual(queue[0].payload, { id: 'tx-1', user_id: 'u', type: 'transfer', to_account_id: 'card', amount: 120, date: '2026-09-01', description: 'Card fixed' })
-  assert.equal(queue[0].label, 'Card fixed')
-  assert.equal(queue[1], other)
-})
-
-test('fixing a failed queued create makes it pending again; flagged conflicts and unknown rows are left alone', async () => {
-  const { editQueuedInsert } = await import('../src/lib/queueState.ts')
-  const failed = item({
-    id: 'q1', table: 'transactions', operation: 'insert', status: 'failed', attempts: 5, lastError: 'bad',
-    payload: { id: 'tx-1', user_id: 'u', amount: -1 },
-  })
-  const fixed = editQueuedInsert([failed], 'tx-1', { amount: 10 })
-  assert.equal(fixed.edited, true)
-  assert.equal(fixed.queue[0].status, undefined)
-  assert.equal(fixed.queue[0].attempts, undefined)
-  assert.equal(fixed.queue[0].lastError, undefined)
-  assert.equal(fixed.queue[0].payload.amount, 10)
-
-  const conflict = item({ id: 'q3', table: 'transactions', operation: 'insert', status: 'expired', payload: { id: 'tx-3' } })
-  assert.equal(editQueuedInsert([conflict], 'tx-3', { amount: 1 }).edited, false)
-  assert.equal(editQueuedInsert([failed], 'nope', { amount: 1 }).edited, false)
-})
-
-test('an edit cannot move a queued create to another user or id', async () => {
-  const { editQueuedInsert } = await import('../src/lib/queueState.ts')
-  const create = item({ id: 'q1', table: 'transactions', operation: 'insert', payload: { id: 'tx-1', user_id: 'u' } })
-  const { queue } = editQueuedInsert([create], 'tx-1', { id: 'other', user_id: 'someone-else', amount: 3 })
-  assert.equal(queue[0].payload.id, 'tx-1')
-  assert.equal(queue[0].payload.user_id, 'u')
-})
-
 // LED-297: our own write moves later changes onto its revision; someone else's revision is left alone.
 test('rebaseRevision follows the revisions a drain wrote, and only those', () => {
   const moves = new Map()
@@ -197,13 +155,6 @@ test('rebaseRevision follows the revisions a drain wrote, and only those', () =>
   assert.equal(rebaseRevision(insert, moves), insert)
   const queue = [item({ rowId: 'x' })]
   assert.equal(rebaseRevisions(queue, new Map()), queue, 'no moves: the same array')
-})
-
-test('isDuplicateRowId recognises only a primary-key duplicate', () => {
-  assert.equal(isDuplicateRowId({ code: '23505', message: 'duplicate key value violates unique constraint "transactions_pkey"' }), true)
-  assert.equal(isDuplicateRowId({ code: '23505', message: 'duplicate key value violates unique constraint "card_payments_transaction_id_key"' }), false)
-  assert.equal(isDuplicateRowId({ code: '23514', message: 'x_pkey"' }), false)
-  assert.equal(isDuplicateRowId(null), false)
 })
 
 // LED-299

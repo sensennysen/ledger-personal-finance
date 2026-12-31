@@ -1,6 +1,6 @@
 import { Receipt, TriangleAlert, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import type { SpendingAlert } from '@/hooks/useSpendingAlerts'
+import type { SpendingAlert } from '@/lib/spendingAlerts'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 

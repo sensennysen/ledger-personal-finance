@@ -1,7 +1,10 @@
 import { countsYet } from './countsYet.ts'
 import { monthCycleRange } from './cycleRange.ts'
+import { formatEntryDate } from './entryDate.ts'
 import { amountInCurrency, type RateTable } from './exchangeRates.ts'
+import { formatCurrency } from './money.ts'
 import { previousCycleKey } from './periodCompare.ts'
+import { activeRecurringRows, addRecurringIntervalToDateString, type RecurringInterval } from './recurringTransactions.ts'
 
 // Home's lead chart (LED-365): spending added up day by day through a cycle, against the one before it.
 
@@ -112,6 +115,16 @@ export function buildCycleSpending(
   }
 }
 
+/** "$120.00 less than by Nov 22": the cycle beside the one before it, called `previousName`. One still ahead only "Starts Jan 1". */
+export function spendingComparison(spending: CycleSpending, currency: string, isCurrent: boolean, previousName: string, today: Date = new Date()): string {
+  if (!spending.previousDate) return `Starts ${formatEntryDate(spending.points[0].date!, { today })}`
+  if (!spending.hasPrevious) return `Nothing spent in ${previousName} to compare with`
+  const diff = spending.total - spending.previousTotal
+  const against = isCurrent ? `by ${formatEntryDate(spending.previousDate, { today })}` : `in ${previousName}`
+  if (Math.abs(diff) < 0.005) return `The same as ${against}`
+  return `${formatCurrency(Math.abs(diff), currency)} ${diff > 0 ? 'more' : 'less'} than ${against}`
+}
+
 /**
  * The paydays to mark on the chart: income that already arrived from a repeating or salary entry, and the
  * dates a repeating income is still due, as days of the cycle.
@@ -128,6 +141,41 @@ export function paydaysInCycle(
     days.add(daysBetween(range.start, row.date) + 1)
   }
   return [...days].sort((a, b) => a - b)
+}
+
+interface PaydayRow {
+  type: string
+  date: string
+  category_id: string | null
+  is_recurring: boolean
+  recurrence_interval: RecurringInterval | null
+  recurrence_end_date: string | null
+  recurrence_next_posted?: boolean
+}
+
+/** Every payday of a cycle: salary and repeating income that arrived, and each date a repeating income is still due. */
+export function cyclePaydays(
+  transactions: readonly PaydayRow[],
+  salaryCategoryIds: ReadonlySet<string>,
+  selectedMonth: string,
+  startDay: number,
+): number[] {
+  const { end } = monthCycleRange(selectedMonth, startDay)
+  const rows = transactions.map(({ type, date, is_recurring, category_id }) => ({
+    type,
+    date,
+    payday: is_recurring || salaryCategoryIds.has(category_id ?? ''),
+  }))
+  for (const tx of activeRecurringRows([...transactions])) {
+    if (tx.type !== 'income') continue
+    const last = tx.recurrence_end_date && tx.recurrence_end_date < end ? tx.recurrence_end_date : end
+    let due = addRecurringIntervalToDateString(tx.date, tx.recurrence_interval)
+    while (due <= last) {
+      rows.push({ type: 'income', date: due, payday: true })
+      due = addRecurringIntervalToDateString(due, tx.recurrence_interval)
+    }
+  }
+  return paydaysInCycle(rows, selectedMonth, startDay)
 }
 
 /** What Coming up says under its rows: the money going out, and from which payday it is counted. */

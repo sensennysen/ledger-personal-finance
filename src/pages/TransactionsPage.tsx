@@ -17,7 +17,7 @@ import { useKeyboardShortcut } from '@/hooks/useKeyboardShortcut'
 import { useUndoDelete } from '@/hooks/useUndoDelete'
 import { usePreferences } from '@/hooks/usePreferences'
 import { useQuickLogDrafts } from '@/hooks/useQuickLogDrafts'
-import { formatCurrency, formatNumber, getCustomMonthRange, getLocalDateString } from '@/lib/utils'
+import { formatNumber, getCustomMonthRange, getLocalDateString } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -49,7 +49,7 @@ import { buildRunningBalanceMap } from '@/lib/runningBalance'
 import { buildTransactionsCsv, downloadCsv } from '@/lib/transactionCsv'
 import { activeRecurringRows } from '@/lib/recurringTransactions'
 import { formatDateRange } from '@/lib/entryDate'
-import { formatNet } from '@/lib/formatNet'
+import { formatFlow, formatNet } from '@/lib/formatNet'
 import { searchMatcher } from '@/lib/globalSearch'
 import { filterFromParams, isFilterActive, type ActivityFilter, type FilterType } from '@/lib/savedFilters'
 import { filteredEmptyMessage } from '@/lib/filteredEmpty'
@@ -534,9 +534,7 @@ export default function TransactionsPage() {
       `ledger-activity_${list === 'cycle' ? selectedMonth : list}.csv`,
     )
 
-  const plainNet = (type: 'income' | 'expense') =>
-    Object.entries(sumByCurrency(filtered.filter((tx) => tx.type === type)))
-      .map(([currency, amount]) => formatCurrency(Math.abs(amount), currency)).join(' + ')
+  const plainNet = (type: 'income' | 'expense') => formatFlow(sumByCurrency(filtered.filter((tx) => tx.type === type)))
   const moneyIn = plainNet('income')
   const moneyOut = plainNet('expense')
   const count = `${formatNumber(filtered.length)} ${filtered.length === 1 ? 'entry' : 'entries'}`

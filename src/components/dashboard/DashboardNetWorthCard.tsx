@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Skeleton, SkeletonText } from '@/components/ui/skeleton'
+import { projectionNote } from '@/lib/cashFlowForecast'
 import { afterScheduledLabel } from '@/lib/scheduledBalances'
-import { signPrefix } from '@/lib/netSign'
 import { cn, formatCurrency, formatDate } from '@/lib/utils'
 import type { DashboardCashFlowForecast, DashboardStatsSummary } from '@/hooks/useDashboardData'
 import type { DashboardDetailView } from '@/components/dashboard/DashboardDetailDialogs'
@@ -27,17 +27,6 @@ interface DashboardNetWorthCardProps {
 }
 
 const ROW = 'flex min-h-10 w-full items-center justify-between gap-3 rounded-sm text-left hover:bg-background focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring'
-
-/** What the projection adds: the one entry still due, or how many there are. */
-function projectionNote(forecast: DashboardCashFlowForecast, currency: string): string {
-  const items = forecast.forecastItems
-  if (items.length === 0) return 'Nothing repeating is left this cycle'
-  const net = forecast.projectedIncome - forecast.projectedExpenses
-  const sum = `${signPrefix(net)}${formatCurrency(Math.abs(net), currency)}`
-  return items.length === 1 && items[0].occurrences === 1
-    ? `After ${items[0].tx.description}, ${sum}`
-    : `After ${items.length} repeating entries, ${sum}`
-}
 
 export function DashboardNetWorthCard({
   stats,
@@ -94,7 +83,7 @@ export function DashboardNetWorthCard({
           <p className="text-meta text-muted-foreground">Projected for {formatDate(cycleEnd)}</p>
           <p className="money mt-1 text-xl font-medium">{loading ? <SkeletonText className="w-32" /> : formatCurrency(forecast.projectedBalance, currency)}</p>
           {!loading && <p className="mt-1 text-meta text-ink-2">{projectionNote(forecast, currency)}</p>}
-          {!loading && <UnratedCurrencyNotice currencies={forecast.excludedCurrencies} subject="the projection" />}
+          {!loading && <UnratedCurrencyNotice currencies={forecast.excludedCurrencies} subject="repeating entries" />}
         </div>
       )}
     </section>

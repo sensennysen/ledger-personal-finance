@@ -1,0 +1,182 @@
+{
+  "compareToPrevious": [
+    { "current": 3812.65, "previous": 3410.2, "against": "in Aug", "expected": { "pct": 11.8, "direction": "up", "text": "11.8% more than in Aug" } },
+    { "current": 95.8, "previous": 100, "against": "by Aug 22", "expected": { "pct": 4.2, "direction": "down", "text": "4.2% less than by Aug 22" } },
+    {
+      "current": 95.8,
+      "previous": 100,
+      "against": "by Aug 22",
+      "numberLocale": "de-DE",
+      "expected": { "pct": 4.2, "direction": "down", "text": "4,2% less than by Aug 22" }
+    },
+    { "current": 90, "previous": 100, "against": "in Aug", "expected": { "pct": 10, "direction": "down", "text": "10% less than in Aug" } },
+    { "current": 100.01, "previous": 100, "against": "in Aug", "expected": { "pct": 0, "direction": "flat", "text": "The same as in Aug" } },
+    { "current": 100, "previous": -200, "against": "in Aug", "expected": { "pct": 150, "direction": "up", "text": "150% more than in Aug" } },
+    { "current": -300, "previous": -200, "against": "in Aug", "expected": { "pct": 50, "direction": "down", "text": "50% less than in Aug" } },
+    { "current": 50, "previous": 0, "against": "in Aug", "expected": { "pct": null, "direction": "up", "text": "Nothing in Aug to compare" } },
+    { "current": -50, "previous": 0, "against": "in Aug", "expected": { "pct": null, "direction": "down", "text": "Nothing in Aug to compare" } },
+    { "current": 0, "previous": 0, "against": "in Aug", "expected": { "pct": null, "direction": "flat", "text": "The same as in Aug" } },
+    { "current": 13000, "previous": 1000, "against": "in Aug", "expected": { "pct": 1200, "direction": "up", "text": "1,200% more than in Aug" } }
+  ],
+  "likeForLikeWindows": [
+    {
+      "month": "2026-09",
+      "startDay": 1,
+      "today": "2026-09-04",
+      "expected": { "current": { "start": "2026-09-01", "end": "2026-09-04" }, "previous": { "start": "2026-08-01", "end": "2026-08-04" }, "against": "by Aug 4" }
+    },
+    {
+      "month": "2026-09",
+      "startDay": 1,
+      "today": "2026-09-04",
+      "dateFormat": "DMY",
+      "expected": { "current": { "start": "2026-09-01", "end": "2026-09-04" }, "previous": { "start": "2026-08-01", "end": "2026-08-04" }, "against": "by 4 Aug" }
+    },
+    {
+      "month": "2026-09",
+      "startDay": 1,
+      "today": "2026-09-01",
+      "expected": { "current": { "start": "2026-09-01", "end": "2026-09-01" }, "previous": { "start": "2026-08-01", "end": "2026-08-01" }, "against": "by Aug 1" }
+    },
+    {
+      "month": "2026-09",
+      "startDay": 1,
+      "today": "2026-09-30",
+      "expected": { "current": { "start": "2026-09-01", "end": "2026-09-30" }, "previous": { "start": "2026-08-01", "end": "2026-08-30" }, "against": "by Aug 30" }
+    },
+    {
+      "month": "2026-03",
+      "startDay": 1,
+      "today": "2026-03-30",
+      "expected": { "current": { "start": "2026-03-01", "end": "2026-03-30" }, "previous": { "start": "2026-02-01", "end": "2026-02-28" }, "against": "in Feb" }
+    },
+    {
+      "month": "2026-08",
+      "startDay": 1,
+      "today": "2026-10-04",
+      "expected": { "current": { "start": "2026-08-01", "end": "2026-08-31" }, "previous": { "start": "2026-07-01", "end": "2026-07-31" }, "against": "in Jul" }
+    },
+    {
+      "month": "2026-12",
+      "startDay": 25,
+      "today": "2027-01-02",
+      "expected": { "current": { "start": "2026-12-25", "end": "2027-01-02" }, "previous": { "start": "2026-11-25", "end": "2026-12-03" }, "against": "by Dec 3" }
+    },
+    {
+      "month": "2026-01",
+      "startDay": 1,
+      "today": "2026-01-15",
+      "expected": { "current": { "start": "2026-01-01", "end": "2026-01-15" }, "previous": { "start": "2025-12-01", "end": "2025-12-15" }, "against": "by Dec 15" }
+    },
+    {
+      "month": "2026-11",
+      "startDay": 1,
+      "today": "2026-10-31",
+      "expected": { "current": { "start": "2026-11-01", "end": "2026-11-30" }, "previous": { "start": "2026-10-01", "end": "2026-10-31" }, "against": "in Oct" }
+    }
+  ],
+  "summarizeRange": [
+    {
+      "start": "2026-09-01",
+      "end": "2026-09-30",
+      "currency": "PHP",
+      "rates": null,
+      "entries": [
+        { "type": "income", "date": "2026-08-31", "amount": 999, "currency": "PHP" },
+        { "type": "income", "date": "2026-09-01", "amount": 100, "currency": "PHP" },
+        { "type": "expense", "date": "2026-09-10", "amount": 40, "currency": "USD", "exchange_rate": 2 },
+        { "type": "transfer", "date": "2026-09-15", "amount": 500, "currency": "PHP", "to_account_id": "card" },
+        { "type": "expense", "date": "2026-09-30", "amount": 0.5, "currency": "PHP" },
+        { "type": "expense", "date": "2026-10-01", "amount": 999, "currency": "PHP" }
+      ],
+      "expected": { "income": 100, "expenses": 80.5, "excludedCurrencies": [] }
+    },
+    {
+      "start": "2026-09-01",
+      "end": "2026-09-30",
+      "currency": "PHP",
+      "rates": null,
+      "entries": [
+        { "type": "income", "date": "2026-09-01", "amount": 100, "currency": "PHP" },
+        { "type": "expense", "date": "2026-09-10", "amount": 20, "currency": "EUR", "exchange_rate": 1 }
+      ],
+      "expected": { "income": 100, "expenses": 0, "excludedCurrencies": ["EUR"] }
+    }
+  ],
+  "convertedNetWorthEffect": [
+    { "currency": "PHP", "rates": null, "entry": { "type": "income", "amount": 50, "currency": "PHP" }, "expected": 50 },
+    { "currency": "PHP", "rates": null, "entry": { "type": "expense", "amount": 50, "currency": "PHP" }, "expected": -50 },
+    {
+      "currency": "PHP",
+      "rates": null,
+      "entry": { "type": "expense", "amount": 50, "currency": "PHP", "to_account_id": "loan", "to_account": { "currency": "PHP" } },
+      "expected": 0
+    },
+    {
+      "currency": "PHP",
+      "rates": null,
+      "entry": { "type": "transfer", "amount": 50, "currency": "PHP", "to_account_id": "card", "to_account": { "currency": "PHP" } },
+      "expected": 0
+    },
+    {
+      "currency": "PHP",
+      "rates": null,
+      "entry": { "type": "transfer", "amount": 50, "currency": "PHP", "to_account_id": "savings", "to_account": { "currency": "PHP" }, "transfer_fee": 15 },
+      "expected": -15
+    },
+    {
+      "currency": "PHP",
+      "rates": { "base": "USD", "rates": { "PHP": 56, "EUR": 0.86 }, "overrides": {} },
+      "entry": { "type": "income", "amount": 10, "currency": "USD", "exchange_rate": 1 },
+      "expected": 560
+    },
+    {
+      "currency": "PHP",
+      "rates": { "base": "USD", "rates": { "PHP": 56, "EUR": 0.86 }, "overrides": {} },
+      "entry": { "type": "expense", "amount": 10, "currency": "USD", "exchange_rate": 50 },
+      "expected": -500
+    },
+    {
+      "currency": "PHP",
+      "rates": { "base": "USD", "rates": { "PHP": 56, "EUR": 0.86 }, "overrides": {} },
+      "entry": { "type": "income", "amount": 10, "currency": "JPY", "exchange_rate": 1 },
+      "expected": null
+    },
+    {
+      "currency": "PHP",
+      "rates": { "base": "USD", "rates": { "PHP": 56, "EUR": 0.86 }, "overrides": {} },
+      "entry": { "type": "expense", "amount": 10, "currency": "JPY", "exchange_rate": 1 },
+      "expected": null
+    },
+    {
+      "currency": "PHP",
+      "rates": { "base": "USD", "rates": { "PHP": 56, "EUR": 0.86 }, "overrides": {} },
+      "entry": { "type": "transfer", "amount": 10, "currency": "JPY", "transfer_fee": 10 },
+      "expected": null
+    },
+    {
+      "currency": "PHP",
+      "rates": { "base": "USD", "rates": { "PHP": 56, "EUR": 0.86 }, "overrides": {} },
+      "entry": { "type": "transfer", "amount": 10, "currency": "USD", "to_account_id": "pesos", "to_account": { "currency": "PHP" }, "destination_amount": 500, "transfer_fee": 2 },
+      "expected": -172
+    },
+    {
+      "currency": "PHP",
+      "rates": { "base": "USD", "rates": { "PHP": 56, "EUR": 0.86 }, "overrides": {} },
+      "entry": { "type": "transfer", "amount": 10, "currency": "USD", "to_account_id": "pesos", "to_account": { "currency": "PHP" }, "destination_amount": null },
+      "expected": 0
+    },
+    {
+      "currency": "PHP",
+      "rates": { "base": "USD", "rates": { "PHP": 56, "EUR": 0.86 }, "overrides": {} },
+      "entry": { "type": "transfer", "amount": 10, "currency": "JPY", "to_account_id": "pesos", "to_account": { "currency": "PHP" }, "destination_amount": 500 },
+      "expected": null
+    },
+    {
+      "currency": "PHP",
+      "rates": { "base": "USD", "rates": { "PHP": 56, "EUR": 0.86 }, "overrides": {} },
+      "entry": { "type": "transfer", "amount": 10, "currency": "USD", "to_account_id": null, "to_account": null, "destination_amount": 500 },
+      "expected": 0
+    }
+  ]
+}

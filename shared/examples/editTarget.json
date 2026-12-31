@@ -1,0 +1,30 @@
+{
+  "canChangeSavedKind": [
+    { "target": "none", "expected": true },
+    { "target": "other", "expected": true },
+    { "target": "loan", "expected": false },
+    { "target": "card", "expected": false },
+    { "target": "missing", "expected": false },
+    { "target": "pending", "expected": false }
+  ],
+  "resolveEditTarget": [
+    { "targetId": null, "accounts": [{ "id": "Car", "type": "loan" }, { "id": "Visa", "type": "credit_card" }, { "id": "Trip", "type": "savings" }], "expected": "none" },
+    { "targetId": "Car", "accounts": [{ "id": "Car", "type": "loan" }, { "id": "Visa", "type": "credit_card" }, { "id": "Trip", "type": "savings" }], "expected": "loan" },
+    {
+      "targetId": "Visa",
+      "accounts": [{ "id": "Car", "type": "loan" }, { "id": "Visa", "type": "credit_card" }, { "id": "Trip", "type": "savings" }],
+      "expected": "card"
+    },
+    {
+      "targetId": "Trip",
+      "accounts": [{ "id": "Car", "type": "loan" }, { "id": "Visa", "type": "credit_card" }, { "id": "Trip", "type": "savings" }],
+      "expected": "other"
+    },
+    {
+      "targetId": "Deleted",
+      "accounts": [{ "id": "Car", "type": "loan" }, { "id": "Visa", "type": "credit_card" }, { "id": "Trip", "type": "savings" }],
+      "expected": "missing"
+    },
+    { "targetId": "Car", "accounts": [], "expected": "pending" }
+  ]
+}

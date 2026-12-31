@@ -1,5 +1,9 @@
+import { countedEnd } from './countsYet.ts'
 import { monthCycleRange } from './cycleRange.ts'
+import { formatEntryDate } from './entryDate.ts'
 import type { RateTable } from './exchangeRates.ts'
+import { formatCurrency } from './money.ts'
+import { signPrefix } from './netSign.ts'
 import {
   compareToPrevious,
   comparisonAgainst,
@@ -35,7 +39,8 @@ function toStat(current: number, previous: number, good: 'up' | 'down', against:
 /**
  * Home's stat cards against the previous cycle (LED-340), with the same like-for-like windows as
  * Reports (LED-237): while the cycle is open, its first N days against the first N of the last one.
- * Only rows dated up to the end of the current window count, so the figures match the cards.
+ * Only rows that count by today do, so the figures match the cards. None of a cycle that is still ahead does, and it
+ * has nothing to compare.
  */
 export function dashboardComparisons(
   transactions: PeriodTransaction[],
@@ -46,18 +51,29 @@ export function dashboardComparisons(
   table: RateTable | null = null,
 ): DashboardComparisons {
   const previousKey = previousCycleKey(selectedMonth)
-  const windows = likeForLikeWindows(monthCycleRange(selectedMonth, startDay), monthCycleRange(previousKey, startDay), today)
-  const against = comparisonAgainst(previousKey, windows)
-  const now = summarizeRange(transactions, windows.current.start, windows.current.end, target, table)
+  const cycle = monthCycleRange(selectedMonth, startDay)
+  const windows = likeForLikeWindows(cycle, monthCycleRange(previousKey, startDay), today)
+  const end = countedEnd(windows.current.end, today)
+  const now = summarizeRange(transactions, windows.current.start, end, target, table)
   const before = summarizeRange(transactions, windows.previous.start, windows.previous.end, target, table)
   let netWorthChange = 0
   for (const tx of transactions) {
-    if (tx.date < windows.current.start || tx.date > windows.current.end) continue
+    if (tx.date < windows.current.start || tx.date > end) continue
     netWorthChange += convertedNetWorthEffect(tx, target, table) ?? 0
   }
+  if (today < cycle.start) {
+    const starts = { text: `Starts ${formatEntryDate(cycle.start, { today: new Date(`${today}T00:00:00`) })}`, tone: 'neutral' } as const
+    return { income: starts, expenses: starts, netWorthChange }
+  }
+  const against = comparisonAgainst(previousKey, windows)
   return {
     income: toStat(now.income, before.income, 'up', against),
     expenses: toStat(now.expenses, before.expenses, 'down', against),
     netWorthChange,
   }
+}
+
+/** "+$45.75 this cycle": what the net worth card says under its figure. `when` is "this cycle" or "in November 2026". */
+export function netWorthChangeLabel(change: number, currency: string, when: string): string {
+  return `${Math.abs(change) < 0.005 ? 'No change' : `${signPrefix(change)}${formatCurrency(Math.abs(change), currency)}`} ${when}`
 }

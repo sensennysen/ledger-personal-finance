@@ -26,3 +26,13 @@ export function monthCycleRange(monthKey: string, startDay: number): DateRange {
   const { start, end } = monthCycleDates(monthKey, startDay)
   return { start: dateStr(start), end: dateStr(end) }
 }
+
+/**
+ * Returns the "YYYY-MM" key for the current cycle, given a custom start day.
+ * If today >= startDay of this calendar month → current month key.
+ * Else → previous month key.
+ */
+export function getCurrentCycleMonthKey(startDay: number = 1, today = new Date()): string {
+  const month = new Date(today.getFullYear(), today.getMonth() - (today.getDate() >= startDay ? 0 : 1), 1)
+  return dateStr(month).slice(0, 7)
+}

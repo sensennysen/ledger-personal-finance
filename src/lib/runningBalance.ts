@@ -5,6 +5,7 @@
 // expense with a target, and 20261003120000_transfer_destination_amount.sql for what a transfer
 // credits. Reports and the deletion export share it.
 
+import { round2 } from './money.ts'
 import { paymentCredit, transferCredit } from './transferCredit.ts'
 
 export interface BalanceAccount {
@@ -25,8 +26,6 @@ export interface BalanceTransaction {
   date: string
   created_at: string
 }
-
-const round2 = (value: number) => Math.round(value * 100) / 100
 
 /** Newest first: by date, then by when it was saved, then by id so a batch import has a fixed order. */
 export function newestFirst(a: BalanceTransaction, b: BalanceTransaction): number {

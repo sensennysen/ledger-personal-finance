@@ -1,0 +1,188 @@
+{
+  "balanceEffects": [
+    {
+      "accounts": [{ "id": "bank", "type": "checking", "currency": "USD" }],
+      "entry": { "type": "income", "account_id": "bank", "amount": 500 },
+      "expected": { "bank": 500 }
+    },
+    {
+      "accounts": [{ "id": "bank", "type": "checking", "currency": "USD" }],
+      "entry": { "type": "expense", "account_id": "bank", "amount": 86.4 },
+      "expected": { "bank": -86.4 }
+    },
+    {
+      "accounts": [{ "id": "bank", "type": "checking", "currency": "USD" }, { "id": "car", "type": "loan", "currency": "USD" }],
+      "entry": { "type": "expense", "account_id": "bank", "to_account_id": "car", "amount": 400 },
+      "expected": { "bank": -400, "car": 400 }
+    },
+    {
+      "accounts": [{ "id": "bank", "type": "checking", "currency": "USD" }, { "id": "car", "type": "loan", "currency": "USD" }],
+      "entry": { "type": "expense", "account_id": "bank", "to_account_id": "car", "amount": 100, "destination_amount": 5600 },
+      "expected": { "bank": -100, "car": 5600 }
+    },
+    {
+      "accounts": [{ "id": "bank", "type": "checking", "currency": "USD" }, { "id": "savings", "type": "savings", "currency": "USD" }],
+      "entry": { "type": "expense", "account_id": "bank", "to_account_id": "savings", "amount": 50 },
+      "expected": { "bank": -50 }
+    },
+    {
+      "accounts": [{ "id": "bank", "type": "checking", "currency": "USD" }],
+      "entry": { "type": "expense", "account_id": "bank", "to_account_id": "archived", "amount": 50 },
+      "expected": { "bank": -50 }
+    },
+    {
+      "accounts": [{ "id": "bank", "type": "checking", "currency": "USD" }, { "id": "visa", "type": "credit_card", "currency": "USD" }],
+      "entry": { "type": "transfer", "account_id": "bank", "to_account_id": "visa", "amount": 300 },
+      "expected": { "bank": -300, "visa": 300 }
+    },
+    {
+      "accounts": [{ "id": "bank", "type": "checking", "currency": "USD" }, { "id": "euros", "type": "savings", "currency": "USD" }],
+      "entry": { "type": "transfer", "account_id": "bank", "to_account_id": "euros", "amount": 100, "destination_amount": 91.5, "transfer_fee": 2 },
+      "expected": { "bank": -102, "euros": 91.5 }
+    },
+    {
+      "accounts": [{ "id": "bank", "type": "checking", "currency": "USD" }],
+      "entry": { "type": "transfer", "account_id": "bank", "to_account_id": null, "amount": 100, "transfer_fee": 2.5 },
+      "expected": { "bank": -102.5 }
+    }
+  ],
+  "buildRunningBalanceMap": [
+    {
+      "accounts": [
+        { "id": "bank", "type": "checking", "balance": 22799.26 },
+        { "id": "usd", "type": "savings", "balance": 187.63 },
+        { "id": "card", "type": "credit_card", "balance": 0 },
+        { "id": "loan", "type": "loan", "balance": -5000 }
+      ],
+      "entries": [
+        { "id": "salary", "date": "2026-09-01", "created_at": "2026-09-01T09:00:00+00:00", "type": "income", "account_id": "bank", "amount": 20000 },
+        { "id": "groceries", "date": "2026-09-02", "created_at": "2026-09-02T09:00:00+00:00", "type": "expense", "account_id": "card", "amount": 450.75 },
+        {
+          "id": "repayment",
+          "date": "2026-09-03",
+          "created_at": "2026-09-03T09:00:00+00:00",
+          "type": "expense",
+          "account_id": "bank",
+          "amount": 1000,
+          "to_account_id": "loan"
+        },
+        {
+          "id": "to dollars",
+          "date": "2026-09-04",
+          "created_at": "2026-09-04T09:00:00+00:00",
+          "type": "transfer",
+          "account_id": "bank",
+          "amount": 5625,
+          "to_account_id": "usd",
+          "exchange_rate": 0.0178,
+          "transfer_fee": 25
+        },
+        {
+          "id": "card payment",
+          "date": "2026-09-05",
+          "created_at": "2026-09-05T09:00:00+00:00",
+          "type": "transfer",
+          "account_id": "bank",
+          "amount": 450.75,
+          "to_account_id": "card"
+        },
+        { "id": "later that day", "date": "2026-09-05", "created_at": "2026-09-05T18:00:00.5+00:00", "type": "expense", "account_id": "bank", "amount": 99.99 },
+        { "id": "lunch", "date": "2026-09-20", "created_at": "2026-09-20T09:00:00+00:00", "type": "expense", "account_id": "usd", "amount": 12.5 }
+      ],
+      "expected": { "lunch": 187.63, "later that day": 22799.26, "card payment": 22899.25, "to dollars": 23350, "repayment": 29000, "groceries": -450.75, "salary": 30000 }
+    },
+    {
+      "accounts": [
+        { "id": "bank", "type": "checking", "balance": 22799.26 },
+        { "id": "usd", "type": "savings", "balance": 187.63 },
+        { "id": "card", "type": "credit_card", "balance": 0 },
+        { "id": "loan", "type": "loan", "balance": -5000 }
+      ],
+      "entries": [
+        { "id": "lunch", "date": "2026-09-20", "created_at": "2026-09-20T09:00:00+00:00", "type": "expense", "account_id": "usd", "amount": 12.5 },
+        { "id": "later that day", "date": "2026-09-05", "created_at": "2026-09-05T18:00:00.5+00:00", "type": "expense", "account_id": "bank", "amount": 99.99 },
+        {
+          "id": "card payment",
+          "date": "2026-09-05",
+          "created_at": "2026-09-05T09:00:00+00:00",
+          "type": "transfer",
+          "account_id": "bank",
+          "amount": 450.75,
+          "to_account_id": "card"
+        },
+        {
+          "id": "to dollars",
+          "date": "2026-09-04",
+          "created_at": "2026-09-04T09:00:00+00:00",
+          "type": "transfer",
+          "account_id": "bank",
+          "amount": 5625,
+          "to_account_id": "usd",
+          "exchange_rate": 0.0178,
+          "transfer_fee": 25
+        },
+        {
+          "id": "repayment",
+          "date": "2026-09-03",
+          "created_at": "2026-09-03T09:00:00+00:00",
+          "type": "expense",
+          "account_id": "bank",
+          "amount": 1000,
+          "to_account_id": "loan"
+        },
+        { "id": "groceries", "date": "2026-09-02", "created_at": "2026-09-02T09:00:00+00:00", "type": "expense", "account_id": "card", "amount": 450.75 },
+        { "id": "salary", "date": "2026-09-01", "created_at": "2026-09-01T09:00:00+00:00", "type": "income", "account_id": "bank", "amount": 20000 }
+      ],
+      "expected": { "lunch": 187.63, "later that day": 22799.26, "card payment": 22899.25, "to dollars": 23350, "repayment": 29000, "groceries": -450.75, "salary": 30000 }
+    },
+    {
+      "accounts": [{ "id": "bank", "type": "checking", "balance": 70 }],
+      "entries": [
+        { "id": "b", "date": "2026-09-01", "created_at": "2026-09-01T09:00:00+00:00", "type": "expense", "account_id": "bank", "amount": 20 },
+        { "id": "c", "date": "2026-09-01", "created_at": "2026-09-01T09:00:00+00:00", "type": "expense", "account_id": "bank", "amount": 1 },
+        { "id": "a", "date": "2026-09-01", "created_at": "2026-09-01T09:00:00+00:00", "type": "expense", "account_id": "bank", "amount": 9 }
+      ],
+      "expected": { "c": 70, "b": 71, "a": 91 }
+    },
+    {
+      "accounts": [{ "id": "bank", "type": "checking", "balance": 898 }, { "id": "euros", "type": "savings", "balance": 131.5 }],
+      "entries": [
+        {
+          "id": "to euros",
+          "date": "2026-10-01",
+          "created_at": "2026-10-01T09:00:00+00:00",
+          "type": "transfer",
+          "account_id": "bank",
+          "amount": 100,
+          "to_account_id": "euros",
+          "destination_amount": 91.5,
+          "transfer_fee": 2
+        },
+        { "id": "lunch", "date": "2026-10-02", "created_at": "2026-10-02T09:00:00+00:00", "type": "expense", "account_id": "euros", "amount": 10 }
+      ],
+      "expected": { "lunch": 131.5, "to euros": 898 }
+    },
+    {
+      "accounts": [{ "id": "bank", "type": "checking", "balance": 880 }, { "id": "loan", "type": "loan", "balance": -44400 }],
+      "entries": [
+        {
+          "id": "repayment",
+          "date": "2026-10-01",
+          "created_at": "2026-10-01T09:00:00+00:00",
+          "type": "expense",
+          "account_id": "bank",
+          "amount": 100,
+          "to_account_id": "loan",
+          "destination_amount": 5600
+        },
+        { "id": "lunch", "date": "2026-10-02", "created_at": "2026-10-02T09:00:00+00:00", "type": "expense", "account_id": "bank", "amount": 20 }
+      ],
+      "expected": { "lunch": 880, "repayment": 900 }
+    },
+    {
+      "accounts": [{ "id": "bank", "type": "checking", "balance": 5 }],
+      "entries": [{ "id": "elsewhere", "date": "2026-09-01", "created_at": "2026-09-01T09:00:00+00:00", "type": "income", "account_id": "gone", "amount": 5 }],
+      "expected": {}
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "countsYet": [
+    { "date": "2026-10-04", "today": "2026-10-04", "expected": true },
+    { "date": "2026-10-03", "today": "2026-10-04", "expected": true },
+    { "date": "2026-10-05", "today": "2026-10-04", "expected": false },
+    { "date": "2027-01-02", "today": "2026-12-31", "expected": false }
+  ],
+  "countedEnd": [
+    { "end": "2026-10-24", "today": "2026-10-04", "expected": "2026-10-04" },
+    { "end": "2026-10-04", "today": "2026-10-04", "expected": "2026-10-04" },
+    { "end": "2026-09-24", "today": "2026-10-04", "expected": "2026-09-24" },
+    { "end": "2027-01-24", "today": "2026-12-31", "expected": "2026-12-31" }
+  ]
+}

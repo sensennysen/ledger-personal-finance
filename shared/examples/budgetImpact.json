@@ -1,0 +1,219 @@
+{
+  "budgetForEntry": [
+    {
+      "budgets": [
+        { "id": "rent", "category_id": "home", "subcategory_id": null },
+        { "id": "whole", "category_id": "food", "subcategory_id": null },
+        { "id": "coffee", "category_id": "food", "subcategory_id": "coffee" }
+      ],
+      "entry": { "category_id": "food", "subcategory_id": "coffee" },
+      "expected": "coffee"
+    },
+    {
+      "budgets": [
+        { "id": "rent", "category_id": "home", "subcategory_id": null },
+        { "id": "whole", "category_id": "food", "subcategory_id": null },
+        { "id": "coffee", "category_id": "food", "subcategory_id": "coffee" }
+      ],
+      "entry": { "category_id": "food", "subcategory_id": "lunch" },
+      "expected": "whole"
+    },
+    {
+      "budgets": [
+        { "id": "rent", "category_id": "home", "subcategory_id": null },
+        { "id": "whole", "category_id": "food", "subcategory_id": null },
+        { "id": "coffee", "category_id": "food", "subcategory_id": "coffee" }
+      ],
+      "entry": { "category_id": "food", "subcategory_id": null },
+      "expected": "whole"
+    },
+    { "budgets": [{ "id": "coffee", "category_id": "food", "subcategory_id": "coffee" }], "entry": { "category_id": "food", "subcategory_id": null }, "expected": null },
+    {
+      "budgets": [{ "id": "coffee", "category_id": "food", "subcategory_id": "coffee" }],
+      "entry": { "category_id": "food", "subcategory_id": "lunch" },
+      "expected": null
+    },
+    {
+      "budgets": [{ "id": "rent", "category_id": "home", "subcategory_id": null }, { "id": "whole", "category_id": "food", "subcategory_id": null }],
+      "entry": { "category_id": null, "subcategory_id": null },
+      "expected": null
+    },
+    {
+      "budgets": [{ "id": "older", "category_id": "food", "subcategory_id": null }, { "id": "whole", "category_id": "food", "subcategory_id": null }],
+      "entry": { "category_id": "food", "subcategory_id": null },
+      "expected": "older"
+    },
+    { "budgets": [], "entry": { "category_id": "food", "subcategory_id": null }, "expected": null }
+  ],
+  "entryBudgetImpact": [
+    {
+      "entry": { "type": "expense", "category_id": "groceries", "amount": 86.4, "date": "2026-09-09", "currency": "USD", "exchange_rate": null },
+      "budget": { "category_id": "groceries", "currency": "USD", "amount": 600, "spent": 412, "effective_amount": 600 },
+      "range": { "start": "2026-09-01", "end": "2026-09-30" },
+      "rates": null,
+      "expected": { "entry": 86.4, "spent": 412, "allowance": 600 }
+    },
+    {
+      "entry": { "type": "expense", "category_id": "groceries", "amount": 86.4, "date": "2026-09-09", "currency": "USD", "exchange_rate": null },
+      "budget": { "category_id": "groceries", "currency": "USD", "amount": 600, "spent": 412, "effective_amount": 750 },
+      "range": { "start": "2026-09-01", "end": "2026-09-30" },
+      "rates": null,
+      "expected": { "entry": 86.4, "spent": 412, "allowance": 750 }
+    },
+    {
+      "entry": { "type": "expense", "category_id": "groceries", "amount": 86.4, "date": "2026-09-09", "currency": "USD", "exchange_rate": null },
+      "budget": { "category_id": "groceries", "currency": "USD", "amount": 600, "spent": 412, "effective_amount": 100 },
+      "range": { "start": "2026-09-01", "end": "2026-09-30" },
+      "rates": null,
+      "expected": { "entry": 86.4, "spent": 412, "allowance": 100 }
+    },
+    {
+      "entry": { "type": "income", "category_id": "groceries", "amount": 86.4, "date": "2026-09-09", "currency": "USD", "exchange_rate": null },
+      "budget": { "category_id": "groceries", "currency": "USD", "amount": 600, "spent": 412, "effective_amount": 600 },
+      "range": { "start": "2026-09-01", "end": "2026-09-30" },
+      "rates": null,
+      "expected": null
+    },
+    {
+      "entry": { "type": "transfer", "category_id": "groceries", "amount": 86.4, "date": "2026-09-09", "currency": "USD", "exchange_rate": null },
+      "budget": { "category_id": "groceries", "currency": "USD", "amount": 600, "spent": 412, "effective_amount": 600 },
+      "range": { "start": "2026-09-01", "end": "2026-09-30" },
+      "rates": null,
+      "expected": null
+    },
+    {
+      "entry": { "type": "expense", "category_id": null, "amount": 86.4, "date": "2026-09-09", "currency": "USD", "exchange_rate": null },
+      "budget": { "category_id": "groceries", "currency": "USD", "amount": 600, "spent": 412, "effective_amount": 600 },
+      "range": { "start": "2026-09-01", "end": "2026-09-30" },
+      "rates": null,
+      "expected": null
+    },
+    {
+      "entry": { "type": "expense", "category_id": "groceries", "amount": 86.4, "date": "2026-09-09", "currency": "USD", "exchange_rate": null },
+      "budget": { "category_id": "dining", "currency": "USD", "amount": 600, "spent": 412, "effective_amount": 600 },
+      "range": { "start": "2026-09-01", "end": "2026-09-30" },
+      "rates": null,
+      "expected": null
+    },
+    {
+      "entry": { "type": "expense", "category_id": "groceries", "amount": 86.4, "date": "2026-09-01", "currency": "USD", "exchange_rate": null },
+      "budget": { "category_id": "groceries", "currency": "USD", "amount": 600, "spent": 412, "effective_amount": 600 },
+      "range": { "start": "2026-09-01", "end": "2026-09-30" },
+      "rates": null,
+      "expected": { "entry": 86.4, "spent": 412, "allowance": 600 }
+    },
+    {
+      "entry": { "type": "expense", "category_id": "groceries", "amount": 86.4, "date": "2026-09-30", "currency": "USD", "exchange_rate": null },
+      "budget": { "category_id": "groceries", "currency": "USD", "amount": 600, "spent": 412, "effective_amount": 600 },
+      "range": { "start": "2026-09-01", "end": "2026-09-30" },
+      "rates": null,
+      "expected": { "entry": 86.4, "spent": 412, "allowance": 600 }
+    },
+    {
+      "entry": { "type": "expense", "category_id": "groceries", "amount": 86.4, "date": "2026-08-31", "currency": "USD", "exchange_rate": null },
+      "budget": { "category_id": "groceries", "currency": "USD", "amount": 600, "spent": 412, "effective_amount": 600 },
+      "range": { "start": "2026-09-01", "end": "2026-09-30" },
+      "rates": null,
+      "expected": null
+    },
+    {
+      "entry": { "type": "expense", "category_id": "groceries", "amount": 86.4, "date": "2026-10-01", "currency": "USD", "exchange_rate": null },
+      "budget": { "category_id": "groceries", "currency": "USD", "amount": 600, "spent": 412, "effective_amount": 600 },
+      "range": { "start": "2026-09-01", "end": "2026-09-30" },
+      "rates": null,
+      "expected": null
+    },
+    {
+      "entry": { "type": "expense", "category_id": "groceries", "amount": 1000, "date": "2026-09-09", "currency": "PHP", "exchange_rate": 0.018 },
+      "budget": { "category_id": "groceries", "currency": "USD", "amount": 600, "spent": 412, "effective_amount": 600 },
+      "range": { "start": "2026-09-01", "end": "2026-09-30" },
+      "rates": null,
+      "expected": { "entry": 18, "spent": 412, "allowance": 600 }
+    },
+    {
+      "entry": { "type": "expense", "category_id": "groceries", "amount": 10, "date": "2026-09-09", "currency": "USD", "exchange_rate": 1 },
+      "budget": { "category_id": "groceries", "currency": "PHP", "amount": 1000, "spent": 620, "effective_amount": 1000 },
+      "range": { "start": "2026-09-01", "end": "2026-09-30" },
+      "rates": { "base": "PHP", "rates": { "USD": 0.0175 }, "overrides": {} },
+      "expected": { "entry": 571.43, "spent": 620, "allowance": 1000 }
+    },
+    {
+      "entry": { "type": "expense", "category_id": "groceries", "amount": 10, "date": "2026-09-09", "currency": "USD", "exchange_rate": 1 },
+      "budget": { "category_id": "groceries", "currency": "PHP", "amount": 1000, "spent": 620, "effective_amount": 1000 },
+      "range": { "start": "2026-09-01", "end": "2026-09-30" },
+      "rates": null,
+      "expected": null
+    },
+    {
+      "entry": { "type": "expense", "category_id": "groceries", "amount": 86.4, "date": "2026-09-09", "currency": "PHP", "exchange_rate": null },
+      "budget": { "category_id": "groceries", "currency": "USD", "amount": 600, "spent": 412, "effective_amount": 600 },
+      "range": { "start": "2026-09-01", "end": "2026-09-30" },
+      "rates": null,
+      "expected": null
+    },
+    {
+      "entry": { "type": "expense", "category_id": "groceries", "amount": 86.4, "date": "2026-09-09", "currency": "USD", "exchange_rate": null },
+      "budget": { "category_id": "groceries", "currency": "USD", "amount": 0, "spent": 412, "effective_amount": 0 },
+      "range": { "start": "2026-09-01", "end": "2026-09-30" },
+      "rates": null,
+      "expected": null
+    },
+    {
+      "entry": { "type": "expense", "category_id": "groceries", "amount": 86.4, "date": "2026-09-09", "currency": "USD", "exchange_rate": null },
+      "budget": { "category_id": "groceries", "currency": "USD", "amount": 600, "spent": 412, "effective_amount": -20 },
+      "range": { "start": "2026-09-01", "end": "2026-09-30" },
+      "rates": null,
+      "expected": null
+    },
+    {
+      "entry": { "type": "expense", "category_id": "groceries", "amount": 86.4, "date": "2026-09-09", "currency": "USD", "exchange_rate": null },
+      "budget": { "category_id": "groceries", "currency": "USD", "amount": 600, "spent": 0, "effective_amount": 600 },
+      "range": { "start": "2026-09-01", "end": "2026-09-30" },
+      "rates": null,
+      "expected": { "entry": 86.4, "spent": 86.4, "allowance": 600 }
+    },
+    {
+      "entry": { "type": "expense", "category_id": "groceries", "amount": 86.4, "date": "2026-09-09", "currency": "USD", "exchange_rate": null },
+      "budget": { "category_id": "groceries", "currency": "USD", "amount": 600, "spent": 86.39, "effective_amount": 600 },
+      "range": { "start": "2026-09-01", "end": "2026-09-30" },
+      "rates": null,
+      "expected": { "entry": 86.4, "spent": 86.4, "allowance": 600 }
+    },
+    {
+      "entry": { "type": "expense", "category_id": "groceries", "amount": 86.4, "date": "2026-09-09", "currency": "USD", "exchange_rate": null, "subcategory_id": "produce" },
+      "budget": { "category_id": "groceries", "currency": "USD", "amount": 600, "spent": 412, "effective_amount": 600, "subcategory_id": "produce" },
+      "range": { "start": "2026-09-01", "end": "2026-09-30" },
+      "rates": null,
+      "expected": { "entry": 86.4, "spent": 412, "allowance": 600 }
+    },
+    {
+      "entry": { "type": "expense", "category_id": "groceries", "amount": 86.4, "date": "2026-09-09", "currency": "USD", "exchange_rate": null, "subcategory_id": "snacks" },
+      "budget": { "category_id": "groceries", "currency": "USD", "amount": 600, "spent": 412, "effective_amount": 600, "subcategory_id": "produce" },
+      "range": { "start": "2026-09-01", "end": "2026-09-30" },
+      "rates": null,
+      "expected": null
+    },
+    {
+      "entry": { "type": "expense", "category_id": "groceries", "amount": 86.4, "date": "2026-09-09", "currency": "USD", "exchange_rate": null },
+      "budget": { "category_id": "groceries", "currency": "USD", "amount": 600, "spent": 412, "effective_amount": 600, "subcategory_id": "produce" },
+      "range": { "start": "2026-09-01", "end": "2026-09-30" },
+      "rates": null,
+      "expected": null
+    },
+    {
+      "entry": { "type": "expense", "category_id": "groceries", "amount": 86.4, "date": "2026-09-09", "currency": "USD", "exchange_rate": null, "subcategory_id": "produce" },
+      "budget": { "category_id": "groceries", "currency": "USD", "amount": 600, "spent": 412, "effective_amount": 600 },
+      "range": { "start": "2026-09-01", "end": "2026-09-30" },
+      "rates": null,
+      "expected": { "entry": 86.4, "spent": 412, "allowance": 600 }
+    }
+  ],
+  "budgetLeft": [
+    { "amount": 600, "spent": 445.05, "expected": 154.95 },
+    { "amount": 600, "effective_amount": 650, "spent": 662, "expected": -12 },
+    { "amount": 600, "effective_amount": 445.05, "spent": 445.05, "expected": 0 },
+    { "amount": 600, "expected": 600 },
+    { "amount": 0, "spent": 5, "expected": null },
+    { "amount": 600, "effective_amount": -20, "spent": 5, "expected": null }
+  ]
+}

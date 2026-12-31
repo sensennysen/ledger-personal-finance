@@ -24,6 +24,8 @@ export const MAX_REPORTS_PER_LOAD = 10
 
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi
 const EMAIL = /[^\s@'"()<>]+@[^\s@'"()<>]+\.[a-z]{2,}/gi
+/** Quoted text, from the first quote mark to the last: a name may hold one itself. An apostrophe in a word doesn't start it. */
+const QUOTED = /(?:["“‘`]|(?<![\p{L}\p{N}])')[^]*["'”’`]/u
 
 function clip(text: string, max: number): string {
   return text.length > max ? `${text.slice(0, max - 1)}…` : text
@@ -37,7 +39,7 @@ export function scrubMessage(message: string): string {
   return clip(
     message
       .replace(/=\([^)]*\)/g, '=(…)')
-      .replace(/"[^"]*"|'[^']*'|“[^”]*”|‘[^’]*’|`[^`]*`/g, '"…"')
+      .replace(QUOTED, '"…"')
       .replace(EMAIL, '<email>')
       .replace(UUID, '<id>')
       .replace(/\d+(?:[.,]\d+)*/g, '#')

@@ -1,0 +1,18 @@
+{
+  "findNameClash": [
+    { "name": "Groceries", "siblings": [{ "id": "a", "name": "Dining" }, { "id": "b", "name": "Groceries" }], "expected": "b" },
+    { "name": "groceries", "siblings": [{ "id": "a", "name": "Groceries" }, { "id": "b", "name": "Dining" }], "expected": "a" },
+    { "name": "  DINING", "siblings": [{ "id": "a", "name": "Groceries" }, { "id": "b", "name": " Dining " }], "expected": "b" },
+    { "name": "FOOD ", "siblings": [{ "id": "a", "name": "Dining" }, { "id": "b", "name": "Food" }, { "id": "c", "name": "food" }], "expected": "b" },
+    { "name": "Groc eries", "siblings": [{ "id": "a", "name": "Groceries" }], "expected": null },
+    { "name": "Fast  food", "siblings": [{ "id": "a", "name": "Fast food" }], "expected": null },
+    { "name": "Transport", "siblings": [{ "id": "a", "name": "Groceries" }, { "id": "b", "name": "Dining" }], "expected": null },
+    { "name": "Grocerie", "siblings": [{ "id": "a", "name": "Groceries" }], "expected": null },
+    { "name": "Groceries 2", "siblings": [{ "id": "a", "name": "Groceries" }], "expected": null },
+    { "name": "CAFÉ", "siblings": [{ "id": "a", "name": "Café" }], "expected": "a" },
+    { "name": "Cafe", "siblings": [{ "id": "a", "name": "Café" }], "expected": null },
+    { "name": "Food", "siblings": [], "expected": null },
+    { "name": "", "siblings": [{ "id": "a", "name": "Groceries" }, { "id": "b", "name": "" }], "expected": null },
+    { "name": "   ", "siblings": [{ "id": "a", "name": "Groceries" }, { "id": "b", "name": "" }], "expected": null }
+  ]
+}

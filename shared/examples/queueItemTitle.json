@@ -1,0 +1,87 @@
+{
+  "itemTitle": [
+    { "item": { "id": "1", "operation": "update", "rowId": "a", "payload": { "category_id": "food" }, "label": "Electricity bill" }, "expected": "Electricity bill" },
+    { "item": { "id": "1", "operation": "update", "rowId": "a", "payload": { "description": "Lunch" }, "label": "Late lunch" }, "expected": "Late lunch" },
+    { "item": { "id": "1", "operation": "delete", "rowId": "a", "label": "Grocery run" }, "expected": "Grocery run" },
+    { "item": { "id": "1", "operation": "insert", "payload": { "id": "a", "description": "Coffee" } }, "expected": "Coffee" },
+    { "item": { "id": "1", "operation": "update", "rowId": "a", "table": "profiles", "payload": { "description": null, "name": "Ana" } }, "expected": "Ana" },
+    { "item": { "id": "1", "operation": "update", "rowId": "a", "table": "budget_lines", "payload": { "title": "Food" } }, "expected": "Food" },
+    {
+      "item": {
+        "id": "1",
+        "operation": "update",
+        "rowId": "a",
+        "status": "conflict",
+        "conflictKind": "edited",
+        "payload": { "category_id": "food" },
+        "serverSnapshot": { "description": "Coffee", "category_id": "fun" }
+      },
+      "expected": "Coffee"
+    },
+    {
+      "item": {
+        "id": "1",
+        "operation": "update",
+        "rowId": "a",
+        "status": "conflict",
+        "conflictKind": "edited",
+        "payload": { "description": "" },
+        "serverSnapshot": { "description": "Tea" }
+      },
+      "expected": "Tea"
+    },
+    {
+      "item": {
+        "id": "1",
+        "operation": "update",
+        "rowId": "a",
+        "status": "conflict",
+        "conflictKind": "edited",
+        "payload": { "description": "", "name": "Not looked at" },
+        "serverSnapshot": { "description": null }
+      },
+      "expected": "Transaction"
+    },
+    { "item": { "id": "1", "operation": "update", "rowId": "a", "payload": { "amount": 5 } }, "expected": "Transaction" },
+    { "item": { "id": "1", "operation": "update", "rowId": "a", "payload": { "description": 5 } }, "expected": "Transaction" },
+    { "item": { "id": "1", "operation": "update", "rowId": "a", "table": "profiles", "payload": { "currency": "PHP" } }, "expected": "Profile" },
+    { "item": { "id": "1", "operation": "update", "rowId": "a", "table": "budget_lines" }, "expected": "Budget line" },
+    { "item": { "id": "1", "operation": "update", "rowId": "a", "table": "data" }, "expected": "Data" }
+  ],
+  "itemNote": [
+    { "item": { "id": "1", "operation": "insert", "payload": { "id": "a" } }, "expected": "New · Transaction" },
+    { "item": { "id": "1", "operation": "update", "rowId": "a" }, "expected": "Edit · Transaction" },
+    { "item": { "id": "1", "operation": "delete", "rowId": "a" }, "expected": "Delete · Transaction" },
+    { "item": { "id": "1", "operation": "update", "rowId": "a", "table": "profiles" }, "expected": "Edit · Profile" },
+    { "item": { "id": "1", "operation": "update", "rowId": "a", "table": "loan_purchases" }, "expected": "Edit · Loan purchase" },
+    {
+      "item": { "id": "1", "operation": "update", "rowId": "a", "status": "conflict", "conflictKind": "edited" },
+      "expected": "Edited on another device since you queued this"
+    },
+    {
+      "item": { "id": "1", "operation": "delete", "rowId": "a", "status": "conflict", "conflictKind": "edited" },
+      "expected": "Edited on another device since you queued this delete"
+    },
+    {
+      "item": { "id": "1", "operation": "update", "rowId": "a", "status": "conflict", "conflictKind": "deleted" },
+      "expected": "Deleted on another device since you queued this"
+    },
+    {
+      "item": { "id": "1", "operation": "update", "rowId": "a", "status": "conflict", "conflictKind": "edited", "lastError": "An error from before the conflict", "attempts": 2 },
+      "expected": "Edited on another device since you queued this"
+    },
+    {
+      "item": { "id": "1", "operation": "update", "rowId": "a", "status": "failed", "attempts": 5, "lastError": "violates foreign key constraint" },
+      "expected": "Couldn't save after 5 tries: violates foreign key constraint"
+    },
+    { "item": { "id": "1", "operation": "update", "rowId": "a", "status": "failed", "attempts": 5, "lastError": "" }, "expected": "Couldn't save after 5 tries" },
+    { "item": { "id": "1", "operation": "update", "rowId": "a", "status": "failed", "attempts": 5 }, "expected": "Couldn't save after 5 tries" },
+    { "item": { "id": "1", "operation": "update", "rowId": "a", "status": "expired", "lastError": "No answer" }, "expected": "Waited more than 30 days to sync" },
+    {
+      "item": { "id": "1", "operation": "update", "rowId": "a", "lastError": "Couldn't check the saved copy of this row" },
+      "expected": "Couldn't check the saved copy of this row"
+    },
+    { "item": { "id": "1", "operation": "update", "rowId": "a", "lastError": "" }, "expected": "Edit · Transaction" },
+    { "item": { "id": "1", "operation": "update", "rowId": "a", "lastError": "violates foreign key constraint", "attempts": 2 }, "expected": "Edit · Transaction" }
+  ]
+}

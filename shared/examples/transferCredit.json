@@ -1,0 +1,62 @@
+{
+  "transferCredit": [
+    { "amount": 100, "exchange_rate": 1, "destination_amount": 91.5, "expected": 91.5 },
+    { "amount": 100, "exchange_rate": 1, "destination_amount": null, "expected": 100 },
+    { "amount": 5625, "exchange_rate": 0.0178, "expected": 100.13 },
+    { "amount": 10, "exchange_rate": 1.0005, "expected": 10.01 },
+    { "amount": 3, "exchange_rate": 0.333333, "expected": 1 },
+    { "amount": 100, "expected": 100 }
+  ],
+  "paymentCredit": [
+    { "type": "expense", "amount": 100, "exchange_rate": 1, "destination_amount": 5600, "expected": 5600 },
+    { "type": "expense", "amount": 100, "exchange_rate": 1.5, "destination_amount": null, "expected": 100 },
+    { "type": "transfer", "amount": 100, "exchange_rate": 1, "destination_amount": 91.5, "expected": 91.5 },
+    { "type": "transfer", "amount": 100, "exchange_rate": 1.5, "destination_amount": null, "expected": 150 }
+  ],
+  "destinationAmountFor": [
+    { "type": "transfer", "currency": "PHP", "to_account_id": "bank", "toCurrency": "USD", "destination_amount": 1.72, "expected": 1.72 },
+    { "type": "transfer", "currency": "PHP", "to_account_id": "bank", "toCurrency": "USD", "destination_amount": 1.728, "expected": 1.73 },
+    { "type": "transfer", "currency": "PHP", "to_account_id": "bank", "toCurrency": "PHP", "destination_amount": 1.72, "expected": null },
+    { "type": "transfer", "currency": "PHP", "to_account_id": "bank", "toCurrency": "USD", "destination_amount": null, "expected": null },
+    { "type": "expense", "currency": "PHP", "to_account_id": "visa", "toCurrency": "USD", "destination_amount": 1.72, "expected": 1.72 }
+  ],
+  "needsAmountReceived": [
+    { "type": "transfer", "currency": "PHP", "to_account_id": "bank", "toCurrency": "USD", "expected": true },
+    { "type": "transfer", "currency": "PHP", "to_account_id": "bank", "toCurrency": "PHP", "expected": false },
+    { "type": "transfer", "currency": "PHP", "to_account_id": null, "toCurrency": null, "expected": false },
+    { "type": "transfer", "currency": "PHP", "to_account_id": "gone", "toCurrency": null, "expected": false },
+    { "type": "expense", "currency": "PHP", "to_account_id": "car loan", "toCurrency": "USD", "expected": true },
+    { "type": "expense", "currency": "PHP", "to_account_id": null, "toCurrency": null, "expected": false }
+  ],
+  "paySourceAmounts": [
+    {
+      "received": 120.5,
+      "from": "USD",
+      "to": "USD",
+      "rates": { "base": "USD", "rates": { "USD": 1, "EUR": 0.8, "PHP": 50 }, "overrides": {}, "as_of": "2026-12-24" },
+      "expected": { "amount": 120.5, "destination_amount": null }
+    },
+    {
+      "received": 120.5,
+      "from": "EUR",
+      "to": "USD",
+      "rates": { "base": "USD", "rates": { "USD": 1, "EUR": 0.8, "PHP": 50 }, "overrides": {}, "as_of": "2026-12-24" },
+      "expected": { "amount": 96.4, "destination_amount": 120.5 }
+    },
+    {
+      "received": 33.33,
+      "from": "PHP",
+      "to": "EUR",
+      "rates": { "base": "USD", "rates": { "USD": 1, "EUR": 0.8, "PHP": 50 }, "overrides": {}, "as_of": "2026-12-24" },
+      "expected": { "amount": 2083.13, "destination_amount": 33.33 }
+    },
+    {
+      "received": 100,
+      "from": "GBP",
+      "to": "USD",
+      "rates": { "base": "USD", "rates": { "USD": 1, "EUR": 0.8, "PHP": 50 }, "overrides": {}, "as_of": "2026-12-24" },
+      "expected": { "amount": null, "destination_amount": 100 }
+    },
+    { "received": 100, "from": "EUR", "to": "USD", "rates": null, "expected": { "amount": null, "destination_amount": 100 } }
+  ]
+}

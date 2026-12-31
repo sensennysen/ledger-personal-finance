@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useRef } from 'react'
 import { useEntryDetail } from '@/contexts/EntryContext'
 import { inferTransactionKind } from '@/components/transactions/transactionKinds'
-import { transactionNeedsReview } from '@/hooks/useTransactions.helpers'
+import { transactionNeedsReview } from '@/lib/quickLog'
 import type { Transaction } from '@/types'
 
 interface EntryHandlers {

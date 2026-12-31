@@ -1,0 +1,105 @@
+{
+  "monthKeyOf": [
+    { "date": "2026-09-01", "startDay": 1, "expected": "2026-09" },
+    { "date": "2026-09-30", "startDay": 1, "expected": "2026-09" },
+    { "date": "2026-09-25", "startDay": 25, "expected": "2026-09" },
+    { "date": "2026-09-24", "startDay": 25, "expected": "2026-08" },
+    { "date": "2026-01-10", "startDay": 25, "expected": "2025-12" }
+  ],
+  "monthName": [
+    { "month": "2026-12", "expected": "Dec 2026" },
+    { "month": "2027-01", "expected": "Jan 2027" },
+    { "month": "2026-05", "expected": "May 2026" },
+    { "month": "2026-09", "expected": "Sep 2026" }
+  ],
+  "buildMonthNets": [
+    {
+      "entries": [
+        { "id": "a", "date": "2026-09-02", "type": "income", "currency": "USD", "amount": 100 },
+        { "id": "b", "date": "2026-06-10", "type": "expense", "currency": "USD", "amount": 40 }
+      ],
+      "startDay": 1,
+      "month": "2026-09",
+      "expected": [
+        { "key": "2026-09", "count": 1, "net": { "USD": 100 } },
+        { "key": "2026-08", "count": 0, "net": {} },
+        { "key": "2026-07", "count": 0, "net": {} },
+        { "key": "2026-06", "count": 1, "net": { "USD": -40 } }
+      ]
+    },
+    {
+      "entries": [
+        { "id": "a", "date": "2026-07-01", "type": "expense", "currency": "USD", "amount": 10 },
+        { "id": "b", "date": "2026-10-03", "type": "expense", "currency": "USD", "amount": 10 }
+      ],
+      "startDay": 1,
+      "month": "2026-09",
+      "expected": [
+        { "key": "2026-10", "count": 1, "net": { "USD": -10 } },
+        { "key": "2026-09", "count": 0, "net": {} },
+        { "key": "2026-08", "count": 0, "net": {} },
+        { "key": "2026-07", "count": 1, "net": { "USD": -10 } }
+      ]
+    },
+    {
+      "entries": [
+        { "id": "a", "date": "2026-01-24", "type": "expense", "currency": "USD", "amount": 10 },
+        { "id": "b", "date": "2026-01-25", "type": "expense", "currency": "USD", "amount": 20 }
+      ],
+      "startDay": 25,
+      "month": "2026-01",
+      "expected": [{ "key": "2026-01", "count": 1, "net": { "USD": -20 } }, { "key": "2025-12", "count": 1, "net": { "USD": -10 } }]
+    },
+    {
+      "entries": [{ "id": "a", "date": "2026-10-03", "type": "expense", "currency": "USD", "amount": 10 }],
+      "startDay": 1,
+      "month": "2026-09",
+      "expected": [{ "key": "2026-10", "count": 1, "net": { "USD": -10 } }, { "key": "2026-09", "count": 0, "net": {} }]
+    },
+    {
+      "entries": [
+        {
+          "id": "a",
+          "date": "2026-09-10",
+          "type": "transfer",
+          "currency": "USD",
+          "amount": 1000,
+          "exchange_rate": 56,
+          "to_account_id": "pesos",
+          "to_account": { "currency": "PHP" }
+        },
+        { "id": "b", "date": "2026-09-12", "type": "expense", "currency": "USD", "amount": 20 },
+        { "id": "c", "date": "2026-09-12", "type": "expense", "currency": "EUR", "amount": 5 }
+      ],
+      "startDay": 1,
+      "month": "2026-09",
+      "expected": [{ "key": "2026-09", "count": 3, "net": { "USD": -20, "EUR": -5 } }]
+    },
+    {
+      "entries": [
+        {
+          "id": "a",
+          "date": "2026-09-10",
+          "type": "transfer",
+          "currency": "USD",
+          "amount": 100,
+          "exchange_rate": 56,
+          "to_account_id": "pesos",
+          "to_account": { "currency": "PHP" }
+        },
+        { "id": "b", "date": "2026-09-11", "type": "expense", "currency": "PHP", "amount": 50, "account_id": "pesos" }
+      ],
+      "startDay": 1,
+      "month": "2026-09",
+      "account": "pesos",
+      "expected": [{ "key": "2026-09", "count": 2, "net": { "PHP": 5550 } }]
+    },
+    { "entries": [], "startDay": 1, "month": "2026-09", "expected": [] },
+    {
+      "entries": [{ "id": "a", "date": "2026-07-31", "type": "expense", "currency": "USD", "amount": 10 }],
+      "startDay": 1,
+      "month": "2026-09",
+      "expected": [{ "key": "2026-09", "count": 0, "net": {} }, { "key": "2026-08", "count": 0, "net": {} }, { "key": "2026-07", "count": 1, "net": { "USD": -10 } }]
+    }
+  ]
+}

@@ -1,9 +1,5 @@
-import type { Budget } from '@/types'
-import {
-  getCurrentCycleMonthKey,
-  getCustomMonthRange,
-  getLocalDateString,
-} from '@/lib/utils'
+import type { Budget } from '../types/index.ts'
+import { dateStr, getCurrentCycleMonthKey, monthCycleRange } from './cycleRange.ts'
 
 /** Keep weekly/quarterly/yearly envelopes aligned with the selected cycle. */
 export function getBudgetCycleRange(
@@ -12,7 +8,7 @@ export function getBudgetCycleRange(
   startDay: number,
   today = new Date(),
 ) {
-  if (period === 'monthly') return getCustomMonthRange(month, startDay)
+  if (period === 'monthly') return monthCycleRange(month, startDay)
   const reference =
     month === getCurrentCycleMonthKey(startDay, today)
       ? today
@@ -23,13 +19,13 @@ export function getBudgetCycleRange(
   if (period === 'quarterly') {
     const quarter = Math.floor(reference.getMonth() / 3) * 3
     return {
-      start: getLocalDateString(new Date(year, quarter, 1)),
-      end: getLocalDateString(new Date(year, quarter + 3, 0)),
+      start: dateStr(new Date(year, quarter, 1)),
+      end: dateStr(new Date(year, quarter + 3, 0)),
     }
   }
   const monday = new Date(reference)
   monday.setDate(reference.getDate() - ((reference.getDay() + 6) % 7))
   const sunday = new Date(monday)
   sunday.setDate(monday.getDate() + 6)
-  return { start: getLocalDateString(monday), end: getLocalDateString(sunday) }
+  return { start: dateStr(monday), end: dateStr(sunday) }
 }

@@ -6,28 +6,7 @@ const server = await createServer({
   appType: 'custom',
 })
 try {
-  const { getCustomMonthRange, getCurrentCycleMonthKey } =
-    await server.ssrLoadModule('/src/lib/utils.ts')
-  const { getBudgetCycleRange } = await server.ssrLoadModule(
-    '/src/lib/budgetCycle.ts',
-  )
-  const today = new Date('2026-09-08T12:00:00')
-  assert.equal(
-    getCurrentCycleMonthKey(25, new Date('2026-01-10T12:00:00')),
-    '2025-12',
-  )
-  assert.deepEqual(getBudgetCycleRange('weekly', '2026-09', 1, today), {
-    start: '2026-09-07',
-    end: '2026-09-13',
-  })
-  assert.deepEqual(getBudgetCycleRange('quarterly', '2026-04', 1, today), {
-    start: '2026-04-01',
-    end: '2026-06-30',
-  })
-  assert.deepEqual(getBudgetCycleRange('yearly', '2025-12', 25, today), {
-    start: '2025-01-01',
-    end: '2025-12-31',
-  })
+  const { getCustomMonthRange } = await server.ssrLoadModule('/src/lib/utils.ts')
   const { transactionSchema } = await server.ssrLoadModule(
     '/src/components/transactions/transactionFormSchema.ts',
   )

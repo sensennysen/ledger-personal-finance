@@ -1,0 +1,14 @@
+{
+  "formatNet": [
+    { "net": { "USD": -1234.5 }, "expected": "−$1,234.50" },
+    { "net": { "PHP": 200, "USD": -100.4, "EUR": 0 }, "expected": "+₱200.00 · −$100.40 · €0.00" },
+    { "net": { "EUR": 1050, "USD": -9.4 }, "numberLocale": "de-DE", "expected": "+1.050,00 € · −9,40 $" },
+    { "net": {}, "expected": "" }
+  ],
+  "formatFlow": [
+    { "net": { "EUR": -340.3, "USD": -3658.43 }, "expected": "€340.30 + $3,658.43" },
+    { "net": { "USD": 3435 }, "expected": "$3,435.00" },
+    { "net": { "USD": -3435, "EUR": -0.5 }, "numberLocale": "de-DE", "expected": "3.435,00 $ + 0,50 €" },
+    { "net": {}, "expected": "" }
+  ]
+}

@@ -13,8 +13,8 @@ import { useLocalDate } from '@/hooks/useLocalDate'
 import { shiftMonthKey } from '@/lib/overspending'
 import { readAllPages } from '@/lib/pagedRead'
 import { readWithPolicy } from '@/lib/readRetry'
-import { canRollover, type DeficitBehaviour } from '@/lib/budgetRollover'
-import { buildBudgetHistory, type PeriodSpend } from '@/lib/budgetHistory'
+import type { DeficitBehaviour } from '@/lib/budgetRollover'
+import { budgetExpensesFrom, budgetFigures } from '@/lib/budgetFigures'
 import { useDeficitBehaviour } from '@/hooks/useDeficitBehaviour'
 import { useOptionalExchangeRates } from '@/contexts/exchangeRatesState'
 import { resolveRefresh } from '@/lib/loadState'
@@ -120,17 +120,10 @@ export function useBudgets(
 
     const budgets = budgetData
 
-    // Fetch 13 months of expense transactions to cover history and rollover
-    const now = selectedMonth
-      ? new Date(
-          `${selectedMonth}-${String(startDay).padStart(2, '0')}T00:00:00`,
-        )
-      : new Date()
-    const fetchStart = localDateStr(
-      new Date(now.getFullYear(), now.getMonth() - 13, 1),
-    )
+    const cycleKey = selectedMonth ?? getCurrentCycleMonthKey(startDay)
+    const fetchStart = budgetExpensesFrom(budgets, cycleKey)
     const fetchEnd = localDateStr(
-      new Date(now.getFullYear() + 1, 0, Math.max(1, startDay - 1)),
+      new Date(Number(cycleKey.slice(0, 4)) + 1, 0, Math.max(1, startDay - 1)),
     )
 
     const { rows: spentData, error: spentError } = await readWithPolicy((retry) => readAllPages(
@@ -157,83 +150,15 @@ export function useBudgets(
     }
 
     const allTx = spentData
-    // Rows dated after today are scheduled: shown apart, counted from their date (LED-238).
     // `today` comes from useLocalDate, so a tab left open past midnight refetches on the new day.
-    const currentMonthStart = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      startDay,
-    )
-
-    const enriched = budgets.map((b) => {
-      const { start, end } = getBudgetCycleRange(
-        b.period,
-        selectedMonth ?? getCurrentCycleMonthKey(startDay),
-        startDay,
-      )
-
-      const computeSpent = (rangeStart: string, rangeEnd: string) =>
-        sumBudgetSpend(allTx, b, rangeStart, rangeEnd, rateTable)
-
-      const counted = countedEnd(end, today)
-      const { spent, unrated } = computeSpent(start, counted)
-      // The day after `counted` to the period's end; nothing when the period is closed.
-      const { spent: scheduled, unrated: scheduledUnrated } = counted < end
-        ? sumBudgetSpend(allTx.filter((tx) => tx.date > counted), b, start, end, rateTable)
-        : { spent: 0, unrated: [] as string[] }
-
-      // Compute monthly rollover and history
-      const rolloverActive = b.rollover_enabled && canRollover(b.period)
-      const periods: PeriodSpend[] = []
-
-      if (canRollover(b.period)) {
-        const budgetStartDate = new Date(b.start_date + 'T00:00:00')
-        let d = new Date(
-          budgetStartDate.getFullYear(),
-          budgetStartDate.getMonth(),
-          startDay,
-        )
-
-        while (d < currentMonthStart) {
-          const periodStart = localDateStr(d)
-          const periodEnd = localDateStr(
-            new Date(d.getFullYear(), d.getMonth() + 1, startDay - 1),
-          )
-          const { spent: periodSpent } = computeSpent(periodStart, periodEnd)
-          periods.push({ period_start: periodStart, period_end: periodEnd, spent: periodSpent })
-          d = new Date(d.getFullYear(), d.getMonth() + 1, startDay)
-        }
-      }
-
-      const { history, carriedIn: rolloverAmount } = buildBudgetHistory(
-        periods,
-        b.amount,
-        b.currency,
-        rolloverActive,
-        deficitBehaviour,
-      )
-      const recentHistory = history.slice(-6)
-      const effectiveAmount = Math.max(
-        0,
-        b.amount + (rolloverActive ? rolloverAmount : 0),
-      )
-
-      return {
-        ...b,
-        spent,
-        scheduled,
-        unrated_currencies: [...new Set([...unrated, ...scheduledUnrated])].sort(),
-        rollover_amount: rolloverAmount,
-        effective_amount: effectiveAmount,
-        history: recentHistory,
-        // Every closed period's spend, so the form can replay Carried in for an edited amount.
-        period_spends: periods.map((period) => period.spent),
-      }
-    })
+    const enriched = budgets.map((b) => ({
+      ...b,
+      ...budgetFigures(b, allTx, { month: cycleKey, startDay, today, behaviour: deficitBehaviour, rates: rateTable }),
+    }))
 
     const previousRange = getBudgetCycleRange(
       'monthly',
-      shiftMonthKey(selectedMonth ?? getCurrentCycleMonthKey(startDay), -1),
+      shiftMonthKey(cycleKey, -1),
       startDay,
     )
     setPreviousCycleRead({

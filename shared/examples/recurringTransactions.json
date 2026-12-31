@@ -1,0 +1,447 @@
+{
+  "activeRecurringRows": [
+    {
+      "entries": [
+        { "id": "oct-30", "is_recurring": true, "recurrence_interval": "monthly", "recurrence_next_posted": true },
+        { "id": "nov-15", "is_recurring": true, "recurrence_interval": "monthly", "recurrence_next_posted": true },
+        { "id": "nov-30", "is_recurring": true, "recurrence_interval": "monthly", "recurrence_next_posted": false },
+        { "id": "dec-15", "is_recurring": true, "recurrence_interval": "monthly", "recurrence_next_posted": false }
+      ],
+      "expected": ["nov-30", "dec-15"]
+    },
+    {
+      "entries": [
+        { "id": "stopped", "is_recurring": false, "recurrence_interval": "monthly", "recurrence_next_posted": false },
+        { "id": "without how often", "is_recurring": true, "recurrence_interval": null, "recurrence_next_posted": false },
+        { "id": "weekly", "is_recurring": true, "recurrence_interval": "weekly", "recurrence_next_posted": false }
+      ],
+      "expected": ["weekly"]
+    }
+  ],
+  "computeNextDueDate": [
+    { "date": "2026-12-20", "interval": "daily", "from": "2026-12-22", "expected": "2026-12-22" },
+    { "date": "2026-12-15", "interval": "weekly", "from": "2026-12-22", "expected": "2026-12-22" },
+    { "date": "2026-12-14", "interval": "weekly", "from": "2026-12-22", "expected": "2026-12-28" },
+    { "date": "2026-12-15", "interval": "biweekly", "from": "2026-12-22", "expected": "2026-12-29" },
+    { "date": "2026-11-22", "interval": "monthly", "from": "2026-12-22", "expected": "2026-12-22" },
+    { "date": "2026-11-21", "interval": "monthly", "from": "2026-12-22", "expected": "2027-01-21" },
+    { "date": "2026-09-30", "interval": "quarterly", "from": "2026-12-22", "expected": "2026-12-30" },
+    { "date": "2026-09-01", "interval": "quarterly", "from": "2026-12-22", "expected": "2027-03-01" },
+    { "date": "2025-12-22", "interval": "yearly", "from": "2026-12-22", "expected": "2026-12-22" },
+    { "date": "2025-12-21", "interval": "yearly", "from": "2026-12-22", "expected": "2027-12-21" },
+    { "date": "2026-12-31", "interval": "monthly", "from": "2026-12-22", "expected": "2027-01-31" },
+    { "date": "2026-12-31", "interval": "daily", "from": "2026-12-22", "expected": "2027-01-01" },
+    { "date": "2026-01-31", "interval": "monthly", "from": "2026-02-01", "expected": "2026-03-03" },
+    { "date": "2026-01-31", "interval": "monthly", "from": "2026-05-01", "expected": "2026-05-03" },
+    { "date": "2028-01-30", "interval": "monthly", "from": "2028-02-01", "expected": "2028-03-01" },
+    { "date": "2026-11-30", "interval": "quarterly", "from": "2027-01-01", "expected": "2027-03-02" },
+    { "date": "2028-02-29", "interval": "yearly", "from": "2028-03-01", "expected": "2029-03-01" },
+    { "date": "2028-02-29", "interval": "yearly", "from": "2032-01-01", "expected": "2032-03-01" },
+    { "date": "2026-10-31", "interval": "monthly", "from": "2026-11-01", "expected": "2026-12-01" }
+  ],
+  "dueRecurringPosts": [
+    {
+      "entries": [
+        {
+          "id": "today",
+          "type": "expense",
+          "date": "2026-11-30",
+          "amount": 10,
+          "currency": "USD",
+          "account_id": "cash",
+          "description": "Rent",
+          "is_recurring": true,
+          "recurrence_interval": "monthly"
+        },
+        {
+          "id": "yesterday",
+          "type": "expense",
+          "date": "2026-11-29",
+          "amount": 10,
+          "currency": "USD",
+          "account_id": "cash",
+          "description": "Rent",
+          "is_recurring": true,
+          "recurrence_interval": "monthly"
+        },
+        {
+          "id": "tomorrow",
+          "type": "expense",
+          "date": "2026-12-01",
+          "amount": 10,
+          "currency": "USD",
+          "account_id": "cash",
+          "description": "Rent",
+          "is_recurring": true,
+          "recurrence_interval": "monthly"
+        }
+      ],
+      "today": "2026-12-30",
+      "expected": [{ "id": "today", "date": "2026-12-30" }, { "id": "yesterday", "date": "2026-12-29" }]
+    },
+    {
+      "entries": [
+        {
+          "id": "once",
+          "type": "expense",
+          "date": "2026-11-30",
+          "amount": 10,
+          "currency": "USD",
+          "account_id": "cash",
+          "description": "Rent",
+          "is_recurring": false,
+          "recurrence_interval": null
+        },
+        {
+          "id": "nameless",
+          "type": "expense",
+          "date": "2026-11-30",
+          "amount": 10,
+          "currency": "USD",
+          "account_id": "cash",
+          "description": "Rent",
+          "is_recurring": true,
+          "recurrence_interval": null
+        }
+      ],
+      "today": "2026-12-30",
+      "expected": []
+    },
+    {
+      "entries": [
+        {
+          "id": "stopped",
+          "type": "expense",
+          "date": "2026-11-30",
+          "amount": 10,
+          "currency": "USD",
+          "account_id": "cash",
+          "description": "Rent",
+          "is_recurring": false,
+          "recurrence_interval": "monthly"
+        }
+      ],
+      "today": "2026-12-30",
+      "expected": []
+    },
+    {
+      "entries": [
+        {
+          "id": "posted",
+          "type": "expense",
+          "date": "2026-11-30",
+          "amount": 10,
+          "currency": "USD",
+          "account_id": "cash",
+          "description": "Rent",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_next_posted": true
+        },
+        {
+          "id": "next",
+          "type": "expense",
+          "date": "2026-12-30",
+          "amount": 10,
+          "currency": "USD",
+          "account_id": "cash",
+          "description": "Rent",
+          "is_recurring": true,
+          "recurrence_interval": "monthly"
+        }
+      ],
+      "today": "2026-12-30",
+      "expected": []
+    },
+    {
+      "entries": [
+        {
+          "id": "over",
+          "type": "expense",
+          "date": "2026-11-30",
+          "amount": 10,
+          "currency": "USD",
+          "account_id": "cash",
+          "description": "Rent",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": "2026-12-29"
+        },
+        {
+          "id": "last",
+          "type": "expense",
+          "date": "2026-11-30",
+          "amount": 10,
+          "currency": "USD",
+          "account_id": "cash",
+          "description": "Rent",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": "2026-12-30"
+        },
+        {
+          "id": "goes on",
+          "type": "expense",
+          "date": "2026-11-30",
+          "amount": 10,
+          "currency": "USD",
+          "account_id": "cash",
+          "description": "Rent",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": "2027-12-30"
+        },
+        {
+          "id": "not yet",
+          "type": "expense",
+          "date": "2026-12-01",
+          "amount": 10,
+          "currency": "USD",
+          "account_id": "cash",
+          "description": "Rent",
+          "is_recurring": true,
+          "recurrence_interval": "monthly",
+          "recurrence_end_date": "2027-12-30"
+        }
+      ],
+      "today": "2026-12-30",
+      "expected": [{ "id": "last", "date": "2026-12-30" }, { "id": "goes on", "date": "2026-12-30" }]
+    },
+    {
+      "entries": [
+        {
+          "id": "daily",
+          "type": "expense",
+          "date": "2025-11-05",
+          "amount": 10,
+          "currency": "USD",
+          "account_id": "cash",
+          "description": "Rent",
+          "is_recurring": true,
+          "recurrence_interval": "daily"
+        },
+        {
+          "id": "weekly",
+          "type": "expense",
+          "date": "2025-11-05",
+          "amount": 10,
+          "currency": "USD",
+          "account_id": "cash",
+          "description": "Rent",
+          "is_recurring": true,
+          "recurrence_interval": "weekly"
+        },
+        {
+          "id": "biweekly",
+          "type": "expense",
+          "date": "2025-11-05",
+          "amount": 10,
+          "currency": "USD",
+          "account_id": "cash",
+          "description": "Rent",
+          "is_recurring": true,
+          "recurrence_interval": "biweekly"
+        },
+        {
+          "id": "monthly",
+          "type": "expense",
+          "date": "2025-11-05",
+          "amount": 10,
+          "currency": "USD",
+          "account_id": "cash",
+          "description": "Rent",
+          "is_recurring": true,
+          "recurrence_interval": "monthly"
+        },
+        {
+          "id": "quarterly",
+          "type": "expense",
+          "date": "2025-11-05",
+          "amount": 10,
+          "currency": "USD",
+          "account_id": "cash",
+          "description": "Rent",
+          "is_recurring": true,
+          "recurrence_interval": "quarterly"
+        },
+        {
+          "id": "yearly",
+          "type": "expense",
+          "date": "2025-11-05",
+          "amount": 10,
+          "currency": "USD",
+          "account_id": "cash",
+          "description": "Rent",
+          "is_recurring": true,
+          "recurrence_interval": "yearly"
+        }
+      ],
+      "today": "2026-12-30",
+      "expected": [
+        { "id": "daily", "date": "2025-11-06" },
+        { "id": "weekly", "date": "2025-11-12" },
+        { "id": "biweekly", "date": "2025-11-19" },
+        { "id": "monthly", "date": "2025-12-05" },
+        { "id": "quarterly", "date": "2026-02-05" },
+        { "id": "yearly", "date": "2026-11-05" }
+      ]
+    },
+    {
+      "entries": [
+        {
+          "id": "daily",
+          "type": "expense",
+          "date": "2026-12-16",
+          "amount": 10,
+          "currency": "USD",
+          "account_id": "cash",
+          "description": "Rent",
+          "is_recurring": true,
+          "recurrence_interval": "daily"
+        },
+        {
+          "id": "weekly",
+          "type": "expense",
+          "date": "2026-12-16",
+          "amount": 10,
+          "currency": "USD",
+          "account_id": "cash",
+          "description": "Rent",
+          "is_recurring": true,
+          "recurrence_interval": "weekly"
+        },
+        {
+          "id": "biweekly",
+          "type": "expense",
+          "date": "2026-12-16",
+          "amount": 10,
+          "currency": "USD",
+          "account_id": "cash",
+          "description": "Rent",
+          "is_recurring": true,
+          "recurrence_interval": "biweekly"
+        },
+        {
+          "id": "monthly",
+          "type": "expense",
+          "date": "2026-12-16",
+          "amount": 10,
+          "currency": "USD",
+          "account_id": "cash",
+          "description": "Rent",
+          "is_recurring": true,
+          "recurrence_interval": "monthly"
+        },
+        {
+          "id": "quarterly",
+          "type": "expense",
+          "date": "2026-12-16",
+          "amount": 10,
+          "currency": "USD",
+          "account_id": "cash",
+          "description": "Rent",
+          "is_recurring": true,
+          "recurrence_interval": "quarterly"
+        },
+        {
+          "id": "yearly",
+          "type": "expense",
+          "date": "2026-12-16",
+          "amount": 10,
+          "currency": "USD",
+          "account_id": "cash",
+          "description": "Rent",
+          "is_recurring": true,
+          "recurrence_interval": "yearly"
+        }
+      ],
+      "today": "2026-12-30",
+      "expected": [{ "id": "daily", "date": "2026-12-17" }, { "id": "weekly", "date": "2026-12-23" }, { "id": "biweekly", "date": "2026-12-30" }]
+    },
+    {
+      "entries": [
+        {
+          "id": "long ago",
+          "type": "expense",
+          "date": "2024-02-29",
+          "amount": 10,
+          "currency": "USD",
+          "account_id": "cash",
+          "description": "Rent",
+          "is_recurring": true,
+          "recurrence_interval": "yearly"
+        },
+        {
+          "id": "month end",
+          "type": "expense",
+          "date": "2026-01-31",
+          "amount": 10,
+          "currency": "USD",
+          "account_id": "cash",
+          "description": "Rent",
+          "is_recurring": true,
+          "recurrence_interval": "monthly"
+        },
+        {
+          "id": "leap year",
+          "type": "expense",
+          "date": "2028-01-31",
+          "amount": 10,
+          "currency": "USD",
+          "account_id": "cash",
+          "description": "Rent",
+          "is_recurring": true,
+          "recurrence_interval": "monthly"
+        }
+      ],
+      "today": "2028-03-01",
+      "expected": [{ "id": "long ago", "date": "2025-03-01" }, { "id": "month end", "date": "2026-03-03" }]
+    },
+    {
+      "entries": [
+        {
+          "id": "a",
+          "type": "expense",
+          "date": "2026-11-15",
+          "amount": 10,
+          "currency": "USD",
+          "account_id": "cash",
+          "description": "Rent",
+          "is_recurring": true,
+          "recurrence_interval": "monthly"
+        },
+        {
+          "id": "b",
+          "type": "expense",
+          "date": "2026-11-30",
+          "amount": 10,
+          "currency": "USD",
+          "account_id": "cash",
+          "description": "Rent",
+          "is_recurring": true,
+          "recurrence_interval": "monthly"
+        }
+      ],
+      "today": "2026-12-30",
+      "expected": [{ "id": "a", "date": "2026-12-15" }, { "id": "b", "date": "2026-12-30" }]
+    },
+    {
+      "entries": [
+        {
+          "id": "ahead",
+          "type": "expense",
+          "date": "2027-01-15",
+          "amount": 10,
+          "currency": "USD",
+          "account_id": "cash",
+          "description": "Rent",
+          "is_recurring": true,
+          "recurrence_interval": "daily"
+        }
+      ],
+      "today": "2026-12-30",
+      "expected": []
+    },
+    { "entries": [], "today": "2026-12-30", "expected": [] }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "offlineUnavailable": [
+    { "hasData": false, "paused": true, "expected": true },
+    { "hasData": true, "paused": true, "expected": false },
+    { "hasData": false, "paused": false, "expected": false },
+    { "hasData": true, "paused": false, "expected": false }
+  ],
+  "offlineNoCopyMessage": [
+    { "label": "your accounts", "expected": "You're offline and this device has no saved copy of your accounts. They load when you're back online." }
+  ]
+}

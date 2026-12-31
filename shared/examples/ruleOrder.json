@@ -1,0 +1,71 @@
+{
+  "matchRule": [
+    {
+      "name": "a keyword inside a word",
+      "description": "Coffeehouse",
+      "rules": [
+        { "id": "coffee", "keyword": "coffee", "priority": 0 },
+        { "id": "grab", "keyword": "grab", "priority": 0 },
+        { "id": "grab food", "keyword": "grab food", "priority": 5 },
+        { "id": "food", "keyword": "food", "priority": 0 }
+      ],
+      "expected": "coffee"
+    },
+    {
+      "name": "in capitals",
+      "description": "GRAB to work",
+      "rules": [
+        { "id": "coffee", "keyword": "coffee", "priority": 0 },
+        { "id": "grab", "keyword": "grab", "priority": 0 },
+        { "id": "grab food", "keyword": "grab food", "priority": 5 },
+        { "id": "food", "keyword": "food", "priority": 0 }
+      ],
+      "expected": "grab"
+    },
+    {
+      "name": "the highest priority",
+      "description": "Grab food delivery",
+      "rules": [
+        { "id": "coffee", "keyword": "coffee", "priority": 0 },
+        { "id": "grab", "keyword": "grab", "priority": 0 },
+        { "id": "grab food", "keyword": "grab food", "priority": 5 },
+        { "id": "food", "keyword": "food", "priority": 0 }
+      ],
+      "expected": "grab food"
+    },
+    {
+      "name": "the same priority",
+      "description": "Food and coffee",
+      "rules": [
+        { "id": "coffee", "keyword": "coffee", "priority": 0 },
+        { "id": "grab", "keyword": "grab", "priority": 0 },
+        { "id": "grab food", "keyword": "grab food", "priority": 5 },
+        { "id": "food", "keyword": "food", "priority": 0 }
+      ],
+      "expected": "coffee"
+    },
+    {
+      "name": "none",
+      "description": "Rent",
+      "rules": [
+        { "id": "coffee", "keyword": "coffee", "priority": 0 },
+        { "id": "grab", "keyword": "grab", "priority": 0 },
+        { "id": "grab food", "keyword": "grab food", "priority": 5 },
+        { "id": "food", "keyword": "food", "priority": 0 }
+      ],
+      "expected": null
+    },
+    {
+      "name": "no description",
+      "description": "",
+      "rules": [
+        { "id": "coffee", "keyword": "coffee", "priority": 0 },
+        { "id": "grab", "keyword": "grab", "priority": 0 },
+        { "id": "grab food", "keyword": "grab food", "priority": 5 },
+        { "id": "food", "keyword": "food", "priority": 0 }
+      ],
+      "expected": null
+    },
+    { "name": "no rules", "description": "Coffee", "rules": [], "expected": null }
+  ]
+}

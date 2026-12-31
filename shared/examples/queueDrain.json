@@ -1,0 +1,385 @@
+{
+  "drainWith": [
+    {
+      "name": "Entries that were added, edited and deleted without a connection",
+      "rows": [{ "id": "a", "updated_at": "r1", "description": "Lunch", "amount": 9.5 }, { "id": "b", "updated_at": "r1", "description": "Bus", "amount": 2 }],
+      "queue": [
+        { "id": "add c", "operation": "insert", "payload": { "id": "c", "description": "Coffee", "amount": 3 } },
+        { "id": "edit a", "operation": "update", "rowId": "a", "payload": { "amount": 10 }, "baseRevision": "r1" },
+        { "id": "delete b", "operation": "delete", "rowId": "b", "baseRevision": "r1" },
+        { "id": "add d", "operation": "insert", "payload": { "id": "d", "description": "Twice by mistake", "amount": 3 } },
+        { "id": "edit c", "operation": "update", "rowId": "c", "payload": { "amount": 3.5 } },
+        { "id": "delete d", "operation": "delete", "rowId": "d" }
+      ],
+      "expected": {
+        "queue": [],
+        "rows": [{ "id": "a", "updated_at": "w2", "description": "Lunch", "amount": 10 }, { "id": "c", "description": "Coffee", "amount": 3.5, "updated_at": "w4" }]
+      }
+    },
+    {
+      "name": "Two edits that were made against the same revision",
+      "rows": [{ "id": "a", "updated_at": "r1", "description": "Lunch", "amount": 9.5 }],
+      "queue": [
+        { "id": "edit a", "operation": "update", "rowId": "a", "payload": { "amount": 10 }, "baseRevision": "r1" },
+        { "id": "edit a again", "operation": "update", "rowId": "a", "payload": { "description": "Dinner" }, "baseRevision": "r1" }
+      ],
+      "expected": { "queue": [], "rows": [{ "id": "a", "updated_at": "w2", "description": "Dinner", "amount": 10 }] }
+    },
+    {
+      "name": "An entry that was edited elsewhere",
+      "rows": [{ "id": "a", "updated_at": "r2", "description": "Lunch", "amount": 12 }],
+      "queue": [{ "id": "edit a", "operation": "update", "rowId": "a", "payload": { "amount": 10, "description": "Lunch" }, "baseRevision": "r1" }],
+      "expected": {
+        "queue": [
+          {
+            "id": "edit a",
+            "operation": "update",
+            "rowId": "a",
+            "baseRevision": "r1",
+            "status": "conflict",
+            "conflictKind": "edited",
+            "serverSnapshot": { "updated_at": "r2", "amount": 12, "description": "Lunch" },
+            "payload": { "amount": 10, "description": "Lunch" }
+          }
+        ],
+        "rows": [{ "id": "a", "updated_at": "r2", "description": "Lunch", "amount": 12 }]
+      }
+    },
+    {
+      "name": "Two edits of an entry that was edited elsewhere",
+      "rows": [{ "id": "a", "updated_at": "r2", "description": "Lunch", "amount": 12 }],
+      "queue": [
+        { "id": "edit a", "operation": "update", "rowId": "a", "payload": { "amount": 10 }, "baseRevision": "r1" },
+        { "id": "edit a again", "operation": "update", "rowId": "a", "payload": { "description": "Dinner" }, "baseRevision": "r1" }
+      ],
+      "expected": {
+        "queue": [
+          {
+            "id": "edit a",
+            "operation": "update",
+            "rowId": "a",
+            "baseRevision": "r1",
+            "status": "conflict",
+            "conflictKind": "edited",
+            "serverSnapshot": { "updated_at": "r2", "amount": 12 },
+            "payload": { "amount": 10 }
+          },
+          {
+            "id": "edit a again",
+            "operation": "update",
+            "rowId": "a",
+            "baseRevision": "r1",
+            "status": "conflict",
+            "conflictKind": "edited",
+            "serverSnapshot": { "updated_at": "r2", "description": "Lunch" },
+            "payload": { "description": "Dinner" }
+          }
+        ],
+        "rows": [{ "id": "a", "updated_at": "r2", "description": "Lunch", "amount": 12 }]
+      }
+    },
+    {
+      "name": "An entry that was edited elsewhere in the same way",
+      "rows": [{ "id": "a", "updated_at": "r2", "description": "Lunch", "amount": 12, "notes": "With Ana" }],
+      "queue": [{ "id": "edit a", "operation": "update", "rowId": "a", "payload": { "amount": 12 }, "baseRevision": "r1" }],
+      "expected": { "queue": [], "rows": [{ "id": "a", "updated_at": "r2", "description": "Lunch", "amount": 12, "notes": "With Ana" }] }
+    },
+    {
+      "name": "An entry that was deleted elsewhere",
+      "rows": [],
+      "queue": [
+        { "id": "edit a", "operation": "update", "rowId": "a", "payload": { "amount": 10 }, "baseRevision": "r1" },
+        { "id": "delete b", "operation": "delete", "rowId": "b", "baseRevision": "r1" }
+      ],
+      "expected": {
+        "queue": [{ "id": "edit a", "operation": "update", "rowId": "a", "baseRevision": "r1", "status": "conflict", "conflictKind": "deleted", "payload": { "amount": 10 } }],
+        "rows": []
+      }
+    },
+    {
+      "name": "An entry that was edited elsewhere, and is to be deleted",
+      "rows": [{ "id": "a", "updated_at": "r2", "description": "Lunch", "amount": 12 }],
+      "queue": [{ "id": "delete a", "operation": "delete", "rowId": "a", "baseRevision": "r1" }],
+      "expected": {
+        "queue": [{ "id": "delete a", "operation": "delete", "rowId": "a", "baseRevision": "r1", "status": "conflict", "conflictKind": "edited" }],
+        "rows": [{ "id": "a", "updated_at": "r2", "description": "Lunch", "amount": 12 }]
+      }
+    },
+    {
+      "name": "The answer to a new entry gets lost",
+      "rows": [],
+      "queue": [{ "id": "add a", "operation": "insert", "payload": { "id": "a", "amount": 5 } }],
+      "lost": ["insert a"],
+      "syncs": 2,
+      "expected": { "queue": [], "rows": [{ "id": "a", "amount": 5, "updated_at": "w1" }] }
+    },
+    {
+      "name": "The answer to a new entry gets lost, and it has an edit after it",
+      "rows": [],
+      "queue": [
+        { "id": "add a", "operation": "insert", "payload": { "id": "a", "amount": 5 } },
+        { "id": "edit a", "operation": "update", "rowId": "a", "payload": { "amount": 6 } }
+      ],
+      "lost": ["insert a"],
+      "syncs": 2,
+      "expected": { "queue": [], "rows": [{ "id": "a", "amount": 6, "updated_at": "w2" }] }
+    },
+    {
+      "name": "The answer to a new entry gets lost, and it is to be deleted again",
+      "rows": [],
+      "queue": [{ "id": "add a", "operation": "insert", "payload": { "id": "a", "amount": 5 } }, { "id": "delete a", "operation": "delete", "rowId": "a" }],
+      "lost": ["insert a", "delete a"],
+      "syncs": 3,
+      "expected": { "queue": [], "rows": [] }
+    },
+    {
+      "name": "The answer to an edit gets lost",
+      "rows": [{ "id": "a", "updated_at": "r1", "description": "Lunch", "amount": 9.5 }],
+      "queue": [{ "id": "edit a", "operation": "update", "rowId": "a", "payload": { "amount": 10 }, "baseRevision": "r1" }],
+      "lost": ["update a"],
+      "syncs": 2,
+      "expected": { "queue": [], "rows": [{ "id": "a", "updated_at": "w1", "description": "Lunch", "amount": 10 }] }
+    },
+    {
+      "name": "The answer to an edit gets lost, and it has another after it",
+      "rows": [{ "id": "a", "updated_at": "r1", "description": "Lunch", "amount": 9.5 }],
+      "queue": [
+        { "id": "edit a", "operation": "update", "rowId": "a", "payload": { "amount": 10 }, "baseRevision": "r1" },
+        { "id": "edit a again", "operation": "update", "rowId": "a", "payload": { "amount": 11 }, "baseRevision": "r1" }
+      ],
+      "lost": ["update a"],
+      "syncs": 2,
+      "expected": { "queue": [], "rows": [{ "id": "a", "updated_at": "w2", "description": "Lunch", "amount": 11 }] }
+    },
+    {
+      "name": "The answer to a delete gets lost",
+      "rows": [{ "id": "a", "updated_at": "r1", "description": "Lunch", "amount": 9.5 }],
+      "queue": [{ "id": "delete a", "operation": "delete", "rowId": "a", "baseRevision": "r1" }],
+      "lost": ["delete a"],
+      "syncs": 2,
+      "expected": { "queue": [], "rows": [] }
+    },
+    {
+      "name": "The database refuses a new entry, and the edit after it waits",
+      "rows": [],
+      "queue": [
+        { "id": "add a", "operation": "insert", "payload": { "id": "a", "amount": -1 } },
+        { "id": "edit a", "operation": "update", "rowId": "a", "payload": { "description": "Dinner" } },
+        { "id": "add b", "operation": "insert", "payload": { "id": "b", "amount": 2 } }
+      ],
+      "refused": { "insert a": { "code": "23514", "message": "new row for relation \"transactions\" violates check constraint \"transactions_amount_check\"" } },
+      "expected": {
+        "queue": [
+          {
+            "id": "add a",
+            "operation": "insert",
+            "attempts": 1,
+            "lastError": "new row for relation \"transactions\" violates check constraint \"transactions_amount_check\"",
+            "payload": { "id": "a", "amount": -1 }
+          },
+          { "id": "edit a", "operation": "update", "rowId": "a", "payload": { "description": "Dinner" } }
+        ],
+        "rows": [{ "id": "b", "amount": 2, "updated_at": "w1" }]
+      }
+    },
+    {
+      "name": "The database refuses an edit, and the one after it waits",
+      "rows": [{ "id": "a", "updated_at": "r1", "description": "Lunch", "amount": 9.5 }],
+      "queue": [
+        { "id": "edit a", "operation": "update", "rowId": "a", "payload": { "amount": -1 }, "baseRevision": "r1" },
+        { "id": "edit a again", "operation": "update", "rowId": "a", "payload": { "description": "Dinner" }, "baseRevision": "r1" }
+      ],
+      "refused": { "update a": { "code": "23514", "message": "new row for relation \"transactions\" violates check constraint \"transactions_amount_check\"" } },
+      "expected": {
+        "queue": [
+          {
+            "id": "edit a",
+            "operation": "update",
+            "rowId": "a",
+            "baseRevision": "r1",
+            "attempts": 1,
+            "lastError": "new row for relation \"transactions\" violates check constraint \"transactions_amount_check\"",
+            "payload": { "amount": -1 }
+          },
+          { "id": "edit a again", "operation": "update", "rowId": "a", "baseRevision": "r1", "payload": { "description": "Dinner" } }
+        ],
+        "rows": [{ "id": "a", "updated_at": "r1", "description": "Lunch", "amount": 9.5 }]
+      }
+    },
+    {
+      "name": "The database refuses a new entry each time",
+      "rows": [],
+      "queue": [{ "id": "add a", "operation": "insert", "payload": { "id": "a", "amount": -1 } }, { "id": "delete a", "operation": "delete", "rowId": "a" }],
+      "refused": { "insert a": { "code": "23514", "message": "new row for relation \"transactions\" violates check constraint \"transactions_amount_check\"" } },
+      "syncs": 7,
+      "expected": {
+        "queue": [
+          {
+            "id": "add a",
+            "operation": "insert",
+            "attempts": 5,
+            "lastError": "new row for relation \"transactions\" violates check constraint \"transactions_amount_check\"",
+            "status": "failed",
+            "payload": { "id": "a", "amount": -1 }
+          },
+          { "id": "delete a", "operation": "delete", "rowId": "a" }
+        ],
+        "rows": []
+      }
+    },
+    {
+      "name": "An edit that was refused too often holds up none after it",
+      "rows": [{ "id": "a", "updated_at": "r1", "description": "Lunch", "amount": 9.5 }],
+      "queue": [
+        {
+          "id": "edit a",
+          "operation": "update",
+          "rowId": "a",
+          "payload": { "amount": -1 },
+          "baseRevision": "r1",
+          "status": "failed",
+          "attempts": 5,
+          "lastError": "Refused"
+        },
+        { "id": "edit a again", "operation": "update", "rowId": "a", "payload": { "description": "Dinner" }, "baseRevision": "r1" }
+      ],
+      "expected": {
+        "queue": [
+          {
+            "id": "edit a",
+            "operation": "update",
+            "rowId": "a",
+            "baseRevision": "w1",
+            "status": "failed",
+            "attempts": 5,
+            "lastError": "Refused",
+            "payload": { "amount": -1 }
+          }
+        ],
+        "rows": [{ "id": "a", "updated_at": "w1", "description": "Dinner", "amount": 9.5 }]
+      }
+    },
+    {
+      "name": "The server is reached and is down",
+      "rows": [],
+      "queue": [{ "id": "add a", "operation": "insert", "payload": { "id": "a", "amount": 5 } }, { "id": "add b", "operation": "insert", "payload": { "id": "b", "amount": 6 } }],
+      "refused": { "insert a": { "code": "", "message": "The server is busy" } },
+      "syncs": 6,
+      "expected": { "queue": [{ "id": "add a", "operation": "insert", "payload": { "id": "a", "amount": 5 } }], "rows": [{ "id": "b", "amount": 6, "updated_at": "w1" }] }
+    },
+    {
+      "name": "The id is that of somebody else's entry",
+      "rows": [{ "id": "a", "updated_at": "r1", "user_id": "other" }],
+      "queue": [{ "id": "add a", "operation": "insert", "payload": { "id": "a", "amount": 5 } }],
+      "expected": {
+        "queue": [{ "id": "add a", "operation": "insert", "attempts": 1, "lastError": "This row id is already in use.", "payload": { "id": "a", "amount": 5 } }],
+        "rows": [{ "id": "a", "updated_at": "r1", "user_id": "other" }]
+      }
+    },
+    {
+      "name": "What the server has cannot be read",
+      "rows": [{ "id": "a", "updated_at": "r2", "description": "Lunch", "amount": 12 }, { "id": "b", "updated_at": "r1" }],
+      "queue": [
+        { "id": "edit a", "operation": "update", "rowId": "a", "payload": { "amount": 10 }, "baseRevision": "r1" },
+        { "id": "add b", "operation": "insert", "payload": { "id": "b", "amount": 5 } }
+      ],
+      "unreadable": true,
+      "expected": {
+        "queue": [
+          {
+            "id": "edit a",
+            "operation": "update",
+            "rowId": "a",
+            "baseRevision": "r1",
+            "lastError": "Couldn't check the saved copy of this row, so nothing was written. It will be tried again.",
+            "payload": { "amount": 10 }
+          },
+          {
+            "id": "add b",
+            "operation": "insert",
+            "lastError": "Couldn't check the saved copy of this row, so nothing was written. It will be tried again.",
+            "payload": { "id": "b", "amount": 5 }
+          }
+        ],
+        "rows": [{ "id": "a", "updated_at": "r2", "description": "Lunch", "amount": 12 }, { "id": "b", "updated_at": "r1" }]
+      }
+    },
+    {
+      "name": "The user has decided for their own changes",
+      "rows": [{ "id": "a", "updated_at": "r2", "description": "Lunch", "amount": 12 }, { "id": "b", "updated_at": "r2", "description": "Lunch", "amount": 12 }],
+      "queue": [
+        { "id": "edit a", "operation": "update", "rowId": "a", "payload": { "amount": 10 }, "baseRevision": "r1", "force": true },
+        { "id": "delete b", "operation": "delete", "rowId": "b", "baseRevision": "r1", "force": true },
+        { "id": "edit c", "operation": "update", "rowId": "c", "payload": { "amount": 10 }, "baseRevision": "r1", "force": true },
+        { "id": "delete d", "operation": "delete", "rowId": "d", "baseRevision": "r1", "force": true }
+      ],
+      "expected": {
+        "queue": [
+          {
+            "id": "edit c",
+            "operation": "update",
+            "rowId": "c",
+            "baseRevision": "r1",
+            "force": true,
+            "status": "conflict",
+            "conflictKind": "deleted",
+            "payload": { "amount": 10 }
+          }
+        ],
+        "rows": [{ "id": "a", "updated_at": "w1", "description": "Lunch", "amount": 10 }]
+      }
+    },
+    {
+      "name": "Changes from 30 days ago are sent, and older ones wait for the user",
+      "rows": [{ "id": "a", "updated_at": "r1", "description": "Lunch", "amount": 9.5 }, { "id": "b", "updated_at": "r1", "description": "Lunch", "amount": 9.5 }],
+      "queue": [
+        { "id": "edit a", "operation": "update", "rowId": "a", "payload": { "amount": 10 }, "baseRevision": "r1", "daysOld": 30 },
+        { "id": "edit b", "operation": "update", "rowId": "b", "payload": { "amount": 10 }, "baseRevision": "r1", "daysOld": 31 },
+        { "id": "add c", "operation": "insert", "payload": { "id": "c", "amount": 1 }, "daysOld": 31 },
+        { "id": "edit c", "operation": "update", "rowId": "c", "payload": { "amount": 2 } }
+      ],
+      "expected": {
+        "queue": [
+          { "id": "edit b", "operation": "update", "rowId": "b", "baseRevision": "r1", "status": "expired", "payload": { "amount": 10 } },
+          { "id": "add c", "operation": "insert", "status": "expired", "payload": { "id": "c", "amount": 1 } },
+          { "id": "edit c", "operation": "update", "rowId": "c", "payload": { "amount": 2 } }
+        ],
+        "rows": [{ "id": "a", "updated_at": "w1", "description": "Lunch", "amount": 10 }, { "id": "b", "updated_at": "r1", "description": "Lunch", "amount": 9.5 }]
+      }
+    },
+    {
+      "name": "What waits for the user is left alone",
+      "rows": [{ "id": "a", "updated_at": "r1", "description": "Lunch", "amount": 9.5 }],
+      "queue": [
+        {
+          "id": "edit a",
+          "operation": "update",
+          "rowId": "a",
+          "payload": { "amount": 10 },
+          "baseRevision": "r0",
+          "status": "conflict",
+          "conflictKind": "edited",
+          "serverSnapshot": { "updated_at": "r1", "amount": 9.5 }
+        },
+        { "id": "add b", "operation": "insert", "payload": { "id": "b", "amount": -1 }, "status": "failed", "attempts": 5, "lastError": "Refused" },
+        { "id": "add c", "operation": "insert", "payload": { "id": "c", "amount": 1 } }
+      ],
+      "expected": {
+        "queue": [
+          {
+            "id": "edit a",
+            "operation": "update",
+            "rowId": "a",
+            "baseRevision": "r0",
+            "status": "conflict",
+            "conflictKind": "edited",
+            "serverSnapshot": { "updated_at": "r1", "amount": 9.5 },
+            "payload": { "amount": 10 }
+          },
+          { "id": "add b", "operation": "insert", "status": "failed", "attempts": 5, "lastError": "Refused", "payload": { "id": "b", "amount": -1 } }
+        ],
+        "rows": [{ "id": "a", "updated_at": "r1", "description": "Lunch", "amount": 9.5 }, { "id": "c", "amount": 1, "updated_at": "w1" }]
+      }
+    }
+  ]
+}

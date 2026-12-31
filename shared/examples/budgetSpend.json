@@ -1,0 +1,46 @@
+{
+  "sumBudgetSpend": [
+    {
+      "budget": { "category_id": "food", "currency": "PHP" },
+      "start": "2026-09-01",
+      "end": "2026-09-30",
+      "rates": null,
+      "entries": [
+        { "category_id": "food", "date": "2026-09-01", "amount": 100, "currency": "PHP" },
+        { "category_id": "food", "date": "2026-09-30", "amount": 20.5, "currency": "PHP", "subcategory_id": "coffee" },
+        { "category_id": "food", "date": "2026-08-31", "amount": 1000, "currency": "JPY" },
+        { "category_id": "food", "date": "2026-10-01", "amount": 1000, "currency": "PHP" },
+        { "category_id": "rent", "date": "2026-09-10", "amount": 1000, "currency": "JPY" },
+        { "category_id": null, "date": "2026-09-10", "amount": 1000, "currency": "PHP" }
+      ],
+      "expected": { "spent": 120.5, "unrated": [] }
+    },
+    {
+      "budget": { "category_id": "food", "subcategory_id": "coffee", "currency": "PHP" },
+      "start": "2026-09-01",
+      "end": "2026-09-30",
+      "rates": null,
+      "entries": [
+        { "category_id": "food", "date": "2026-09-10", "amount": 100, "currency": "PHP", "subcategory_id": "coffee" },
+        { "category_id": "food", "date": "2026-09-10", "amount": 40, "currency": "PHP", "subcategory_id": "groceries" },
+        { "category_id": "food", "date": "2026-09-10", "amount": 25, "currency": "PHP" },
+        { "category_id": "rent", "date": "2026-09-10", "amount": 100, "currency": "PHP", "subcategory_id": "coffee" }
+      ],
+      "expected": { "spent": 100, "unrated": [] }
+    },
+    {
+      "budget": { "category_id": "food", "currency": "PHP" },
+      "start": "2026-09-01",
+      "end": "2026-09-30",
+      "rates": { "base": "USD", "rates": { "PHP": 56, "EUR": 0.86 }, "overrides": {} },
+      "entries": [
+        { "category_id": "food", "date": "2026-09-10", "amount": 10, "currency": "USD", "exchange_rate": 1 },
+        { "category_id": "food", "date": "2026-09-10", "amount": 10, "currency": "USD", "exchange_rate": 50 },
+        { "category_id": "food", "date": "2026-09-10", "amount": 10, "currency": "JPY", "exchange_rate": 1 },
+        { "category_id": "food", "date": "2026-09-11", "amount": 10, "currency": "CHF", "exchange_rate": 1 },
+        { "category_id": "food", "date": "2026-09-12", "amount": 10, "currency": "JPY", "exchange_rate": 1 }
+      ],
+      "expected": { "spent": 1060, "unrated": ["CHF", "JPY"] }
+    }
+  ]
+}

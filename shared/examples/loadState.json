@@ -1,0 +1,12 @@
+{
+  "resolveLoadState": [
+    { "loading": false, "error": null, "hasData": false, "expected": "empty" },
+    { "loading": false, "error": null, "hasData": true, "expected": "ready" },
+    { "loading": false, "error": "No connection", "hasData": false, "expected": "error" },
+    { "loading": false, "error": "No connection", "hasData": true, "expected": "stale-error" },
+    { "loading": true, "error": null, "hasData": false, "expected": "loading" },
+    { "loading": true, "error": null, "hasData": true, "expected": "ready" },
+    { "loading": true, "error": "No connection", "hasData": false, "expected": "error" },
+    { "loading": true, "error": "No connection", "hasData": true, "expected": "stale-error" }
+  ]
+}

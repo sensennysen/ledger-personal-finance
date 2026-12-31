@@ -1,0 +1,158 @@
+{
+  "spendingAlerts": [
+    {
+      "budgets": [{ "name": "Food", "currency": "USD", "period": "monthly", "amount": 400, "spent": 412, "effective_amount": 400 }],
+      "entries": [],
+      "threshold": 0,
+      "daysLeft": 9,
+      "today": "2026-12-22",
+      "expected": [{ "type": "budget_exceeded", "title": "Food is over budget", "detail": "$12.00 more than its limit for 9 days" }]
+    },
+    {
+      "budgets": [{ "name": "Food", "currency": "USD", "period": "monthly", "amount": 400, "spent": 400, "effective_amount": 400 }],
+      "entries": [],
+      "threshold": 0,
+      "daysLeft": 9,
+      "today": "2026-12-22",
+      "expected": [{ "type": "budget_warning", "title": "Food has reached its limit", "detail": "$0.00 left for 9 days" }]
+    },
+    {
+      "budgets": [{ "name": "Food", "currency": "USD", "period": "monthly", "amount": 400, "spent": 350.25, "effective_amount": 400 }],
+      "entries": [],
+      "threshold": 0,
+      "daysLeft": 9,
+      "today": "2026-12-22",
+      "expected": [{ "type": "budget_warning", "title": "Food is close to its limit", "detail": "$49.75 left for 9 days" }]
+    },
+    {
+      "budgets": [{ "name": "Food", "currency": "USD", "period": "monthly", "amount": 400, "spent": 319.99, "effective_amount": 400 }],
+      "entries": [],
+      "threshold": 0,
+      "daysLeft": 9,
+      "today": "2026-12-22",
+      "expected": []
+    },
+    {
+      "budgets": [{ "name": "Food", "currency": "USD", "period": "monthly", "amount": 400, "spent": 320, "effective_amount": 400 }],
+      "entries": [],
+      "threshold": 0,
+      "daysLeft": 9,
+      "today": "2026-12-22",
+      "expected": [{ "type": "budget_warning", "title": "Food is close to its limit", "detail": "$80.00 left for 9 days" }]
+    },
+    {
+      "budgets": [{ "name": "Food", "currency": "USD", "period": "monthly", "amount": 400, "spent": 412, "effective_amount": 400 }],
+      "entries": [],
+      "threshold": 0,
+      "daysLeft": 1,
+      "today": "2026-12-22",
+      "expected": [{ "type": "budget_exceeded", "title": "Food is over budget", "detail": "$12.00 more than its limit for 1 day" }]
+    },
+    {
+      "budgets": [{ "name": "Food", "currency": "USD", "period": "monthly", "amount": 400, "spent": 412, "effective_amount": 400 }],
+      "entries": [],
+      "threshold": 0,
+      "daysLeft": 0,
+      "today": "2026-12-22",
+      "expected": [{ "type": "budget_exceeded", "title": "Food is over budget", "detail": "$12.00 more than its limit on the last day" }]
+    },
+    {
+      "budgets": [{ "name": "Food", "currency": "USD", "period": "monthly", "amount": 400, "spent": 412, "effective_amount": 400 }],
+      "entries": [],
+      "threshold": 0,
+      "daysLeft": null,
+      "today": "2026-12-22",
+      "expected": [{ "type": "budget_exceeded", "title": "Food is over budget", "detail": "$12.00 more than its limit" }]
+    },
+    {
+      "budgets": [
+        { "name": "Food", "currency": "USD", "period": "weekly", "amount": 400, "spent": 412, "effective_amount": 400 },
+        { "name": "Fun", "currency": "USD", "period": "yearly", "amount": 100, "spent": 90, "effective_amount": 100 }
+      ],
+      "entries": [],
+      "threshold": 0,
+      "daysLeft": 9,
+      "today": "2026-12-22",
+      "expected": [
+        { "type": "budget_exceeded", "title": "Food is over budget", "detail": "$12.00 more than its limit" },
+        { "type": "budget_warning", "title": "Fun is close to its limit", "detail": "$10.00 left" }
+      ]
+    },
+    {
+      "budgets": [
+        { "name": "Close", "currency": "USD", "period": "monthly", "amount": 100, "spent": 85, "effective_amount": 100 },
+        { "name": "A little over", "currency": "USD", "period": "monthly", "amount": 1000, "spent": 1010, "effective_amount": 1000 },
+        { "name": "Far over", "currency": "USD", "period": "monthly", "amount": 10, "spent": 30, "effective_amount": 10 },
+        { "name": "Reached", "currency": "USD", "period": "monthly", "amount": 50, "spent": 50, "effective_amount": 50 },
+        { "name": "Fine", "currency": "USD", "period": "monthly", "amount": 100, "spent": 1, "effective_amount": 100 }
+      ],
+      "entries": [],
+      "threshold": 0,
+      "daysLeft": 9,
+      "today": "2026-12-22",
+      "expected": [
+        { "type": "budget_exceeded", "title": "Far over is over budget", "detail": "$20.00 more than its limit for 9 days" },
+        { "type": "budget_exceeded", "title": "A little over is over budget", "detail": "$10.00 more than its limit for 9 days" },
+        { "type": "budget_warning", "title": "Reached has reached its limit", "detail": "$0.00 left for 9 days" },
+        { "type": "budget_warning", "title": "Close is close to its limit", "detail": "$15.00 left for 9 days" }
+      ]
+    },
+    {
+      "budgets": [
+        { "name": "Nothing allowed", "currency": "USD", "period": "monthly", "amount": 0, "spent": 10, "effective_amount": 0 },
+        { "name": "Owed from before", "currency": "USD", "period": "monthly", "amount": -5, "spent": 10, "effective_amount": -5 }
+      ],
+      "entries": [],
+      "threshold": 0,
+      "daysLeft": 9,
+      "today": "2026-12-22",
+      "expected": []
+    },
+    {
+      "budgets": [{ "name": "Close", "currency": "USD", "period": "monthly", "amount": 100, "spent": 85, "effective_amount": 100 }],
+      "entries": [
+        { "type": "expense", "date": "2026-12-22", "amount": 100, "currency": "USD", "description": "Shoes" },
+        { "type": "expense", "date": "2026-12-21", "amount": 250.5, "currency": "USD", "description": "Bike" },
+        { "type": "expense", "date": "2026-12-20", "amount": 999, "currency": "USD", "description": "Too old" },
+        { "type": "expense", "date": "2026-12-23", "amount": 999, "currency": "USD", "description": "Ahead" },
+        { "type": "expense", "date": "2026-12-22", "amount": 99.99, "currency": "USD", "description": "Too small" },
+        { "type": "income", "date": "2026-12-22", "amount": 999, "currency": "USD", "description": "Pay" },
+        { "type": "transfer", "date": "2026-12-22", "amount": 999, "currency": "USD", "description": "Moved" }
+      ],
+      "threshold": 100,
+      "daysLeft": 9,
+      "today": "2026-12-22",
+      "expected": [
+        { "type": "budget_warning", "title": "Close is close to its limit", "detail": "$15.00 left for 9 days" },
+        { "type": "large_transaction", "title": "Large transaction: Shoes", "detail": "$100.00" },
+        { "type": "large_transaction", "title": "Large transaction: Bike", "detail": "$250.50" }
+      ]
+    },
+    {
+      "budgets": [],
+      "entries": [{ "type": "expense", "date": "2026-12-22", "amount": 100, "currency": "USD", "description": "Shoes" }],
+      "threshold": 0,
+      "daysLeft": 9,
+      "today": "2026-12-22",
+      "expected": []
+    },
+    {
+      "budgets": [],
+      "entries": [{ "type": "expense", "date": "2026-12-31", "amount": 150, "currency": "JPY", "description": "Snack" }],
+      "threshold": 100,
+      "daysLeft": 9,
+      "today": "2027-01-01",
+      "expected": [{ "type": "large_transaction", "title": "Large transaction: Snack", "detail": "¥150.00" }]
+    },
+    {
+      "budgets": [{ "name": "Essen", "currency": "EUR", "period": "monthly", "amount": 400, "spent": 1412.5, "effective_amount": 400 }],
+      "entries": [],
+      "threshold": 0,
+      "daysLeft": 9,
+      "today": "2026-12-22",
+      "numberLocale": "de-DE",
+      "expected": [{ "type": "budget_exceeded", "title": "Essen is over budget", "detail": "1.012,50 € more than its limit for 9 days" }]
+    },
+    { "budgets": [], "entries": [], "threshold": 0, "daysLeft": 9, "today": "2026-12-22", "expected": [] }
+  ]
+}

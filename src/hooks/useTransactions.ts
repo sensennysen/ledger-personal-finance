@@ -20,7 +20,6 @@ import {
   forgetLegacyRecurringMap,
   limitTransactions,
   reverseTxDelta,
-  transactionNeedsReview,
   txMatchesFilters,
   type TransactionFilters,
   type TransactionUpsertValues,
@@ -28,7 +27,7 @@ import {
 } from '@/hooks/useTransactions.helpers'
 import { toResult, type MutationResult } from '@/lib/dataErrors'
 import { eitherAccountFilter } from '@/lib/accountFilter'
-import { isQuickLogSource, QUICK_LOG_SOURCES } from '@/lib/quickLog'
+import { isQuickLogSource, QUICK_LOG_SOURCES, transactionNeedsReview } from '@/lib/quickLog'
 
 // ---------- hook ----------
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { daysUntilDue, formatOverdue, getLoanAmountOwed, loansOwed } from '../src/lib/loans.ts'
+import { daysUntilDue, getLoanAmountOwed, loansOwed } from '../src/lib/loans.ts'
 
 const acct = (over) => ({ id: over.name, name: over.name, type: 'checking', currency: 'USD', balance: 0, ...over })
 
@@ -39,11 +39,4 @@ test('daysUntilDue is parsed at local midnight, immune to a UTC offset shifting 
   assert.equal(daysUntilDue('2026-10-01', '2026-09-29'), 2)
   assert.equal(daysUntilDue('2026-09-29', '2026-09-29'), 0)
   assert.equal(daysUntilDue('2026-09-27', '2026-09-29'), -2)
-})
-
-test('formatOverdue flags the loan detail "Next payment" the same way Home\'s Upcoming Bills does (LED-181 item, OD-8)', () => {
-  assert.equal(formatOverdue(2), null)
-  assert.equal(formatOverdue(0), null)
-  assert.equal(formatOverdue(-1), '1 day overdue')
-  assert.equal(formatOverdue(-5), '5 days overdue')
 })

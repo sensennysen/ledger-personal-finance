@@ -1,0 +1,44 @@
+{
+  "sortByUsage": [
+    {
+      "budgets": [
+        { "name": "Half", "spent": 50, "amount": 100 },
+        { "name": "Over", "spent": 124, "amount": 100 },
+        { "name": "Nothing allowed", "spent": 10, "amount": 0 },
+        { "name": "Half too", "spent": 50, "amount": 100 },
+        { "name": "Nothing at all", "spent": 0, "amount": 0 }
+      ],
+      "expected": ["Nothing allowed", "Over", "Half", "Half too", "Nothing at all"]
+    },
+    {
+      "budgets": [{ "name": "First", "spent": 50.2, "amount": 100 }, { "name": "Second", "spent": 50.4, "amount": 100 }, { "name": "Third", "spent": 50.6, "amount": 100 }],
+      "expected": ["Third", "First", "Second"]
+    },
+    {
+      "budgets": [
+        { "name": "Refunded", "spent": -5, "amount": 100 },
+        { "name": "Untouched", "spent": 0, "amount": 100 },
+        { "name": "Owed from before", "spent": 0, "amount": -20 },
+        { "name": "Spent of a debt", "spent": 1, "amount": -20 }
+      ],
+      "expected": ["Spent of a debt", "Untouched", "Owed from before", "Refunded"]
+    },
+    { "budgets": [], "expected": [] }
+  ],
+  "cycleDaysLeft": [
+    { "start": "2026-09-01", "end": "2026-09-30", "today": "2026-09-09", "expected": 21 },
+    { "start": "2026-09-01", "end": "2026-09-30", "today": "2026-09-30", "expected": 0 },
+    { "start": "2026-09-01", "end": "2026-09-30", "today": "2026-10-01", "expected": null },
+    { "start": "2026-09-01", "end": "2026-09-30", "today": "2026-08-31", "expected": null },
+    { "start": "2026-12-15", "end": "2027-01-14", "today": "2026-12-15", "expected": 30 },
+    { "start": "2028-02-15", "end": "2028-03-14", "today": "2028-02-28", "expected": 15 }
+  ],
+  "cycleMark": [
+    { "start": "2026-12-01", "end": "2026-12-10", "today": "2026-12-05", "expected": 50 },
+    { "start": "2026-12-01", "end": "2026-12-10", "today": "2026-12-10", "expected": 100 },
+    { "start": "2026-12-01", "end": "2026-12-10", "today": "2026-12-11", "expected": null },
+    { "start": "2026-12-01", "end": "2026-12-31", "today": "2026-12-01", "expected": 3.23 },
+    { "start": "2026-12-15", "end": "2027-01-14", "today": "2027-01-01", "expected": 58.06 },
+    { "start": "2026-12-15", "end": "2027-01-14", "today": "2026-12-14", "expected": null }
+  ]
+}

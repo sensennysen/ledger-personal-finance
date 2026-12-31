@@ -95,6 +95,8 @@ export type AppLayoutContext = {
   setupComplete: boolean
   /** Home is the setup steps: nothing has been entered yet, and the user has not skipped them. */
   settingUp: boolean
+  /** The run that posts recurring entries is over, and could read what is due. Home closes card statements after it. */
+  recurringDone: boolean
   openSearch: () => void
 }
 export default function AppLayout() {
@@ -140,6 +142,7 @@ function LayoutShell() {
   // Skipping setup unlocks the nav too: it says "let me look around".
   const setupComplete = !settingUp
   const hasGenerated = useRef(false)
+  const [recurringDone, setRecurringDone] = useState(false)
   const [sheet, setSheet] = useState<'add' | 'account' | 'detail' | null>(null)
   const sheetSignOut = useSignOut((ok) => { if (!ok) setSheet(null) })
   const [transactionKind, setTransactionKind] =
@@ -289,7 +292,9 @@ function LayoutShell() {
     // A recurring row that could not be posted, or a failed read of them, is reported with Retry,
     // not skipped silently (LED-232).
     const run = async () => {
-      const notice = recurringRunNotice(await generateDueRecurring())
+      const result = await generateDueRecurring()
+      setRecurringDone(!result.readFailed)
+      const notice = recurringRunNotice(result)
       if (!notice) return
       notify({ severity: 'failure', ...notice, action: { label: 'Retry', run: () => void run() } })
     }
@@ -503,7 +508,7 @@ function LayoutShell() {
               <ErrorBoundary>
                 {/* A page's code arrives on first open (LED-317); the shell stays and the page area waits. */}
                 <Suspense fallback={<PageSkeleton />}>
-                  <Outlet context={{ openAddTransactionModal, openQuickLog, openReceiptCapture, openQuickLogDraft, setupComplete, settingUp, openSearch: () => setSearchOpen(true) } satisfies AppLayoutContext} />
+                  <Outlet context={{ openAddTransactionModal, openQuickLog, openReceiptCapture, openQuickLogDraft, setupComplete, settingUp, recurringDone, openSearch: () => setSearchOpen(true) } satisfies AppLayoutContext} />
                 </Suspense>
               </ErrorBoundary>
             </div>

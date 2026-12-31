@@ -1,0 +1,18 @@
+{
+  "distinctDescriptions": [
+    {
+      "descriptions": ["Lunch", " lunch", "Coffee", "LUNCH ", null, "", "  ", "Café", "CAFÉ", "Cafe", "Coffee beans"],
+      "expected": ["Lunch", "Coffee", "Café", "Cafe", "Coffee beans"]
+    },
+    { "descriptions": [], "expected": [] }
+  ],
+  "matchingDescriptions": [
+    { "descriptions": ["Coffee", "Lunch", "Iced coffee", "Office rent"], "typed": "coff", "expected": ["Coffee", "Iced coffee"] },
+    { "descriptions": ["Coffee", "Lunch", "Iced coffee", "Office rent"], "typed": "FF", "expected": ["Coffee", "Iced coffee", "Office rent"] },
+    { "descriptions": ["Coffee", "Lunch", "Iced coffee", "Office rent"], "typed": "coffee", "expected": ["Iced coffee"] },
+    { "descriptions": ["Coffee", "Lunch", "Iced coffee", "Office rent"], "typed": " ", "expected": ["Iced coffee", "Office rent"] },
+    { "descriptions": ["Coffee", "Lunch", "Iced coffee", "Office rent"], "typed": "x", "expected": [] },
+    { "descriptions": ["Coffee", "Lunch", "Iced coffee", "Office rent"], "typed": "", "expected": [] },
+    { "descriptions": ["A1", "A2", "B", "A3", "A4", "A5", "A6", "A7", "A8", "A9"], "typed": "a", "expected": ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8"] }
+  ]
+}

@@ -39,6 +39,11 @@ export type QuickLogSource = (typeof QUICK_LOG_SOURCES)[number]
 export const isQuickLogSource = (source: string | null | undefined): source is QuickLogSource =>
   QUICK_LOG_SOURCES.some((value) => value === source)
 
+/** An entry that Quick log saved and the user has not looked over yet. */
+export function transactionNeedsReview(tx: { entry_source?: string | null; reviewed_at?: string | null }): boolean {
+  return isQuickLogSource(tx.entry_source) && !tx.reviewed_at
+}
+
 const normalize = (text: string) => text.trim().replace(/\s+/g, ' ').toLowerCase()
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const currencySymbols: Record<string, string> = {

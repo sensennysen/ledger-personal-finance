@@ -1,0 +1,72 @@
+{
+  "buildSplitRpcLines": [
+    {
+      "lines": [{ "description": " Lunch ", "category_id": "Food", "amount": 12.5 }, { "description": "Tip", "category_id": null, "amount": 2.499 }],
+      "expected": [{ "description": "Lunch", "category_id": "Food", "amount": 12.5 }, { "description": "Tip", "category_id": null, "amount": 2.5 }]
+    }
+  ],
+  "resolveSplit": [
+    {
+      "total": 100,
+      "lines": [{ "description": "Part", "amount": 60 }, { "description": "Part", "amount": 40 }],
+      "expected": { "diff": 0, "unassigned": 0, "overAllocated": 0, "balanced": true, "blockers": [] }
+    },
+    {
+      "total": 100,
+      "lines": [{ "description": "Lunch", "amount": 100 }, { "description": "", "amount": 0 }],
+      "expected": {
+        "diff": 0,
+        "unassigned": 0,
+        "overAllocated": 0,
+        "balanced": true,
+        "blockers": [{ "kind": "blank-description", "lines": [1] }, { "kind": "zero-amount", "lines": [1] }]
+      }
+    },
+    {
+      "total": 100,
+      "lines": [{ "description": "Lunch", "amount": 60 }, { "description": " ", "amount": 0 }, { "description": "", "amount": 15.5 }],
+      "expected": {
+        "diff": 24.5,
+        "unassigned": 24.5,
+        "overAllocated": 0,
+        "balanced": false,
+        "blockers": [{ "kind": "unbalanced" }, { "kind": "blank-description", "lines": [1, 2] }, { "kind": "zero-amount", "lines": [1] }]
+      }
+    },
+    {
+      "total": 100,
+      "lines": [{ "description": "Part", "amount": 80 }, { "description": "Part", "amount": 30 }],
+      "expected": { "diff": -10, "unassigned": 0, "overAllocated": 10, "balanced": false, "blockers": [{ "kind": "unbalanced" }] }
+    },
+    {
+      "total": 100,
+      "lines": [{ "description": "Part", "amount": 33.333 }, { "description": "Part", "amount": 33.333 }, { "description": "Part", "amount": 33.333 }],
+      "expected": { "diff": 0.01, "unassigned": 0.01, "overAllocated": 0, "balanced": false, "blockers": [{ "kind": "unbalanced" }] }
+    },
+    {
+      "total": 0.3,
+      "lines": [{ "description": "Part", "amount": 0.1 }, { "description": "Part", "amount": 0.2 }],
+      "expected": { "diff": 0, "unassigned": 0, "overAllocated": 0, "balanced": true, "blockers": [] }
+    },
+    {
+      "total": 20,
+      "lines": [{ "description": "Part", "amount": 20 }, { "description": "Part", "amount": 0.004 }],
+      "expected": { "diff": 0, "unassigned": 0, "overAllocated": 0, "balanced": true, "blockers": [{ "kind": "zero-amount", "lines": [1] }] }
+    },
+    {
+      "total": 20,
+      "lines": [{ "description": "Part", "amount": 25 }, { "description": "Part", "amount": -5 }],
+      "expected": { "diff": 0, "unassigned": 0, "overAllocated": 0, "balanced": true, "blockers": [{ "kind": "zero-amount", "lines": [1] }] }
+    },
+    {
+      "total": 100,
+      "lines": [{ "description": "Lunch", "amount": 60 }, { "description": " ", "amount": 40 }],
+      "expected": { "diff": 0, "unassigned": 0, "overAllocated": 0, "balanced": true, "blockers": [{ "kind": "blank-description", "lines": [1] }] }
+    },
+    {
+      "total": 100.004,
+      "lines": [{ "description": "Lunch", "amount": 60 }, { "description": "Tip", "amount": 40 }],
+      "expected": { "diff": 0, "unassigned": 0, "overAllocated": 0, "balanced": true, "blockers": [] }
+    }
+  ]
+}

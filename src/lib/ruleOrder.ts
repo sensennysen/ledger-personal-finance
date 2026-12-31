@@ -18,3 +18,10 @@ export function priorityChanges(rules: readonly OrderedRule[], ids: readonly str
 export function topPriority(rules: readonly OrderedRule[]): number {
   return rules.reduce((highest, rule) => Math.max(highest, rule.priority), 0) + 1
 }
+
+/** The rule for a description: of those whose keyword is in it, the one with the highest priority. */
+export function matchRule<T extends { keyword: string; priority: number }>(rules: T[], description: string): T | null {
+  if (!description) return null
+  const lower = description.toLowerCase()
+  return [...rules].sort((a, b) => b.priority - a.priority).find((rule) => lower.includes(rule.keyword)) ?? null
+}

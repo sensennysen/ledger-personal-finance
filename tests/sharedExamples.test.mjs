@@ -92,7 +92,8 @@ import {
   removeFlagged,
   retryFailed,
 } from '../src/lib/queueState.ts'
-import { transactionNeedsReview } from '../src/lib/quickLog.ts'
+import { parseQuickLogAmount, resolveQuickLog, transactionNeedsReview } from '../src/lib/quickLog.ts'
+import { matchRule } from '../src/lib/ruleOrder.ts'
 import { offlineNoCopyMessage, offlineUnavailable } from '../src/lib/readState.ts'
 import { activeRecurringRows, computeNextDueDate, dueRecurringPosts } from '../src/lib/recurringTransactions.ts'
 import { balanceEffects, buildRunningBalanceMap } from '../src/lib/runningBalance.ts'
@@ -502,7 +503,11 @@ const RULES = {
   'queueState.isDuplicateRowId': (error) => isDuplicateRowId(error),
   'queueState.removeFlagged': ({ queue, id }) => removeFlagged(queue.map(itemOf), id ?? undefined).kept.map((item) => item.id),
   'queueState.retryFailed': ({ queue, id }) => retryFailed(queue.map(itemOf), id).map(plainItem),
+  'quickLog.parseQuickLogAmount': ({ text, numberLocale }) => parseQuickLogAmount(text, numberLocale),
+  // A column that is left open is undefined there, and not in the file at all.
+  'quickLog.resolveQuickLog': (input) => JSON.parse(JSON.stringify(resolveQuickLog(input))),
   'quickLog.transactionNeedsReview': (entry) => transactionNeedsReview(entry),
+  'ruleOrder.matchRule': ({ rules, description }) => matchRule(rules, description)?.id ?? null,
   'readState.offlineUnavailable': (input) => offlineUnavailable(input),
   'readState.offlineNoCopyMessage': ({ label }) => offlineNoCopyMessage(label),
   'recurringTransactions.activeRecurringRows': ({ entries }) => activeRecurringRows(entries).map(({ id }) => id),

@@ -94,7 +94,7 @@ import {
 } from '../src/lib/queueState.ts'
 import { transactionNeedsReview } from '../src/lib/quickLog.ts'
 import { offlineNoCopyMessage, offlineUnavailable } from '../src/lib/readState.ts'
-import { activeRecurringRows, computeNextDueDate } from '../src/lib/recurringTransactions.ts'
+import { activeRecurringRows, computeNextDueDate, dueRecurringPosts } from '../src/lib/recurringTransactions.ts'
 import { balanceEffects, buildRunningBalanceMap } from '../src/lib/runningBalance.ts'
 import { describeFilter, parseFilter } from '../src/lib/savedFilters.ts'
 import { afterScheduledLabel, scheduledByAccount, scheduledNetWorth } from '../src/lib/scheduledBalances.ts'
@@ -507,6 +507,8 @@ const RULES = {
   'readState.offlineNoCopyMessage': ({ label }) => offlineNoCopyMessage(label),
   'recurringTransactions.activeRecurringRows': ({ entries }) => activeRecurringRows(entries).map(({ id }) => id),
   'recurringTransactions.computeNextDueDate': ({ date, interval, from }) => day(computeNextDueDate(date, interval, atMidnight(from))),
+  'recurringTransactions.dueRecurringPosts': ({ entries, today }) =>
+    dueRecurringPosts(activeRecurringRows(entries), today).map(({ source, date }) => ({ id: source.id, date })),
   'runningBalance.balanceEffects': ({ accounts, entry }) => Object.fromEntries(balanceEffects(entry, accountTypes(accounts))),
   'runningBalance.buildRunningBalanceMap': ({ accounts, entries }) => Object.fromEntries(buildRunningBalanceMap(accounts, entries)),
   'savedFilters.describeFilter': (filter) => describeFilter(filter),

@@ -1,18 +1,16 @@
 {
   "buildAccountsOverview": [
     {
+      "today": "2026-09-10",
       "baseCurrency": "USD",
       "rates": null,
       "accounts": [],
-      "expected": {
-        "assets": [],
-        "liabilities": [],
-        "totals": { "assets": 0, "liabilities": 0, "netWorth": 0 },
-        "convertedCurrencies": [],
-        "excludedCurrencies": []
-      }
+      "purchases": [],
+      "payments": [],
+      "expected": { "assets": [], "liabilities": [], "totals": { "assets": 0, "liabilities": 0, "netWorth": 0 }, "convertedCurrencies": [], "excludedCurrencies": [] }
     },
     {
+      "today": "2026-09-10",
       "baseCurrency": "USD",
       "rates": null,
       "accounts": [
@@ -24,6 +22,8 @@
         { "name": "Car", "type": "loan", "currency": "USD", "balance": -14592 },
         { "name": "Paid off", "type": "loan", "currency": "USD", "balance": 0 }
       ],
+      "purchases": [],
+      "payments": [],
       "expected": {
         "assets": [
           { "name": "Cash", "amount": 648, "converted": null, "excluded": false },
@@ -31,10 +31,10 @@
           { "name": "Overdrawn", "amount": -120.55, "converted": null, "excluded": false }
         ],
         "liabilities": [
-          { "name": "Visa", "amount": 1169.07, "converted": null, "excluded": false },
-          { "name": "Overpaid card", "amount": 0, "converted": null, "excluded": false },
-          { "name": "Car", "amount": 14592, "converted": null, "excluded": false },
-          { "name": "Paid off", "amount": 0, "converted": null, "excluded": false }
+          { "name": "Visa", "amount": 1169.07, "converted": null, "excluded": false, "usedPct": null, "installments": null, "nextPayment": null },
+          { "name": "Overpaid card", "amount": 0, "converted": null, "excluded": false, "usedPct": null, "installments": null, "nextPayment": null },
+          { "name": "Car", "amount": 14592, "converted": null, "excluded": false, "usedPct": null, "installments": null, "nextPayment": null },
+          { "name": "Paid off", "amount": 0, "converted": null, "excluded": false, "usedPct": null, "installments": null, "nextPayment": null }
         ],
         "totals": { "assets": 8723.05, "liabilities": 15761.07, "netWorth": -7038.02 },
         "convertedCurrencies": [],
@@ -42,6 +42,7 @@
       }
     },
     {
+      "today": "2026-09-10",
       "baseCurrency": "USD",
       "rates": null,
       "accounts": [
@@ -50,19 +51,22 @@
         { "name": "Yen card", "type": "credit_card", "currency": "JPY", "balance": -9000 },
         { "name": "Francs", "type": "cash", "currency": "CHF", "balance": 20 }
       ],
+      "purchases": [],
+      "payments": [],
       "expected": {
         "assets": [
           { "name": "Checking", "amount": 100, "converted": null, "excluded": false },
           { "name": "Euros", "amount": 250, "converted": null, "excluded": true },
           { "name": "Francs", "amount": 20, "converted": null, "excluded": true }
         ],
-        "liabilities": [{ "name": "Yen card", "amount": 9000, "converted": null, "excluded": true }],
+        "liabilities": [{ "name": "Yen card", "amount": 9000, "converted": null, "excluded": true, "usedPct": null, "installments": null, "nextPayment": null }],
         "totals": { "assets": 100, "liabilities": 0, "netWorth": 100 },
         "convertedCurrencies": [],
         "excludedCurrencies": ["CHF", "EUR", "JPY"]
       }
     },
     {
+      "today": "2026-09-10",
       "baseCurrency": "USD",
       "rates": { "base": "USD", "rates": { "EUR": 0.86, "PHP": 58.8, "JPY": 157.25 }, "overrides": {} },
       "accounts": [
@@ -72,6 +76,8 @@
         { "name": "Peso loan", "type": "loan", "currency": "PHP", "balance": -50000 },
         { "name": "Francs", "type": "cash", "currency": "CHF", "balance": 20 }
       ],
+      "purchases": [],
+      "payments": [],
       "expected": {
         "assets": [
           { "name": "Checking", "amount": 100, "converted": null, "excluded": false },
@@ -79,8 +85,8 @@
           { "name": "Francs", "amount": 20, "converted": null, "excluded": true }
         ],
         "liabilities": [
-          { "name": "Yen card", "amount": 9000, "converted": 57.23, "excluded": false },
-          { "name": "Peso loan", "amount": 50000, "converted": 850.34, "excluded": false }
+          { "name": "Yen card", "amount": 9000, "converted": 57.23, "excluded": false, "usedPct": null, "installments": null, "nextPayment": null },
+          { "name": "Peso loan", "amount": 50000, "converted": 850.34, "excluded": false, "usedPct": null, "installments": null, "nextPayment": null }
         ],
         "totals": { "assets": 390.7, "liabilities": 907.57, "netWorth": -516.87 },
         "convertedCurrencies": ["EUR", "JPY", "PHP"],
@@ -88,6 +94,7 @@
       }
     },
     {
+      "today": "2026-09-10",
       "baseCurrency": "USD",
       "rates": { "base": "USD", "rates": { "EUR": 0.86, "PHP": 58.8 }, "overrides": { "PHP": 50, "CHF": 0.8 } },
       "accounts": [
@@ -96,19 +103,22 @@
         { "name": "Francs", "type": "savings", "currency": "CHF", "balance": 99.99 },
         { "name": "Overpaid card", "type": "credit_card", "currency": "EUR", "balance": 12.34 }
       ],
+      "purchases": [],
+      "payments": [],
       "expected": {
         "assets": [
           { "name": "Pesos", "amount": 1234.25, "converted": 24.69, "excluded": false },
           { "name": "Overdrawn", "amount": -0.75, "converted": -0.01, "excluded": false },
           { "name": "Francs", "amount": 99.99, "converted": 124.99, "excluded": false }
         ],
-        "liabilities": [{ "name": "Overpaid card", "amount": 0, "converted": 0, "excluded": false }],
+        "liabilities": [{ "name": "Overpaid card", "amount": 0, "converted": 0, "excluded": false, "usedPct": null, "installments": null, "nextPayment": null }],
         "totals": { "assets": 164.02, "liabilities": 0, "netWorth": 164.02 },
         "convertedCurrencies": ["CHF", "EUR", "PHP"],
         "excludedCurrencies": []
       }
     },
     {
+      "today": "2026-09-10",
       "baseCurrency": "PHP",
       "rates": { "base": "USD", "rates": { "EUR": 0.86, "PHP": 58.8, "JPY": 157.25 }, "overrides": {} },
       "accounts": [
@@ -117,19 +127,22 @@
         { "name": "Euro card", "type": "credit_card", "currency": "EUR", "balance": -87.65 },
         { "name": "Won", "type": "other", "currency": "KRW", "balance": 30000 }
       ],
+      "purchases": [],
+      "payments": [],
       "expected": {
         "assets": [
           { "name": "Pesos", "amount": 15250.75, "converted": null, "excluded": false },
           { "name": "Dollars", "amount": 1200.1, "converted": 70565.88, "excluded": false },
           { "name": "Won", "amount": 30000, "converted": null, "excluded": true }
         ],
-        "liabilities": [{ "name": "Euro card", "amount": 87.65, "converted": 5992.81, "excluded": false }],
+        "liabilities": [{ "name": "Euro card", "amount": 87.65, "converted": 5992.81, "excluded": false, "usedPct": null, "installments": null, "nextPayment": null }],
         "totals": { "assets": 85816.63, "liabilities": 5992.81, "netWorth": 79823.82 },
         "convertedCurrencies": ["EUR", "USD"],
         "excludedCurrencies": ["KRW"]
       }
     },
     {
+      "today": "2026-09-10",
       "baseCurrency": "USD",
       "rates": { "base": "USD", "rates": { "EUR": 0.86, "PHP": 58.8, "JPY": 157.25 }, "overrides": {} },
       "accounts": [
@@ -138,6 +151,8 @@
         { "name": "Three", "type": "cash", "currency": "PHP", "balance": 0.3 },
         { "name": "Four", "type": "cash", "currency": "PHP", "balance": 1 }
       ],
+      "purchases": [],
+      "payments": [],
       "expected": {
         "assets": [
           { "name": "One", "amount": 0.01, "converted": 0, "excluded": false },
@@ -150,6 +165,284 @@
         "convertedCurrencies": ["PHP"],
         "excludedCurrencies": []
       }
+    },
+    {
+      "baseCurrency": "USD",
+      "rates": null,
+      "today": "2026-09-10",
+      "accounts": [
+        {
+          "type": "credit_card",
+          "currency": "USD",
+          "name": "Statement open",
+          "balance": -1240,
+          "credit_limit": 4000,
+          "due_day": 1,
+          "statement_balance": 1000,
+          "statement_paid_amount": 200
+        },
+        {
+          "type": "credit_card",
+          "currency": "USD",
+          "name": "Statement paid",
+          "balance": -75.5,
+          "credit_limit": 1000,
+          "due_day": 1,
+          "statement_balance": 500,
+          "statement_paid_amount": 500
+        },
+        {
+          "type": "credit_card",
+          "currency": "USD",
+          "name": "Statement overpaid",
+          "balance": 20,
+          "credit_limit": 1000,
+          "due_day": 1,
+          "statement_balance": 500,
+          "statement_paid_amount": 520
+        },
+        {
+          "type": "credit_card",
+          "currency": "USD",
+          "name": "No statement yet",
+          "balance": -61,
+          "credit_limit": 200,
+          "due_day": 10,
+          "statement_balance": null,
+          "statement_paid_amount": null
+        },
+        {
+          "type": "credit_card",
+          "currency": "USD",
+          "name": "No due day",
+          "balance": -4500,
+          "credit_limit": 4000,
+          "due_day": null,
+          "statement_balance": 4500,
+          "statement_paid_amount": 0
+        },
+        { "type": "credit_card", "currency": "USD", "name": "No limit", "balance": -10, "credit_limit": null, "due_day": 9 },
+        { "type": "credit_card", "currency": "USD", "name": "Nothing owed", "balance": 0, "credit_limit": 500, "due_day": 12 },
+        { "type": "credit_card", "currency": "USD", "name": "Far over its limit", "balance": -5000, "credit_limit": 100, "due_day": null }
+      ],
+      "purchases": [],
+      "payments": [],
+      "expected": {
+        "assets": [],
+        "liabilities": [
+          {
+            "name": "Statement open",
+            "amount": 1240,
+            "converted": null,
+            "excluded": false,
+            "usedPct": 31,
+            "installments": null,
+            "nextPayment": { "amount": 800, "date": "2026-10-01", "days": 21 }
+          },
+          { "name": "Statement paid", "amount": 75.5, "converted": null, "excluded": false, "usedPct": 8, "installments": null, "nextPayment": null },
+          { "name": "Statement overpaid", "amount": 0, "converted": null, "excluded": false, "usedPct": 0, "installments": null, "nextPayment": null },
+          {
+            "name": "No statement yet",
+            "amount": 61,
+            "converted": null,
+            "excluded": false,
+            "usedPct": 31,
+            "installments": null,
+            "nextPayment": { "amount": 61, "date": "2026-09-10", "days": 0 }
+          },
+          { "name": "No due day", "amount": 4500, "converted": null, "excluded": false, "usedPct": 113, "installments": null, "nextPayment": null },
+          {
+            "name": "No limit",
+            "amount": 10,
+            "converted": null,
+            "excluded": false,
+            "usedPct": null,
+            "installments": null,
+            "nextPayment": { "amount": 10, "date": "2026-10-09", "days": 29 }
+          },
+          { "name": "Nothing owed", "amount": 0, "converted": null, "excluded": false, "usedPct": 0, "installments": null, "nextPayment": null },
+          { "name": "Far over its limit", "amount": 5000, "converted": null, "excluded": false, "usedPct": 999, "installments": null, "nextPayment": null }
+        ],
+        "totals": { "assets": 20, "liabilities": 10886.5, "netWorth": -10866.5 },
+        "convertedCurrencies": [],
+        "excludedCurrencies": []
+      }
+    },
+    {
+      "baseCurrency": "USD",
+      "rates": null,
+      "today": "2026-09-10",
+      "accounts": [
+        { "type": "loan", "currency": "USD", "name": "Car loan", "balance": -750 },
+        { "type": "loan", "currency": "USD", "name": "Late", "balance": -300 },
+        { "type": "loan", "currency": "USD", "name": "Paid off", "balance": 0 },
+        { "type": "loan", "currency": "USD", "name": "Without purchases", "balance": -5000 }
+      ],
+      "purchases": [
+        {
+          "account_id": "Car loan",
+          "name": "Car",
+          "term_months": 4,
+          "monthly_installment": 100,
+          "total_payable": 400,
+          "opening_paid_amount": 100,
+          "first_due_date": "2026-09-15"
+        },
+        {
+          "account_id": "Car loan",
+          "name": "Tires",
+          "term_months": 2,
+          "monthly_installment": 60.5,
+          "total_payable": 121,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-10-15"
+        },
+        {
+          "account_id": "Late",
+          "name": "Phone",
+          "term_months": 3,
+          "monthly_installment": 100,
+          "total_payable": 300,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-08-20"
+        },
+        {
+          "account_id": "Paid off",
+          "name": "Desk",
+          "term_months": 1,
+          "monthly_installment": 100,
+          "total_payable": 100,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-09-15"
+        }
+      ],
+      "payments": [
+        { "loan_purchase_id": "Car", "amount": 30 },
+        { "loan_purchase_id": "Phone", "amount": 25.25 },
+        { "loan_purchase_id": "Desk", "amount": 60 },
+        { "loan_purchase_id": "Desk", "amount": 40 }
+      ],
+      "expected": {
+        "assets": [],
+        "liabilities": [
+          {
+            "name": "Car loan",
+            "amount": 750,
+            "converted": null,
+            "excluded": false,
+            "usedPct": null,
+            "installments": [1, 6],
+            "nextPayment": { "amount": 130.5, "date": "2026-10-15", "days": 35 }
+          },
+          {
+            "name": "Late",
+            "amount": 300,
+            "converted": null,
+            "excluded": false,
+            "usedPct": null,
+            "installments": [0, 3],
+            "nextPayment": { "amount": 74.75, "date": "2026-08-20", "days": -21 }
+          },
+          { "name": "Paid off", "amount": 0, "converted": null, "excluded": false, "usedPct": null, "installments": [1, 1], "nextPayment": null },
+          { "name": "Without purchases", "amount": 5000, "converted": null, "excluded": false, "usedPct": null, "installments": null, "nextPayment": null }
+        ],
+        "totals": { "assets": 0, "liabilities": 6050, "netWorth": -6050 },
+        "convertedCurrencies": [],
+        "excludedCurrencies": []
+      }
+    },
+    {
+      "baseCurrency": "USD",
+      "rates": { "base": "USD", "rates": { "PHP": 58.8 }, "overrides": {} },
+      "today": "2026-09-10",
+      "accounts": [
+        {
+          "type": "credit_card",
+          "currency": "PHP",
+          "name": "Peso card",
+          "balance": -5880,
+          "credit_limit": 50000,
+          "due_day": 25,
+          "statement_balance": 2940,
+          "statement_paid_amount": 0
+        },
+        { "type": "loan", "currency": "JPY", "name": "Yen loan", "balance": -9000 }
+      ],
+      "purchases": [
+        {
+          "account_id": "Yen loan",
+          "name": "Camera",
+          "term_months": 3,
+          "monthly_installment": 3000,
+          "total_payable": 9000,
+          "opening_paid_amount": 0,
+          "first_due_date": "2026-09-15"
+        }
+      ],
+      "payments": [],
+      "expected": {
+        "assets": [],
+        "liabilities": [
+          {
+            "name": "Peso card",
+            "amount": 5880,
+            "converted": 100,
+            "excluded": false,
+            "usedPct": 12,
+            "installments": null,
+            "nextPayment": { "amount": 2940, "date": "2026-09-25", "days": 15 }
+          },
+          {
+            "name": "Yen loan",
+            "amount": 9000,
+            "converted": null,
+            "excluded": true,
+            "usedPct": null,
+            "installments": [0, 3],
+            "nextPayment": { "amount": 3000, "date": "2026-09-15", "days": 5 }
+          }
+        ],
+        "totals": { "assets": 0, "liabilities": 100, "netWorth": -100 },
+        "convertedCurrencies": ["PHP"],
+        "excludedCurrencies": ["JPY"]
+      }
+    },
+    {
+      "baseCurrency": "USD",
+      "rates": null,
+      "today": "2026-09-10",
+      "accounts": [
+        { "type": "credit_card", "currency": "USD", "name": "Limit of zero", "balance": -20, "credit_limit": 0, "due_day": 1 },
+        { "name": "Loan that was a card", "type": "loan", "currency": "USD", "balance": -20, "credit_limit": 100, "due_day": 1 }
+      ],
+      "purchases": [],
+      "payments": [],
+      "expected": {
+        "assets": [],
+        "liabilities": [
+          {
+            "name": "Limit of zero",
+            "amount": 20,
+            "converted": null,
+            "excluded": false,
+            "usedPct": null,
+            "installments": null,
+            "nextPayment": { "amount": 20, "date": "2026-10-01", "days": 21 }
+          },
+          { "name": "Loan that was a card", "amount": 20, "converted": null, "excluded": false, "usedPct": null, "installments": null, "nextPayment": null }
+        ],
+        "totals": { "assets": 0, "liabilities": 40, "netWorth": -40 },
+        "convertedCurrencies": [],
+        "excludedCurrencies": []
+      }
     }
+  ],
+  "cardAmountDue": [
+    { "card": { "type": "credit_card", "currency": "USD", "balance": -1240, "statement_balance": 1000, "statement_paid_amount": 200.25 }, "expected": 799.75 },
+    { "card": { "type": "credit_card", "currency": "USD", "balance": -1240, "statement_balance": 1000, "statement_paid_amount": null }, "expected": 1000 },
+    { "card": { "type": "credit_card", "currency": "USD", "balance": -75.5, "statement_balance": 500, "statement_paid_amount": 500 }, "expected": 0 },
+    { "card": { "type": "credit_card", "currency": "USD", "balance": 20, "statement_balance": 500, "statement_paid_amount": 520 }, "expected": 0 },
+    { "card": { "type": "credit_card", "currency": "USD", "balance": -61, "statement_balance": null, "statement_paid_amount": null }, "expected": 61 },
+    { "card": { "type": "credit_card", "currency": "USD", "balance": 15, "statement_balance": null, "statement_paid_amount": null }, "expected": 0 }
   ]
 }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { registerHooks } from 'node:module'
 import { pickerGroupOrder } from '../src/lib/accountDefault.ts'
-import { buildAccountsOverview } from '../src/lib/accountsOverview.ts'
+import { buildAccountsOverview, cardAmountDue } from '../src/lib/accountsOverview.ts'
 import { UNREADABLE_AMOUNT, readAmount, showAmount, unreadableAmountMessage } from '../src/lib/amountText.ts'
 import { getBudgetCycleRange } from '../src/lib/budgetCycle.ts'
 import { budgetFigures } from '../src/lib/budgetFigures.ts'
@@ -13,6 +13,7 @@ import { budgetAlert, budgetMeterTone, budgetUsage } from '../src/lib/budgetUsag
 import { buildCategoryBreakdown, topCategories } from '../src/lib/categoryBreakdown.ts'
 import { sumConverted } from '../src/lib/convertedTotals.ts'
 import { countedEnd, countsYet } from '../src/lib/countsYet.ts'
+import { nextDayOfMonthDate } from '../src/lib/creditCards.ts'
 import { getCurrentCycleMonthKey, monthCycleRange } from '../src/lib/cycleRange.ts'
 import { buildCycleSpending, comingUpDue, paydaysInCycle } from '../src/lib/cycleSpending.ts'
 import { dashboardComparisons } from '../src/lib/dashboardComparison.ts'
@@ -31,7 +32,8 @@ import {
   refreshDue,
 } from '../src/lib/exchangeRates.ts'
 import { resolveLoadState } from '../src/lib/loadState.ts'
-import { roundMoney } from '../src/lib/loanInstallments.ts'
+import { getLoanDeadlines, getPurchaseInstallments, roundMoney } from '../src/lib/loanInstallments.ts'
+import { formatOverdue } from '../src/lib/loans.ts'
 import { formatCurrency, formatNumber, parseTypedNumber, round2, withCurrencySymbol } from '../src/lib/money.ts'
 import {
   compareToPrevious,
@@ -78,6 +80,12 @@ const atNoon = (date) => new Date(`${date}T12:00`)
 /** A sum of converted amounts is only rounded to cents when it is shown. */
 const cents = (amount) => (amount === null ? null : roundMoney(amount))
 
+/** A date as the examples write it. */
+const day = (date) => (date === null ? null : [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((part) => String(part).padStart(2, '0')).join('-'))
+
+/** What a purchase is called in the examples is also its id. */
+const purchasesOf = (purchases) => purchases.map((purchase) => ({ ...purchase, id: purchase.name }))
+
 /** What an account or a transfer's destination is called in the examples is also its id. */
 const accountTypes = (accounts) => new Map(accounts.map((account) => [account.id, account.type]))
 
@@ -96,19 +104,29 @@ const RULES = {
   // Every type of account, in its order: the phone writes out their names, so a new one has to reach it.
   'accountDefault.everyAccountType': () => Object.entries(ACCOUNT_TYPE_LABELS).map(([type, label]) => ({ type, label })),
   'accountDefault.pickerGroupOrder': ({ preferred }) => pickerGroupOrder(preferred, Object.keys(ACCOUNT_TYPE_LABELS)),
-  'accountsOverview.buildAccountsOverview': ({ accounts, baseCurrency, rates }) => {
+  'accountsOverview.buildAccountsOverview': ({ accounts, purchases, payments, baseCurrency, rates, today }) => {
     const { assets, liabilities, totals, convertedCurrencies, excludedCurrencies } = buildAccountsOverview(
-      accounts.map((account) => ({ ...account, id: account.name })), baseCurrency, undefined, undefined,
+      accounts.map((account) => ({ ...account, id: account.name })), baseCurrency,
+      { purchases: purchasesOf(purchases), allocations: payments }, atNoon(today),
       converterTo(parseRateRow(rates), baseCurrency),
     )
     return {
       assets: assets.map(({ account, balance, converted, excluded }) => ({ name: account.name, amount: balance, converted, excluded })),
-      liabilities: liabilities.map(({ account, owed, convertedOwed, excluded }) => ({ name: account.name, amount: owed, converted: convertedOwed, excluded })),
+      liabilities: liabilities.map(({ account, owed, convertedOwed, excluded, utilizationPct, loanProgress, nextPayment }) => ({
+        name: account.name,
+        amount: owed,
+        converted: convertedOwed,
+        excluded,
+        usedPct: utilizationPct === null ? null : Math.round(utilizationPct),
+        installments: loanProgress && [loanProgress.paidInstallments, loanProgress.totalInstallments],
+        nextPayment,
+      })),
       totals,
       convertedCurrencies,
       excludedCurrencies,
     }
   },
+  'accountsOverview.cardAmountDue': ({ card }) => cardAmountDue(card),
   'amountText.readAmount': ({ typed }) => {
     const read = readAmount(typed)
     return read === UNREADABLE_AMOUNT ? 'unreadable' : read
@@ -153,6 +171,7 @@ const RULES = {
   },
   'countsYet.countsYet': ({ date, today }) => countsYet(date, today),
   'countsYet.countedEnd': ({ end, today }) => countedEnd(end, today),
+  'creditCards.nextDayOfMonthDate': (given) => day(nextDayOfMonthDate(given.day, atNoon(given.today))),
   'cycleRange.getCurrentCycleMonthKey': ({ today, startDay }) => getCurrentCycleMonthKey(startDay, atNoon(today)),
   'cycleRange.monthCycleRange': ({ month, startDay }) => monthCycleRange(month, startDay),
   // The running totals as two lists, one figure for each day.
@@ -197,6 +216,13 @@ const RULES = {
     Object.entries(rebaseOverrides(parseRateRow(rates), base)).map(([code, rate]) => [code, Number(rate.toPrecision(12))]),
   ),
   'exchangeRates.refreshDue': ({ rates, now, ...input }) => refreshDue({ ...input, table: parseRateRow(rates), now: new Date(now) }),
+  'loanInstallments.getPurchaseInstallments': ({ purchase, payments }) => getPurchaseInstallments(...purchasesOf([purchase]), payments)
+    .map(({ installmentNumber, dueDate, scheduledAmount, remainingAmount }) => ({ installmentNumber, dueDate, scheduledAmount, remainingAmount })),
+  'loanInstallments.getLoanDeadlines': ({ purchases, payments }) => getLoanDeadlines(purchasesOf(purchases), payments)
+    .map(({ dueDate, total, items }) => ({
+      dueDate, total, items: items.map(({ purchaseName, installmentNumber, remainingAmount }) => ({ purchaseName, installmentNumber, remainingAmount })),
+    })),
+  'loans.formatOverdue': ({ daysUntil }) => formatOverdue(daysUntil),
   'loadState.resolveLoadState': (input) => resolveLoadState(input),
   'money.round2': ({ amount }) => round2(amount),
   'money.formatCurrency': ({ amount, currency }) => formatCurrency(amount, currency),

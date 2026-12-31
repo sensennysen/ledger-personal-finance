@@ -1,0 +1,16 @@
+{
+  "nextDayOfMonthDate": [
+    { "day": 16, "today": "2026-09-10", "expected": "2026-09-16" },
+    { "day": 10, "today": "2026-09-10", "expected": "2026-09-10" },
+    { "day": 9, "today": "2026-09-10", "expected": "2026-10-09" },
+    { "day": 5, "today": "2026-12-06", "expected": "2027-01-05" },
+    { "day": 31, "today": "2026-02-10", "expected": "2026-02-28" },
+    { "day": 31, "today": "2026-02-28", "expected": "2026-02-28" },
+    { "day": 31, "today": "2026-03-01", "expected": "2026-03-31" },
+    { "day": 30, "today": "2026-01-31", "expected": "2026-02-28" },
+    { "day": 29, "today": "2028-02-10", "expected": "2028-02-29" },
+    { "day": null, "today": "2026-09-10", "expected": null },
+    { "day": 0, "today": "2026-09-10", "expected": null },
+    { "day": 32, "today": "2026-09-10", "expected": null }
+  ]
+}

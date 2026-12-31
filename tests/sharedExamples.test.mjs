@@ -19,7 +19,17 @@ import { dashboardComparisons } from '../src/lib/dashboardComparison.ts'
 import { displayFormat, setDisplayFormat } from '../src/lib/displayFormat.ts'
 import { formatDateRange, formatEntryDate } from '../src/lib/entryDate.ts'
 import { scrubMessage } from '../src/lib/errorReport.ts'
-import { amountInCurrency, converterTo, parseRateRow, ratesAsOfLabel } from '../src/lib/exchangeRates.ts'
+import {
+  amountInCurrency,
+  converterTo,
+  feedUrl,
+  neededCurrencies,
+  parseFeed,
+  parseRateRow,
+  ratesAsOfLabel,
+  rebaseOverrides,
+  refreshDue,
+} from '../src/lib/exchangeRates.ts'
 import { resolveLoadState } from '../src/lib/loadState.ts'
 import { roundMoney } from '../src/lib/loanInstallments.ts'
 import { formatCurrency, formatNumber, parseTypedNumber, round2, withCurrencySymbol } from '../src/lib/money.ts'
@@ -178,7 +188,15 @@ const RULES = {
     const converted = converterTo(parseRateRow(rates), to)(amount, from)
     return converted === null ? null : roundMoney(converted)
   },
+  'exchangeRates.feedUrl': ({ base, quotes }) => feedUrl(base, quotes),
+  'exchangeRates.neededCurrencies': ({ currencies, base }) => neededCurrencies(currencies, base),
+  'exchangeRates.parseFeed': ({ answer, base }) => parseFeed(answer, base),
   'exchangeRates.ratesAsOfLabel': ({ asOf }) => ratesAsOfLabel({ asOf }),
+  // To 12 digits, which is more than any rate is given with.
+  'exchangeRates.rebaseOverrides': ({ rates, base }) => Object.fromEntries(
+    Object.entries(rebaseOverrides(parseRateRow(rates), base)).map(([code, rate]) => [code, Number(rate.toPrecision(12))]),
+  ),
+  'exchangeRates.refreshDue': ({ rates, now, ...input }) => refreshDue({ ...input, table: parseRateRow(rates), now: new Date(now) }),
   'loadState.resolveLoadState': (input) => resolveLoadState(input),
   'money.round2': ({ amount }) => round2(amount),
   'money.formatCurrency': ({ amount, currency }) => formatCurrency(amount, currency),

@@ -93,6 +93,7 @@ import {
   retryFailed,
 } from '../src/lib/queueState.ts'
 import { parseQuickLogAmount, resolveQuickLog, transactionNeedsReview } from '../src/lib/quickLog.ts'
+import { resolveQuickLogReceipt } from '../src/lib/quickLogReceipt.ts'
 import { matchRule } from '../src/lib/ruleOrder.ts'
 import { offlineNoCopyMessage, offlineUnavailable } from '../src/lib/readState.ts'
 import { activeRecurringRows, computeNextDueDate, dueRecurringPosts } from '../src/lib/recurringTransactions.ts'
@@ -507,6 +508,7 @@ const RULES = {
   // A column that is left open is undefined there, and not in the file at all.
   'quickLog.resolveQuickLog': (input) => JSON.parse(JSON.stringify(resolveQuickLog(input))),
   'quickLog.transactionNeedsReview': (entry) => transactionNeedsReview(entry),
+  'quickLogReceipt.resolveQuickLogReceipt': (input) => JSON.parse(JSON.stringify(resolveQuickLogReceipt(input))),
   'ruleOrder.matchRule': ({ rules, description }) => matchRule(rules, description)?.id ?? null,
   'readState.offlineUnavailable': (input) => offlineUnavailable(input),
   'readState.offlineNoCopyMessage': ({ label }) => offlineNoCopyMessage(label),

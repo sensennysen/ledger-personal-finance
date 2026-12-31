@@ -1,16 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { destinationAmountFor, isCrossCurrencyTransfer, needsAmountReceived, paymentCredit, paySourceAmounts, transferCredit } from '../src/lib/transferCredit.ts'
-
-test('a transfer with a destination amount credits that amount', () => {
-  assert.equal(transferCredit({ amount: 100, exchange_rate: 1, destination_amount: 91.5 }), 91.5)
-})
-
-test('without one it credits amount x exchange_rate, as every row before LED-185 did', () => {
-  assert.equal(transferCredit({ amount: 100, exchange_rate: 1, destination_amount: null }), 100)
-  assert.equal(transferCredit({ amount: 100 }), 100)
-  assert.equal(transferCredit({ amount: 5625, exchange_rate: 0.0178 }), 100.13)
-})
+import { destinationAmountFor, isCrossCurrencyTransfer, needsAmountReceived, paySourceAmounts } from '../src/lib/transferCredit.ts'
 
 const values = (o = {}) => ({ type: 'transfer', currency: 'USD', to_account_id: 'eur', destination_amount: 91.5, ...o })
 
@@ -29,12 +19,6 @@ test('the saved destination amount is the entered figure to the cent, else null'
   assert.equal(destinationAmountFor(values({ type: 'income', to_account_id: null }), 'EUR'), null)
   assert.equal(destinationAmountFor(values({ destination_amount: null }), 'EUR'), null)
   assert.equal(destinationAmountFor(values({ destination_amount: 0 }), 'EUR'), null)
-})
-
-test('a loan repayment credits what the loan received, else its amount (LED-269)', () => {
-  assert.equal(paymentCredit({ type: 'expense', amount: 100, exchange_rate: 1, destination_amount: 5600 }), 5600)
-  assert.equal(paymentCredit({ type: 'expense', amount: 100, exchange_rate: 1.5, destination_amount: null }), 100)
-  assert.equal(paymentCredit({ type: 'transfer', amount: 100, exchange_rate: 1, destination_amount: 91.5 }), 91.5)
 })
 
 test('card payments and loan repayments between two currencies ask for the amount received (LED-269)', () => {
@@ -63,9 +47,4 @@ test('a preset kept on a Pay from in another currency is the amount received, an
 
 test('with no rate the amount received is kept and the amount sent is left for the user (LED-293)', () => {
   assert.deepEqual(paySourceAmounts(456, 'PHP', 'USD', convert), { amount: null, destination_amount: 456 })
-})
-
-test('a fallback credit is rounded to cents, as the balance trigger does (LED-326)', () => {
-  assert.equal(transferCredit({ amount: 10, exchange_rate: 1.0005 }), 10.01)
-  assert.equal(transferCredit({ amount: 3, exchange_rate: 0.333333 }), 1)
 })

@@ -7,6 +7,7 @@ import { amountInCurrency, type RateTable } from "./exchangeRates"
 import type { Transaction, Category } from "@/types"
 
 export { formatCurrency, formatNumber } from "./money"
+export { getCurrentCycleMonthKey } from "./cycleRange"
 
 export function cn(...inputs: ClassValue[]) {
   return mergeClasses(clsx(inputs))
@@ -55,22 +56,6 @@ export function getCustomMonthRange(
 ): { start: string; end: string } {
   // end = one day before the same startDay in the following month
   return monthCycleRange(monthKey, startDay)
-}
-
-/**
- * Returns the "YYYY-MM" key for the current cycle, given a custom start day.
- * If today >= startDay of this calendar month → current month key.
- * Else → previous month key.
- */
-export function getCurrentCycleMonthKey(startDay: number = 1, today = new Date()): string {
-  const year = today.getFullYear()
-  const month = today.getMonth() // 0-indexed
-  const day = today.getDate()
-  if (day >= startDay) {
-    return `${year}-${String(month + 1).padStart(2, '0')}`
-  }
-  const prev = new Date(year, month - 1, 1)
-  return `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, '0')}`
 }
 
 export function getLast12Months(): Array<{ label: string; start: string; end: string }> {

@@ -1,7 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  amountInCurrency,
   converterTo,
   displayRate,
   effectiveRates,
@@ -80,16 +79,6 @@ test('converterTo converts what it can and returns null for the rest', () => {
   assert.equal(toPhp(10, 'USD'), 625)
   assert.equal(toPhp(10, 'PHP'), 10)
   assert.equal(toPhp(10, 'JPY'), null)
-})
-
-test('amountInCurrency: same currency, a recorded rate, the table, or null', () => {
-  const tx = (over) => ({ amount: 100, currency: 'USD', exchange_rate: 1, ...over })
-  assert.equal(amountInCurrency(tx({ currency: 'PHP' }), 'PHP', null), 100)
-  assert.equal(amountInCurrency(tx({ exchange_rate: 58 }), 'PHP', table()), 5800, 'a recorded rate is honoured')
-  assert.equal(amountInCurrency(tx(), 'PHP', table()), 6250, 'the untouched default of 1 is not a rate')
-  assert.equal(amountInCurrency(tx({ exchange_rate: null }), 'PHP', table()), 6250)
-  assert.equal(amountInCurrency(tx(), 'PHP', null), null, 'no table, no rate: excluded, not counted one to one')
-  assert.equal(amountInCurrency(tx({ currency: 'JPY' }), 'PHP', table()), null)
 })
 
 test('neededCurrencies drops the base, duplicates and junk; missingCurrencies names what has no rate', () => {

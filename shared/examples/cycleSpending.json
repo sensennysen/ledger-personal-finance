@@ -1,0 +1,199 @@
+{
+  "buildCycleSpending": [
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "currency": "USD",
+      "rates": null,
+      "entries": [
+        { "type": "expense", "date": "2026-12-01", "amount": 100, "currency": "USD" },
+        { "type": "expense", "date": "2026-12-10", "amount": 50, "currency": "USD" },
+        { "type": "expense", "date": "2026-12-23", "amount": 999, "currency": "USD" },
+        { "type": "expense", "date": "2026-11-01", "amount": 120, "currency": "USD" },
+        { "type": "expense", "date": "2026-11-22", "amount": 80, "currency": "USD" },
+        { "type": "expense", "date": "2026-11-29", "amount": 10, "currency": "USD" },
+        { "type": "income", "date": "2026-12-15", "amount": 5000, "currency": "USD" },
+        { "type": "transfer", "date": "2026-12-16", "amount": 300, "currency": "USD", "to_account_id": "card" }
+      ],
+      "expected": {
+        "total": 150,
+        "previousTotal": 200,
+        "previousDate": "2026-11-22",
+        "hasPrevious": true,
+        "lastDay": 22,
+        "excludedCurrencies": [],
+        "dates": ["2026-12-01", "2026-12-31"],
+        "previousDates": ["2026-11-01", "2026-11-30"],
+        "current": [100, 100, 100, 100, 100, 100, 100, 100, 100, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150, 150],
+        "previous": [120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 200, 200, 200, 200, 200, 200, 200, 210, 210]
+      }
+    },
+    {
+      "month": "2026-11",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "currency": "USD",
+      "rates": null,
+      "entries": [{ "type": "expense", "date": "2026-11-30", "amount": 40, "currency": "USD" }, { "type": "expense", "date": "2026-10-31", "amount": 70, "currency": "USD" }],
+      "expected": {
+        "total": 40,
+        "previousTotal": 70,
+        "previousDate": "2026-10-31",
+        "hasPrevious": true,
+        "lastDay": 30,
+        "excludedCurrencies": [],
+        "dates": ["2026-11-01", "2026-11-30"],
+        "previousDates": ["2026-10-01", "2026-10-31"],
+        "current": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 40],
+        "previous": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 70]
+      }
+    },
+    {
+      "month": "2026-12",
+      "startDay": 25,
+      "today": "2026-12-26",
+      "currency": "USD",
+      "rates": null,
+      "entries": [
+        { "type": "expense", "date": "2026-12-25", "amount": 5, "currency": "USD" },
+        { "type": "expense", "date": "2026-12-24", "amount": 7.5, "currency": "USD" },
+        { "type": "expense", "date": "2026-11-26", "amount": 2.25, "currency": "USD" }
+      ],
+      "expected": {
+        "total": 5,
+        "previousTotal": 2.25,
+        "previousDate": "2026-11-26",
+        "hasPrevious": true,
+        "lastDay": 2,
+        "excludedCurrencies": [],
+        "dates": ["2026-12-25", "2027-01-24"],
+        "previousDates": ["2026-11-25", "2026-12-24"],
+        "current": [5, 5],
+        "previous": [0, 2.25, 2.25, 2.25, 2.25, 2.25, 2.25, 2.25, 2.25, 2.25, 2.25, 2.25, 2.25, 2.25, 2.25, 2.25, 2.25, 2.25, 2.25, 2.25, 2.25, 2.25, 2.25, 2.25, 2.25, 2.25, 2.25, 2.25, 2.25, 9.75]
+      }
+    },
+    {
+      "month": "2026-02",
+      "startDay": 1,
+      "today": "2026-02-28",
+      "currency": "USD",
+      "rates": null,
+      "entries": [
+        { "type": "expense", "date": "2026-02-28", "amount": 10, "currency": "USD" },
+        { "type": "expense", "date": "2026-01-28", "amount": 20, "currency": "USD" },
+        { "type": "expense", "date": "2026-01-31", "amount": 30, "currency": "USD" }
+      ],
+      "expected": {
+        "total": 10,
+        "previousTotal": 50,
+        "previousDate": "2026-01-31",
+        "hasPrevious": true,
+        "lastDay": 28,
+        "excludedCurrencies": [],
+        "dates": ["2026-02-01", "2026-02-28"],
+        "previousDates": ["2026-01-01", "2026-01-31"],
+        "current": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10],
+        "previous": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 20, 20, 50]
+      }
+    },
+    {
+      "month": "2027-01",
+      "startDay": 1,
+      "today": "2026-12-22",
+      "currency": "USD",
+      "rates": null,
+      "entries": [
+        { "type": "expense", "date": "2027-01-01", "amount": 10, "currency": "USD" },
+        { "type": "expense", "date": "2026-12-01", "amount": 20, "currency": "USD" },
+        { "type": "expense", "date": "2026-12-30", "amount": 40, "currency": "USD" }
+      ],
+      "expected": {
+        "total": 0,
+        "previousTotal": 0,
+        "previousDate": null,
+        "hasPrevious": true,
+        "lastDay": 0,
+        "excludedCurrencies": [],
+        "dates": ["2027-01-01", "2027-01-31"],
+        "previousDates": ["2026-12-01", "2026-12-31"],
+        "current": [],
+        "previous": [20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20]
+      }
+    },
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "today": "2026-12-03",
+      "currency": "USD",
+      "rates": { "base": "USD", "rates": { "PHP": 56, "EUR": 0.86 }, "overrides": {} },
+      "entries": [
+        { "type": "expense", "date": "2026-12-01", "amount": 10, "currency": "JPY" },
+        { "type": "expense", "date": "2026-11-01", "amount": 10, "currency": "CHF" },
+        { "type": "expense", "date": "2026-10-31", "amount": 10, "currency": "KRW" },
+        { "type": "expense", "date": "2026-12-02", "amount": 560, "currency": "PHP", "exchange_rate": 1 },
+        { "type": "expense", "date": "2026-12-03", "amount": 560, "currency": "PHP", "exchange_rate": 0.02 },
+        { "type": "expense", "date": "2026-12-03", "amount": 280, "currency": "PHP", "to_account_id": "loan", "destination_amount": 5 },
+        { "type": "expense", "date": "2026-12-04", "amount": 10, "currency": "AUD" }
+      ],
+      "expected": {
+        "total": 26.2,
+        "previousTotal": 0,
+        "previousDate": "2026-11-03",
+        "hasPrevious": false,
+        "lastDay": 3,
+        "excludedCurrencies": ["CHF", "JPY"],
+        "dates": ["2026-12-01", "2026-12-31"],
+        "previousDates": ["2026-11-01", "2026-11-30"],
+        "current": [0, 10, 26.2],
+        "previous": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      }
+    }
+  ],
+  "paydaysInCycle": [
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "rows": [
+        { "type": "income", "date": "2026-12-30", "payday": true },
+        { "type": "income", "date": "2026-12-15", "payday": true },
+        { "type": "income", "date": "2026-12-15", "payday": true },
+        { "type": "income", "date": "2026-12-16", "payday": false },
+        { "type": "expense", "date": "2026-12-02", "payday": true },
+        { "type": "income", "date": "2027-01-15", "payday": true }
+      ],
+      "expected": [15, 30]
+    },
+    {
+      "month": "2026-12",
+      "startDay": 25,
+      "rows": [
+        { "type": "income", "date": "2026-12-15", "payday": true },
+        { "type": "income", "date": "2026-12-31", "payday": true },
+        { "type": "income", "date": "2027-01-15", "payday": true }
+      ],
+      "expected": [7, 22]
+    }
+  ],
+  "comingUpDue": [
+    {
+      "rows": [
+        { "type": "expense", "date": "2026-12-24", "amount": 20 },
+        { "type": "income", "date": "2026-12-30", "amount": 2850 },
+        { "type": "expense", "date": "2027-01-01", "amount": 1650 }
+      ],
+      "expected": { "total": 1650, "afterPayday": true, "until": "2027-01-01" }
+    },
+    {
+      "rows": [{ "type": "expense", "date": "2027-01-01", "amount": 1650 }, { "type": "income", "date": "2027-01-15", "amount": 2850 }],
+      "expected": { "total": 1650, "afterPayday": false, "until": "2027-01-01" }
+    },
+    { "rows": [{ "type": "income", "date": "2026-12-30", "amount": 2850 }], "expected": null },
+    { "rows": [{ "type": "expense", "date": "2027-01-01", "amount": null }], "expected": null },
+    {
+      "rows": [{ "type": "expense", "date": "2026-12-28", "amount": 12.5 }, { "type": "expense", "date": "2027-01-01", "amount": null }],
+      "expected": { "total": 12.5, "afterPayday": false, "until": "2026-12-28" }
+    },
+    { "rows": [], "expected": null }
+  ]
+}

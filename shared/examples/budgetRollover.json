@@ -1,0 +1,12 @@
+{
+  "nextRollover": [
+    { "carriedIn": 0, "left": 40, "amount": 100, "behaviour": "carry", "expected": 40 },
+    { "carriedIn": 0, "left": 40, "amount": 100, "behaviour": "reset", "expected": 40 },
+    { "carriedIn": 40, "left": -20, "amount": 100, "behaviour": "carry", "expected": 20 },
+    { "carriedIn": 40, "left": -20, "amount": 100, "behaviour": "reset", "expected": 40 },
+    { "carriedIn": -60, "left": -30, "amount": 100, "behaviour": "carry", "expected": -90 },
+    { "carriedIn": -60, "left": -80, "amount": 100, "behaviour": "carry", "expected": -100 },
+    { "carriedIn": 0, "left": -500, "amount": 100, "behaviour": "carry", "expected": -100 },
+    { "carriedIn": 0, "left": -500, "amount": 100, "behaviour": "reset", "expected": 0 }
+  ]
+}

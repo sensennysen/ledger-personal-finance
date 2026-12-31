@@ -31,5 +31,52 @@
     { "asOf": "2025-01-02", "dateFormat": "YMD", "expected": "2025-01-02" },
     { "asOf": "2019-01-02", "expected": "Jan 2" },
     { "asOf": null, "expected": null }
+  ],
+  "amountInCurrency": [
+    { "amount": 12.34, "currency": "USD", "exchange_rate": 1, "to": "USD", "rates": null, "expected": 12.34 },
+    { "amount": 12.34, "currency": "USD", "exchange_rate": 50, "to": "USD", "rates": null, "expected": 12.34 },
+    { "amount": 10, "currency": "USD", "exchange_rate": 50, "to": "PHP", "rates": null, "expected": 500 },
+    {
+      "amount": 10,
+      "currency": "USD",
+      "exchange_rate": 50,
+      "to": "PHP",
+      "rates": { "base": "USD", "rates": { "PHP": 56, "EUR": 0.86 }, "overrides": {} },
+      "expected": 500
+    },
+    {
+      "amount": 10,
+      "currency": "USD",
+      "exchange_rate": 1,
+      "to": "PHP",
+      "rates": { "base": "USD", "rates": { "PHP": 56, "EUR": 0.86 }, "overrides": {} },
+      "expected": 560
+    },
+    {
+      "amount": 10,
+      "currency": "USD",
+      "exchange_rate": null,
+      "to": "PHP",
+      "rates": { "base": "USD", "rates": { "PHP": 56, "EUR": 0.86 }, "overrides": {} },
+      "expected": 560
+    },
+    {
+      "amount": 10,
+      "currency": "USD",
+      "exchange_rate": 0,
+      "to": "PHP",
+      "rates": { "base": "USD", "rates": { "PHP": 56, "EUR": 0.86 }, "overrides": {} },
+      "expected": 560
+    },
+    { "amount": 10, "currency": "USD", "exchange_rate": 1, "to": "PHP", "rates": null, "expected": null },
+    {
+      "amount": 10,
+      "currency": "JPY",
+      "exchange_rate": 1,
+      "to": "PHP",
+      "rates": { "base": "USD", "rates": { "PHP": 56, "EUR": 0.86 }, "overrides": {} },
+      "expected": null
+    },
+    { "amount": 1234.56, "currency": "PHP", "exchange_rate": 0.017857, "to": "USD", "rates": null, "expected": 22.05 }
   ]
 }

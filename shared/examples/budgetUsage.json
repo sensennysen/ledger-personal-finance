@@ -1,0 +1,22 @@
+{
+  "budgetUsage": [
+    { "spent": 742.3, "limit": 600, "expected": { "usedPct": 124, "barPct": 100, "over": true, "tone": "over" } },
+    { "spent": 300, "limit": 400, "expected": { "usedPct": 75, "barPct": 75, "over": false, "tone": "fine" } },
+    { "spent": 600, "limit": 600, "expected": { "usedPct": 100, "barPct": 100, "over": false, "tone": "near" } },
+    { "spent": 80, "limit": 100, "expected": { "usedPct": 80, "barPct": 80, "over": false, "tone": "fine" } },
+    { "spent": 80.01, "limit": 100, "expected": { "usedPct": 80, "barPct": 80.01, "over": false, "tone": "near" } },
+    { "spent": 80.5, "limit": 100, "expected": { "usedPct": 81, "barPct": 80.5, "over": false, "tone": "near" } },
+    { "spent": 20, "limit": 0, "expected": { "usedPct": null, "barPct": 100, "over": true, "tone": "over" } },
+    { "spent": 0, "limit": 0, "expected": { "usedPct": 0, "barPct": 0, "over": false, "tone": "fine" } },
+    { "spent": -50, "limit": 100, "expected": { "usedPct": -50, "barPct": 0, "over": false, "tone": "fine" } }
+  ],
+  "budgetAlert": [
+    { "spent": 1650.01, "limit": 1650, "expected": "over" },
+    { "spent": 1650, "limit": 1650, "expected": "reached" },
+    { "spent": 1649.996, "limit": 1650, "expected": "reached" },
+    { "spent": 0.30000000000000004, "limit": 0.3, "expected": "reached" },
+    { "spent": 80, "limit": 100, "expected": "close" },
+    { "spent": 79.99, "limit": 100, "expected": null },
+    { "spent": 5, "limit": 0, "expected": null }
+  ]
+}

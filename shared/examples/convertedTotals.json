@@ -1,0 +1,41 @@
+{
+  "sumConverted": [
+    { "currency": "PHP", "rates": null, "entries": [], "expected": { "total": 0, "excludedCurrencies": [] } },
+    {
+      "currency": "PHP",
+      "rates": null,
+      "entries": [{ "amount": 100, "currency": "PHP" }, { "amount": 50, "currency": "PHP" }],
+      "expected": { "total": 150, "excludedCurrencies": [] }
+    },
+    { "currency": "PHP", "rates": null, "entries": [{ "amount": 10, "currency": "USD", "exchange_rate": 56 }], "expected": { "total": 560, "excludedCurrencies": [] } },
+    {
+      "currency": "PHP",
+      "rates": { "base": "USD", "rates": { "PHP": 56, "EUR": 0.86 }, "overrides": {} },
+      "entries": [{ "amount": 10, "currency": "USD", "exchange_rate": 1 }, { "amount": 10, "currency": "USD", "exchange_rate": 50 }],
+      "expected": { "total": 1060, "excludedCurrencies": [] }
+    },
+    {
+      "currency": "PHP",
+      "rates": { "base": "USD", "rates": { "PHP": 56, "EUR": 0.86 }, "overrides": {} },
+      "entries": [
+        { "amount": 100, "currency": "PHP" },
+        { "amount": 56, "currency": "USD", "exchange_rate": 1 },
+        { "amount": 100, "currency": "JPY", "exchange_rate": 1 },
+        { "amount": 5, "currency": "CHF" }
+      ],
+      "expected": { "total": 3236, "excludedCurrencies": ["CHF", "JPY"] }
+    },
+    {
+      "currency": "PHP",
+      "rates": null,
+      "entries": [{ "amount": 100, "currency": "PHP" }, { "amount": 100, "currency": "USD", "exchange_rate": 1 }],
+      "expected": { "total": 100, "excludedCurrencies": ["USD"] }
+    },
+    {
+      "currency": "USD",
+      "rates": { "base": "USD", "rates": { "PHP": 56, "EUR": 0.86 }, "overrides": {} },
+      "entries": [{ "amount": 1, "currency": "PHP" }, { "amount": 1, "currency": "PHP" }, { "amount": 1, "currency": "PHP" }],
+      "expected": { "total": 0.05, "excludedCurrencies": [] }
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "dashboardComparisons": [
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "today": "2026-12-14",
+      "currency": "USD",
+      "rates": null,
+      "entries": [
+        { "type": "income", "date": "2026-11-03", "amount": 1000, "currency": "USD" },
+        { "type": "income", "date": "2026-11-20", "amount": 5000, "currency": "USD" },
+        { "type": "income", "date": "2026-12-05", "amount": 1100, "currency": "USD" },
+        { "type": "expense", "date": "2026-11-04", "amount": 200, "currency": "USD" },
+        { "type": "expense", "date": "2026-12-06", "amount": 150, "currency": "USD" }
+      ],
+      "expected": { "income": { "text": "10% more than by Nov 14", "tone": "good" }, "expenses": { "text": "25% less than by Nov 14", "tone": "good" }, "netWorthChange": 950 }
+    },
+    {
+      "month": "2026-11",
+      "startDay": 1,
+      "today": "2026-12-14",
+      "currency": "USD",
+      "rates": null,
+      "entries": [{ "type": "expense", "date": "2026-10-10", "amount": 100, "currency": "USD" }, { "type": "expense", "date": "2026-11-28", "amount": 150, "currency": "USD" }],
+      "expected": { "income": { "text": "The same as in Oct", "tone": "neutral" }, "expenses": { "text": "50% more than in Oct", "tone": "bad" }, "netWorthChange": -150 }
+    },
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "today": "2026-12-14",
+      "currency": "USD",
+      "rates": null,
+      "entries": [{ "type": "income", "date": "2026-12-02", "amount": 500, "currency": "USD" }],
+      "expected": {
+        "income": { "text": "Nothing by Nov 14 to compare", "tone": "neutral" },
+        "expenses": { "text": "The same as by Nov 14", "tone": "neutral" },
+        "netWorthChange": 500
+      }
+    },
+    {
+      "month": "2026-12",
+      "startDay": 1,
+      "today": "2026-12-14",
+      "currency": "USD",
+      "rates": null,
+      "entries": [
+        { "type": "income", "date": "2026-12-02", "amount": 3200, "currency": "USD" },
+        { "type": "expense", "date": "2026-12-03", "amount": 86.4, "currency": "USD" },
+        { "type": "transfer", "date": "2026-12-04", "amount": 500, "currency": "USD", "to_account_id": "card", "transfer_fee": 2, "to_account": { "currency": "USD" } },
+        { "type": "expense", "date": "2026-12-15", "amount": 999, "currency": "USD" },
+        { "type": "income", "date": "2026-11-30", "amount": 7000, "currency": "USD" }
+      ],
+      "expected": {
+        "income": { "text": "Nothing by Nov 14 to compare", "tone": "neutral" },
+        "expenses": { "text": "Nothing by Nov 14 to compare", "tone": "neutral" },
+        "netWorthChange": 3111.6
+      }
+    },
+    {
+      "month": "2026-12",
+      "startDay": 25,
+      "today": "2026-12-26",
+      "currency": "USD",
+      "rates": { "base": "USD", "rates": { "PHP": 56, "EUR": 0.86 }, "overrides": {} },
+      "entries": [
+        { "type": "expense", "date": "2026-12-25", "amount": 1120, "currency": "PHP" },
+        { "type": "expense", "date": "2026-12-26", "amount": 15, "currency": "JPY" },
+        { "type": "expense", "date": "2026-11-26", "amount": 10, "currency": "USD" },
+        { "type": "expense", "date": "2026-11-27", "amount": 90, "currency": "USD" },
+        {
+          "type": "expense",
+          "date": "2026-12-25",
+          "amount": 560,
+          "currency": "PHP",
+          "to_account_id": "loan",
+          "to_account": { "currency": "USD" },
+          "destination_amount": 9.8
+        },
+        {
+          "type": "transfer",
+          "date": "2026-12-26",
+          "amount": 100,
+          "currency": "USD",
+          "to_account_id": "pesos",
+          "to_account": { "currency": "PHP" },
+          "destination_amount": 5572
+        }
+      ],
+      "expected": { "income": { "text": "The same as by Nov 26", "tone": "neutral" }, "expenses": { "text": "200% more than by Nov 26", "tone": "bad" }, "netWorthChange": -20.5 }
+    }
+  ]
+}

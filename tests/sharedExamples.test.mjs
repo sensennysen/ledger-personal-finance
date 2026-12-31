@@ -1,12 +1,15 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
+import { registerHooks } from 'node:module'
 import { UNREADABLE_AMOUNT, readAmount, showAmount, unreadableAmountMessage } from '../src/lib/amountText.ts'
 import { monthCycleRange } from '../src/lib/cycleRange.ts'
 import { displayFormat, setDisplayFormat } from '../src/lib/displayFormat.ts'
 import { formatDateRange, formatEntryDate } from '../src/lib/entryDate.ts'
 import { formatCurrency, formatNumber, parseTypedNumber, round2, withCurrencySymbol } from '../src/lib/money.ts'
 import { parsePreferences } from '../src/lib/preferences.ts'
+import { DEFAULT_ACCENT, SWATCHES } from '../src/lib/swatches.ts'
+import { parseStoredTheme, resolveTheme } from '../src/lib/themePreference.ts'
 import { CURRENCIES } from '../src/types/index.ts'
 
 // The rules the Android app has too. Its repository, ledger-android, keeps a copy of shared/examples and runs
@@ -16,10 +19,35 @@ const examples = Object.fromEntries(readdirSync(folder).flatMap((file) =>
   Object.entries(JSON.parse(readFileSync(new URL(file, folder), 'utf8')))
     .map(([rule, cases]) => [`${file.replace('.json', '')}.${rule}`, cases])))
 
+// Material's color package leaves ".js" off its own imports. Vite adds it, Node doesn't.
+registerHooks({
+  resolve: (name, context, next) =>
+    next(context.parentURL?.includes('/material-color-utilities/') && !name.endsWith('.js') ? `${name}.js` : name, context),
+})
+const { accentColors } = await import('../src/lib/accentColors.ts')
+
+const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8')
+/** A color as index.css sets it for one theme. */
+function cssColor(theme, name) {
+  const start = css.indexOf(theme === 'dark' ? '.dark {' : ':root {')
+  return css.slice(start, css.indexOf('}', start)).match(new RegExp(`--${name}: *(#[0-9A-Fa-f]{6});`))[1].toLowerCase()
+}
+
 /** The app passes the current time, which is hardly ever midnight. */
 const atNoon = (date) => new Date(`${date}T12:00`)
 
 const RULES = {
+  // Every accent Settings offers, in its order: the phone writes out their colors, so a new one has to reach it.
+  'accentColors.everyAccent': ({ theme }) => [DEFAULT_ACCENT, ...SWATCHES].map((accent) => {
+    // The default accent's colors are the ones in index.css.
+    const { primary, onPrimary, container, onContainer } = accent !== DEFAULT_ACCENT ? accentColors(accent, theme) : {
+      primary: cssColor(theme, 'primary'),
+      onPrimary: cssColor(theme, 'primary-foreground'),
+      container: cssColor(theme, 'accent'),
+      onContainer: cssColor(theme, 'accent-foreground'),
+    }
+    return { accent, primary, onPrimary, container, onContainer }
+  }),
   'amountText.readAmount': ({ typed }) => {
     const read = readAmount(typed)
     return read === UNREADABLE_AMOUNT ? 'unreadable' : read
@@ -41,6 +69,11 @@ const RULES = {
   'money.formatNumber': ({ value, minDecimals, maxDecimals }) =>
     formatNumber(value, { minimumFractionDigits: minDecimals, maximumFractionDigits: maxDecimals }),
   'money.parseTypedNumber': ({ typed }) => parseTypedNumber(typed),
+  // The colors of index.css that the phone uses.
+  'themeColors.themeColors': ({ theme }, expected) =>
+    Object.fromEntries(Object.keys(expected).map((name) => [name, cssColor(theme, name)])),
+  'themePreference.parseStoredTheme': ({ stored }) => parseStoredTheme(stored),
+  'themePreference.resolveTheme': ({ preference, systemDark }) => resolveTheme(preference, systemDark),
 }
 
 test('every rule has examples, and every example a rule', () => {
@@ -51,7 +84,7 @@ for (const [name, run] of Object.entries(RULES)) {
   test(name, () => {
     for (const { expected, ...given } of examples[name]) {
       setDisplayFormat(parsePreferences(given))
-      assert.deepEqual(run(given), expected, JSON.stringify(given))
+      assert.deepEqual(run(given, expected), expected, JSON.stringify(given))
     }
   })
 }

@@ -1,10 +1,5 @@
-import {
-  argbFromHex,
-  hexFromArgb,
-  themeFromSourceColor,
-} from '@material/material-color-utilities'
 import { createContext, useContext, useEffect, useState } from 'react'
-import { accentTokens } from '@/lib/accentTheme'
+import { accentColors } from '@/lib/accentColors'
 import { DEFAULT_ACCENT } from '@/lib/swatches'
 import {
   parseStoredTheme,
@@ -151,16 +146,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       if (accentColor.toLowerCase() === DEFAULT_ACCENT) {
         names.forEach((name) => root.style.removeProperty(name))
       } else {
-        const scheme = themeFromSourceColor(argbFromHex(accentColor)).schemes[
-          theme
-        ]
-        // Material picks the tones; the text on them is checked for contrast (LED-151).
-        const tones = accentTokens({
-          primary: hexFromArgb(scheme.primary),
-          onPrimary: hexFromArgb(scheme.onPrimary),
-          container: hexFromArgb(scheme.primaryContainer),
-          onContainer: hexFromArgb(scheme.onPrimaryContainer),
-        })
+        const tones = accentColors(accentColor, theme)
         const values = [
           tones.primary,
           tones.onPrimary,

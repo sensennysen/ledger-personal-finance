@@ -35,8 +35,8 @@ export function primaryHover(primary: string, onPrimary: string): string {
 }
 
 /**
- * Tokens for a custom accent, from the tones Material picked for it (`ThemeContext` reads them
- * out of `themeFromSourceColor`, which Node cannot load, so this stays pure). A saturated hue can
+ * Tokens for a custom accent, from the tones Material picked for it (`accentColors.ts` reads them
+ * out of `themeFromSourceColor`, which plain Node cannot load, so this stays pure). A saturated hue can
  * leave M3's on-primary under 4.5:1, so the text on each tone is checked here (LED-151).
  * All four are `#RRGGBB`.
  */

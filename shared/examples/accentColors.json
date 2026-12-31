@@ -1,0 +1,40 @@
+{
+  "everyAccent": [
+    { "theme": "light", "expected": [
+      { "accent": "#55659a", "primary": "#55659a", "onPrimary": "#ffffff", "container": "#e4e7f5", "onContainer": "#2e3a63" },
+      { "accent": "#6366f1", "primary": "#494bd6", "onPrimary": "#ffffff", "container": "#e1e0ff", "onContainer": "#07006c" },
+      { "accent": "#8b5cf6", "primary": "#6d3bd7", "onPrimary": "#ffffff", "container": "#e9ddff", "onContainer": "#23005c" },
+      { "accent": "#ec4899", "primary": "#b4136d", "onPrimary": "#ffffff", "container": "#ffd9e4", "onContainer": "#3e0022" },
+      { "accent": "#ef4444", "primary": "#b91a24", "onPrimary": "#ffffff", "container": "#ffdad7", "onContainer": "#410004" },
+      { "accent": "#f97316", "primary": "#9d4300", "onPrimary": "#ffffff", "container": "#ffdbca", "onContainer": "#341100" },
+      { "accent": "#eab308", "primary": "#785a00", "onPrimary": "#ffffff", "container": "#ffdf9a", "onContainer": "#251a00" },
+      { "accent": "#22c55e", "primary": "#006e2f", "onPrimary": "#ffffff", "container": "#6bff8f", "onContainer": "#002109" },
+      { "accent": "#14b8a6", "primary": "#006b5f", "onPrimary": "#ffffff", "container": "#71f8e4", "onContainer": "#00201c" },
+      { "accent": "#3b82f6", "primary": "#005ac2", "onPrimary": "#ffffff", "container": "#d8e2ff", "onContainer": "#001a42" },
+      { "accent": "#06b6d4", "primary": "#00687a", "onPrimary": "#ffffff", "container": "#acedff", "onContainer": "#001f26" },
+      { "accent": "#a855f7", "primary": "#842bd2", "onPrimary": "#ffffff", "container": "#f0dbff", "onContainer": "#2c0051" },
+      { "accent": "#f43f5e", "primary": "#bc0b3b", "onPrimary": "#ffffff", "container": "#ffdadb", "onContainer": "#40000d" },
+      { "accent": "#84cc16", "primary": "#416900", "onPrimary": "#ffffff", "container": "#acf847", "onContainer": "#102000" },
+      { "accent": "#f59e0b", "primary": "#855300", "onPrimary": "#ffffff", "container": "#ffddb8", "onContainer": "#2a1700" },
+      { "accent": "#10b981", "primary": "#006c49", "onPrimary": "#ffffff", "container": "#6ffbbe", "onContainer": "#002113" }
+    ] },
+    { "theme": "dark", "expected": [
+      { "accent": "#55659a", "primary": "#a8b4de", "onPrimary": "#1b2135", "container": "#333c5c", "onContainer": "#dbe1f7" },
+      { "accent": "#6366f1", "primary": "#c0c1ff", "onPrimary": "#1000a9", "container": "#2f2ebe", "onContainer": "#e1e0ff" },
+      { "accent": "#8b5cf6", "primary": "#d0bcff", "onPrimary": "#3c0091", "container": "#5516be", "onContainer": "#e9ddff" },
+      { "accent": "#ec4899", "primary": "#ffb0cd", "onPrimary": "#640039", "container": "#8c0053", "onContainer": "#ffd9e4" },
+      { "accent": "#ef4444", "primary": "#ffb3ad", "onPrimary": "#68000a", "container": "#930013", "onContainer": "#ffdad7" },
+      { "accent": "#f97316", "primary": "#ffb690", "onPrimary": "#552100", "container": "#783200", "onContainer": "#ffdbca" },
+      { "accent": "#eab308", "primary": "#f7be1d", "onPrimary": "#3f2e00", "container": "#5a4300", "onContainer": "#ffdf9a" },
+      { "accent": "#22c55e", "primary": "#4ae176", "onPrimary": "#003915", "container": "#005321", "onContainer": "#6bff8f" },
+      { "accent": "#14b8a6", "primary": "#4fdbc8", "onPrimary": "#003731", "container": "#005048", "onContainer": "#71f8e4" },
+      { "accent": "#3b82f6", "primary": "#adc6ff", "onPrimary": "#002e6a", "container": "#004395", "onContainer": "#d8e2ff" },
+      { "accent": "#06b6d4", "primary": "#4cd7f6", "onPrimary": "#003640", "container": "#004e5c", "onContainer": "#acedff" },
+      { "accent": "#a855f7", "primary": "#ddb7ff", "onPrimary": "#490080", "container": "#6900b3", "onContainer": "#f0dbff" },
+      { "accent": "#f43f5e", "primary": "#ffb2b7", "onPrimary": "#67001b", "container": "#92002a", "onContainer": "#ffdadb" },
+      { "accent": "#84cc16", "primary": "#91db2a", "onPrimary": "#1f3700", "container": "#304f00", "onContainer": "#acf847" },
+      { "accent": "#f59e0b", "primary": "#ffb95f", "onPrimary": "#472a00", "container": "#653e00", "onContainer": "#ffddb8" },
+      { "accent": "#10b981", "primary": "#4edea3", "onPrimary": "#003824", "container": "#005236", "onContainer": "#6ffbbe" }
+    ] }
+  ]
+}

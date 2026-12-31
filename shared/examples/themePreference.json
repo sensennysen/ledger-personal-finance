@@ -1,0 +1,19 @@
+{
+  "parseStoredTheme": [
+    { "stored": "light", "expected": "light" },
+    { "stored": "dark", "expected": "dark" },
+    { "stored": "system", "expected": "system" },
+    { "stored": null, "expected": "dark" },
+    { "stored": "", "expected": "dark" },
+    { "stored": "auto", "expected": "dark" },
+    { "stored": "Dark", "expected": "dark" }
+  ],
+  "resolveTheme": [
+    { "preference": "light", "systemDark": false, "expected": "light" },
+    { "preference": "light", "systemDark": true, "expected": "light" },
+    { "preference": "dark", "systemDark": false, "expected": "dark" },
+    { "preference": "dark", "systemDark": true, "expected": "dark" },
+    { "preference": "system", "systemDark": false, "expected": "light" },
+    { "preference": "system", "systemDark": true, "expected": "dark" }
+  ]
+}

@@ -89,6 +89,21 @@ test('other currencies convert with their rate; without one they are left out an
   assert.deepEqual(usage.unrated, ['EUR'])
 })
 
+test('the default rate of 1 is no rate: the table converts, and without one the entry is left out', () => {
+  const entries = [tx('a', 10, '2026-09-05'), tx('a', 99, '2026-09-06', { currency: 'EUR', exchange_rate: 1, subcategory_id: 's' })]
+  const without = buildCategoryUsage(entries, range, 'PHP')
+  assert.equal(without.byCategory.get('a').spend.expense, 10)
+  assert.equal(without.byCategory.get('a').bySubcategory.size, 0)
+  assert.equal(without.totals.expense, 10)
+  assert.deepEqual(without.unrated, ['EUR'])
+
+  const rates = { base: 'PHP', rates: { EUR: 0.02 }, overrides: {}, asOf: null, fetchedAt: null }
+  const withTable = buildCategoryUsage(entries, range, 'PHP', rates)
+  assert.equal(Math.round(withTable.byCategory.get('a').spend.expense), 4960)
+  assert.equal(Math.round(withTable.byCategory.get('a').bySubcategory.get('s').expense), 4950)
+  assert.deepEqual(withTable.unrated, [])
+})
+
 test('uncategorised transactions are ignored', () => {
   const usage = buildCategoryUsage([tx(null, 10, '2026-09-05')], range, 'PHP')
   assert.equal(usage.byCategory.size, 0)

@@ -7,6 +7,8 @@ import { useCategoryUsage } from '@/hooks/useCategoryUsage'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useAuth } from '@/contexts/AuthContext'
 import { useCycle } from '@/contexts/cycleState'
+import { useExchangeRates } from '@/contexts/exchangeRatesState'
+import { UnratedCurrencyNotice } from '@/components/UnratedCurrencyNotice'
 import { AddCategoryDialog } from '@/components/categories/AddCategoryDialog'
 import { CategoryDetail } from '@/components/categories/CategoryDetail'
 import { CategoryForm } from '@/components/categories/CategoryForm'
@@ -147,6 +149,7 @@ export default function CategoriesPage() {
   const { profile } = useAuth()
   const { startDay } = useCycle()
   const usageData = useCategoryUsage()
+  const { table: rateTable, loading: ratesLoading } = useExchangeRates()
   // From xl the detail sits beside the table; below it, it opens in a sheet.
   const beside = useMediaQuery('(min-width: 1280px)')
   const phone = useMediaQuery('(max-width: 767px)')
@@ -154,8 +157,8 @@ export default function CategoriesPage() {
   // "This cycle" is today's cycle: the Categories header has no stepper to move it.
   const cycleRange = useMemo(() => getCustomMonthRange(getCurrentCycleMonthKey(startDay), startDay), [startDay])
   const usage = useMemo(
-    () => buildCategoryUsage(usageData.txs, cycleRange, currency),
-    [usageData.txs, cycleRange, currency],
+    () => buildCategoryUsage(usageData.txs, cycleRange, currency, rateTable),
+    [usageData.txs, cycleRange, currency, rateTable],
   )
 
   const handleEdit = async (values: CategoryFormValues) => {
@@ -319,14 +322,17 @@ export default function CategoriesPage() {
             ) : ordering ? (
               <CategoryOrder categories={tabCategories} onSave={(ids) => void saveOrder(ids)} />
             ) : (
-              <CategoryTable
-                rows={rows}
-                total={usageData.usable ? usage.totals[side] : 0}
-                currency={currency}
-                label={activeTab === 'income' ? 'Income categories, largest first' : 'Expense categories, largest first'}
-                selectedId={detailCategory?.id ?? null}
-                onSelect={(category) => setSelectedCategoryId(category.id)}
-              />
+              <>
+                <CategoryTable
+                  rows={rows}
+                  total={usageData.usable ? usage.totals[side] : 0}
+                  currency={currency}
+                  label={activeTab === 'income' ? 'Income categories, largest first' : 'Expense categories, largest first'}
+                  selectedId={detailCategory?.id ?? null}
+                  onSelect={(category) => setSelectedCategoryId(category.id)}
+                />
+                {!ratesLoading && <UnratedCurrencyNotice currencies={usage.unrated} subject="entries" />}
+              </>
             )}
           </div>
           {beside && detailCategory && (

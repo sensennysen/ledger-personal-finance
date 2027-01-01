@@ -1,6 +1,9 @@
 // Usage figures for the Categories screen (LED-152, design 8a): spend this cycle, share of
 // spending, all-time transaction count and per-subcategory spend. Pure and relative-only so
-// node --test loads it. Unrated currencies are left out of spend and reported, as budgets do.
+// node --test loads it. Amounts convert as on Home and Budgets (`amountInCurrency`): a currency with
+// no rate is left out of spend and reported.
+
+import { amountInCurrency, type RateTable } from './exchangeRates.ts'
 
 export interface UsageTx {
   category_id: string | null
@@ -39,6 +42,7 @@ export function buildCategoryUsage(
   txs: UsageTx[],
   range: { start: string; end: string },
   currency: string,
+  rates: RateTable | null = null,
 ): CategoryUsage {
   const byCategory = new Map<string, CategoryUsageRow>()
   const totals = emptySides()
@@ -54,12 +58,11 @@ export function buildCategoryUsage(
     row.txCount += 1
 
     if (tx.type === 'transfer' || tx.date < range.start || tx.date > range.end) continue
-    let converted: number
-    if (tx.currency === currency) converted = tx.amount
-    else if (tx.exchange_rate == null) {
+    const converted = amountInCurrency(tx, currency, rates)
+    if (converted === null) {
       unrated.add(tx.currency)
       continue
-    } else converted = tx.amount * tx.exchange_rate
+    }
 
     row.spend[tx.type] += converted
     totals[tx.type] += converted

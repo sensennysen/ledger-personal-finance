@@ -10,7 +10,8 @@ import { useCycle } from '@/contexts/cycleState'
 import { ACCOUNT_TYPE_LABELS } from '@/types'
 import { useOpenEntry } from '@/hooks/useOpenEntry'
 import { formatCurrency, formatDate, formatNumber, getCurrentCycleMonthKey, getCustomMonthRange, getLocalDateString } from '@/lib/utils'
-import { nextDayOfMonthDate, normalizeCreditCardBalanceForStorage } from '@/lib/creditCards'
+import { balanceAfterEdit } from '@/lib/accountAdjustment'
+import { nextDayOfMonthDate } from '@/lib/creditCards'
 import { formatLoanDue, getLoanAmountOwed } from '@/lib/loans'
 import { constantPayment, debtFreeMonth, monthlyTotals, splitPurchases } from '@/lib/loanOverview'
 import { getItemizationGap, labelPaymentSplits } from '@/lib/loanSummary'
@@ -324,7 +325,7 @@ export default function AccountTransactionsPage() {
 
   const handleAccountEdit = async (values: AccountFormValues) => {
     if (!account) return
-    const { error, errorDetail } = await updateAccountWithAdjustment(account.id, normalizeCreditCardBalanceForStorage(values), account.balance)
+    const { error, errorDetail } = await updateAccountWithAdjustment(account.id, { ...values, balance: balanceAfterEdit(account, values) }, account.balance)
     if (error) {
       setFormError({ message: error, detail: errorDetail ?? null })
       return

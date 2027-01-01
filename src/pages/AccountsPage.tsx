@@ -32,6 +32,7 @@ import { deleteAccountNote } from '@/lib/accountDeletion'
 import { resolveLoadState } from '@/lib/loadState'
 import { AccountForm, type AccountFormValues } from '@/components/accounts/AccountForm'
 import { AccountsTable, AccountsTableSkeleton, type AccountGroup, type ArrangeHandlers } from '@/components/accounts/AccountsTable'
+import { balanceAfterEdit } from '@/lib/accountAdjustment'
 import { normalizeCreditCardBalanceForStorage } from '@/lib/creditCards'
 import { buildAccountsOverview, isLiability } from '@/lib/accountsOverview'
 import type { AppLayoutContext } from '@/components/layout/AppLayout'
@@ -195,7 +196,7 @@ export default function AccountsPage() {
 
   const handleEdit = async (values: AccountFormValues) => {
     if (!editAccount) return
-    const { error, errorDetail } = await updateAccountWithAdjustment(editAccount.id, normalizeCreditCardBalanceForStorage(values), editAccount.balance)
+    const { error, errorDetail } = await updateAccountWithAdjustment(editAccount.id, { ...values, balance: balanceAfterEdit(editAccount, values) }, editAccount.balance)
     if (error) { setFormError({ message: error, detail: errorDetail ?? null }); return }
     setFormError(null)
     setEditAccount(null)

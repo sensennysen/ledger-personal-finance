@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { STORAGE_GROUPS, STORAGE_REST, STORAGE_ROWS, isPersonalKey, keysInGroup, unsyncedWarning, waitingLabel } from '../src/lib/browserStorage.ts'
+import { STORAGE_GROUPS, STORAGE_REST, STORAGE_ROWS, forgetRetiredKeys, isPersonalKey, keysInGroup, unsyncedWarning, waitingLabel } from '../src/lib/browserStorage.ts'
 
 const me = 'u-1'
 const other = 'u-2'
@@ -20,9 +20,6 @@ const KEYS = [
   'ledger_transaction_templates',
   `${me}:cc-notifs-sent`,
   `${other}:cc-notifs-sent`,
-  `13th-month-selection:${me}:2026`,
-  `13th-month-selection:${me}:2025`,
-  `13th-month-selection:${other}:2026`,
   'ledger_pwa_install_dismissed',
   'some-other-site-key',
 ]
@@ -42,7 +39,6 @@ test('each group clears exactly its own keys', () => {
 
 test('per-user groups clear only the signed-in user’s keys', () => {
   assert.deepEqual(cleared('card-reminders'), [`${me}:cc-notifs-sent`])
-  assert.deepEqual(cleared('thirteenth-month'), [`13th-month-selection:${me}:2026`, `13th-month-selection:${me}:2025`])
   assert.deepEqual(keysInGroup(row('card-reminders'), KEYS, null), [], 'no user, nothing to match')
 })
 
@@ -67,7 +63,6 @@ test('no key is claimed by two groups, and only the session, queue and other sit
     'sb-127-auth-token',
     'ledger_offline_queue',
     `${other}:cc-notifs-sent`,
-    `13th-month-selection:${other}:2026`,
     'some-other-site-key',
   ])
 })
@@ -90,12 +85,23 @@ test('after sign-out only appearance, the install flag and other sites\' keys ar
 
 test('sign-out also removes a previous user\'s per-user copies on this browser (LED-268)', () => {
   assert.ok(isPersonalKey(`${other}:cc-notifs-sent`))
-  assert.ok(isPersonalKey(`13th-month-selection:${other}:2026`))
   assert.ok(isPersonalKey(`ledger_cache:${other}:accounts`))
 })
 
+test('the picks of 13th month pay, which is gone, leave the browser, and nothing else does (LED-433)', (t) => {
+  const kept = new Map([...KEYS, `13th-month-selection:${me}:2026`, `13th-month-selection:${other}:2025`].map((key) => [key, '[]']))
+  globalThis.localStorage = {
+    get length() { return kept.size },
+    key: (i) => [...kept.keys()][i] ?? null,
+    removeItem: (key) => kept.delete(key),
+  }
+  t.after(() => delete globalThis.localStorage)
+  forgetRetiredKeys()
+  assert.deepEqual([...kept.keys()], KEYS)
+})
+
 test('every group cleared at sign-out says so in the notice', () => {
-  for (const id of ['cache', 'preferences', 'home-layout', 'checklist', 'templates', 'card-reminders', 'thirteenth-month']) {
+  for (const id of ['cache', 'preferences', 'home-layout', 'checklist', 'templates', 'card-reminders']) {
     assert.match(row(id).removed, /sign out/, id)
     for (const key of keysInGroup(row(id), KEYS, me)) assert.ok(isPersonalKey(key), `${key} (${id}) is not cleared at sign-out`)
   }

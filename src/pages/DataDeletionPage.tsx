@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 // Wording approved by the product owner before commit (LED-189, OD-9; step 02 and the reading time,
 // LED-142, 2026-10-05; rule OD-5). The error reports line (LED-258) is a draft the owner reviews in
 // the epic-22 pull request.
-const LAST_UPDATED = 'November 20, 2026'
+const LAST_UPDATED = 'January 1, 2027'
 
 const dataItems = [
   'Your name, email address and profile picture link, from Google at sign-in.',
@@ -21,7 +21,7 @@ const dataItems = [
   'Error reports the app sent when something failed for you.',
   'Your settings: default currency, pay cycle, deficit setting, rate schedule, Home layout, preferences and setup checklist progress.',
   'Your Quick Log default accounts, walkthrough progress and request counter.',
-  'The card reminders already shown to you, and your 13th month picks.',
+  'The card reminders already shown to you.',
 ]
 
 const steps = [

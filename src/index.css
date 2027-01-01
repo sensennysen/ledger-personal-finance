@@ -194,7 +194,7 @@
   --text-figure--line-height: 1;
   --text-figure-lg: 2rem;         /* 32px: phone net worth */
   --text-figure-lg--line-height: 1;
-  --text-display: 2.5rem;         /* 40px: the 13th month and loan heroes */
+  --text-display: 2.5rem;         /* 40px: the lead figure of a page */
   --text-display--line-height: 1;
 
   /* new semantic utilities: text-income, bg-expense-container, … */

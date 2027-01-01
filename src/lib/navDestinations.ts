@@ -23,7 +23,7 @@ export const NAV_TABS: NavDestination[] = [
   { to: '/transactions', label: 'Activity', icon: 'activity' },
   { to: '/budgets', label: 'Budgets', icon: 'budgets' },
   { to: '/categories', label: 'Categories', icon: 'categories' },
-  { to: '/reports', label: 'Reports', icon: 'reports', also: ['/thirteenth-month'] },
+  { to: '/reports', label: 'Reports', icon: 'reports' },
 ]
 
 export const SETTINGS_DESTINATION: NavDestination = {
@@ -37,7 +37,7 @@ export const MORE_DESTINATION: NavDestination = {
   to: '/more',
   label: 'More',
   icon: 'more',
-  also: ['/categories', '/reports', '/thirteenth-month', '/settings'],
+  also: ['/categories', '/reports', '/settings'],
 }
 
 // The four destinations the mobile bottom nav keeps, then More.
@@ -75,7 +75,7 @@ export function isDestinationActive(
 }
 
 // The tab rows are one tab stop (LED-90): the active tab is 0, the rest -1.
-// With no tab active (Settings, 13th Month) the first tab takes the stop.
+// With no tab active (Settings) the first tab takes the stop.
 export function rovingTabStop(
   tabs: NavDestination[],
   pathname: string,

@@ -5,7 +5,7 @@ import { STORAGE_ROWS } from '@/lib/browserStorage'
 // Wording approved by the product owner before commit (LED-189, OD-9; rule OD-5). The rows live in
 // src/lib/browserStorage.ts, which Settings also reads to clear them (LED-245). The link to Settings in
 // "Removing them" was approved on 2026-10-04.
-const LAST_UPDATED = 'November 20, 2026'
+const LAST_UPDATED = 'January 1, 2027'
 
 const TOC = [
   { id: 'what-ledger-keeps', label: 'What Ledger keeps in your browser' },
@@ -62,7 +62,7 @@ export default function CookiesStoragePage() {
           <h2 className="mb-3 text-lg font-medium text-foreground">Removing them</h2>
           <p className="text-base text-ink-2">
             Your preferences, including Quick Log defaults and walkthrough progress, are kept in your account along
-            with your Home layout, setup checklist, saved templates, card reminder history and 13th month picks.
+            with your Home layout, setup checklist, saved templates and card reminder history.
             Signing out removes your session, your data copy, changes waiting to sync, pending receipts and any
             older copy of those settings this browser still
             holds. Your theme, text size, accent color and the install banner choice stay on this device; to remove

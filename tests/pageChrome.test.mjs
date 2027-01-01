@@ -13,7 +13,6 @@ test('screens that do not follow the cycle hide it', () => {
     '/accounts',
     '/categories',
     '/settings',
-    '/thirteenth-month',
     '/accounts/abc',
     '/more',
   ]) {
@@ -24,7 +23,6 @@ test('screens that do not follow the cycle hide it', () => {
 test('titles match the destination labels', () => {
   assert.equal(resolveHeaderMeta('/').title, 'Home')
   assert.equal(resolveHeaderMeta('/transactions').title, 'Activity')
-  assert.equal(resolveHeaderMeta('/thirteenth-month').title, 'Reports')
   assert.equal(resolveHeaderMeta('/more').title, 'More')
   assert.equal(resolveHeaderMeta('/accounts/abc').title, 'Account')
 })
@@ -60,7 +58,7 @@ test('Home is titled for setup until the first entry', () => {
 })
 
 test('pages that phones open from More lead back to it, on phones only', () => {
-  for (const path of ['/categories', '/reports', '/thirteenth-month', '/settings']) {
+  for (const path of ['/categories', '/reports', '/settings']) {
     assert.deepEqual(resolveHeaderMeta(path).back, { to: '/more', label: 'More', phoneOnly: true }, path)
   }
   assert.equal(resolveHeaderMeta('/budgets').back, undefined)

@@ -1,0 +1,193 @@
+{
+  "dueCardReminders": [
+    {
+      "accounts": [
+        {
+          "id": "visa",
+          "name": "Visa",
+          "type": "credit_card",
+          "currency": "USD",
+          "statement_day": 6,
+          "due_day": 8,
+          "statement_balance": 1500,
+          "statement_paid_amount": 0
+        }
+      ],
+      "today": "2026-10-06",
+      "expected": [
+        { "key": "visa:statement:2026-10-06", "title": "Visa: statement day", "body": "Your statement closes today. Check your locked statement balance." },
+        { "key": "visa:due:2026-10-06:2", "title": "Visa: payment due soon", "body": "Payment due in 2 days." }
+      ]
+    },
+    {
+      "accounts": [{ "id": "visa", "name": "Visa", "type": "credit_card", "currency": "PHP", "due_day": 7, "statement_balance": 1500, "statement_paid_amount": 250.75 }],
+      "today": "2026-10-06",
+      "expected": [{ "key": "visa:due:2026-10-06:1", "title": "Visa: payment due soon", "body": "Payment due in 1 day." }]
+    },
+    {
+      "accounts": [{ "id": "visa", "name": "Visa", "type": "credit_card", "currency": "USD", "due_day": 6, "statement_balance": 1500, "statement_paid_amount": 0 }],
+      "today": "2026-10-06",
+      "expected": [{ "key": "visa:due:2026-10-06:0", "title": "Visa: payment due today", "body": "Payment due today." }]
+    },
+    {
+      "accounts": [{ "id": "visa", "name": "Visa", "type": "credit_card", "currency": "USD", "due_day": 9, "statement_balance": 1500, "statement_paid_amount": null }],
+      "today": "2026-10-06",
+      "expected": [{ "key": "visa:due:2026-10-06:3", "title": "Visa: payment due soon", "body": "Payment due in 3 days." }]
+    },
+    {
+      "accounts": [{ "id": "visa", "name": "Visa", "type": "credit_card", "currency": "USD", "due_day": 10, "statement_balance": 1500, "statement_paid_amount": 0 }],
+      "today": "2026-10-06",
+      "expected": []
+    },
+    {
+      "accounts": [{ "id": "visa", "name": "Visa", "type": "credit_card", "currency": "USD", "due_day": 5, "statement_balance": 1500, "statement_paid_amount": 0 }],
+      "today": "2026-10-06",
+      "expected": []
+    },
+    {
+      "accounts": [
+        {
+          "id": "visa",
+          "name": "Visa",
+          "type": "credit_card",
+          "currency": "USD",
+          "due_day": 13,
+          "payment_reminder_days": 7,
+          "statement_balance": 1500,
+          "statement_paid_amount": 0
+        }
+      ],
+      "today": "2026-10-06",
+      "expected": [{ "key": "visa:due:2026-10-06:7", "title": "Visa: payment due soon", "body": "Payment due in 7 days." }]
+    },
+    {
+      "accounts": [
+        {
+          "id": "visa",
+          "name": "Visa",
+          "type": "credit_card",
+          "currency": "USD",
+          "due_day": 7,
+          "payment_reminder_days": 0,
+          "statement_balance": 1500,
+          "statement_paid_amount": 0
+        }
+      ],
+      "today": "2026-10-06",
+      "expected": []
+    },
+    {
+      "accounts": [
+        {
+          "id": "visa",
+          "name": "Visa",
+          "type": "credit_card",
+          "currency": "USD",
+          "due_day": 6,
+          "payment_reminder_days": 0,
+          "statement_balance": 1500,
+          "statement_paid_amount": 0
+        }
+      ],
+      "today": "2026-10-06",
+      "expected": [{ "key": "visa:due:2026-10-06:0", "title": "Visa: payment due today", "body": "Payment due today." }]
+    },
+    {
+      "accounts": [{ "id": "visa", "name": "Visa", "type": "credit_card", "currency": "USD", "due_day": 7, "statement_balance": 1500, "statement_paid_amount": 1500 }],
+      "today": "2026-10-06",
+      "expected": []
+    },
+    {
+      "accounts": [{ "id": "visa", "name": "Visa", "type": "credit_card", "currency": "USD", "due_day": 7, "statement_balance": 1500, "statement_paid_amount": 1600 }],
+      "today": "2026-10-06",
+      "expected": []
+    },
+    {
+      "accounts": [{ "id": "visa", "name": "Visa", "type": "credit_card", "currency": "USD", "statement_day": 7, "due_day": 7, "statement_balance": null, "balance": -300 }],
+      "today": "2026-10-06",
+      "expected": []
+    },
+    {
+      "accounts": [{ "id": "visa", "name": "Visa", "type": "credit_card", "currency": "USD", "statement_day": 6, "due_day": 7, "statement_balance": 0 }],
+      "today": "2026-10-06",
+      "expected": [{ "key": "visa:statement:2026-10-06", "title": "Visa: statement day", "body": "Your statement closes today. Check your locked statement balance." }]
+    },
+    {
+      "accounts": [{ "id": "visa", "name": "Visa", "type": "credit_card", "currency": "USD", "balance": -300, "statement_balance": 1500, "statement_paid_amount": 0 }],
+      "today": "2026-10-06",
+      "expected": []
+    },
+    {
+      "accounts": [
+        {
+          "id": "visa",
+          "name": "Visa",
+          "type": "credit_card",
+          "currency": "USD",
+          "statement_day": 31,
+          "due_day": 30,
+          "statement_balance": 1500,
+          "statement_paid_amount": 0
+        }
+      ],
+      "today": "2027-02-28",
+      "expected": [
+        { "key": "visa:statement:2027-02-28", "title": "Visa: statement day", "body": "Your statement closes today. Check your locked statement balance." },
+        { "key": "visa:due:2027-02-28:0", "title": "Visa: payment due today", "body": "Payment due today." }
+      ]
+    },
+    {
+      "accounts": [
+        {
+          "id": "visa",
+          "name": "Visa",
+          "type": "credit_card",
+          "currency": "USD",
+          "statement_day": 31,
+          "due_day": 29,
+          "statement_balance": 1500,
+          "statement_paid_amount": 0
+        }
+      ],
+      "today": "2028-02-28",
+      "expected": [{ "key": "visa:due:2028-02-28:1", "title": "Visa: payment due soon", "body": "Payment due in 1 day." }]
+    },
+    {
+      "accounts": [{ "id": "visa", "name": "Visa", "type": "credit_card", "currency": "USD", "due_day": 1, "statement_balance": 1500, "statement_paid_amount": 0 }],
+      "today": "2026-12-30",
+      "expected": [{ "key": "visa:due:2026-12-30:2", "title": "Visa: payment due soon", "body": "Payment due in 2 days." }]
+    },
+    {
+      "accounts": [
+        { "id": "bpi", "name": "BPI Gold", "type": "credit_card", "currency": "USD", "due_day": 8, "statement_balance": 1500, "statement_paid_amount": 0 },
+        { "id": "loan", "name": "Car", "type": "loan", "currency": "USD", "due_day": 6, "statement_day": 6, "statement_balance": 1500, "statement_paid_amount": 0 },
+        {
+          "id": "visa",
+          "name": "Visa",
+          "type": "credit_card",
+          "currency": "USD",
+          "statement_day": 6,
+          "due_day": 27,
+          "statement_balance": 1500,
+          "statement_paid_amount": 0
+        }
+      ],
+      "today": "2026-10-06",
+      "expected": [
+        { "key": "bpi:due:2026-10-06:2", "title": "BPI Gold: payment due soon", "body": "Payment due in 2 days." },
+        { "key": "visa:statement:2026-10-06", "title": "Visa: statement day", "body": "Your statement closes today. Check your locked statement balance." }
+      ]
+    },
+    {
+      "accounts": [{ "id": "visa", "name": "Visa", "type": "credit_card", "currency": "EUR", "due_day": 8, "statement_balance": 1500, "statement_paid_amount": 0 }],
+      "today": "2026-10-06",
+      "numberLocale": "de-DE",
+      "expected": [{ "key": "visa:due:2026-10-06:2", "title": "Visa: payment due soon", "body": "Payment due in 2 days." }]
+    }
+  ],
+  "pruneCutoff": [
+    { "today": "2026-10-06", "expected": "2026-08-07" },
+    { "today": "2026-03-01", "expected": "2025-12-31" },
+    { "today": "2028-04-29", "expected": "2028-02-29" }
+  ]
+}

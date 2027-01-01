@@ -1,5 +1,8 @@
 // Card reminders (LED-266). Pure: which reminders are due today, and the rows that record the ones
 // shown, in `card_reminders_sent`. A row is the claim: only the device whose insert adds it shows it.
+// The Android app has these reminders too, held to `shared/examples/cardReminders.json`.
+import type { Account } from '@/types'
+import { daysUntilDayOfMonth } from './creditCards.ts'
 import { formatCurrency } from './money.ts'
 
 export interface ReminderCard {
@@ -29,6 +32,21 @@ export interface ReminderRow {
 /** How long a shown reminder is remembered. Keys carry their day, so an older one can never recur. */
 export const REMINDER_KEEP_DAYS = 60
 
+/** The cards among `accounts`, with what their reminders depend on. */
+export function reminderCards(accounts: Account[], today: Date = new Date()): ReminderCard[] {
+  return accounts
+    .filter((account) => account.type === 'credit_card')
+    .map((account) => ({
+      id: account.id,
+      name: account.name,
+      currency: account.currency,
+      statementDays: daysUntilDayOfMonth(account.statement_day, today),
+      dueDays: daysUntilDayOfMonth(account.due_day, today),
+      remainingToPay: Math.max((account.statement_balance ?? 0) - (account.statement_paid_amount ?? 0), 0),
+      reminderDays: account.payment_reminder_days ?? 3,
+    }))
+}
+
 /** The reminders the cards call for today, each with the key that records it. */
 export function dueCardReminders(cards: ReminderCard[], today: string): CardReminder[] {
   const reminders: CardReminder[] = []
@@ -47,7 +65,7 @@ export function dueCardReminders(cards: ReminderCard[], today: string): CardRemi
         title: `${card.name}: payment ${dueDays === 0 ? 'due today' : 'due soon'}`,
         body: dueDays === 0
           ? `Payment due today. Remaining: ${formatCurrency(card.remainingToPay, card.currency)}.`
-          : `Payment due in ${dueDays} day(s). Remaining: ${formatCurrency(card.remainingToPay, card.currency)}.`,
+          : `Payment due in ${dueDays} ${dueDays === 1 ? 'day' : 'days'}. Remaining: ${formatCurrency(card.remainingToPay, card.currency)}.`,
       })
     }
   }

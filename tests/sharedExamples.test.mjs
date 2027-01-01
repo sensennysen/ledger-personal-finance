@@ -16,6 +16,7 @@ import { budgetAlert, budgetMeterTone, budgetUsage } from '../src/lib/budgetUsag
 import {
   defaultPaymentSource, getCardPaymentPresets, getCardPaymentSummary, isAutoCardPaymentDescription, resolveInitialCardId,
 } from '../src/lib/cardPayment.ts'
+import { dueCardReminders, pruneCutoff, reminderCards } from '../src/lib/cardReminders.ts'
 import { forecastCycle, projectionNote } from '../src/lib/cashFlowForecast.ts'
 import { buildCategoryBreakdown, groupExpensesByCategory, topCategories } from '../src/lib/categoryBreakdown.ts'
 import { CATEGORY_GLYPHS, EMOJI_BLOCKS, categoryGlyph, glyphEmoji } from '../src/lib/categoryGlyph.ts'
@@ -267,6 +268,11 @@ const RULES = {
   'cardPayment.isAutoCardPaymentDescription': ({ description, previousCard }) => isAutoCardPaymentDescription(description, previousCard),
   'cardPayment.resolveInitialCardId': ({ cards, openedFrom }) =>
     resolveInitialCardId(cards.map((card) => ({ ...card, id: card.name })), openedFrom),
+  // The phone's say no amount, because its lock screen shows them. `cardReminders.test.mjs` has the web's.
+  'cardReminders.dueCardReminders': ({ accounts, today }) =>
+    dueCardReminders(reminderCards(accounts, atNoon(today)), today)
+      .map(({ key, title, body }) => ({ key, title, body: body.replace(/ Remaining: .*/, '') })),
+  'cardReminders.pruneCutoff': ({ today }) => pruneCutoff(today),
   'cashFlowForecast.forecastCycle': ({ entries, start, end, today, balance, currency, rates }) => {
     const forecast = forecastCycle(entries, { start, end }, today, balance, currency, parseRateRow(rates))
     return {

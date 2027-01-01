@@ -10,8 +10,8 @@ import {
   legacyReminderRows,
   pruneCutoff,
   readLegacyReminders,
+  reminderCards,
 } from '@/lib/cardReminders'
-import { daysUntilDayOfMonth } from '@/lib/creditCards'
 import { getLocalDateString } from '@/lib/utils'
 
 async function showPushStyleNotification(title: string, body: string, tag: string) {
@@ -101,19 +101,7 @@ export function useCreditCardNotifications() {
           .lt('sent_on', pruneCutoff(today))
         if (pruneError) throw pruneError
 
-        const cards = accounts
-          .filter((account) => account.type === 'credit_card')
-          .map((account) => ({
-            id: account.id,
-            name: account.name,
-            currency: account.currency,
-            statementDays: daysUntilDayOfMonth(account.statement_day),
-            dueDays: daysUntilDayOfMonth(account.due_day),
-            remainingToPay: Math.max((account.statement_balance ?? 0) - (account.statement_paid_amount ?? 0), 0),
-            reminderDays: account.payment_reminder_days ?? 3,
-          }))
-
-        for (const reminder of dueCardReminders(cards, today)) {
+        for (const reminder of dueCardReminders(reminderCards(accounts), today)) {
           const { data, error } = await supabase
             .from('card_reminders_sent')
             .upsert(

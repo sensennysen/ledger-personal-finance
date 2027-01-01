@@ -11,8 +11,8 @@ import { AmountInput } from '@/components/ui/amount-input'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import { getCreditCardSpending } from '@/lib/creditCards'
-import { formatLoanSchedule, getLoanAmountOwed, LOAN_PAY_PERIOD_LABELS, WEEKDAY_LABELS } from '@/lib/loans'
+import { balanceAfterEdit, formBalance } from '@/lib/accountAdjustment'
+import { formatLoanSchedule, LOAN_PAY_PERIOD_LABELS, WEEKDAY_LABELS } from '@/lib/loans'
 import { accountSchema, loanScheduleControl, type AccountFormValues } from '@/lib/accountSchema'
 import { availableCredit, currencyLocked, currencyLockHint, daysToPay, ordinal } from '@/lib/accountFormHints'
 import { useAccountHistory } from '@/hooks/useAccountHistory'
@@ -28,11 +28,7 @@ function OptionalMark() {
 function accountToFormValues(account: Account): Partial<AccountFormValues> {
   return {
     ...account,
-    balance: account.type === 'credit_card'
-      ? getCreditCardSpending(account)
-      : account.type === 'loan'
-        ? getLoanAmountOwed(account)
-        : account.balance,
+    balance: formBalance(account),
     currency: account.currency || DEFAULT_CURRENCY,
     utilization_target_pct: account.utilization_target_pct ?? 30,
     payment_reminder_days: account.payment_reminder_days ?? 3,
@@ -84,10 +80,8 @@ export function AccountForm({
   const type = useWatch({ control: form.control, name: 'type' })
   const loanPayPeriod = useWatch({ control: form.control, name: 'loan_pay_period' })
   const watchedBalance = useWatch({ control: form.control, name: 'balance' })
-  const normalizedWatchedBalance = (type === 'credit_card' || type === 'loan') && Number(watchedBalance) > 0
-    ? -Number(watchedBalance)
-    : Number(watchedBalance)
-  const balanceChanged = originalBalance !== undefined && !Number.isNaN(normalizedWatchedBalance) && normalizedWatchedBalance !== originalBalance
+  const newBalance = account ? balanceAfterEdit(account, { type, balance: Number(watchedBalance) }) : undefined
+  const balanceChanged = newBalance !== undefined && !Number.isNaN(newBalance) && newBalance !== originalBalance
   const isLiability = type === 'credit_card' || type === 'loan'
   const creditLimit = useWatch({ control: form.control, name: 'credit_limit' })
   const statementDay = useWatch({ control: form.control, name: 'statement_day' })
@@ -196,7 +190,7 @@ export function AccountForm({
                 <div className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning-container p-2.5 text-sm text-warning">
                   <TriangleAlert className="w-4 h-4 mt-0.5 shrink-0" />
                   <span>
-                    Changing the balance will create a <strong>Balance Adjustment</strong> transaction for the difference ({normalizedWatchedBalance > originalBalance! ? '+' : ''}{formatCurrency(normalizedWatchedBalance - originalBalance!, account?.currency ?? 'USD')}). This keeps your transaction history accurate.
+                    Changing the balance will create a <strong>Balance Adjustment</strong> transaction for the difference ({newBalance > originalBalance! ? '+' : ''}{formatCurrency(newBalance - originalBalance!, account?.currency ?? 'USD')}). This keeps your transaction history accurate.
                   </span>
                 </div>
               )}

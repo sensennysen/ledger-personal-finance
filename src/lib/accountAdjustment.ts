@@ -1,6 +1,28 @@
+import { normalizeLiabilityBalanceForStorage } from './loans.ts'
+
 export interface BalanceAdjustment {
   type: 'income' | 'expense'
   amount: number
+}
+
+interface AccountBalance {
+  type: string
+  balance: number
+}
+
+/** The balance as the account form shows it: on a card or loan, what is owed, and 0 for one that was paid too much. */
+export function formBalance({ type, balance }: AccountBalance): number {
+  return type === 'credit_card' || type === 'loan' ? Math.max(0, -balance) : balance
+}
+
+/**
+ * The balance an edited account should have. An amount that is still what the form opened with keeps the balance the
+ * account has, so a card that was paid too much isn't set to 0 because something else was edited.
+ */
+export function balanceAfterEdit(account: AccountBalance, values: AccountBalance): number {
+  const opened = normalizeLiabilityBalanceForStorage({ type: account.type, balance: formBalance(account) }).balance
+  const edited = normalizeLiabilityBalanceForStorage(values).balance
+  return edited === opened ? account.balance : edited
 }
 
 /**

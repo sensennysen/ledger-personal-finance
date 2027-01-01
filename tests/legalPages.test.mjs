@@ -86,6 +86,21 @@ test('the Cookies and storage page lists every key the code keeps in the browser
   }
 })
 
+test('Privacy and Cookies and storage describe the Android app (LED-437)', () => {
+  const privacy = read('src/pages/PrivacyPolicyPage.tsx')
+  assert.match(privacy, /phone’s model and Android version/)
+  assert.match(privacy, /ledger-android-v1/)
+  assert.match(privacy, /Google account that is on the phone/)
+  assert.match(privacy, /phone’s own camera app/)
+  const cookies = read('src/pages/CookiesStoragePage.tsx')
+  for (const what of ['A copy of your records', 'Your sign-in session', 'Changes waiting to sync', 'Receipt photos you add', 'A crash report']) {
+    assert.ok(cookies.includes(`what: '${what}'`), what)
+  }
+  // How to remove it all.
+  assert.match(cookies, /“Clear and sign out”/)
+  assert.match(read('src/pages/DataDeletionPage.tsx'), /“Clear and sign out”/)
+})
+
 test('the pages make no claim the code contradicts', () => {
   const pages = ['PrivacyPolicyPage', 'TermsOfServicePage', 'DataDeletionPage', 'CookiesStoragePage', 'LegalNoticesPage']
     .map((name) => read(`src/pages/${name}.tsx`))

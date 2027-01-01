@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils'
 // Wording approved by the product owner before commit (LED-189, OD-9; step 02 and the reading time,
 // LED-142, 2026-10-05; rule OD-5). The error reports line (LED-258) is a draft the owner reviews in
 // the epic-22 pull request.
+// The owner approved the lines on the Android app (LED-437) on 2027-01-01.
 const LAST_UPDATED = 'January 1, 2027'
 
 const dataItems = [
@@ -33,7 +34,7 @@ const steps = [
   {
     number: '02',
     heading: 'Open Settings',
-    body: 'On a computer or tablet, click the gear icon at the top right. On a phone, tap your initials at the top and choose “All settings”, or open More and choose Settings. You can also press ⌘K (Ctrl+K on Windows) and search for Settings.',
+    body: 'Use Ledger in a browser for this: in the Android app, “Delete my account” in Settings opens this page. On a computer or tablet, click the gear icon at the top right. On a phone, tap your initials at the top and choose “All settings”, or open More and choose Settings. You can also press ⌘K (Ctrl+K on Windows) and search for Settings.',
   },
   {
     number: '03',
@@ -142,7 +143,8 @@ export default function DataDeletionPage() {
             Deleting signs you out on this device and clears this browser’s copy of your data, any changes waiting
             to sync and any receipt images waiting to upload. Your theme, text size and accent color stay in this
             browser until you clear its site data. Other devices you signed in on keep their copies until
-            you open Ledger there or clear them.
+            you open Ledger there or clear them. In the Android app, choose “Clear and sign out” under Settings, This device, or
+            remove the app.
           </p>
         </section>
       </div>

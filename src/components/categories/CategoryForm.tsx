@@ -94,7 +94,7 @@ export function CategoryForm({
               <FormItem className="flex items-center justify-between gap-3 rounded-lg border p-3">
                 <div className="space-y-0.5">
                   <FormLabel className="cursor-pointer">Counts as salary</FormLabel>
-                  <p className="text-xs text-muted-foreground">13th month pay counts income in this category as basic salary.</p>
+                  <p className="text-xs text-muted-foreground">Home marks income in this category as a payday.</p>
                 </div>
                 <FormControl>
                   <Switch checked={field.value} onCheckedChange={field.onChange} />

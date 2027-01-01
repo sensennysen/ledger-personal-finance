@@ -44,7 +44,7 @@ Every file is idempotent, so re-running one that the remote already has is a no-
 | `20261003110000_recurring_posts_once` | LED-232 | The recurring generator filters on `recurrence_next_posted`; the read fails and nothing posts, silently. |
 | `20261003120000_transfer_destination_amount` | LED-185 | Every transaction insert and update sends `destination_amount`, so every write fails, and the import's duplicate check selects it too. |
 | `20261004100000_category_name_unique_within_parent` | LED-233 | Nothing fails; duplicate category and subcategory names are accepted. |
-| `20261004110000_category_counts_as_salary` | LED-236 | Saving a category fails (the form sends `counts_as_salary`), and the 13th Month page finds no salary category. |
+| `20261004110000_category_counts_as_salary` | LED-236 | Saving a category fails (the form sends `counts_as_salary`), and Home marks no payday for income in a salary category. |
 | `20261004120000_merge_category_rpc` | LED-239 | Merging a category fails (`merge_category` does not exist). |
 
 Epic 22 (branch `epic-22`) adds the files below. They reach the hosted database (B1–B3) before the branch merges to `main`.
@@ -58,12 +58,13 @@ Epic 22 (branch `epic-22`) adds the files below. They reach the hosted database 
 | `20261006120100_dashboard_hidden_widgets` | LED-264 | Every Home widget shows, and hiding one shows "Couldn't save your settings" (`profiles.dashboard_hidden_widgets` does not exist); the old browser copy stays. |
 | `20261006120200_setup_checklist` | LED-265 | The setup checklist shows again and the pay cycle reads as unconfirmed; dismissing shows "Couldn't save your settings" (the two `profiles` columns do not exist). The old browser copy stays. |
 | `20261006120300_card_reminders_sent` | LED-266 | No card reminder shows (the check fails and is logged and reported; `card_reminders_sent` does not exist). The old browser copy stays. |
-| `20261006120400_thirteenth_month_picks` | LED-267 | 13th Month Pay shows "Couldn't load your saved picks" and no estimate (the two tables and `set_thirteenth_month_picks` do not exist). The old browser copy stays. |
+| `20261006120400_thirteenth_month_picks` | LED-267 | Nothing fails; the page that read it is gone (LED-433), and `20270101120000` drops it again. |
 | `20261008140000_transfer_credit_rounded` | LED-326 | Nothing fails; a transfer with an exchange rate other than 1 and no amount received can leave its destination a cent off after an edit or delete, as before. |
 | `20261008150000_set_account_balance_rpc` | LED-327 | Editing an account's balance saves the other fields, then shows "Account saved, balance adjustment not recorded" (`set_account_balance` does not exist); Fix fails the same way until the migration is applied. |
 | `20261008160000_error_events_cap` | LED-328 | Nothing fails; error reports are stored without a per-user cap or 90-day pruning, as before. |
 | `20261227120000_close_card_statements` | LED-410 | No card statement closes, and Home says "Couldn't close your card statements" (`close_card_statements` does not exist). The phone app says the same from LED-417 on. |
 | `20261231120000_recurring_posts_not_ahead` | LED-417 | Nothing fails; a phone or PC whose clock is ahead posts repeating entries before they are due, as before. |
+| `20270101120000_drop_thirteenth_month` | LED-433 | Nothing fails; the saved picks of 13th month pay stay in the database, although the privacy page no longer names them. **Deploy the client first**, unlike the others: the 13th month page of an older client reads the tables this drops. It deletes the picks for good. |
 
 When this list grows: add the row in the same commit as the migration, with the client query or call that needs it.
 
@@ -91,7 +92,7 @@ With a real account, after B and C. Undo what you add.
 | D3 | Import a short CSV that repeats an existing row | The duplicate is flagged (covers `original_amount`) || PASS (owner, 2026-10-05) |
 | D4 | Pay a credit card from an account | The payment shows in the card's history and statement || PASS (owner, 2026-10-05) |
 | D5 | Open Home with a recurring row due | It posts once; reload in a second browser and it does not post again || PASS (owner, 2026-10-05) |
-| D6 | Merge one test category into another, save a filter, open 13th Month | Each works || PASS (owner, 2026-10-05) |
+| D6 | Merge one test category into another, save a filter | Each works || PASS (owner, 2026-10-05) |
 | D7 | Signed out, open `/login`, `/privacy` and `/terms` with the console open | No console errors. Errors on signed-out pages are not reported to `error_events` (LED-279, decision B), so this check is the only one || |
 
 ## Report back

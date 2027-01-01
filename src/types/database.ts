@@ -863,65 +863,6 @@ export type Database = {
           },
         ]
       }
-      thirteenth_month_picks: {
-        Row: {
-          transaction_id: string
-          user_id: string
-          year: number
-        }
-        Insert: {
-          transaction_id: string
-          user_id: string
-          year: number
-        }
-        Update: {
-          transaction_id?: string
-          user_id?: string
-          year?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "thirteenth_month_picks_transaction_id_fkey"
-            columns: ["transaction_id"]
-            isOneToOne: false
-            referencedRelation: "transactions"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "thirteenth_month_picks_user_id_year_fkey"
-            columns: ["user_id", "year"]
-            isOneToOne: false
-            referencedRelation: "thirteenth_month_selections"
-            referencedColumns: ["user_id", "year"]
-          },
-        ]
-      }
-      thirteenth_month_selections: {
-        Row: {
-          updated_at: string
-          user_id: string
-          year: number
-        }
-        Insert: {
-          updated_at?: string
-          user_id: string
-          year: number
-        }
-        Update: {
-          updated_at?: string
-          user_id?: string
-          year?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "thirteenth_month_selections_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       transaction_rules: {
         Row: {
           category_id: string | null
@@ -1220,10 +1161,6 @@ export type Database = {
           p_description: string
         }
         Returns: number
-      }
-      set_thirteenth_month_picks: {
-        Args: { p_ids: string[]; p_only_if_absent?: boolean; p_year: number }
-        Returns: boolean
       }
       split_transaction: {
         Args: { lines: Json; original_id: string }

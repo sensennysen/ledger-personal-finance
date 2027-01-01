@@ -28,7 +28,7 @@ test('bottom nav keeps the four mobile destinations, then More', () => {
 })
 
 test('More is active on every destination it holds', () => {
-  for (const path of ['/more', '/categories', '/reports', '/thirteenth-month', '/settings']) {
+  for (const path of ['/more', '/categories', '/reports', '/settings']) {
     assert.equal(isDestinationActive(path, MORE_DESTINATION), true, path)
   }
   assert.equal(isDestinationActive('/', MORE_DESTINATION), false)
@@ -61,11 +61,6 @@ test('a detail route keeps its parent tab active', () => {
 
 test('a prefix that is not a path segment does not match', () => {
   assert.equal(isDestinationActive('/accountsx', tab('Accounts')), false)
-})
-
-test('13th month pay is a tab inside Reports, so Reports is active there (LED-369)', () => {
-  assert.ok(NAV_TABS.every((t) => t.to !== '/thirteenth-month'))
-  assert.deepEqual(NAV_TABS.filter((t) => isDestinationActive('/thirteenth-month', t)).map((t) => t.label), ['Reports'])
 })
 
 test('settings is reached from row 1, not the tab list', () => {

@@ -30,7 +30,6 @@ const TITLES: Record<string, string> = {
   '/categories': 'Categories',
   '/budgets': 'Budgets',
   '/reports': 'Reports',
-  '/thirteenth-month': 'Reports',
   '/settings': 'Settings',
   '/more': 'More',
 }
@@ -46,7 +45,7 @@ function followsCycle(pathname: string, search: string): boolean {
 
 const MORE = { to: '/more', label: 'More', phoneOnly: true }
 /** On a phone these open from More, so they lead back to it. */
-const UNDER_MORE = ['/categories', '/reports', '/thirteenth-month', '/settings']
+const UNDER_MORE = ['/categories', '/reports', '/settings']
 
 /** What the shell knows beyond the address: Home is the setup steps until the first entry. */
 interface HeaderState {

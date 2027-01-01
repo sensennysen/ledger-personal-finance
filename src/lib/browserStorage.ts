@@ -4,7 +4,7 @@
 // Wording approved by the product owner before commit (LED-189, OD-9; rule OD-5). Every key below is
 // one the code writes; tests/legalPages.test.mjs fails when a new one appears without a row here.
 // The rows for settings moved to the account (LED-263 to LED-268: preferences, Home layout, setup
-// checklist, card reminders, 13th month picks) were approved by the owner on 2026-10-06. The templates
+// checklist, card reminders) were approved by the owner on 2026-10-06. The templates
 // row (LED-257) is still a draft the owner reviews in the epic-22 pull request.
 
 /**
@@ -134,16 +134,6 @@ export const STORAGE_ROWS: StorageRow[] = [
     match: (key, userId) => userId !== null && key === `${userId}:cc-notifs-sent`,
   },
   {
-    id: 'thirteenth-month',
-    what: '13th month picks (older copy)',
-    keys: ['13th-month-selection:<your id>:<year>'],
-    where: 'local storage',
-    why: 'The transactions you picked for the estimate on this browser before they were kept in your account. Ledger copies them to your account the next time you open 13th month pay, then removes them here',
-    removed: 'When they are copied to your account, or when you sign out',
-    clear: 'keys',
-    match: (key, userId) => userId !== null && key.startsWith(`13th-month-selection:${userId}:`),
-  },
-  {
     id: 'install-banner',
     what: 'Install banner',
     keys: ['ledger_pwa_install_dismissed'],
@@ -207,16 +197,24 @@ export function isPersonalKey(key: string): boolean {
   return key.startsWith('ledger_cache:')
     || PERSONAL_EXACT.includes(key)
     || key.endsWith(':cc-notifs-sent')
-    || key.startsWith('13th-month-selection:')
 }
 
 /** Removes every personal key from this browser, at sign-out and account deletion. */
 export function forgetPersonalBrowserCopies(): void {
+  forgetKeys(isPersonalKey)
+}
+
+/** Removes what older versions left for features that are gone: the picks for 13th month pay (LED-433). */
+export function forgetRetiredKeys(): void {
+  forgetKeys((key) => key.startsWith('13th-month-selection:'))
+}
+
+function forgetKeys(matches: (key: string) => boolean): void {
   try {
     const keys: string[] = []
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i)
-      if (key && isPersonalKey(key)) keys.push(key)
+      if (key && matches(key)) keys.push(key)
     }
     keys.forEach((key) => localStorage.removeItem(key))
   } catch {

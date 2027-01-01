@@ -1,10 +1,10 @@
 -- LED-319 (REV-026): a user cannot write a reference to another user's row, or write as anon.
 -- A foreign key check ignores row level security, so each reference has an ownership check:
 -- LED-296 (transfer into another user's card), LED-312 (contribution ops), LED-314 (goal, rule
--- category, card payment, 13th-month pick). See 01_tenant_isolation for the identity rules.
+-- category, card payment). See 01_tenant_isolation for the identity rules.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(11);
+select plan(10);
 
 insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -67,12 +67,6 @@ select throws_ok(
             'a4000000-0000-4000-8000-000000000002')$$,
   'A card payment''s transfer must belong to the same user',
   'LED-314: B cannot link its payment to A''s transfer'
-);
-select throws_ok(
-  $$insert into public.thirteenth_month_picks (user_id, year, transaction_id)
-    values ('b0000000-0000-4000-8000-000000000002', 2026, 'a4000000-0000-4000-8000-000000000002')$$,
-  'A 13th-month pick must be one of your own transactions',
-  'LED-314: B cannot pick A''s transaction'
 );
 select throws_ok(
   $$insert into public.goal_contribution_ops (op_id, user_id, goal_id, amount)

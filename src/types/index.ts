@@ -68,7 +68,7 @@ export type Account = Entity<
   }
 >
 
-/** counts_as_salary: counts as basic salary on the 13th Month page (LED-236). */
+/** counts_as_salary: Home's chart marks its income as a payday (LED-236). */
 export type Category = Entity<
   'categories',
   'sort_order',

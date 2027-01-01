@@ -23,7 +23,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 
-const APP_ROUTES = ['/', '/accounts', '/transactions', '/budgets', '/categories', '/reports', '/thirteenth-month', '/settings']
+const APP_ROUTES = ['/', '/accounts', '/transactions', '/budgets', '/categories', '/reports', '/settings']
 const PUBLIC_ROUTES = ['/login', '/privacy', '/terms', '/data-deletion', '/cookies', '/notices']
 
 function parseArgs(argv) {

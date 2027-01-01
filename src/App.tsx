@@ -24,7 +24,6 @@ const DataDeletionPage = lazy(() => import('@/pages/DataDeletionPage'))
 const CookiesStoragePage = lazy(() => import('@/pages/CookiesStoragePage'))
 const LegalNoticesPage = lazy(() => import('@/pages/LegalNoticesPage'))
 const ReportsPage = lazy(() => import('@/pages/ReportsPage'))
-const ThirteenthMonthPage = lazy(() => import('@/pages/ThirteenthMonthPage'))
 const MorePage = lazy(() => import('@/pages/MorePage'))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'))
 
@@ -73,7 +72,7 @@ const routeMeta: RouteMetaEntry[] = [
   {
     test: (pathname) => pathname === '/more',
     title: 'More',
-    description: 'Categories, reports, 13th month pay, settings and your account.',
+    description: 'Categories, reports, settings and your account.',
   },
   {
     test: (pathname) => pathname === '/reports',
@@ -84,11 +83,6 @@ const routeMeta: RouteMetaEntry[] = [
     test: (pathname) => pathname === '/login',
     title: 'Sign in',
     description: 'Sign in to Ledger.',
-  },
-  {
-    test: (pathname) => pathname === '/thirteenth-month',
-    title: '13th month pay',
-    description: 'Estimate your 13th month pay from basic salary records.',
   },
   {
     test: (pathname) => pathname === '/privacy',
@@ -227,7 +221,6 @@ function ProtectedRoutes() {
           <Route path="categories" element={<CategoriesPage />} />
           <Route path="budgets" element={<BudgetsPage />} />
           <Route path="reports" element={<ReportsPage />} />
-          <Route path="thirteenth-month" element={<ThirteenthMonthPage />} />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="more" element={<MorePage />} />
           <Route path="*" element={<NotFoundPage />} />
